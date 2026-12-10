@@ -1,0 +1,37 @@
+/* lux.arcade – Gold & Schwarz für Konto-, Bestenlisten- und Hinweisfenster. Palette: PALETTE.md */
+:root{--lx-onyx:#0b0a09;--lx-onyx-2:#15130f;--lx-onyx-3:#1e1b15;--lx-felt:#0f1712;--lx-ivory:#f4ecd8;--lx-muted:#9a917f;--lx-gold:#d4af37;--lx-gold-light:#f6e3a1;--lx-gold-dark:#9c7a24;--lx-line:rgba(212,175,55,.22);
+--lx-rubin:#b8283f;--lx-rubin-light:#e0566a;--lx-rubin-dark:#7a1526;--lx-smaragd:#1e8c5a;--lx-smaragd-light:#3cc489;--lx-smaragd-dark:#0f5a39;--lx-saphir:#2a5db0;--lx-saphir-light:#5b8ee0;--lx-saphir-dark:#163a75;--lx-bernstein:#d99a2b;--lx-bernstein-light:#f5c45a;--lx-bernstein-dark:#9a6a14;--lx-amethyst:#7d4fb8;--lx-amethyst-light:#a982e0;--lx-amethyst-dark:#4f2c7d;--lx-tuerkis:#1f9aa8;--lx-tuerkis-light:#52c9d6;--lx-tuerkis-dark:#12656f;--lx-perle:#efe6d2;--lx-perle-light:#ffffff;--lx-perle-dark:#c9bea5;--lx-onyxstein:#2b2925;--lx-onyxstein-light:#4a463f;--lx-onyxstein-dark:#151412}
+html body .ar-modal{background:rgba(5,4,3,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html body .ar-card{background:linear-gradient(#17150f,#0f0e0b);border:1px solid rgba(212,175,55,.35);box-shadow:0 1px 0 rgba(246,227,161,.08) inset,0 30px 80px rgba(0,0,0,.7);color:#efe6d2}
+html body .ar-head h2{font-family:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;font-weight:400;font-size:28px;color:#f4ecd8;letter-spacing:.01em}
+html body .ar-x{background:transparent;border:1px solid rgba(212,175,55,.35);color:#d4af37}
+html body .ar-sel,html body .ar-in{background:#0b0a09;border:1px solid rgba(212,175,55,.28);color:#f4ecd8}
+html body .ar-in:focus,html body .ar-sel:focus{border-color:#d4af37}
+html body .ar-row{background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.08)}
+html body .ar-row.me{background:rgba(212,175,55,.14);outline:1px solid rgba(212,175,55,.5)}
+html body .ar-rank{color:#d4af37;font-family:Georgia,serif}
+html body .ar-av{background:#2b2721;color:#d4af37}
+html body .ar-score{color:#f6e3a1}
+html body .ar-msg,html body .ar-me{color:#b8a98a}
+html body .ar-foot{border-top:1px solid rgba(212,175,55,.18)}
+html body .ar-btn{background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);color:#1a1408;box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45);border-radius:14px}
+html body .ar-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #fff6d0 inset,0 1px 0 #7a5f1c}
+html body .ar-btn.alt{background:linear-gradient(#2e2a23,#211e19);color:#efe6d2;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #0a0908;border:1px solid rgba(212,175,55,.25)}
+html body .ar-seg button,html body .ar-tab{background:#1c1914;color:#9a917f}
+html body .ar-seg button.on,html body .ar-tab.on{background:#d4af37;color:#1a1408}
+html body .ar-hint,html body .ar-or{color:#8a8170}
+html body .ar-toast{background:#14120f;color:#f4ecd8;border:1px solid rgba(212,175,55,.4)}
+html body .ar-pro{display:inline-block;font:700 10px/1 "Avenir Next",system-ui,sans-serif;letter-spacing:.12em;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37);border-radius:5px;padding:3px 5px;vertical-align:2px}
+html.lux-game,html.lux-game body{background:#0b0a09 !important}
+
+/* Bewegung: weiche Fenster, Druck- und Hover-Animation (abgeschaltet bei prefers-reduced-motion) */
+@keyframes lx-fade{from{opacity:0}to{opacity:1}}
+@keyframes lx-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lx-sheen{0%{background-position:-160% 0}100%{background-position:260% 0}}
+html body .ar-modal{animation:lx-fade .22s ease-out both}
+html body .ar-card{animation:lx-rise .34s cubic-bezier(.2,.8,.2,1) both}
+html body .ar-toast{animation:lx-rise .28s ease-out both}
+html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .2s,border-color .2s,filter .2s}
+@media (hover:hover){html body .ar-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}html body .ar-x:hover{background:rgba(212,175,55,.12)}html body .ar-row:hover{background:rgba(212,175,55,.1)}}
+html body .ar-btn:active{transform:translateY(2px) scale(.985)}
+@media (prefers-reduced-motion:reduce){html body .ar-modal,html body .ar-card,html body .ar-toast{animation:none}html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:none}html body .ar-btn:hover,html body .ar-btn:active{transform:none}}

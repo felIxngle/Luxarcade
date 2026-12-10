@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vier gewinnt – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx, P = K.PAL, R = 6, C = 7, PI = Math.PI;
+const LV = ['', 'Leicht', 'Mittel', 'Schwer'], DEPTH = [0, 2, 4, 4];
+let b, turn, level = 2, anim, hover = 3, armed = false, win, over, overAt, score = 0, best = 0, hm = 0, thinking = false, submitted, draw = false, px = -1, winT = 0, aiGen = 0, aiDeadline = 0;
+const loadBest = () => { try { best = +localStorage.getItem('c4-best-' + level) || 0; } catch (e) {} };
+loadBest();
+const COLS = { 1: P.rubin, 2: P.bernstein };
+const empty = () => Array.from({ length: R }, () => Array(C).fill(0));
+function newGame() { window.__luxRec = false; loadBest(); b = empty(); turn = 1; anim = null; win = null; over = false; hm = 0; thinking = false; submitted = false; draw = false; score = 0; px = -1; aiGen++; K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
+const rowOf = (bd, c) => { for (let r = R - 1; r >= 0; r--) if (!bd[r][c]) return r; return -1; };
+function winner(bd) {
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const p = bd[r][c]; if (!p) continue;
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const cells = [[r, c]]; for (let k = 1; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C || bd[rr][cc] !== p) break; cells.push([rr, cc]); }
+      if (cells.length === 4) return { p, cells }; } }
+  return null;
+}
+function scoreWin(bd, p) {
+  let s = 0; const o = 3 - p;
+  for (let r = 0; r < R; r++) s += (bd[r][3] === p ? 3 : 0);
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    let a = 0, e = 0, ok = true; for (let k = 0; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C) { ok = false; break; } const v = bd[rr][cc]; if (v === p) a++; else if (v === o) e++; }
+    if (!ok) continue; if (a && !e) s += a === 3 ? 5 : a === 2 ? 2 : 0; if (e && !a && e === 3) s -= 4; }
+  return s;
+}
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+function nega(bd, d, a, bt, p) {
+  if (performance.now() > aiDeadline) return scoreWin(bd, p) - scoreWin(bd, 3 - p);
+  const w = winner(bd); if (w) return w.p === p ? 10000 + d : -10000 - d;
+  if (d === 0 || bd[0].every(Boolean)) return scoreWin(bd, p) - scoreWin(bd, 3 - p) * 1.0;
+  let best = -Infinity;
+  for (const c of ORDER) { const r = rowOf(bd, c); if (r < 0) continue; bd[r][c] = p; const v = -nega(bd, d - 1, -bt, -a, 3 - p); bd[r][c] = 0; if (v > best) best = v; if (v > a) a = v; if (a >= bt) break; }
+  return best;
+}
+function aiPick() {
+  aiDeadline = performance.now() + 400;
+  const valid = ORDER.filter(c => rowOf(b, c) >= 0);
+  if (level === 1 && Math.random() < .25) return valid[K.rnd(valid.length)];
+  let best = -Infinity, pick = valid[0];
+  for (const c of valid) { const r = rowOf(b, c); b[r][c] = 2; const v = -nega(b, DEPTH[level] - 1, -Infinity, Infinity, 1) + Math.random() * .5; b[r][c] = 0; if (v > best) { best = v; pick = c; } }
+  return pick;
+}
+function drop(c, p) {
+  const r = rowOf(b, c); if (r < 0 || anim) return false;
+  const a = anim = { c, r, p, y: 0, pv: 0, hit: false }; K.beep(300, 200, .08, 'sine', .05);
+  K.tween(a, { y: 1 }, 380 + r * 55, 'bounce', () => land(a)); return true;
+}
+function thud(a) { if (a.hit) return; a.hit = true; const g = geo(); K.beep(160, 90, .1, 'sine', .08); K.fx.burst(g.bx + (a.c + .5) * g.c, g.by + (a.r + 1) * g.c - 4, { n: 7, speed: 70, life: 420, size: .55, gravity: 120, dir: -PI / 2, spread: 2.4 }); }
+function land(a) {
+  if (anim !== a) return; thud(a); const { c, r, p } = a; b[r][c] = p; anim = null;
+  const w = winner(b);
+  if (w) { win = w; winT = performance.now(); over = true; overAt = performance.now() + 1100; const g = geo(); w.cells.forEach(([rr, cc]) => K.fx.burst(g.bx + (cc + .5) * g.c, g.by + (rr + .5) * g.c, { n: 6, speed: 110, life: 700, size: .7, gravity: 40 }));
+    if (w.p === 1) { score = 300 * level + Math.max(0, 22 - hm) * 15; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('c4-best-' + level, best); } catch (e) {} } K.beep(500, 1600, .6, 'sine', .1); } else K.beep(300, 80, .6, 'sawtooth', .08); fin(); return; }
+  if (b[0].every(Boolean)) { draw = true; over = true; overAt = performance.now() + 500; score = 100 * level; fin(); return; }
+  turn = 3 - p;
+  if (turn === 2) { thinking = true; const g = aiGen; setTimeout(() => { if (g !== aiGen || K.scene !== 'play' || over || turn !== 2) { thinking = false; return; } const c2 = aiPick(); thinking = false; drop(c2, 2); }, 380); }
+}
+function fin() { if (submitted) return; submitted = true; if (score > 0) { if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('c4-best-' + level, best); } catch (e) {} } Arcade.finish('connect4', score); } }
+function geo() { const { W, H } = K, c = Math.floor(Math.min((W - 30) / C, (H - 230) / R, 90)); return { c, bx: (W - c * C) / 2, by: Math.max(150, (H - c * R) / 2 + 20) }; }
+function disc(x, y, rad, p, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = COLS[p]; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rad * .68, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y + 1, rad * .68 - 1.5, .2, 2.9); ctx.stroke(); ctx.restore();
+}
+let wellG = null, wellC = 0;
+function game(now) {
+  const { W, H } = K, g = geo(), since = now - K.t0, bw = g.c * C + 20, bh = g.c * R + 20, hr = g.c * .4;
+  const status = over ? (draw ? 'Unentschieden' : win.p === 1 ? 'Du gewinnst!' : 'Die KI gewinnt') : thinking || turn === 2 ? 'Die KI denkt …' : 'Du bist am Zug';
+  K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, newGame);
+  K.txt('VIER GEWINNT · ' + LV[level], W / 2, 32, 13, P.muted, 'center', '700'); K.txt(status, W / 2, 62, 20, P.ivory);
+  const e0 = K.ease(since / 400);
+  ctx.save(); ctx.globalAlpha = e0; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8; ctx.fillStyle = '#07060a'; K.rr(g.bx - 10, g.by - 10, bw, bh, 18); ctx.fill(); ctx.restore();
+  // Vorschau-Scheibe schwebt über der Spalte
+  const can = !over && turn === 1 && !anim && !thinking && hover >= 0 && rowOf(b, hover) >= 0;
+  const tx = g.bx + (hover + .5) * g.c; px = px < 0 ? tx : px + (tx - px) * Math.min(1, K.dt * 16);
+  if (can) disc(px, g.by - g.c * .5 + Math.sin(now / 220) * 3, g.c * .38, 1, .78);
+  // Scheiben (hinter der Platte)
+  ctx.save(); ctx.globalAlpha = e0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (b[r][c]) disc(g.bx + (c + .5) * g.c, g.by + (r + .5) * g.c, hr * .96, b[r][c]);
+  if (anim) { const y0 = g.by - g.c * .5, y1 = g.by + (anim.r + .5) * g.c; if (anim.y < anim.pv && anim.pv > .9) thud(anim); anim.pv = anim.y; disc(g.bx + (anim.c + .5) * g.c, y0 + (y1 - y0) * anim.y, hr * .96, anim.p); }
+  // Platte mit Löchern (Mulden)
+  const pg = ctx.createLinearGradient(0, g.by - 10, 0, g.by + bh); pg.addColorStop(0, '#34302a'); pg.addColorStop(.5, '#1e1b15'); pg.addColorStop(1, '#14120e');
+  ctx.beginPath(); K.rr(g.bx - 10, g.by - 10, bw, bh, 18); for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { ctx.moveTo(g.bx + (c + .5) * g.c + hr, g.by + (r + .5) * g.c); ctx.arc(g.bx + (c + .5) * g.c, g.by + (r + .5) * g.c, hr, 0, 7); }
+  ctx.fillStyle = pg; ctx.fill('evenodd');
+  ctx.strokeStyle = 'rgba(212,175,55,.55)'; ctx.lineWidth = 1.5; K.rr(g.bx - 10, g.by - 10, bw, bh, 18); ctx.stroke();
+  ctx.strokeStyle = 'rgba(246,227,161,.18)'; ctx.lineWidth = 1; K.rr(g.bx - 7.5, g.by - 7.5, bw - 5, bh - 5, 16); ctx.stroke();
+  if (!wellG || wellC !== g.c) { wellC = g.c; wellG = ctx.createRadialGradient(0, g.c * .1, hr * .55, 0, 0, hr); wellG.addColorStop(0, 'rgba(0,0,0,0)'); wellG.addColorStop(1, 'rgba(0,0,0,.6)'); }
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const x = g.bx + (c + .5) * g.c, y = g.by + (r + .5) * g.c, e = K.ease((since - 60 - (r + c) * 30) / 300);
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = wellG; ctx.beginPath(); ctx.arc(0, 0, hr, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, hr + 1, PI * 1.05, PI * 1.95); ctx.stroke();
+    ctx.strokeStyle = 'rgba(246,227,161,.3)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(0, 0, hr + 1.2, .15 * PI, .85 * PI); ctx.stroke();
+    if (e < 1) { ctx.globalAlpha = 1 - e; ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, hr + 2, 0, 7); ctx.fill(); } ctx.restore(); }
+  // Siegerreihe leuchtet golden
+  if (win) { const k = K.fx.reduced ? 1 : .6 + .4 * Math.sin((now - winT) / 170); ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = P.goldLight; ctx.shadowBlur = 18 * k;
+    const a = win.cells[0], z = win.cells[3]; ctx.globalAlpha = .55 * k; ctx.strokeStyle = P.goldLight; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(g.bx + (a[1] + .5) * g.c, g.by + (a[0] + .5) * g.c); ctx.lineTo(g.bx + (z[1] + .5) * g.c, g.by + (z[0] + .5) * g.c); ctx.stroke();
+    ctx.globalAlpha = .6 + .4 * k; ctx.lineWidth = 3.5; for (const [r, c] of win.cells) { ctx.beginPath(); ctx.arc(g.bx + (c + .5) * g.c, g.by + (r + .5) * g.c, hr + 2, 0, 7); ctx.stroke(); } ctx.restore(); }
+  ctx.restore();
+  K.txt('Wähle eine Spalte', W / 2, g.by + g.c * R + 50, 13, P.muted, 'center', '600');
+  if (over && now > overAt) K.over(now, { at: overAt, title: draw ? 'Remis' : win.p === 1 ? 'Gewonnen!' : 'Verloren', big: score, again: newGame, game: 'connect4', time: (now - K.t0) / 1000, lines: [score ? (window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best) : 'Diesmal keine Punkte', `Stufe ${LV[level]} · ${hm} Züge`] });
+}
+const colAt = m => { const g = geo(), c = Math.floor((m.x - g.bx) / g.c); return c >= 0 && c < C ? c : -1; };
+K.run(now => {
+  K.bg();
+  if (K.scene === 'menu') K.menu(now, { rows: ['VIER', 'GEWINNT'], sub: 'Du (Rubin) gegen die KI (Bernstein)', play: newGame, game: 'connect4', best: () => best,
+    extra: [{ label: () => 'Stufe: ' + LV[level] + ' ▸', fn: () => { level = level % 3 + 1; loadBest(); } }] });
+  else game(now);
+}, {
+  down(m) { const c = colAt(m); armed = c >= 0; if (armed) hover = c; },
+  move(m) { const c = colAt(m); if (c >= 0 && (armed || !K.ptr.down)) hover = c; },
+  up(m) { const c = colAt(m); if (armed && c >= 0) hover = c; if (!armed || hover < 0 || over || turn !== 1 || thinking || anim) { armed = false; return; } armed = false; if (drop(hover, 1)) hm++; },
+  key(e) { if ((e.code === 'Enter' || e.code === 'Space') && (K.scene === 'menu' || over)) newGame(); }
+});
+})();
+</script>
+</body>
+</html>

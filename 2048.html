@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>2048 – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx, ANIM = 120;
+const TC = { 2: '#efe6d2', 4: '#e8d5a0', 8: '#f5c45a', 16: '#d99a2b', 32: '#d4af37', 64: '#9c7a24', 128: '#b8283f', 256: '#7d4fb8', 512: '#2a5db0', 1024: '#1e8c5a', 2048: '#f6e3a1' };
+let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, winAt = 0, sw = null;
+const floaters = [];
+try { best = +localStorage.getItem('g2048-best') || 0; } catch (e) {}
+
+const empty = () => Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+function spawn() {
+  const free = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) free.push([r, c]);
+  if (!free.length) return; const [r, c] = free[K.rnd(free.length)]; grid[r][c] = Math.random() < .9 ? 2 : 4; pops[r + ',' + c] = performance.now();
+}
+function newGame() {
+  window.__luxRec = false; grid = empty(); score = 0; shown = 0; over = false; anim = null; pops = {}; submitted = false; won = false; winOpen = false; floaters.length = 0; spawn(); spawn();
+  K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
+}
+const P = (d, i, j) => d === 0 ? [i, j] : d === 2 ? [i, 3 - j] : d === 1 ? [j, i] : [3 - j, i];
+function canMove() {
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { if (!grid[r][c]) return true; if (c < 3 && grid[r][c] === grid[r][c + 1]) return true; if (r < 3 && grid[r][c] === grid[r + 1][c]) return true; }
+  return false;
+}
+function submit() { if (submitted || score <= 0) return; submitted = true; Arcade.finish('g2048', score); }
+function move(d) {
+  if (anim || over || winOpen || K.scene !== 'play') return;
+  const list = [], ng = empty(), merged = []; let moved = false, gain = 0;
+  for (let i = 0; i < 4; i++) {
+    const line = []; for (let j = 0; j < 4; j++) { const [r, c] = P(d, i, j); if (grid[r][c]) line.push({ v: grid[r][c], r, c }); }
+    let out = 0;
+    for (let k = 0; k < line.length; k++, out++) {
+      const t = line[k], [tr, tc] = P(d, i, out);
+      if (k + 1 < line.length && line[k + 1].v === t.v) { const u = line[++k]; list.push({ v: t.v, fr: t.r, fc: t.c, tr, tc }, { v: u.v, fr: u.r, fc: u.c, tr, tc }); ng[tr][tc] = t.v * 2; gain += t.v * 2; merged.push(tr + ',' + tc); moved = true; }
+      else { list.push({ v: t.v, fr: t.r, fc: t.c, tr, tc }); ng[tr][tc] = t.v; if (tr !== t.r || tc !== t.c) moved = true; }
+    }
+  }
+  if (!moved) { K.beep(200, 150, .06, 'square', .03); return; }
+  anim = { list, t0: performance.now() };
+  setTimeout(() => {
+    grid = ng; anim = null; score += gain; const now = performance.now();
+    merged.forEach(k => pops[k] = now);
+    if (gain) { K.beep(500 + Math.min(600, gain * 4), 900 + Math.min(800, gain * 5), .15, 'triangle', .07); floaters.push({ t: '+' + gain, t0: now }); } else K.beep(380, 330, .05, 'sine', .04);
+    if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('g2048-best', best); } catch (e) {} }
+    if (!won && grid.some(r => r.includes(2048))) { won = true; winOpen = true; winAt = now; K.beep(400, 1600, .6, 'sine', .1); }
+    spawn();
+    if (!canMove() && !winOpen) { over = true; overAt = performance.now(); K.beep(300, 60, .9, 'sawtooth', .08); submit(); }
+  }, ANIM);
+}
+function geo() { const { W, H } = K, s = Math.floor(Math.min(W - 40, H - 250, 560)), cell = (s - 5 * 10) / 4; return { s, cell, bx: (W - s) / 2, by: Math.max(120, (H - s) / 2 + 20) }; }
+function tile(v, x, y, size, scale = 1) {
+  const col = TC[v] || '#1e8c5a', fs = size * (v < 100 ? .5 : v < 1000 ? .42 : .34);
+  ctx.save(); ctx.translate(x + size / 2, y + size / 2); ctx.scale(scale, scale);
+  const g = ctx.createLinearGradient(0, -size / 2, 0, size / 2); g.addColorStop(0, K.shade(col, 1.2)); g.addColorStop(1, K.shade(col, .8));
+  ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3; ctx.fillStyle = g; K.rr(-size / 2, -size / 2, size, size, size * .14); ctx.fill(); ctx.shadowColor = 'transparent';
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; K.rr(-size * .36, -size * .42, size * .72, size * .12, size * .06); ctx.fill();
+  K.txt(String(v), 0, fs * .36, fs, (v <= 4 || v === 2048) ? '#5b3a00' : '#f4ecd8', 'center', '900'); ctx.restore();
+}
+function game(now) {
+  const { W, H } = K, g = geo(), since = now - K.t0;
+  shown += (score - shown) * .2; if (Math.abs(score - shown) < .5) shown = score;
+  K.txt('PUNKTE', 22, 30, 11, '#9a917f', 'left', '700'); K.txt(String(Math.round(shown)), 22, 66, 36, '#f4ecd8', 'left');
+  K.txt('REKORD', W - 22, 30, 11, '#9a917f', 'right', '700'); K.txt('👑 ' + best, W - 22, 60, 24, '#f6e3a1', 'right');
+  K.circle('⌂', W / 2 - 30, 34, () => { submit(); K.go('menu'); }); K.circle('↻', W / 2 + 30, 34, () => { submit(); newGame(); });
+  K.txt('Wischen oder Pfeiltasten · gleiche Zahlen verschmelzen', W / 2, by0(g) - 16, 13, '#9a917f', 'center', '600');
+  ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.shadowColor = 'rgba(212,175,55,.3)'; ctx.shadowBlur = 28; ctx.fillStyle = 'rgba(16,14,10,.92)'; K.rr(g.bx, g.by, g.s, g.s, 20); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  const pos = (r, c) => [g.bx + 10 + c * (g.cell + 10), g.by + 10 + r * (g.cell + 10)];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const [x, y] = pos(r, c); ctx.fillStyle = 'rgba(212,175,55,.08)'; K.rr(x, y, g.cell, g.cell, g.cell * .14); ctx.fill(); }
+  ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 400);
+  if (anim) { const t = Math.min(1, (now - anim.t0) / ANIM), e = 1 - Math.pow(1 - t, 2);
+    for (const a of anim.list) { const [fx, fy] = pos(a.fr, a.fc), [tx, ty] = pos(a.tr, a.tc); tile(a.v, fx + (tx - fx) * e, fy + (ty - fy) * e, g.cell); } }
+  else for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (grid[r][c]) {
+    const [x, y] = pos(r, c), p = pops[r + ',' + c]; let sc = 1; if (p) { const t = (now - p) / 220; if (t < 1) sc = t < .5 ? .3 + t * 1.6 : 1 + .12 * Math.sin((t - .5) * Math.PI * 2); }
+    tile(grid[r][c], x, y, g.cell, sc); }
+  ctx.restore();
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 900; if (t >= 1) { floaters.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(W / 2, g.by + g.s / 2 - t * 60); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineJoin = 'round';
+    ctx.font = `900 ${f.big ? 46 : 32}px ${K.FONT}`; ctx.textAlign = 'center'; ctx.strokeText(f.t, 0, 0); ctx.fillStyle = '#f6e3a1'; ctx.fillText(f.t, 0, 0); ctx.restore(); }
+  if (winOpen && !over) { ctx.fillStyle = 'rgba(8,8,10,.82)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#14120f'; K.rr(W / 2 - 165, H / 2 - 210, 330, 420, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke(); K.stxt('Geschafft!', W / 2, H / 2 - 136, 32, '#f4ecd8'); K.stxt('2048', W / 2, H / 2 - 74, 60, K.gold(H / 2 - 120, H / 2 - 70)); K.txt('Du hast 2048 erreicht!', W / 2, H / 2 - 42, 14, '#9a917f', 'center', '500'); K.txt('Punkte: ' + score, W / 2, H / 2 - 18, 14, '#9a917f', 'center', '500'); K.button('Weiterspielen', W / 2, H / 2 + 28, 230, 52, () => { winOpen = false; if (!canMove()) { over = true; overAt = performance.now(); submit(); } }, { primary: true, size: 18 }); K.button('Neu starten', W / 2, H / 2 + 92, 230, 46, () => { submit(); newGame(); }, { size: 16 }); K.button('Hauptmenü', W / 2, H / 2 + 148, 230, 46, () => { submit(); K.go('menu'); }, { size: 16 }); }
+  if (over) K.over(now, { at: overAt, title: 'Keine Züge mehr', big: score, accent: '#d4af37', again: newGame, game: 'g2048',
+    time: (now - K.t0) / 1000, lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, 'Größtes Feld: ' + Math.max(...grid.flat())] });
+}
+const by0 = g => g.by;
+K.run(now => {
+  K.bg('', '', '', '#d4af37');
+  if (K.scene === 'menu') K.menu(now, { rows: ['2048'], pal: ['#efe6d2', '#d4af37', '#d99a2b', '#b8283f', '#1e8c5a'], sub: 'Schiebe Felder · erreiche 2048', play: newGame, game: 'g2048', best: () => best });
+  else game(now);
+}, {
+  down(m) { sw = { x: m.x, y: m.y }; },
+  up(m) { if (!sw) return; const dx = m.x - sw.x, dy = m.y - sw.y; sw = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return; move(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); },
+  key(e) {
+    const map = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowRight: 2, KeyD: 2, ArrowDown: 3, KeyS: 3 };
+    if (winOpen) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); winOpen = false; } return; }
+    if (e.code in map) { e.preventDefault(); move(map[e.code]); }
+    else if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) newGame();
+    else if (e.code === 'KeyR' && K.scene === 'play') { submit(); newGame(); }
+  }
+});
+})();
+</script>
+</body>
+</html>

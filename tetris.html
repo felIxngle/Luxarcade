@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tetris – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx, R = 20, C = 10;
+const SH = { I: [[1, 1, 1, 1]], O: [[1, 1], [1, 1]], T: [[0, 1, 0], [1, 1, 1]], S: [[0, 1, 1], [1, 1, 0]], Z: [[1, 1, 0], [0, 1, 1]], J: [[1, 0, 0], [1, 1, 1]], L: [[0, 0, 1], [1, 1, 1]] };
+const COL = { I: '#2a5db0', O: '#d99a2b', T: '#7d4fb8', S: '#1e8c5a', Z: '#b8283f', J: '#1f9aa8', L: '#d4af37' };
+const KEYS = Object.keys(SH);
+let board, cur, next, bag = [], score, lines, level, best = 0, over, overAt, dropT, clearing, submitted, g0 = null, floaters = [];
+try { best = +localStorage.getItem('tetris-best') || 0; } catch (e) {}
+const rot = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
+const fits = (m, x, y) => m.every((row, j) => row.every((v, i) => !v || (x + i >= 0 && x + i < C && y + j < R && (y + j < 0 || !board[y + j][x + i]))));
+function draw7() { if (!bag.length) { bag = [...KEYS]; for (let i = 6; i > 0; i--) { const j = K.rnd(i + 1); [bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); }
+function spawn() {
+  const k = next || draw7(); next = draw7(); const m = SH[k]; cur = { k, m, x: Math.floor((C - m[0].length) / 2), y: 0 };
+  if (!fits(m, cur.x, cur.y)) { over = true; overAt = performance.now(); K.beep(300, 60, .9, 'sawtooth', .08); finish(); }
+}
+function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('tetris-best', best); } catch (e) {} } Arcade.finish('tetris', score); }
+function newGame() {
+  window.__luxRec = false; board = Array.from({ length: R }, () => Array(C).fill(null)); score = 0; lines = 0; level = 1; over = false; clearing = null; submitted = false; next = null; bag = []; floaters = [];
+  spawn(); dropT = performance.now(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
+}
+const interval = () => Math.max(130, 950 * Math.pow(.9, level - 1));
+function move(dx) { if (!cur || over || clearing) return false; if (fits(cur.m, cur.x + dx, cur.y)) { cur.x += dx; K.beep(300, 320, .03, 'sine', .03); return true; } return false; }
+function rotate() { if (!cur || over || clearing) return; const m = rot(cur.m); for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1], [-1, -1], [1, -1], [0, -2]]) if (fits(m, cur.x + dx, cur.y + dy)) { cur.m = m; cur.x += dx; cur.y += dy; K.beep(500, 600, .04, 'sine', .04); return; } }
+function lock() {
+  cur.m.forEach((row, j) => row.forEach((v, i) => { if (v && cur.y + j >= 0) board[cur.y + j][cur.x + i] = cur.k; }));
+  const full = []; for (let y = 0; y < R; y++) if (board[y].every(Boolean)) full.push(y);
+  if (full.length) { clearing = { rows: full, t0: performance.now() }; cur = null; K.beep(500, 1400, .3, 'triangle', .08); K.beep(700, 1800, .3, 'triangle', .06, .08); }
+  else { K.beep(200, 150, .06, 'square', .04); spawn(); }
+}
+function down(soft) { if (!cur || over || clearing) return; if (fits(cur.m, cur.x, cur.y + 1)) { cur.y++; if (soft) score++; dropT = performance.now(); } else lock(); }
+function hard() { if (!cur || over || clearing) return; let d = 0; while (fits(cur.m, cur.x, cur.y + 1)) { cur.y++; d++; } score += d * 2; lock(); }
+function geo() { const { W, H } = K, c = Math.floor(Math.min((H - 140) / R, (W - 30) / C, 44)); return { c, bx: (W - c * C) / 2, by: Math.max(100, H - c * R - 24) }; }
+function cell(x, y, c, col, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; const m = c * .05, g = ctx.createLinearGradient(0, y, 0, y + c); g.addColorStop(0, K.shade(col, 1.3)); g.addColorStop(.5, col); g.addColorStop(1, K.shade(col, .65));
+  ctx.fillStyle = g; K.rr(x + m, y + m, c - 2 * m, c - 2 * m, c * .2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; K.rr(x + c * .2, y + c * .16, c * .6, c * .14, c * .07); ctx.fill(); ctx.restore();
+}
+function game(now) {
+  const { W, H } = K, g = geo(), since = now - K.t0; g0 = g;
+  if (!over) {
+    if (clearing) { if (now - clearing.t0 > 300) { const n = clearing.rows.length; board = board.filter((_, y) => !clearing.rows.includes(y)); while (board.length < R) board.unshift(Array(C).fill(null));
+      const pts = [0, 100, 300, 500, 800][n] * level; score += pts; lines += n; level = 1 + Math.floor(lines / 10); floaters.push({ t: ['', 'Single', 'Double', 'Triple', 'TETRIS!'][n] + ' +' + pts, t0: now }); clearing = null; spawn(); dropT = now; } }
+    else if (cur && now - dropT > interval()) down(false);
+  }
+  K.txt('PUNKTE', 22, 30, 11, '#9a917f', 'left', '700'); K.txt(String(score), 22, 66, 34, '#f4ecd8', 'left');
+  K.txt(`Level ${level} · ${lines} Linien`, 22, 90, 13, '#9a917f', 'left', '700');
+  K.txt('NÄCHSTES', W - 22, 24, 11, '#9a917f', 'right', '700');
+  if (next) { const m = SH[next], s = 18, w = m[0].length * s; m.forEach((row, j) => row.forEach((v, i) => { if (v) cell(W - 22 - w + i * s, 32 + j * s, s, COL[next]); })); }
+  K.circle('⌂', W / 2, 34, () => { if (!over && score) finish(); K.go('menu'); });
+  ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.shadowColor = 'rgba(212,175,55,.35)'; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(16,14,10,.92)'; K.rr(g.bx - 6, g.by - 6, g.c * C + 12, g.c * R + 12, 14); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  ctx.fillStyle = 'rgba(212,175,55,.05)'; for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if ((x + y) % 2) ctx.fillRect(g.bx + x * g.c, g.by + y * g.c, g.c, g.c);
+  for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (board[y][x]) {
+    if (clearing && clearing.rows.includes(y)) { const t = (now - clearing.t0) / 300; cell(g.bx + x * g.c, g.by + y * g.c, g.c, board[y][x], 1 - t * .6); ctx.fillStyle = `rgba(255,255,255,${.9 * (1 - t)})`; ctx.fillRect(g.bx + x * g.c, g.by + y * g.c, g.c, g.c); }
+    else cell(g.bx + x * g.c, g.by + y * g.c, g.c, COL[board[y][x]]); }
+  if (cur && !over) {
+    let gy = cur.y; while (fits(cur.m, cur.x, gy + 1)) gy++;
+    cur.m.forEach((row, j) => row.forEach((v, i) => { if (v) { ctx.strokeStyle = COL[cur.k]; ctx.globalAlpha = .55; ctx.lineWidth = 2; K.rr(g.bx + (cur.x + i) * g.c + 3, g.by + (gy + j) * g.c + 3, g.c - 6, g.c - 6, 5); ctx.stroke(); ctx.globalAlpha = 1; } }));
+    cur.m.forEach((row, j) => row.forEach((v, i) => { if (v) cell(g.bx + (cur.x + i) * g.c, g.by + (cur.y + j) * g.c, g.c, COL[cur.k]); }));
+  }
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 1000; if (t >= 1) { floaters.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(W / 2, g.by + g.c * 8 - t * 40); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineJoin = 'round'; ctx.font = `900 28px ${K.FONT}`; ctx.textAlign = 'center'; ctx.strokeText(f.t, 0, 0); ctx.fillStyle = '#f6e3a1'; ctx.fillText(f.t, 0, 0); ctx.restore(); }
+  if (over) K.over(now, { at: overAt, title: 'Game Over', big: score, accent: '#d4af37', again: newGame, game: 'tetris', time: (now - K.t0) / 1000, lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, `Level ${level} · ${lines} Linien`] });
+}
+let tc = null;
+g0 = geo();
+K.run(now => {
+  K.bg('', '', '', '#d4af37');
+  if (K.scene === 'menu') K.menu(now, { rows: ['TETRIS'], pal: ['#b8283f', '#d99a2b', '#f5c45a', '#1e8c5a', '#2a5db0', '#7d4fb8'], sub: 'Ziehen · Tippen dreht · Wischen nach unten', play: newGame, game: 'tetris', best: () => best });
+  else game(now);
+}, {
+  down(m) { tc = { x: m.x, y: m.y, ox: m.x, oy: m.y, t: performance.now(), moved: false }; },
+  move(m) { if (!tc || !g0 || over || clearing) return; const c = g0.c;
+    while (m.x - tc.x > c * .9) { move(1); tc.x += c * .9; tc.moved = true; } while (tc.x - m.x > c * .9) { move(-1); tc.x -= c * .9; tc.moved = true; }
+    while (m.y - tc.y > c * .9) { down(true); tc.y += c * .9; tc.moved = true; } },
+  up(m) { if (!tc) return; const dt = performance.now() - tc.t, dy = m.y - tc.oy, dx = m.x - tc.ox;
+    if (!g0) { tc = null; return; }
+    if (!tc.moved && Math.hypot(dx, dy) < 12 && dt < 300) rotate(); else if (dy > g0.c * 3 && dt < 280 && Math.abs(dx) < g0.c * 2) hard(); tc = null; },
+  key(e) {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+    if (K.scene === 'menu') { if (e.code === 'Enter' || e.code === 'Space') newGame(); return; }
+    if (over) { if (e.code === 'Enter' || e.code === 'Space') newGame(); return; }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') move(-1); else if (e.code === 'ArrowRight' || e.code === 'KeyD') move(1);
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') down(true); else if (e.code === 'ArrowUp' || e.code === 'KeyW') rotate(); else if (e.code === 'Space') hard();
+  }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Schach gegen die KI – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+'use strict';
+const K = Kit, ctx = K.ctx, P = K.PAL, PI = Math.PI;
+const raw = f => window.__luxRaw ? window.__luxRaw(f) : f();
+
+// ======================= Schach-Engine =======================
+const VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
+const KN = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+const KG = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+const DG = [[-1, -1], [-1, 1], [1, -1], [1, 1]], ST = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+const opp = c => c === 'w' ? 'b' : 'w';
+function startState() {
+  const b = Array(64).fill(null), back = 'RNBQKBNR';
+  for (let c = 0; c < 8; c++) { b[c] = { c: 'b', p: back[c] }; b[8 + c] = { c: 'b', p: 'P' }; b[48 + c] = { c: 'w', p: 'P' }; b[56 + c] = { c: 'w', p: back[c] }; }
+  return { b, turn: 'w', cast: { wK: 1, wQ: 1, bK: 1, bQ: 1 }, ep: -1, half: 0, full: 1 };
+}
+function attacked(b, sq, by) {
+  const r = sq >> 3, c = sq & 7;
+  const pr = by === 'w' ? r + 1 : r - 1;
+  if (pr >= 0 && pr < 8) for (const dc of [-1, 1]) { const cc = c + dc; if (cc >= 0 && cc < 8) { const q = b[pr * 8 + cc]; if (q && q.c === by && q.p === 'P') return true; } }
+  for (const [dr, dc] of KN) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) { const q = b[rr * 8 + cc]; if (q && q.c === by && q.p === 'N') return true; } }
+  for (const [dr, dc] of KG) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) { const q = b[rr * 8 + cc]; if (q && q.c === by && q.p === 'K') return true; } }
+  for (const [dirs, t1] of [[DG, 'B'], [ST, 'R']]) for (const [dr, dc] of dirs) {
+    let rr = r + dr, cc = c + dc;
+    while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) { const q = b[rr * 8 + cc]; if (q) { if (q.c === by && (q.p === t1 || q.p === 'Q')) return true; break; } rr += dr; cc += dc; }
+  }
+  return false;
+}
+const kingSq = (b, col) => b.findIndex(q => q && q.c === col && q.p === 'K');
+const inCheck = (st, col) => attacked(st.b, kingSq(st.b, col), opp(col));
+function pseudo(st, col) {
+  const b = st.b, out = [];
+  for (let i = 0; i < 64; i++) {
+    const q = b[i]; if (!q || q.c !== col) continue;
+    const r = i >> 3, c = i & 7;
+    if (q.p === 'P') {
+      const d = col === 'w' ? -1 : 1, sr = col === 'w' ? 6 : 1, pr = col === 'w' ? 0 : 7, r1 = r + d;
+      if (r1 < 0 || r1 > 7) continue;
+      const add = (to, fl) => { if ((to >> 3) === pr) out.push({ from: i, to, promo: 'Q' }); else out.push({ from: i, to, fl }); };
+      if (!b[r1 * 8 + c]) { add(r1 * 8 + c); if (r === sr && !b[(r + 2 * d) * 8 + c]) out.push({ from: i, to: (r + 2 * d) * 8 + c, fl: 'dbl' }); }
+      for (const dc of [-1, 1]) { const cc = c + dc; if (cc < 0 || cc > 7) continue; const t = r1 * 8 + cc, o = b[t];
+        if (o && o.c !== col) add(t); else if (t === st.ep) out.push({ from: i, to: t, fl: 'ep' }); }
+    } else if (q.p === 'N' || q.p === 'K') {
+      for (const [dr, dc] of (q.p === 'N' ? KN : KG)) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 7 || cc < 0 || cc > 7) continue; const o = b[rr * 8 + cc]; if (!o || o.c !== col) out.push({ from: i, to: rr * 8 + cc }); }
+      if (q.p === 'K') {
+        const row = col === 'w' ? 7 : 0, k = row * 8 + 4;
+        if (i === k && !attacked(b, k, opp(col))) {
+          if (st.cast[col + 'K'] && !b[k + 1] && !b[k + 2] && b[k + 3] && b[k + 3].p === 'R' && b[k + 3].c === col && !attacked(b, k + 1, opp(col)) && !attacked(b, k + 2, opp(col))) out.push({ from: k, to: k + 2, fl: 'cK' });
+          if (st.cast[col + 'Q'] && !b[k - 1] && !b[k - 2] && !b[k - 3] && b[k - 4] && b[k - 4].p === 'R' && b[k - 4].c === col && !attacked(b, k - 1, opp(col)) && !attacked(b, k - 2, opp(col))) out.push({ from: k, to: k - 2, fl: 'cQ' });
+        }
+      }
+    } else {
+      const dirs = q.p === 'B' ? DG : q.p === 'R' ? ST : DG.concat(ST);
+      for (const [dr, dc] of dirs) { let rr = r + dr, cc = c + dc;
+        while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) { const o = b[rr * 8 + cc]; if (!o) out.push({ from: i, to: rr * 8 + cc }); else { if (o.c !== col) out.push({ from: i, to: rr * 8 + cc }); break; } rr += dr; cc += dc; } }
+    }
+  }
+  return out;
+}
+function apply(st, m) {
+  const b = st.b.slice(), q = b[m.from], cap = b[m.to];
+  const n = { b, turn: opp(st.turn), cast: { ...st.cast }, ep: -1, half: st.half + 1, full: st.full + (st.turn === 'b' ? 1 : 0) };
+  if (cap || q.p === 'P') n.half = 0;
+  b[m.to] = m.promo ? { c: q.c, p: m.promo } : q; b[m.from] = null;
+  if (m.fl === 'ep') b[m.to + (q.c === 'w' ? 8 : -8)] = null;
+  if (m.fl === 'dbl') n.ep = (m.from + m.to) / 2;
+  if (m.fl === 'cK') { b[m.to - 1] = b[m.to + 1]; b[m.to + 1] = null; }
+  if (m.fl === 'cQ') { b[m.to + 1] = b[m.to - 2]; b[m.to - 2] = null; }
+  if (q.p === 'K') { n.cast[q.c + 'K'] = 0; n.cast[q.c + 'Q'] = 0; }
+  for (const [sq, k] of [[63, 'wK'], [56, 'wQ'], [7, 'bK'], [0, 'bQ']]) if (m.from === sq || m.to === sq) n.cast[k] = 0;
+  return n;
+}
+function legal(st) { return pseudo(st, st.turn).filter(m => !inCheck(apply(st, m), st.turn)); }
+function evaluate(st) { // aus Sicht von Weiß
+  let s = 0;
+  for (let i = 0; i < 64; i++) { const q = st.b[i]; if (!q) continue;
+    const r = i >> 3, c = i & 7, cd = Math.abs(3.5 - c) + Math.abs(3.5 - r);
+    let v = VAL[q.p];
+    if (q.p === 'N' || q.p === 'B') v += 14 - cd * 4;
+    else if (q.p === 'P') v += (q.c === 'w' ? 6 - r : r - 1) * 7 + (c > 1 && c < 6 ? 4 : 0);
+    else if (q.p === 'Q') v += 4 - cd;
+    else if (q.p === 'K') v += (st.full < 30 ? (r === (q.c === 'w' ? 7 : 0) ? 12 : -12) : -cd * 2);
+    s += q.c === 'w' ? v : -v; }
+  return s;
+}
+function order(st, ms) { return ms.sort((a, b) => ((st.b[b.to] ? VAL[st.b[b.to].p] * 10 - VAL[st.b[b.from].p] : 0) + (b.promo ? 800 : 0)) - ((st.b[a.to] ? VAL[st.b[a.to].p] * 10 - VAL[st.b[a.from].p] : 0) + (a.promo ? 800 : 0))); }
+function negamax(st, depth, a, b, ply) {
+  const ms = legal(st);
+  if (!ms.length) return inCheck(st, st.turn) ? -99000 + ply : 0;
+  if (depth === 0) { const e = evaluate(st); return st.turn === 'w' ? e : -e; }
+  let best = -Infinity;
+  for (const m of order(st, ms)) { const v = -negamax(apply(st, m), depth - 1, -b, -a, ply + 1); if (v > best) best = v; if (v > a) a = v; if (a >= b) break; }
+  return best;
+}
+function aiMove(st, level) {
+  const ms = legal(st); if (!ms.length) return null;
+  if (level === 1 && Math.random() < 0.45) return ms[Math.floor(Math.random() * ms.length)];
+  const depth = level === 1 ? 1 : level === 2 ? 2 : 3;
+  let best = -Infinity, pick = [];
+  for (const m of order(st, ms)) { const v = -negamax(apply(st, m), depth - 1, -Infinity, Infinity, 1) + Math.random() * (level === 1 ? 80 : 6); if (v > best + 0.001) { best = v; pick = [m]; } }
+  return pick[0] || ms[0];
+}
+const posKey = s => s.b.map(q => q ? q.c + q.p : '.').join('') + s.turn + JSON.stringify(s.cast) + s.ep;
+function gameResult(st) {
+  const ms = legal(st);
+  if (!ms.length) return inCheck(st, st.turn) ? { t: 'mate', winner: opp(st.turn) } : { t: 'stalemate' };
+  if (st.half >= 100) return { t: 'fifty' };
+  const heavy = st.b.some(q => q && (q.p === 'P' || q.p === 'R' || q.p === 'Q'));
+  if (!heavy) {
+    const minors = []; st.b.forEach((q, i) => { if (q && (q.p === 'B' || q.p === 'N')) minors.push({ q, i }); });
+    if (minors.length === 0) return { t: 'material' };
+    if (minors.length === 1) return { t: 'material' };
+    if (minors.length === 2 && minors[0].q.c !== minors[1].q.c) {
+      if (minors[0].q.p === 'N' || minors[1].q.p === 'N') return { t: 'material' };
+      const c0 = ((minors[0].i >> 3) + (minors[0].i & 7)) % 2, c1 = ((minors[1].i >> 3) + (minors[1].i & 7)) % 2;
+      if (c0 === c1) return { t: 'material' };
+    }
+  }
+  const pk = posKey(st);
+  if (hist.filter(k => k === pk).length >= 3) return { t: 'threefold' };
+  return null;
+}
+
+// ======================= Spiel / UI =======================
+const GL = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
+const LIGHT = '#e9dfc4', DARK = '#5b4331';
+let st = startState(), level = 1, sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, SQ = 44, BX = 24, BY = 150, best = 0, hist = [], chessGen = 0;
+const loadBest = () => { try { best = +localStorage.getItem('chess-best-' + level) || 0; } catch (e) {} };
+loadBest();
+const LV = ['', 'Leicht', 'Mittel', 'Schwer'];
+function geo() { const { W, H } = K; if (K.land) { SQ = 58; BY = 96; } else { SQ = Math.floor(Math.min((W - 24) / 8, (H - 290) / 8)); BY = 130 + Math.max(0, H - 290 - 8 * SQ) * .4; } BX = (W - 8 * SQ) / 2; }
+const sq = i => ({ x: BX + (i & 7) * SQ, y: BY + (i >> 3) * SQ });
+function start() { window.__luxRec = false; chessGen++; K.audio(); st = startState(); hist = [posKey(st)]; sel = -1; targets = []; last = null; anim = null; thinking = false; result = null; capW = []; capB = []; submitted = false; K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
+function doMove(m) {
+  const mover = st.b[m.from], cap = st.b[m.to] || (m.fl === 'ep' ? { c: opp(mover.c), p: 'P' } : null);
+  const a = anim = { from: m.from, to: m.to, t: 0, piece: mover.p, col: mover.c, cap: m.fl === 'ep' ? null : cap, bang: false, rook: m.fl === 'cK' ? [m.to + 1, m.to - 1] : m.fl === 'cQ' ? [m.to - 2, m.to + 1] : null };
+  if (cap) (cap.c === 'w' ? capW : capB).push(cap.p);
+  st = apply(st, m); hist.push(posKey(st)); last = m; sel = -1; targets = [];
+  if (cap) K.beep(180, 90, .15, 'square', .07); else K.beep(420, 330, .08, 'triangle', .06);
+  K.tween(a, { t: 1 }, 120 + 90 * Math.min(4, Math.hypot((m.from & 7) - (m.to & 7), (m.from >> 3) - (m.to >> 3))), 'inout', () => { if (anim === a) anim = null; });
+  if (inCheck(st, st.turn)) K.beep(700, 900, .2, 'sawtooth', .05, .08);
+  const r = gameResult(st);
+  if (r) { result = r; resultAt = performance.now() + 700; finish(r); }
+  else if (st.turn === 'b') { thinking = true; setTimeout(() => { if (K.scene !== 'play' || result || st.turn !== 'b') { thinking = false; return; } const am = aiMove(st, level); thinking = false; if (am) doMove(am); }, 520); }
+}
+function finish(r) {
+  if (submitted) return; submitted = true;
+  let pts = 0;
+  if (r.t === 'mate' && r.winner === 'w') pts = 500 * level + Math.max(0, 60 - st.full) * 10;
+  else if (r.t !== 'mate') pts = 100 * level;
+  result.pts = pts;
+  if (pts > best) { window.__luxRec = true; best = pts; try { localStorage.setItem('chess-best-' + level, best); } catch (e) {} }
+  if (pts) { const g0 = chessGen; setTimeout(() => { if (g0 === chessGen) Arcade.finish('chess', pts); }, 900); }
+  K.beep(r.t === 'mate' && r.winner === 'w' ? 600 : 300, r.t === 'mate' && r.winner === 'w' ? 1500 : 100, .7, 'triangle', .09, .4);
+}
+/* Figur mit Sockel und Schatten; lift 0..1 = angehoben */
+function piece(p, col, cx, cy, s, a = 1, lift = 0) {
+  ctx.save(); ctx.globalAlpha *= a; const w = col === 'w';
+  ctx.fillStyle = `rgba(0,0,0,${.34 - lift * .12})`; ctx.beginPath(); ctx.ellipse(cx + s * .03 + lift * s * .06, cy + s * .37 + lift * s * .1, s * (.33 - lift * .05), s * .09, 0, 0, 7); ctx.fill();
+  const lf = -lift * s * .2; cy += lf;
+  const bg = ctx.createLinearGradient(0, cy + s * .26, 0, cy + s * .44); bg.addColorStop(0, w ? '#efe6d2' : '#3a352d'); bg.addColorStop(1, w ? '#a99c7c' : '#14120f');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(cx, cy + s * .36, s * .33, s * .1, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = w ? '#9c7a24' : '#d4af37'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, cy + s * .35, s * .33, s * .1, 0, PI * .05, PI * .95); ctx.stroke();
+  ctx.font = `${s * .84}px "Apple Symbols","Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols 2",serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const ch = GL[p] + '︎', y = cy + s * .02, g = ctx.createLinearGradient(0, cy - s * .4, 0, cy + s * .4);
+  ctx.lineJoin = 'round'; ctx.lineWidth = s * .07;
+  if (w) { g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#d6c8a2'); ctx.strokeStyle = '#2a1d10'; ctx.strokeText(ch, cx, y); ctx.fillStyle = g; ctx.fillText(ch, cx, y); }
+  else { g.addColorStop(0, '#3d372e'); g.addColorStop(1, '#0b0a09'); ctx.strokeStyle = 'rgba(246,227,161,.8)'; ctx.lineWidth = s * .055; ctx.strokeText(ch, cx, y); ctx.fillStyle = g; ctx.fillText(ch, cx, y); }
+  ctx.restore(); ctx.textBaseline = 'alphabetic';
+}
+function capRow(list, col, y) {
+  const o = ['Q', 'R', 'B', 'N', 'P'], s = Math.min(26, SQ * .5);
+  list.slice().sort((a, b) => o.indexOf(a) - o.indexOf(b)).forEach((p, i) => piece(p, col, BX + 14 + i * s * .72, y, s));
+}
+function game(now) {
+  geo(); const { W, H } = K, since = now - K.t0, e0 = K.ease(since / 400);
+  const status = result ? (result.t === 'mate' ? (result.winner === 'w' ? 'Schachmatt – du gewinnst!' : 'Schachmatt – die KI gewinnt') : result.t === 'stalemate' ? 'Patt – Remis' : 'Remis') : thinking ? 'Die KI denkt …' : (inCheck(st, st.turn) ? 'Schach! Du bist am Zug' : 'Du bist am Zug');
+  K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, start);
+  K.txt('SCHACH · ' + LV[level], W / 2, 32, 13, P.muted, 'center', '700'); K.txt(status, W / 2, 60, 19, P.ivory);
+  capRow(capB, 'b', BY - 22); capRow(capW, 'w', BY + 8 * SQ + 26);
+  // Rahmen
+  ctx.save(); ctx.globalAlpha = e0; ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; const fg = ctx.createLinearGradient(0, BY - 12, 0, BY + 8 * SQ + 12); fg.addColorStop(0, '#2a2218'); fg.addColorStop(1, '#14100b');
+  ctx.fillStyle = fg; K.rr(BX - 12, BY - 12, 8 * SQ + 24, 8 * SQ + 24, 14); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = 'rgba(212,175,55,.6)'; ctx.lineWidth = 1.5; ctx.globalAlpha = e0; K.rr(BX - 12, BY - 12, 8 * SQ + 24, 8 * SQ + 24, 14); ctx.stroke(); ctx.globalAlpha = 1;
+  const kic = inCheck(st, st.turn) ? kingSq(st.b, st.turn) : -1;
+  raw(() => { for (let i = 0; i < 64; i++) {
+    const { x, y } = sq(i), r = i >> 3, c = i & 7, e = K.ease((since - 60 - (r + c) * 26) / 300), d = (r + c) % 2; if (e <= 0) continue;
+    ctx.globalAlpha = e; ctx.fillStyle = d ? DARK : LIGHT; ctx.fillRect(x, y, SQ, SQ);
+    if (last && (i === last.from || i === last.to)) { ctx.fillStyle = 'rgba(212,175,55,.32)'; ctx.fillRect(x, y, SQ, SQ); }
+    if (i === sel) { ctx.fillStyle = 'rgba(246,227,161,.5)'; ctx.fillRect(x, y, SQ, SQ); ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.strokeRect(x + 1.5, y + 1.5, SQ - 3, SQ - 3); }
+    if (i === kic) { const g = ctx.createRadialGradient(x + SQ / 2, y + SQ / 2, 2, x + SQ / 2, y + SQ / 2, SQ * .7); g.addColorStop(0, 'rgba(184,40,63,.95)'); g.addColorStop(1, 'rgba(184,40,63,0)'); ctx.fillStyle = g; ctx.fillRect(x, y, SQ, SQ); }
+    ctx.font = `700 ${SQ * .19}px ${K.FONT}`; ctx.fillStyle = d ? '#c9b98f' : '#8a6a44';
+    if (c === 0) { ctx.textAlign = 'left'; ctx.fillText(8 - r, x + 3, y + SQ * .22); } if (r === 7) { ctx.textAlign = 'right'; ctx.fillText('abcdefgh'[c], x + SQ - 3, y + SQ - 4); }
+    ctx.globalAlpha = 1; }
+    ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.strokeRect(BX, BY, 8 * SQ, 8 * SQ); });
+  // Figuren (Zug: anheben, gleiten, aufsetzen)
+  const A = anim, at = A ? A.t : 1;
+  for (let i = 0; i < 64; i++) {
+    const q = st.b[i]; if (!q) continue; const { x, y } = sq(i), e = K.ease((since - 200 - (i >> 3) * 40) / 300); if (e <= 0) continue;
+    let cx = x + SQ / 2, cy = y + SQ / 2, lift = i === sel ? .35 : 0;
+    if (A && at < 1) {
+      if (i === A.to) { const f = sq(A.from), u = K.fx.EASE.inout(at); cx = f.x + SQ / 2 + (x - f.x) * u; cy = f.y + SQ / 2 + (y - f.y) * u; lift = Math.sin(Math.min(1, at * 1.08) * PI); }
+      if (A.rook && i === A.rook[1]) { const f = sq(A.rook[0]); cx = f.x + SQ / 2 + (x - f.x) * at; cy = f.y + SQ / 2 + (y - f.y) * at; }
+    }
+    piece(q.p, q.c, cx, cy, SQ, e, lift);
+  }
+  if (A) { const { x, y } = sq(A.to);
+    if (A.cap && at < .9) piece(A.cap.p, A.cap.c, x + SQ / 2, y + SQ / 2, SQ * (1 - at * .5), 1 - at * 1.1);
+    if (at >= .85 && !A.bang) { A.bang = true; if (A.cap) K.fx.burst(x + SQ / 2, y + SQ / 2, { n: 16, speed: 150, life: 600, size: .7, gravity: 160 }); else K.fx.burst(x + SQ / 2, y + SQ * .8, { n: 4, speed: 40, life: 300, size: .4, gravity: 60, dir: -PI / 2, spread: 2 }); } }
+  // Zielfelder
+  for (const t of targets) { const { x, y } = sq(t.to), c = st.b[t.to] || t.fl === 'ep';
+    if (c) { ctx.strokeStyle = P.rubinLight; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + SQ / 2, y + SQ / 2, SQ * .42, 0, 7); ctx.stroke(); }
+    else { ctx.fillStyle = 'rgba(212,175,55,.85)'; ctx.beginPath(); ctx.arc(x + SQ / 2, y + SQ / 2, SQ * .15, 0, 7); ctx.fill(); } }
+  if (result && now > resultAt) K.over(now, { at: resultAt, title: result.t === 'mate' ? (result.winner === 'w' ? 'Gewonnen!' : 'Verloren') : 'Remis', big: result.pts, again: start, game: 'chess',
+    time: (now - K.t0) / 1000, lines: [result.pts ? (window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best) : 'Kein Punktgewinn', 'Stufe ' + LV[level]] });
+}
+K.run(now => {
+  K.bg();
+  if (K.scene === 'menu') K.menu(now, { rows: ['SCHACH'], sub: 'Du spielst Weiß gegen die KI · Umwandlung immer zur Dame', play: start, game: 'chess', best: () => best, extra: [{ label: () => 'Stufe: ' + LV[level] + ' ▸', fn: () => { level = level % 3 + 1; loadBest(); } }] });
+  else game(now);
+}, {
+  down(m) {
+    if (result || thinking || st.turn !== 'w' || anim) return;
+    const c = Math.floor((m.x - BX) / SQ), r = Math.floor((m.y - BY) / SQ);
+    if (r < 0 || c < 0 || r > 7 || c > 7) { sel = -1; targets = []; return; }
+    const i = r * 8 + c, mv = targets.find(t => t.to === i);
+    if (sel >= 0 && mv) { doMove(mv); return; }
+    const q = st.b[i];
+    if (q && q.c === 'w') { sel = i; targets = legal(st).filter(t => t.from === i); K.beep(600, 650, .03, 'sine', .04); } else { sel = -1; targets = []; }
+  },
+  key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) start(); }
+});
+})();
+</script>
+</body>
+</html>

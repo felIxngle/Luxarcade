@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Memory – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx, PAIRS = 12, PL = K.PAL;
+const SYM = ['🐶', '🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐝', '🍕', '🚀', '⚽', '🎸'];
+let cards = [], first = -1, lock = false, moves = 0, startAt = 0, endAt = 0, over = false, overAt = 0, score = 0, best = 0, matched = 0, gid = 0;
+try { best = +localStorage.getItem('mem-best') || 0; } catch (e) {}
+const FACE = {}, EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+/* Vorderseite: Elfenbein mit Goldrand; gefundene Paare: Onyx mit hellem Goldrand */
+const face = (sym, done) => FACE[sym + done] || (FACE[sym + done] = (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  if (done) { gr.addColorStop(0, '#2a2312'); gr.addColorStop(1, '#15130f'); } else { gr.addColorStop(0, '#f4ecd8'); gr.addColorStop(1, '#e2d4ae'); }
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = done ? 'rgba(246,227,161,.95)' : 'rgba(156,122,36,.75)'; g.lineWidth = done ? 2 : 1.2; K.rr(w * .06, w * .06, w * .88, h - w * .12, w * .07); g.stroke();
+  g.font = `${w * .5}px ${EMO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = done ? .8 : 1; g.fillText(sym, w / 2, h / 2 + w * .03); g.globalAlpha = 1; g.textBaseline = 'alphabetic'; });
+/* Rückseite: Onyx, Goldrahmen, Rautenmonogramm */
+const back = (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1e1b15'); gr.addColorStop(1, '#0b0a09'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(212,175,55,.8)'; g.lineWidth = 1.4; K.rr(w * .06, w * .06, w * .88, h - w * .12, w * .07); g.stroke();
+  g.strokeStyle = 'rgba(212,175,55,.28)'; g.lineWidth = 1; K.rr(w * .13, w * .13, w * .74, h - w * .26, w * .04); g.stroke();
+  const cx = w / 2, cy = h / 2, d = w * .2; g.fillStyle = K.gold(cy - d, cy + d);
+  g.beginPath(); g.moveTo(cx, cy - d); g.lineTo(cx + d * .62, cy); g.lineTo(cx, cy + d); g.lineTo(cx - d * .62, cy); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(212,175,55,.55)'; [[.22, .2], [.78, .2], [.22, .8], [.78, .8]].forEach(p => { g.beginPath(); g.arc(w * p[0], h * p[1], w * .022, 0, 7); g.fill(); }); };
+
+function newGame() {
+  window.__luxRec = false; gid++;
+  const a = [...SYM, ...SYM].map(s => ({ s, f: 0, lift: 0, tilt: 0, face: false, done: false, sh: 0, tw: null, tt: null }));
+  for (let i = a.length - 1; i > 0; i--) { const j = K.rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  cards = a; first = -1; lock = false; moves = 0; startAt = 0; endAt = 0; over = false; matched = 0; score = 0;
+  K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
+}
+const quitScore = () => { if (!over && matched > 0) { const s = Math.max(0, matched * 60 - moves * 10); if (s > 0) { try { Arcade.finish('memory', s); } catch (e) {} } } };
+function geo() {
+  const { W, H } = K, cols = K.land ? 6 : 4, rows = 24 / cols, top = K.land ? 80 : 100, avail = H - top - 28;
+  const s = Math.floor(Math.min((W - 44) / cols, avail / rows)), gx = (W - cols * s) / 2, gy = top + (avail - rows * s) / 2;
+  return { cols, rows, s, gx, gy, w: s * .84, h: s * .92 };
+}
+function centre(i) { const g = geo(); return { x: g.gx + (i % g.cols + .5) * g.s, y: g.gy + (Math.floor(i / g.cols) + .5) * g.s }; }
+/* Umdrehen (350 ms) mit leichter Neigung zum Finger */
+function turn(c, to, m, i) {
+  if (c.tw) c.tw.cancel(); if (c.tt) c.tt.cancel();
+  if (m) { const p = centre(i); c.tilt = Math.max(-1, Math.min(1, (m.x - p.x) / (geo().w / 2))) * .5; }
+  c.tw = K.tween(c, { f: to }, 350, 'inout'); c.tt = K.tween(c, { tilt: 0 }, 420, 'out');
+}
+function flip(i, m) {
+  const c = cards[i]; if (lock || over || c.done || c.face) return;
+  if (!startAt) startAt = performance.now();
+  c.face = true; turn(c, 1, m, i); K.beep(500 + i * 8, 560 + i * 8, .06, 'sine', .05);
+  if (first < 0) { first = i; return; }
+  moves++; const ai = first, a = cards[ai], b = c, bi = i, g = gid, hit = a.s === b.s; first = -1; lock = true;
+  setTimeout(() => {
+    if (g !== gid) return;
+    if (hit) {
+      a.done = b.done = true; matched++;
+      [[a, ai], [b, bi]].forEach(([k, n]) => { const p = centre(n); K.fx.burst(p.x, p.y, { n: 12, speed: 120, life: 700, size: .8, gravity: 80 }); k.lift = .9; K.tween(k, { lift: 0 }, 650, 'inout'); });
+      const p = centre(bi); K.fx.pop('Paar', (p.x + centre(ai).x) / 2, (p.y + centre(ai).y) / 2 - 10, { size: 22, ms: 800 });
+      K.beep(600, 1200, .25, 'triangle', .08); K.beep(800, 1500, .25, 'triangle', .06, .08);
+      if (matched === PAIRS) finish(g);
+    } else {
+      a.face = b.face = false; turn(a, 0); turn(b, 0); a.sh = b.sh = performance.now(); K.beep(250, 160, .12, 'square', .04);
+    }
+    lock = false;
+  }, hit ? 420 : K.fx.reduced ? 650 : 850);
+}
+function finish(g) {
+  endAt = performance.now(); const sec = (endAt - startAt) / 1000;
+  score = Math.max(100, Math.round(2000 - moves * 25 - sec * 8));
+  if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('mem-best', best); } catch (e) {} }
+  setTimeout(() => { if (g !== gid) return; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); Arcade.finish('memory', score); }, 700);
+}
+function drawCard(c, x, y, gm, now) {
+  let dx = 0; if (c.sh) { const t = (now - c.sh) / 380; if (t < 1) dx = Math.sin(t * 30) * 4 * (1 - t); else c.sh = 0; }
+  const lift = Math.max(c.lift, Math.sin(Math.PI * c.f) * .6);
+  K.fx.card3d(ctx, x + (gm.s - gm.w) / 2 + dx, y + (gm.s - gm.h) / 2, gm.w, gm.h, { flip: c.f, tilt: c.tilt, lift, r: gm.w * .1, key: 'mem-' + c.s + (c.done ? 'd' : ''), face: face(c.s, c.done), back });
+}
+function game(now) {
+  const { W, H } = K, since = now - K.t0, gm = geo();
+  const sec = startAt ? ((over || endAt ? endAt : now) - startAt) / 1000 : 0;
+  K.txt('ZÜGE', 22, 30, 11, PL.muted, 'left', '700'); K.txt(String(moves), 22, 66, 36, PL.ivory, 'left');
+  K.txt('ZEIT', W - 22, 30, 11, PL.muted, 'right', '700'); K.txt(Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0'), W - 22, 66, 36, PL.goldLight, 'right');
+  K.txt(`${matched}/${PAIRS}`, W / 2, 62, 22, PL.gold);
+  K.circle('⌂', W / 2 - 46, 30, () => { quitScore(); K.go('menu'); }); K.circle('↻', W / 2 + 46, 30, () => { quitScore(); newGame(); });
+  const fe = K.ease(since / 400); ctx.globalAlpha = fe; ctx.fillStyle = PL.felt; K.rr(gm.gx - 10, gm.gy - 10, gm.cols * gm.s + 20, gm.rows * gm.s + 20, 20); ctx.fill();
+  ctx.strokeStyle = 'rgba(212,175,55,.45)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+  for (let i = 0; i < cards.length; i++) {
+    const r = Math.floor(i / gm.cols), c = i % gm.cols, e = K.ease((since - 80 - (r + c) * 45) / 350); if (e <= 0) continue;
+    ctx.save(); ctx.globalAlpha = e; drawCard(cards[i], gm.gx + c * gm.s, gm.gy + r * gm.s + (1 - e) * 24, gm, now); ctx.restore();
+  }
+  if (over) K.over(now, { at: overAt, title: 'Geschafft', big: score, accent: PL.gold, again: newGame, game: 'memory',
+    time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, `${moves} Züge · ${sec.toFixed(1)} s`] });
+}
+K.run(now => {
+  K.bg();
+  if (K.scene === 'menu') K.menu(now, { rows: ['MEMORY'], pal: [], sub: '12 Paare · wenige Züge · schnell sein', play: newGame, game: 'memory', best: () => best });
+  else game(now);
+}, {
+  down(m) { const gm = geo(), c = Math.floor((m.x - gm.gx) / gm.s), r = Math.floor((m.y - gm.gy) / gm.s);
+    if (c < 0 || r < 0 || c >= gm.cols || r >= gm.rows) return; flip(r * gm.cols + c, m); },
+  key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) newGame(); else if (e.code === 'KeyR' && K.scene === 'play') { quitScore(); newGame(); } }
+});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sudoku – lux.arcade</title>
+<meta name="theme-color" content="#0b0a09">
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<script src="catalog.js"></script>
+<script src="icons.js"></script>
+<script src="site.js"></script>
+<script src="sudoku.js"></script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .crumb{margin:34px 0 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+  .crumb a{text-decoration:none;color:var(--mut)}.crumb a:hover{color:var(--gl)}
+  .game-head{text-align:center;padding:26px 0 8px}
+  .game-head h1{font-size:clamp(44px,7vw,72px);line-height:1;margin:0 0 10px}
+  .game-head p{color:var(--mut);margin:0 auto;max-width:34em;line-height:1.6}
+  .diff{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
+  .diff button{font:600 14px var(--sans);color:var(--mut);background:linear-gradient(#211d17,#14120e);border:1px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px}
+  .diff button.on{color:#1a1408;background:linear-gradient(var(--gl),var(--g) 55%,#b08d2c);border-color:#e9cf7c}
+  .diff button:focus-visible{outline:2px solid var(--gl);outline-offset:3px}
+  .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+  .stats div{text-align:center;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.04);min-width:96px}
+  .stats b{display:block;font:400 24px var(--serif);color:var(--gl);font-variant-numeric:tabular-nums}
+  .stats span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:8px}
+  /* Spieltafel: dunkelgrüner Filz, Messingrahmen, Lichtkante */
+  .board-wrap{padding:12px;border-radius:22px;background:linear-gradient(160deg,#8a6d2f,#5c4718 30%,#3a2c0e 70%,#6e5418);box-shadow:inset 0 1px 0 rgba(246,227,161,.55),inset 0 -2px 0 rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.55);width:min(100%,560px)}
+  .board{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:0;background:radial-gradient(ellipse at 50% 30%,#1d4d33,#123524 55%,#0c2a1b);border:2px solid #2a1f0c;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(212,175,55,.35),inset 0 4px 18px rgba(0,0,0,.55);aspect-ratio:1/1;width:100%;touch-action:manipulation}
+  .cell{position:relative;display:grid;place-items:center;background:transparent;border:0;border-right:1px solid rgba(244,236,216,.14);border-bottom:1px solid rgba(244,236,216,.14);padding:0;cursor:pointer;font-family:var(--serif);color:var(--ink);min-width:0;min-height:0;-webkit-tap-highlight-color:transparent}
+  .cell:nth-child(9n){border-right:0}
+  .cell:nth-child(n+73){border-bottom:0}
+  .cell:nth-child(3n){border-right:1px solid rgba(212,175,55,.55)}
+  .cell:nth-child(9n){border-right:0}
+  .cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:1px solid rgba(212,175,55,.55)}
+  .cell .val{font-size:clamp(18px,5.2vw,30px);line-height:1;z-index:1}
+  .cell.given .val{color:#1a1408}
+  .cell.given::before{content:"";position:absolute;inset:9%;border-radius:18%;background:linear-gradient(160deg,#fbf3da,#e9d9ac 55%,#d3bd82);box-shadow:inset 0 1px 0 #fffbe8,inset 0 -2px 4px rgba(90,60,10,.35),0 2px 5px rgba(0,0,0,.45)}
+  .cell.user .val{color:#f4ecd8;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  .cell .notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(7px,1.7vw,11px) var(--sans);color:#bcd8c2;pointer-events:none}
+  .cell .notes span{display:grid;place-items:center}
+  .cell.peer{background:rgba(246,227,161,.10)}
+  .cell.same{background:rgba(212,175,55,.28)}
+  .cell.sel{background:rgba(212,175,55,.42);box-shadow:inset 0 0 0 2px var(--gl)}
+  .cell.sel .val{color:#fff8dd}
+  .cell.err{background:rgba(184,40,63,.55)}
+  .cell.err .val{color:#ffd7dc}
+  .cell:focus-visible{outline:2px solid var(--gl);outline-offset:-2px;z-index:2}
+  .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(100%,560px)}
+  .pad button{font:700 clamp(16px,3.4vw,22px) var(--sans);color:var(--ink);background:linear-gradient(#2a261f,#1b1914);border:1px solid var(--line);border-radius:12px;min-height:48px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 3px 0 #070605}
+  .pad button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 1px 0 #070605}
+  .pad button:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(100%,560px)}
+  .actions .btn{flex:1 1 auto;min-width:120px}
+  .btn[aria-pressed="true"]{color:#1a1408;background:linear-gradient(var(--gl),var(--g) 55%,#b08d2c);border-color:#e9cf7c}
+  .hint{color:var(--dim);font-size:13px;text-align:center;line-height:1.6;max-width:560px;margin:0}
+  .win{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(6,5,4,.78);padding:20px}
+  .win.on{display:grid}
+  .win .panel{padding:34px 30px;text-align:center;max-width:420px;width:100%}
+  .win h2{font-size:40px;margin:0 0 8px}
+  .win p{color:var(--mut);line-height:1.6;margin:0 0 8px}
+  .win .score{font:400 52px var(--serif);color:var(--gl);margin:8px 0 18px}
+  .win .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  @media(max-width:420px){.stats div{min-width:82px;padding:8px 10px}.pad{gap:4px}.pad button{min-height:44px;border-radius:10px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <p class="crumb"><a href="games.html">Spiele</a> · Denken</p>
+  <div class="game-head">
+    <h1 class="gold">Sudoku</h1>
+    <p>Neun mal neun Logik auf grünem Filz. Fülle jede Zeile, Spalte und jeden 3×3-Block mit den Zahlen 1 bis 9 – jede Zahl genau einmal.</p>
+  </div>
+
+  <div class="diff" role="group" aria-label="Schwierigkeit">
+    <button type="button" data-diff="leicht">Leicht</button>
+    <button type="button" data-diff="mittel">Mittel</button>
+    <button type="button" data-diff="schwer">Schwer</button>
+  </div>
+
+  <div class="stats" aria-live="off">
+    <div><b id="st-time">0:00</b><span>Zeit</span></div>
+    <div><b id="st-fill">0/81</b><span>Ausgefüllt</span></div>
+    <div><b id="st-err">0</b><span>Fehler</span></div>
+  </div>
+
+  <div class="stage">
+    <div class="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="Sudoku-Brett"></div>
+    </div>
+    <div class="pad" id="pad" aria-label="Zahlenauswahl"></div>
+    <div class="actions">
+      <button type="button" class="btn sm" id="btn-notes" aria-pressed="false">✎ Notizen <span aria-hidden="true">(N)</span></button>
+      <button type="button" class="btn sm" id="btn-undo">↩ Rückgängig</button>
+      <button type="button" class="btn sm" id="btn-erase">⌫ Löschen</button>
+      <button type="button" class="btn sm" id="btn-restart">↻ Neustart</button>
+      <button type="button" class="btn sm p" id="btn-new">Neues Rätsel</button>
+    </div>
+    <p class="hint">Tippen oder klicken, um eine Zelle zu wählen · Tasten 1–9 eingeben · Pfeiltasten bewegen · <b>N</b> schaltet Notizen um · <b>Entf</b> löscht · <b>U</b> macht rückgängig. Dein Rätsel wird automatisch gespeichert und nach einem Neuladen fortgesetzt.</p>
+  </div>
+</main>
+<footer id="ftr"></footer>
+
+<div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+  <div class="panel">
+    <h2 id="win-title">Geschafft!</h2>
+    <p id="win-time">Deine Zeit: –</p>
+    <p id="win-diff">Schwierigkeit: –</p>
+    <div class="score" id="win-score">0</div>
+    <p id="win-xp"></p>
+    <div class="row">
+      <button type="button" class="btn p" id="win-new">Neues Rätsel</button>
+      <button type="button" class="btn" id="win-games">Zurück zu den Spielen</button>
+      <button type="button" class="btn" id="win-close">Brett ansehen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const S = window.LuxSudoku;
+const $ = s => document.querySelector(s);
+const boardEl = $('#board'), padEl = $('#pad');
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+let state = null;          // Save-Objekt aus sudoku.js
+let selected = 40;         // Index 0..80
+let notesMode = false;
+let undoStack = [];
+let timerId = null, lastTick = 0, running = false, won = false;
+
+/* ---------- Timer (pausiert, wenn der Tab unsichtbar ist) ---------- */
+function tick() {
+  if (!running || document.hidden || !state) return;
+  const now = Date.now();
+  state.elapsedMs += now - lastTick;
+  lastTick = now;
+  $('#st-time').textContent = fmt(state.elapsedMs);
+}
+function startTimer() {
+  stopTimer();
+  if (won || !state) return;
+  running = true; lastTick = Date.now();
+  timerId = setInterval(tick, 250);
+}
+function stopTimer() { running = false; if (timerId) { clearInterval(timerId); timerId = null; } tick(); }
+function pauseTimer() { if (running) { tick(); running = false; if (timerId) { clearInterval(timerId); timerId = null; } } }
+
+document.addEventListener('visibilitychange', () => {
+  if (!state || won) return;
+  if (document.hidden) { pauseTimer(); persist(); }
+  else startTimer();
+});
+window.addEventListener('beforeunload', () => { pauseTimer(); persist(); });
+
+/* ---------- Persistenz ---------- */
+function persist() { if (state) S.saveGame(state); }
+
+/* ---------- Brett aufbauen ---------- */
+const cells = [];
+for (let i = 0; i < 81; i++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'cell';
+  b.setAttribute('role', 'gridcell');
+  b.setAttribute('aria-label', 'Zelle ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1));
+  b.innerHTML = '<span class="notes">' + Array.from({ length: 9 }, () => '<span></span>').join('') + '</span><span class="val"></span>';
+  b.addEventListener('click', () => { select(i); b.focus({ preventScroll: true }); });
+  boardEl.appendChild(b);
+  cells.push(b);
+}
+for (let n = 1; n <= 9; n++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = n;
+  b.setAttribute('aria-label', 'Zahl ' + n + ' eingeben');
+  b.addEventListener('click', () => enterNumber(n));
+  padEl.appendChild(b);
+}
+
+function pushUndo() {
+  undoStack.push({ values: state.values.slice(), notes: state.notes.map(a => a.slice()), mistakes: state.mistakes });
+  if (undoStack.length > 100) undoStack.shift();
+}
+
+function render() {
+  const selVal = state.values[selected] || 0;
+  const selPeers = new Set(S.peers(selected));
+  let filled = 0;
+  for (let i = 0; i < 81; i++) {
+    const el = cells[i], v = state.values[i];
+    if (v) filled++;
+    el.classList.toggle('given', !!state.given[i]);
+    el.classList.toggle('user', !state.given[i] && !!v);
+    el.classList.toggle('sel', i === selected);
+    el.classList.toggle('peer', i !== selected && selPeers.has(i));
+    el.classList.toggle('same', !!selVal && v === selVal && i !== selected);
+    el.querySelector('.val').textContent = v || '';
+    const noteSpans = el.querySelectorAll('.notes span');
+    const notes = state.notes[i] || [];
+    for (let n = 0; n < 9; n++) noteSpans[n].textContent = (!v && notes.includes(n + 1)) ? (n + 1) : '';
+    el.setAttribute('aria-label', 'Zelle ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1) + (v ? ', ' + v : ', leer') + (state.given[i] ? ', vorgegeben' : ''));
+  }
+  $('#st-fill').textContent = filled + '/81';
+  $('#st-err').textContent = state.mistakes;
+  $('#st-time').textContent = fmt(state.elapsedMs);
+  document.querySelectorAll('.diff button').forEach(b => b.classList.toggle('on', b.dataset.diff === state.difficulty));
+  $('#btn-notes').setAttribute('aria-pressed', String(notesMode));
+}
+
+function select(i) {
+  selected = Math.max(0, Math.min(80, i));
+  render();
+}
+
+function enterNumber(n) {
+  if (!state || won || state.given[selected]) return;
+  if (notesMode) {
+    pushUndo();
+    const notes = state.notes[selected];
+    const k = notes.indexOf(n);
+    if (k >= 0) notes.splice(k, 1); else notes.push(n);
+    state.notes[selected] = notes.sort();
+    render(); persist();
+    return;
+  }
+  if (state.values[selected] === n) return;
+  pushUndo();
+  state.values[selected] = n;
+  state.notes[selected] = [];
+  // Notiz in allen betroffenen Zellen entfernen
+  S.peers(selected).forEach(p => {
+    const k = state.notes[p].indexOf(n);
+    if (k >= 0) state.notes[p].splice(k, 1);
+  });
+  if (n !== state.solution[selected]) {
+    state.mistakes++;
+    const el = cells[selected];
+    el.classList.add('err');
+    setTimeout(() => el.classList.remove('err'), 700);
+  }
+  render(); persist();
+  checkWin();
+}
+
+function erase() {
+  if (!state || won || state.given[selected]) return;
+  if (!state.values[selected] && !(state.notes[selected] || []).length) return;
+  pushUndo();
+  state.values[selected] = 0;
+  state.notes[selected] = [];
+  render(); persist();
+}
+
+function undo() {
+  if (!state || won || !undoStack.length) return;
+  const snap = undoStack.pop();
+  state.values = snap.values;
+  state.notes = snap.notes;
+  state.mistakes = snap.mistakes || 0;
+  render(); persist();
+}
+
+function checkWin() {
+  if (!state || won || !S.isComplete(state.values, state.solution)) return;
+  won = true;
+  stopTimer();
+  const seconds = Math.floor(state.elapsedMs / 1000);
+  const score = S.scoreFor(state.difficulty, seconds);
+  state.submitted = true;
+  persist();
+  $('#win-time').textContent = 'Deine Zeit: ' + fmt(state.elapsedMs) + (state.mistakes ? ' · ' + state.mistakes + ' Fehler' : ' · fehlerfrei');
+  $('#win-diff').textContent = 'Schwierigkeit: ' + S.DIFFICULTY[state.difficulty].name;
+  $('#win-score').textContent = score.toLocaleString('de-DE');
+  $('#win').classList.add('on');
+  if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
+  const rw = (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === 'sudoku') ? LuxProgress.lastReward : null;
+  const xpEl = document.querySelector('#win-xp'); if (xpEl) xpEl.textContent = rw ? ('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : '')) : '';
+  $('#win-new').focus();
+}
+
+function newPuzzle(difficulty, keepSave) {
+  won = false;
+  undoStack = [];
+  stopTimer();
+  const gen = S.generate(difficulty || (state ? state.difficulty : 'mittel'));
+  state = S.newSave(gen);
+  selected = 40; notesMode = false;
+  persist();
+  render();
+  startTimer();
+}
+
+function restartPuzzle() {
+  if (!state) return;
+  won = false;
+  undoStack = [];
+  stopTimer();
+  state.values = state.puzzle.slice();
+  state.notes = Array.from({ length: 81 }, () => []);
+  state.elapsedMs = 0;
+  state.mistakes = 0;
+  state.submitted = false;
+  selected = 40; notesMode = false;
+  persist();
+  render();
+  startTimer();
+}
+
+/* ---------- Ereignisse ---------- */
+document.querySelectorAll('.diff button').forEach(b => b.addEventListener('click', () => {
+  if (state && b.dataset.diff === state.difficulty && !won) return;
+  if (state && !won && state.values.some((v, i) => v !== state.puzzle[i]) && !confirm('Schwierigkeit wechseln? Dein laufendes Rätsel geht verloren.')) return;
+  newPuzzle(b.dataset.diff);
+}));
+$('#btn-notes').addEventListener('click', () => { notesMode = !notesMode; render(); });
+$('#btn-undo').addEventListener('click', undo);
+$('#btn-erase').addEventListener('click', erase);
+$('#btn-restart').addEventListener('click', restartPuzzle);
+$('#btn-new').addEventListener('click', () => newPuzzle());
+$('#win-new').addEventListener('click', () => { $('#win').classList.remove('on'); newPuzzle(); });
+$('#win-games').addEventListener('click', () => { location.href = 'games.html'; });
+$('#win-close').addEventListener('click', () => $('#win').classList.remove('on'));
+
+document.addEventListener('keydown', e => {
+  if (!state) return;
+  if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if ($('#win').classList.contains('on')) { if (e.key === 'Enter' || e.key === 'Escape') $('#win').classList.remove('on'); return; }
+  const r = Math.floor(selected / 9), c = selected % 9;
+  if (e.key >= '1' && e.key <= '9') { e.preventDefault(); enterNumber(+e.key); }
+  else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); erase(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); select(((r + 8) % 9) * 9 + c); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); select(((r + 1) % 9) * 9 + c); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); select(r * 9 + ((c + 8) % 9)); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); select(r * 9 + ((c + 1) % 9)); }
+  else if (e.key === 'n' || e.key === 'N') { notesMode = !notesMode; render(); }
+  else if (e.key === 'u' || e.key === 'U') { undo(); }
+});
+
+/* ---------- Start: gespeichertes Rätsel fortsetzen oder neu ---------- */
+const saved = S.loadGame();
+if (saved && S.isValidGrid(saved.puzzle) && S.isValidGrid(saved.solution)) {
+  state = saved;
+  won = S.isComplete(state.values, state.solution);
+  // Bereits gelöstes, aber noch nicht gemeldetes Rätsel: Score einmalig melden.
+  if (won && !state.submitted) {
+    const score = S.scoreFor(state.difficulty, Math.floor(state.elapsedMs / 1000));
+    state.submitted = true;
+    persist();
+    if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
+  }
+  render();
+  if (!won) startTimer();
+  else { $('#st-time').textContent = fmt(state.elapsedMs); }
+} else {
+  newPuzzle('mittel');
+}
+})();
+</script>
+</body>
+</html>

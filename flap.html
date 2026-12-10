@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Flappy – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx;
+
+let by, vy, pipes, score, best = 0, over, overAt, started, submitted, spawnT, lastT = 0;
+try { best = +localStorage.getItem('flap-best') || 0; } catch (e) {}
+const GAP = 175, PW = 64, BX = 120, BR = 14;
+function newGame() { window.__luxRec = false; by = K.H / 2; vy = 0; pipes = []; score = 0; over = false; started = false; submitted = false; spawnT = 0; lastT = 0; K.audio(); K.go('play'); }
+function flap() { if (over) return; if (!started) { started = true; spawnT = 1.1; } vy = -430; K.beep(500, 700, .08, 'sine', .05); }
+function end() { over = true; overAt = performance.now(); K.beep(300, 60, .5, 'sawtooth', .07); if (!submitted) { submitted = true; if (score * 10 > best) { window.__luxRec = true; best = score * 10; try { localStorage.setItem('flap-best', best); } catch (e) {} } Arcade.finish('flap', score * 10); } }
+function game(now) {
+  const { W, H } = K, dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now; const ground = H - 70;
+  if (started && !over) {
+    vy += 1350 * dt; by += vy * dt; spawnT += dt;
+    if (spawnT > 1.45) { spawnT = 0; const gap = Math.max(120, Math.min(GAP, H * .28)), gyMax = Math.max(80, ground - gap - 60); pipes.push({ x: W + PW, gy: 60 + Math.random() * Math.max(0, gyMax - 60), gap, done: false }); }
+    for (const p of pipes) { p.x -= 190 * dt; if (!p.done && p.x + PW < BX - BR) { p.done = true; score++; K.beep(700, 900, .06, 'sine', .05); }
+      if (BX + BR > p.x && BX - BR < p.x + PW && (by - BR < p.gy || by + BR > p.gy + (p.gap || GAP))) end(); }
+    pipes = pipes.filter(p => p.x > -PW - 10); if (by + BR > ground) end(); else if (by - BR < 0) { by = BR; vy = Math.max(0, vy); }
+  } else if (!started) by = H / 2 + Math.sin(now / 300) * 8;
+  ctx.fillStyle = '#3a2f1a'; for (const p of pipes) { K.rr(p.x, -20, PW, p.gy + 20, 8); ctx.fill(); K.rr(p.x, p.gy + (p.gap || GAP), PW, H, 8); ctx.fill(); } ctx.strokeStyle = 'rgba(212,175,55,.5)'; ctx.lineWidth = 1.5; for (const p of pipes) { K.rr(p.x, -20, PW, p.gy + 20, 8); ctx.stroke(); K.rr(p.x, p.gy + (p.gap || GAP), PW, H, 8); ctx.stroke(); }
+  ctx.fillStyle = '#14120f'; ctx.fillRect(0, ground, W, H - ground); ctx.fillStyle = 'rgba(212,175,55,.35)'; ctx.fillRect(0, ground, W, 1.5);
+  ctx.save(); ctx.translate(BX, by); ctx.rotate(Math.max(-.5, Math.min(1.1, vy / 700))); ctx.fillStyle = '#f4ecd8'; ctx.beginPath(); ctx.arc(0, 0, BR, 0, 7); ctx.fill(); ctx.fillStyle = K.accent; ctx.beginPath(); ctx.arc(5, -3, 3, 0, 7); ctx.fill(); ctx.restore();
+  K.txt(String(score), W / 2, 96, 64, '#f4ecd8', 'center', '700'); K.circle('⌂', 34, 34, () => { if (!over && score) end(); K.go('menu'); });
+  if (!started) K.txt('Tippen zum Flattern', W / 2, H / 2 + 90, 16, '#9a917f', 'center', '500');
+  if (over) K.over(now, { at: overAt, title: 'Game Over', big: score * 10, accent: '#d4af37', again: newGame, game: 'flap', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, score + ' Röhren'] });
+}
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') { lastT = 0; K.menu(now, { rows: ['FLAPPY'], pal: [], sub: 'Tippen · Röhren ausweichen', play: newGame, game: 'flap', best: () => best }); } else game(now); },
+  { down() { flap(); }, key(e) { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); if (K.scene === 'menu' || (over && now0())) newGame(); else flap(); } else if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
+function now0() { return performance.now() - overAt > 600; }
+
+})();
+</script>
+</body>
+</html>

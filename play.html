@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Arcade</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<script src="catalog.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+  #loaderr{position:fixed;inset:0;display:none;place-items:center;padding:24px;color:#f4ecd8;font:400 18px/1.6 system-ui,sans-serif;text-align:center;background:#0b0a09;z-index:10}
+  #loaderr.on{display:grid}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
+<script src="kit.js"></script>
+<script src="mini.js"></script>
+<script>
+(() => {
+  const id = new URLSearchParams(location.search).get('g'), e = CATALOG.find(x => x.id === id);
+  if (!e || !e.pack) { location.replace('games.html'); return; }
+  if (e.pack === 9) { location.replace('mp.html?g=' + id); return; } // Mehrspieler laufen über mp.html, nicht über ein pack9.js
+  const s = document.createElement('script'); s.src = 'pack' + e.pack + '.js';
+  s.onload = () => { const g = Mini.games[id]; if (!g) { location.replace('games.html'); return; } g.title = e.title; g.desc = e.desc; Mini.boot(id); };
+  s.onerror = () => { const m = document.getElementById('loaderr'); if (m) m.classList.add('on'); setTimeout(() => location.replace('games.html'), 1800); };
+  document.body.appendChild(s);
+})();
+</script>
+</body>
+</html>

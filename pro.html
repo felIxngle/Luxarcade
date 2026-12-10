@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pro – lux.arcade</title>
+<meta name="theme-color" content="#0b0a09">
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<script src="catalog.js"></script>
+<script src="icons.js"></script>
+<script src="site.js"></script>
+<link rel="stylesheet" href="site.css">
+<style>
+  .hero{text-align:center;padding:clamp(50px,9vw,100px) 0 30px}
+  .hero .coin{margin:0 auto 30px}
+  h1{font-size:clamp(48px,8vw,100px);line-height:1;margin:0 0 18px}
+  .hero p{color:var(--mut);font-size:clamp(17px,2vw,20px);max-width:32em;margin:0 auto;line-height:1.6}
+  .plan{max-width:520px;margin:50px auto 0;padding:clamp(28px,5vw,44px);text-align:center;position:relative;overflow:hidden}
+  .plan:before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(140deg,var(--gl),transparent 40%,transparent 60%,var(--g));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#1a1408;background:var(--g);border-radius:999px;padding:5px 12px;margin-bottom:18px}
+  .price{font:400 76px/1 var(--serif)}.per{color:var(--mut);margin:8px 0 28px}
+  .perks{list-style:none;margin:0 0 30px;padding:0;text-align:left}
+  .perks li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid rgba(212,175,55,.12)}
+  .perks .lx-ic{width:26px;height:26px;color:var(--g);flex:none}
+  .perks b{display:block;font:400 19px var(--serif);margin-bottom:2px}.perks span{color:var(--mut);font-size:14px;line-height:1.5}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px}
+  .opts .opt{border:1px solid rgba(212,175,55,.25);border-radius:14px;padding:18px 12px;text-align:center}
+  .opts .opt b{display:block;font:400 15px var(--serif);letter-spacing:.04em;margin-bottom:6px}
+  .opts .opt .p{font:400 34px/1.1 var(--serif);color:var(--gl)}
+  .opts .opt span{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+  @media (max-width:520px){.opts{grid-template-columns:1fr}}
+  .state{margin-top:16px;color:var(--mut);font-size:14px;line-height:1.6;min-height:1.6em}
+  .state strong{color:var(--gl);font-weight:600}
+  .faq{max-width:720px;margin:0 auto}
+  .faq details{border-top:1px solid var(--line);padding:18px 4px}.faq summary{cursor:pointer;font:400 20px var(--serif);list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";float:right;color:var(--g)}
+  .faq details[open] summary:after{content:"–"}.faq p{color:var(--mut);line-height:1.6;margin:12px 0 0}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="rv" id="c"></div>
+    <p class="eyebrow rv" style="justify-content:center">lux.arcade Pro</p>
+    <h1 class="rv">Für <i class="gold">Stammgäste.</i></h1>
+    <p class="rv">Mehr Platz für deine Runde, ein eigener Treffpunkt und ein goldenes Zeichen neben deinem Namen.</p>
+  </div>
+  <div class="plan panel rv">
+    <span class="tag">Abo oder Lifetime</span>
+    <div class="opts">
+      <div class="opt"><b>Abo</b><div class="p gold">1,99 €</div><span>pro Monat · monatlich kündbar · werbefrei</span></div>
+      <div class="opt"><b>Lifetime</b><div class="p gold">24,99 €</div><span>einmalig · kein Abo · werbefrei</span></div>
+    </div>
+    <ul class="perks" id="perks"></ul>
+    <div id="cta"></div>
+    <div class="state" id="state"></div>
+  </div>
+  <section class="faq">
+    <p class="eyebrow rv">Fragen</p>
+    <details class="rv"><summary>Wann kann ich Pro kaufen?</summary><p>Ab sofort: Über die Buttons „PRO (Abo) – 1,99 €/Monat“ oder „Lifetime PRO – 24,99 € einmalig“. Das Abo kostet 1,99 € pro Monat und ist monatlich kündbar, Lifetime kostet 24,99 € einmalig (Händler: ATMO AI SOLUTIONS). Melde dich vorher an, damit Pro deinem Konto zugeordnet werden kann.</p></details>
+    <details class="rv"><summary>Was passiert mit meinen Spielen ohne Pro?</summary><p>Alle Spiele, Bestenlisten, Ränge und Lorbeeren bleiben kostenlos. Pro ist ein Extra für alle, die mehr wollen.</p></details>
+    <details class="rv"><summary>Wie groß sind die Pro-Räume?</summary><p>Als Host eines Pro-Raums spielst du Uno mit bis zu 6 und das Blitz-Duell mit bis zu 10 Personen. Deine Gäste brauchen kein Pro.</p></details>
+    <details class="rv"><summary>Wie komme ich in den Discord?</summary><p>Sobald Pro aktiv ist, erscheint hier auf dieser Seite dein Einladungslink.</p></details>
+  </section>
+</main>
+<footer id="ftr"></footer>
+<script>
+const { $, esc, coin } = LuxSite, I = LuxIcons;
+$('#c').innerHTML = coin(I.icon('crown'), 170);
+const PERKS = [['lock', 'Werbefreiheit', 'Keine Werbeeinblendung beim Spielstart – als PRO spielst du ohne Werbung.'], ['people', 'Größere Gruppenräume', 'Uno mit bis zu 6, Blitz-Duell mit bis zu 10 Spielern in deinem Raum.'], ['chat', 'Exklusiver Discord', 'Treffpunkt für Pro-Mitglieder: Turniere, Wünsche für neue Spiele, früher Zugang.'], ['crown', '(PRO) vor deinem Namen', 'In Menüs, Räumen und mit goldenem Abzeichen in jeder Bestenliste.'], ['star', 'Unterstützung', 'Du hilfst, lux.arcade werbefrei zu halten.']];
+$('#perks').innerHTML = PERKS.map(([ic, t, d]) => `<li>${I.icon(ic)}<div><b>${t}</b><span>${d}</span></div></li>`).join('');
+const SUB_URL = 'https://buy.stripe.com/dRm4gAdiZ6OZ87x0rI0Ny02';
+const LIFE_URL = 'https://buy.stripe.com/4gMfZi6UB0qBdrR8Ye0Ny01';
+const CHECKOUT_BTN = '<a class="btn p lg" href="' + SUB_URL + '" target="_blank" rel="noopener noreferrer">PRO (Abo) abonnieren – 1,99 €/Monat</a><div style="margin-top:12px"><a class="btn lg" href="' + LIFE_URL + '" target="_blank" rel="noopener noreferrer">Lifetime PRO – 24,99 € einmalig</a></div>';
+const CHECKOUT_NOTE = 'Abo: 1,99 € pro Monat · monatlich kündbar · Lifetime: 24,99 € einmalig · Händler: ATMO AI SOLUTIONS';
+let wantWaitlist = false;
+function render(p) {
+  const info = Arcade.pro(), cta = $('#cta'), st = $('#state');
+  if (!Arcade.enabled) { cta.innerHTML = '<button class="btn p lg" disabled>Bald verfügbar</button>'; st.textContent = ''; return; }
+  // Nach dem Anmelden über „Anmelden und vormerken" die Vormerkung nachholen
+  if (p && wantWaitlist) {
+    wantWaitlist = false;
+    st.textContent = 'Du wirst vorgemerkt …';
+    Arcade.proInterest().then(r => { if (r === 'ok') render(Arcade.user()); else { st.textContent = 'Das hat nicht geklappt. Bitte später erneut versuchen.'; render(Arcade.user()); } }).catch(() => { st.textContent = 'Das hat nicht geklappt. Bitte später erneut versuchen.'; });
+    return;
+  }
+  if (!p) { cta.innerHTML = '<button class="btn p lg" id="li">Anmelden und vormerken</button>'; st.textContent = 'Pro ist an dein Konto gebunden – melde dich vor dem Kauf an, damit die Freischaltung klappt. Der Kauf-Button erscheint erst nach der Anmeldung. ' + CHECKOUT_NOTE + '.'; $('#li').onclick = () => { wantWaitlist = true; Arcade.login(); }; return; }
+  if (info.pro) {
+    const untilD = new Date(info.until), until = Number.isFinite(untilD.getTime()) ? untilD.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+    const safe = typeof info.discord === 'string' && /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]+$/.test(info.discord);
+    cta.innerHTML = safe ? `<a class="btn p lg" href="${esc(info.discord)}" target="_blank" rel="noopener noreferrer">Discord beitreten</a>` : '<button class="btn lg" disabled>Discord-Einladung folgt in Kürze</button>';
+    st.innerHTML = until ? `<strong>Du bist Pro</strong> bis ${until}. Danke!` : '<strong>Du bist Pro</strong>. Danke!'; return;
+  }
+  if (info.waitlist) { cta.innerHTML = CHECKOUT_BTN + '<div style="margin-top:12px"><button class="btn lg" disabled>Du bist vorgemerkt</button></div>'; st.textContent = CHECKOUT_NOTE + '.'; return; }
+  cta.innerHTML = CHECKOUT_BTN + '<div style="margin-top:12px"><button class="btn lg" id="wl">Jetzt vormerken</button></div>'; st.textContent = CHECKOUT_NOTE + '. Vormerken ist kostenlos und unverbindlich.';
+  $('#wl').onclick = async () => { $('#wl').disabled = true; const r = await Arcade.proInterest(); if (r !== 'ok') { st.textContent = 'Das hat nicht geklappt. Bitte später erneut versuchen.'; $('#wl').disabled = false; } };
+}
+Arcade.onAuth(render);
+</script>
+</body>
+</html>

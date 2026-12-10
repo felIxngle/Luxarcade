@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Schiebepuzzle – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx;
+
+const N = 4; let t, moves, startAt, endAt, over, overAt, score = 0, best = 0, submitted;
+try { best = +localStorage.getItem('slide-best') || 0; } catch (e) {}
+const empty = () => t.indexOf(0);
+function swapMove(i) { const e = empty(), r = Math.floor(i / N), c = i % N, er = Math.floor(e / N), ec = e % N; if (r !== er && c !== ec) return false;
+  const dr = Math.sign(er - r), dc = Math.sign(ec - c); let cur = e; while (cur !== i) { const prev = cur - (dr * N + dc); t[cur] = t[prev]; cur = prev; } t[i] = 0; return true; }
+function newGame() { t = [...Array(N * N - 1).keys()].map(i => i + 1); t.push(0); let last = -1;
+  for (let k = 0; k < 160; k++) { const e = empty(), r = Math.floor(e / N), c = e % N, o = []; if (r > 0) o.push(e - N); if (r < N - 1) o.push(e + N); if (c > 0) o.push(e - 1); if (c < N - 1) o.push(e + 1); const f = o.filter(x => x !== last); const pick = f[K.rnd(f.length)]; last = e; t[e] = t[pick]; t[pick] = 0; }
+  moves = 0; startAt = 0; over = false; submitted = false; score = 0; window.__luxRec = false; K.audio(); K.go('play'); }
+function tap(i) { if (over || t[i] === 0) return; if (!startAt) startAt = performance.now(); const e0 = empty(), n = Math.floor(i / N) === Math.floor(e0 / N) ? Math.abs(i - e0) : Math.abs(i - e0) / N; if (!swapMove(i)) return; moves += n; K.beep(420, 460, .05, 'sine', .05);
+  if (t.every((v, k) => v === (k + 1) % (N * N))) { over = true; endAt = performance.now(); overAt = endAt + 500; const sec = (endAt - startAt) / 1000; score = Math.max(100, Math.round(3000 - 12 * moves - 4 * sec)); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('slide-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('slide', score); } K.beep(500, 1400, .5, 'sine', .08); } }
+const geo = () => { const { W, H } = K, s = Math.min(W - 48, H - 260, 460), c = s / N; return { s, c, x0: (W - s) / 2, y0: Math.max(140, (H - s) / 2) }; };
+function game(now) {
+  const { W, H } = K, q = geo(), sec = startAt ? ((over ? endAt : now) - startAt) / 1000 : 0;
+  K.txt('Züge  ' + moves + '   ·   ' + Math.floor(sec) + ' s', W / 2, 80, 20, '#f4ecd8', 'center', '600'); K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, newGame);
+  K.txt('Sortiere von 1 bis 15', W / 2, q.y0 - 24, 14, '#9a917f', 'center', '500');
+  t.forEach((v, i) => { if (!v) return; const x = q.x0 + (i % N) * q.c, y = q.y0 + Math.floor(i / N) * q.c, ok = v === i + 1; ctx.fillStyle = ok ? '#2a2218' : '#15130f'; K.rr(x + 4, y + 4, q.c - 8, q.c - 8, 12); ctx.fill(); if (ok) { ctx.strokeStyle = 'rgba(212,175,55,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); } K.txt(String(v), x + q.c / 2, y + q.c / 2 + q.c * .13, q.c * .38, ok ? '#f6e3a1' : '#9a917f', 'center', '600'); });
+  if (over) K.over(now, { at: overAt, title: 'Geschafft', big: score, accent: '#d4af37', again: newGame, game: 'slide', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, moves + ' Züge · ' + sec.toFixed(1) + ' s'] });
+}
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['SCHIEBE', 'PUZZLE'], pal: [], sub: 'Zahlen in die richtige Reihenfolge schieben', play: newGame, game: 'slide', best: () => best }); else game(now); },
+  { down(m) { const q = geo(), c = Math.floor((m.x - q.x0) / q.c), r = Math.floor((m.y - q.y0) / q.c); if (r >= 0 && c >= 0 && r < N && c < N) tap(r * N + c); },
+    key(e) { if (e.code === 'Enter' && (K.scene === 'menu' || over)) { newGame(); return; } if (K.scene !== 'play' || over) return; const m = { ArrowUp: N, ArrowDown: -N, ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (!m) return; e.preventDefault(); const e0 = empty(), i = e0 + m, ok = Math.abs(m) === 1 ? Math.floor(i / N) === Math.floor(e0 / N) : i >= 0 && i < N * N; if (ok && i >= 0 && i < N * N) tap(i); } });
+
+})();
+</script>
+</body>
+</html>

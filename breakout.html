@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Breakout – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx, BC = 8, BR = 6, RAD = 8;
+const ROWCOL = ['#b8283f', '#d99a2b', '#f5c45a', '#1e8c5a', '#2a5db0', '#7d4fb8'];
+let bricks, ball, px, lives, level, score, best = 0, over, overAt, submitted, lastT = 0, keys = {}, fx = [], floaters = [], bricksLeft;
+try { best = +localStorage.getItem('bo-best') || 0; } catch (e) {}
+const area = () => { const { W, H } = K, pw = Math.min(W - 24, 560); return { pw, x0: (W - pw) / 2, top: 100, bot: H - 24, py: H - 70, padW: Math.max(70, pw * .18) }; };
+function buildBricks() {
+  const a = area(), gap = 4, bw = (a.pw - gap * (BC + 1)) / BC; bricks = []; bricksLeft = 0;
+  for (let r = 0; r < BR; r++) for (let c = 0; c < BC; c++) { if (level > 1 && (r + c) % (level > 2 ? 5 : 7) === 0 && r > 1) continue; bricks.push({ x: a.x0 + gap + c * (bw + gap), y: a.top + 30 + r * 26, w: bw, h: 22, r, alive: true, t: performance.now() + (r + c) * 40 }); bricksLeft++; }
+}
+function resetBall() { const a = area(); ball = { x: px, y: a.py - RAD - 8, vx: 0, vy: 0, stuck: true }; }
+function newGame() { window.__luxRec = false; const a = area(); px = K.W / 2; lives = 3; level = 1; score = 0; over = false; submitted = false; fx = []; floaters = []; buildBricks(); resetBall(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
+function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bo-best', best); } catch (e) {} } Arcade.finish('breakout', score); }
+function launch() { if (!ball.stuck || over) return; const sp = 300 + level * 20, ang = (Math.random() - .5) * .6; ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.stuck = false; K.beep(500, 800, .08, 'triangle', .06); }
+function step(dt) {
+  const a = area(), pw = a.padW;
+  if (keys.ArrowLeft || keys.KeyA) px -= 520 * dt; if (keys.ArrowRight || keys.KeyD) px += 520 * dt;
+  px = Math.max(a.x0 + pw / 2, Math.min(a.x0 + a.pw - pw / 2, px));
+  if (ball.stuck) { ball.x = px; ball.y = a.py - RAD - 8; return; }
+  const sub = 3, d = dt / sub;
+  for (let s = 0; s < sub; s++) {
+    ball.x += ball.vx * d; ball.y += ball.vy * d;
+    if (ball.x < a.x0 + RAD) { ball.x = a.x0 + RAD; ball.vx = Math.abs(ball.vx); K.beep(300, 320, .03, 'sine', .03); }
+    if (ball.x > a.x0 + a.pw - RAD) { ball.x = a.x0 + a.pw - RAD; ball.vx = -Math.abs(ball.vx); K.beep(300, 320, .03, 'sine', .03); }
+    if (ball.y < a.top + RAD) { ball.y = a.top + RAD; ball.vy = Math.abs(ball.vy); K.beep(320, 340, .03, 'sine', .03); }
+    if (ball.vy > 0 && ball.y + RAD >= a.py && ball.y - RAD <= a.py + 14 && Math.abs(ball.x - px) <= pw / 2 + RAD) {
+      const rel = Math.max(-1, Math.min(1, (ball.x - px) / (pw / 2))), sp = Math.min(620, Math.hypot(ball.vx, ball.vy) * 1.006), ang = rel * 1.05;
+      ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.y = a.py - RAD; K.beep(420, 520, .05, 'triangle', .06);
+    }
+    for (const br of bricks) { if (!br.alive) continue;
+      const nx = Math.max(br.x, Math.min(ball.x, br.x + br.w)), ny = Math.max(br.y, Math.min(ball.y, br.y + br.h)), dx = ball.x - nx, dy = ball.y - ny;
+      if (dx * dx + dy * dy < RAD * RAD) {
+        br.alive = false; bricksLeft--; const pts = (BR - br.r) * 5 + 5; score += pts; const now = performance.now();
+        if (Math.abs(dx) > Math.abs(dy)) ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx); else ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
+        for (let i = 0; i < 8; i++) fx.push({ x: br.x + br.w / 2, y: br.y + br.h / 2, vx: (Math.random() - .5) * 260, vy: (Math.random() - .7) * 260, life: 1, col: ROWCOL[br.r] });
+        floaters.push({ x: br.x + br.w / 2, y: br.y, t: '+' + pts, t0: now }); K.beep(600 + (BR - br.r) * 80, 900 + (BR - br.r) * 90, .08, 'triangle', .07);
+        if (!bricksLeft) { level++; score += 100 * (level - 1); floaters.push({ x: K.W / 2, y: a.top + 160, t: 'Level ' + level + '!', t0: now, big: true }); K.beep(400, 1600, .5, 'sine', .1); buildBricks(); resetBall(); return; }
+        break; }
+    }
+    if (ball.y - RAD > a.py + 40) { lives--; K.beep(250, 60, .4, 'sawtooth', .08); if (lives <= 0) { over = true; overAt = performance.now(); finish(); } else resetBall(); return; }
+  }
+}
+function game(now) {
+  const { W, H } = K, a = area(), since = now - K.t0, dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now;
+  if (!over) step(dt);
+  K.txt('PUNKTE', 22, 30, 11, '#9a917f', 'left', '700'); K.txt(String(score), 22, 66, 36, '#f4ecd8', 'left');
+  K.txt('LEBEN', W - 22, 30, 11, '#9a917f', 'right', '700'); K.txt('❤️'.repeat(Math.max(0, lives)), W - 22, 62, 22, '#f4ecd8', 'right');
+  K.txt('Level ' + level, W / 2, 85, 14, '#9a917f', 'center', '700'); K.circle('⌂', W / 2, 34, () => { if (!over && score) finish(); K.go('menu'); });
+  ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.fillStyle = 'rgba(16,14,10,.6)'; K.rr(a.x0 - 4, a.top - 4, a.pw + 8, a.bot - a.top + 8, 14); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  for (const br of bricks) { if (!br.alive) continue; const e = K.ease((now - br.t) / 300); if (e <= 0) continue; const col = ROWCOL[br.r];
+    ctx.save(); ctx.globalAlpha = e; ctx.translate(br.x + br.w / 2, br.y + br.h / 2); ctx.scale(e, e); const gr = ctx.createLinearGradient(0, -br.h / 2, 0, br.h / 2); gr.addColorStop(0, K.shade(col, 1.3)); gr.addColorStop(1, K.shade(col, .7));
+    ctx.fillStyle = gr; K.rr(-br.w / 2, -br.h / 2, br.w, br.h, 6); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; K.rr(-br.w / 2 + 4, -br.h / 2 + 3, br.w - 8, 4, 2); ctx.fill(); ctx.restore(); }
+  // Schläger
+  const gr = ctx.createLinearGradient(0, a.py, 0, a.py + 14); gr.addColorStop(0, '#f6e3a1'); gr.addColorStop(1, '#d4af37'); ctx.fillStyle = gr; ctx.shadowColor = 'rgba(212,175,55,.6)'; ctx.shadowBlur = 14; K.rr(px - a.padW / 2, a.py, a.padW, 14, 7); ctx.fill(); ctx.shadowBlur = 0;
+  // Ball
+  ctx.save(); ctx.shadowColor = 'rgba(246,227,161,.8)'; ctx.shadowBlur = 14; const bg = ctx.createRadialGradient(ball.x - 2, ball.y - 2, 1, ball.x, ball.y, RAD); bg.addColorStop(0, '#fffaf0'); bg.addColorStop(1, '#f6e3a1'); ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(ball.x, ball.y, RAD, 0, 7); ctx.fill(); ctx.restore();
+  for (let i = fx.length - 1; i >= 0; i--) { const q = fx[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 700 * dt; q.life -= dt * 1.8; if (q.life <= 0) { fx.splice(i, 1); continue; } ctx.globalAlpha = q.life; ctx.fillStyle = q.col; ctx.fillRect(q.x - 3, q.y - 3, 6, 6); } ctx.globalAlpha = 1;
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 800; if (t >= 1) { floaters.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - t; K.txt(f.t, f.x, f.y - t * 26, f.big ? 38 : 16, '#f6e3a1'); ctx.restore(); }
+  if (ball.stuck && !over) K.txt('Tippen oder Leertaste zum Starten', W / 2, a.py - 60, 16, '#f4ecd8', 'center', '700');
+  if (over) K.over(now, { at: overAt, title: 'Game Over', big: score, accent: '#d4af37', again: newGame, game: 'breakout', time: (now - K.t0) / 1000, lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, `Level ${level}`] });
+}
+K.run(now => {
+  K.bg('', '', '', '#d4af37');
+  if (K.scene === 'menu') { lastT = 0; K.menu(now, { rows: ['BREAKOUT'], pal: ROWCOL, sub: 'Schläger bewegen · Steine zerstören', play: newGame, game: 'breakout', best: () => best }); }
+  else game(now);
+}, {
+  down(m) { if (over) return; px = m.x; if (ball.stuck) launch(); },
+  move(m) { if (over) return; px = m.x; },
+  key(e) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (K.scene === 'menu') newGame(); else if (over && performance.now() - overAt > 600) newGame(); else if (!over) launch(); } }
+});
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code.startsWith('Arrow')) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = false; });
+})();
+</script>
+</body>
+</html>

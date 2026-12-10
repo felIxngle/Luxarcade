@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Reaktion – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx;
+
+let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0;
+try { best = +localStorage.getItem('reaction-best') || 0; } catch (e) {}
+function newGame() { rgen++; window.__luxRec = false; round = 0; times = []; over = false; submitted = false; score = 0; msg = ''; K.audio(); K.go('play'); arm(); }
+function arm() { state = 'wait'; waitUntil = performance.now() + 1200 + Math.random() * 2800; }
+function tap() {
+  const now = performance.now();
+  if (over) return;
+  if (state === 'wait') { state = 'early'; msg = 'Zu früh'; K.beep(200, 120, .2, 'square', .06); const g0 = rgen; setTimeout(() => { if (g0 === rgen && !over) arm(); }, 900); }
+  else if (state === 'go') { const t = Math.round(now - goAt); times.push(t); msg = t + ' ms'; K.beep(700, 900, .06, 'sine', .06); round++;
+    if (round >= 5) { const avg = times.reduce((a, b) => a + b, 0) / 5; score = Math.max(1, Math.round(1500 - 3 * avg)); over = true; overAt = now + 500; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('reaction-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('reaction', score); } }
+    else { state = 'shown'; const g1 = rgen; setTimeout(() => { if (g1 === rgen && !over) arm(); }, 1100); } }
+}
+function game(now) {
+  const { W, H } = K;
+  if (state === 'wait' && now >= waitUntil) { state = 'go'; goAt = now; K.beep(900, 900, .08, 'sine', .06); }
+  if (state === 'go') { ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 0, W, H); }
+  const light = state === 'go';
+  K.txt(state === 'go' ? 'JETZT' : state === 'wait' ? 'Warte …' : msg, W / 2, H / 2, 56, light ? '#0b0a09' : '#f4ecd8', 'center', '700');
+  K.txt('Runde ' + Math.min(5, round + (over ? 0 : 1)) + ' / 5', W / 2, H / 2 + 54, 15, light ? 'rgba(11,10,9,.65)' : '#9a917f', 'center', '500');
+  times.forEach((t, i) => K.txt(t + ' ms', W / 2, H / 2 + 100 + i * 22, 14, light ? 'rgba(11,10,9,.65)' : '#9a917f', 'center', '500'));
+  if (!over) K.circle('⌂', 34, 34, () => K.go('menu'));
+  if (over && now > overAt) K.over(now, { at: overAt, title: 'Fertig', big: score, accent: '#d4af37', again: newGame, game: 'reaction', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, 'Ø ' + Math.round(times.reduce((a, b) => a + b, 0) / 5) + ' ms'] });
+}
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['REAKTION'], pal: [], sub: '5 Runden · so schnell wie möglich tippen', play: newGame, game: 'reaction', best: () => best }); else game(now); },
+  { down() { if (!over) tap(); }, key(e) { if (e.code === 'Space') { e.preventDefault(); if (K.scene === 'play' && !over) tap(); else if (K.scene === 'menu' || over) newGame(); } else if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
+
+})();
+</script>
+</body>
+</html>

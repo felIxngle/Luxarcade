@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Mehrspieler – Arcade</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<script src="catalog.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script src="mini.js"></script>
+<script src="net.js"></script>
+<script src="mp.js"></script>
+<script src="mpuno.js"></script>
+<script src="mpcards.js"></script>
+<script src="mpmore.js"></script>
+<script src="mpquiz.js"></script>
+<script>
+(function () {
+  function fail() {
+    document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box"><h1 style="color:#d4af37;font-weight:400;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#9a917f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#1a1408;background:#d4af37;padding:12px 24px;border-radius:23px;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600">Zurück zur Spieleübersicht</a></div>';
+  }
+  if (!window.Kit || !window.MP || typeof MP.boot !== 'function') { fail(); return; }
+  try { MP.boot(); } catch (e) { console.warn(e); fail(); }
+})();
+</script>
+</body>
+</html>

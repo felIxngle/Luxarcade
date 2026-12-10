@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Minesweeper – ohne Werbung</title>
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="kit.js"></script>
+<script>
+(() => {
+const K = Kit, ctx = K.ctx;
+const LV = [{ n: 7, m: 6, name: 'Leicht' }, { n: 9, m: 10, name: 'Mittel' }, { n: 12, m: 22, name: 'Schwer' }];
+const NC = ['', '#5b8ee0', '#3cc489', '#e0566a', '#a982e0', '#f5c45a', '#52c9d6', '#f4ecd8', '#9a917f'];
+let lvl = 0, cells, started, startAt, endAt, over, won, overAt, score = 0, best = 0, flagMode = false, first, hold, submitted;
+const loadBest = () => { try { best = +localStorage.getItem('mines-best-' + lvl) || 0; } catch (e) {} };
+loadBest();
+const N = () => LV[lvl].n;
+function newGame() {
+  window.__luxRec = false; loadBest(); const n = N(); cells = Array.from({ length: n * n }, () => ({ m: false, adj: 0, open: false, flag: false, t: 0 }));
+  started = false; startAt = endAt = 0; over = won = false; first = true; submitted = false; score = 0;
+  K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
+}
+const nb = i => { const n = N(), r = Math.floor(i / n), c = i % n, o = []; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < n && cc < n) o.push(rr * n + cc); } return o; };
+function seed(safe) {
+  const ban = new Set([safe, ...nb(safe)]); let left = LV[lvl].m;
+  while (left) { const i = K.rnd(cells.length); if (!cells[i].m && !ban.has(i)) { cells[i].m = true; left--; } }
+  cells.forEach((c, i) => c.adj = nb(i).filter(j => cells[j].m).length);
+}
+function reveal(i) {
+  const c = cells[i]; if (over || c.open || c.flag) return;
+  if (first) { first = false; started = true; startAt = performance.now(); seed(i); }
+  const now = performance.now();
+  if (c.m) { c.open = true; lose(i); return; }
+  const st = [i]; let n = 0;
+  while (st.length) { const j = st.pop(), d = cells[j]; if (d.open || d.flag) continue; d.open = true; d.t = now + n * 12; n++; if (d.adj === 0) nb(j).forEach(k => { if (!cells[k].open) st.push(k); }); }
+  K.beep(500 + Math.min(n, 20) * 15, 560 + Math.min(n, 20) * 20, .05, 'sine', .05);
+  if (cells.filter(x => x.open).length === cells.length - LV[lvl].m) win();
+}
+function lose(i) { over = true; won = false; endAt = performance.now(); overAt = endAt + 900; cells[i].boom = true; K.beep(150, 40, .7, 'sawtooth', .12); }
+function win() {
+  over = won = true; endAt = performance.now(); overAt = endAt + 700; const sec = (endAt - startAt) / 1000;
+  score = (lvl + 1) * 500 + Math.max(0, Math.round(600 - sec * 3)); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('mines-best-' + lvl, best); } catch (e) {} }
+  K.beep(500, 1600, .6, 'sine', .1); if (!submitted) { submitted = true; Arcade.finish('mines', score); }
+}
+function flag(i) { const c = cells[i]; if (over || c.open) return; if (!c.flag && cells.filter(x => x.flag).length >= LV[lvl].m) { K.beep(200, 150, .06, 'square', .04); return; } c.flag = !c.flag; K.beep(c.flag ? 700 : 400, c.flag ? 800 : 350, .05, 'triangle', .05); }
+function geo() { const { W, H } = K, n = N(), c = Math.floor(Math.min((W - 24) / n, (H - 250) / n, 60)); return { n, c, bx: (W - c * n) / 2, by: 110 }; }
+const at = m => { const g = geo(), x = Math.floor((m.x - g.bx) / g.c), y = Math.floor((m.y - g.by) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
+function game(now) {
+  const { W, H } = K, g = geo(), since = now - K.t0, sec = started ? ((endAt || now) - startAt) / 1000 : 0;
+  const flags = cells.filter(c => c.flag).length;
+  K.txt('MINEN', 22, 30, 11, '#9a917f', 'left', '700'); K.txt(String(Math.max(0, LV[lvl].m - flags)), 22, 66, 36, '#f4ecd8', 'left');
+  K.txt('ZEIT', W - 22, 30, 11, '#9a917f', 'right', '700'); K.txt(String(Math.floor(sec)), W - 22, 66, 36, '#f6e3a1', 'right');
+  K.circle('⌂', W / 2 - 46, 34, () => K.go('menu')); K.circle('↻', W / 2 + 46, 34, newGame);
+  ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 24; ctx.fillStyle = 'rgba(16,14,10,.92)'; K.rr(g.bx - 8, g.by - 8, g.c * g.n + 16, g.c * g.n + 16, 16); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i], x = g.bx + (i % g.n) * g.c, y = g.by + Math.floor(i / g.n) * g.c, e = K.ease((since - 40 - ((i % g.n) + Math.floor(i / g.n)) * 22) / 300); if (e <= 0) continue;
+    const showMine = over && !won && c.m, opened = c.open && now >= c.t;
+    ctx.save(); ctx.globalAlpha = e; const m = g.c * .04;
+    if (opened || showMine) { ctx.fillStyle = c.boom ? '#b8283f' : '#1e1b15'; K.rr(x + m, y + m, g.c - 2 * m, g.c - 2 * m, g.c * .16); ctx.fill(); }
+    else { const gr = ctx.createLinearGradient(0, y, 0, y + g.c); gr.addColorStop(0, '#2a5db0'); gr.addColorStop(1, '#163a75'); ctx.fillStyle = gr; K.rr(x + m, y + m, g.c - 2 * m, g.c - 2 * m, g.c * .16); ctx.fill(); ctx.fillStyle = 'rgba(246,227,161,.28)'; K.rr(x + g.c * .18, y + g.c * .12, g.c * .64, g.c * .12, g.c * .06); ctx.fill(); }
+    ctx.font = `${g.c * .55}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (showMine && !c.flag) ctx.fillText('💣', x + g.c / 2, y + g.c / 2 + 1);
+    else if (c.flag) ctx.fillText(over && !won && !c.m ? '❌' : '🚩', x + g.c / 2, y + g.c / 2 + 1);
+    else if (opened && c.adj) { ctx.textBaseline = 'alphabetic'; K.txt(String(c.adj), x + g.c / 2, y + g.c * .7, g.c * .6, NC[c.adj], 'center', '900'); }
+    ctx.textBaseline = 'alphabetic'; ctx.restore();
+  }
+  K.button(flagMode ? '🚩 Modus: Flagge' : '⛏ Modus: Aufdecken', W / 2, g.by + g.c * g.n + 48, Math.min(300, W - 80), 48, () => { flagMode = !flagMode; }, { size: 17 });
+  K.txt('Lang drücken oder Rechtsklick = Flagge', W / 2, g.by + g.c * g.n + 96, 12, '#9a917f', 'center', '600');
+  if (over && now > overAt) K.over(now, { at: overAt, title: won ? 'Geräumt!' : 'Boom!', big: won ? score : 0, accent: won ? '#1e8c5a' : '#b8283f', again: newGame, game: 'mines',
+    time: (now - K.t0) / 1000, lines: [won ? (window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best) : 'Diesmal keine Punkte', `${LV[lvl].name} · ${sec.toFixed(1)} s`] });
+}
+K.run(now => {
+  K.bg('', '', '', '#2a5db0');
+  if (K.scene === 'menu') K.menu(now, { rows: ['MINEN', 'FELD'], pal: ['#b8283f', '#d99a2b', '#f5c45a', '#1e8c5a', '#2a5db0', '#7d4fb8'], sub: 'Räume das Feld · keine Mine anklicken', play: newGame, game: 'mines', best: () => best,
+    extra: [{ label: () => 'Stufe: ' + LV[lvl].name + ' ▸', fn: () => { lvl = (lvl + 1) % 3; loadBest(); } }] });
+  else game(now);
+}, {
+  down(m, e) { if (e && e.button === 2) return; const i = at(m); if (i < 0) return; hold = { i, t: setTimeout(() => { if (hold) { flag(i); hold.done = true; try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} } }, 380) }; },
+  up(m) { if (!hold) return; clearTimeout(hold.t); const h = hold; hold = null; if (h.done || at(m) !== h.i) return; if (flagMode) flag(h.i); else reveal(h.i); },
+  key(e) { if (e.code === 'Enter' || e.code === 'Space') { if (K.scene === 'menu') newGame(); else if (over) newGame(); } else if (e.code === 'KeyF') flagMode = !flagMode; }
+});
+K.cv.addEventListener('contextmenu', e => { e.preventDefault(); if (K.scene !== 'play') return; const r = K.cv.getBoundingClientRect(), i = at({ x: (e.clientX - r.left) / r.width * K.W, y: (e.clientY - r.top) / r.height * K.H }); if (i >= 0) flag(i); });
+K.cv.addEventListener('pointerleave', () => { if (hold) { clearTimeout(hold.t); hold = null; } });
+K.cv.addEventListener('pointercancel', () => { if (hold) { clearTimeout(hold.t); hold = null; } });
+})();
+</script>
+</body>
+</html>
