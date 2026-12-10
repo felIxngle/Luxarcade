@@ -21,7 +21,7 @@ function header() {
   const acct = p => { const a = $('#acct'); if (!a) return;
     a.innerHTML = p ? `<button class="btn sm" id="me">${p.pro ? '<span class="badge">PRO</span> ' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : `<button class="btn sm p" id="li">Anmelden</button>`;
     if (p && window.Arcade && Arcade.tagsFor) { Arcade.tagsFor([p.id]).then(t => { const l = (t[p.id] || []).slice(0, 1), b = $('#me'); if (l.length && b && !b.querySelector('.ar-tag')) b.insertAdjacentHTML('beforeend', ' ' + Arcade.tagChips(l)); }).catch(() => {}); }
-    if (p && window.Arcade && Arcade.isAdmin) { Arcade.isAdmin().then(ok => { const n = document.querySelector('.nav'); if (ok && n && !n.querySelector('[data-adm]')) n.insertAdjacentHTML('afterbegin', '<a class="link" data-adm href="admin.html"><span>Admin</span></a>'); }).catch(() => {}); }
+    if (p && window.Arcade && Arcade.isAdmin) { Arcade.isAdmin().then(ok => { const n = document.querySelector('.nav'); if (ok && n && !n.querySelector('[data-adm]')) n.insertAdjacentHTML('afterbegin', '<a class="link adm-link" data-adm href="admin.html"><span>Admin</span></a>'); }).catch(() => {}); }
     const li = $('#li'), me = $('#me'); if (li) li.onclick = () => { try { if (window.Arcade && typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} }; if (me) me.onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); } catch (e) {} }; };
   try { if (window.Arcade && typeof Arcade.onAuth === 'function') Arcade.onAuth(acct); else acct(null); } catch (e) { acct(null); }
 }

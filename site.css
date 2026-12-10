@@ -72,7 +72,7 @@ main,.hdr,.ftr{position:relative;z-index:1}
 /* Fuß */
 .ftr{padding:34px 0 44px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:80px}
 .ftr .brand{font-size:17px}.ftr .lx-logo{width:24px;height:24px}
-.ftr nav{display:flex;gap:16px}.ftr nav a{color:var(--mut);text-decoration:none}.ftr nav a:hover{color:var(--gl)}
+.ftr nav{display:flex;gap:6px 16px;flex-wrap:wrap}.ftr nav a{color:var(--mut);text-decoration:none}.ftr nav a:hover{color:var(--gl)}
 @media(prefers-reduced-motion:reduce){.coin .in,.btn.p:after,.dust i{animation:none}.rv{opacity:1;transform:none;transition:none}.tilt,.med{transition:none}html{scroll-behavior:auto}}
 @media(max-width:640px){.link span{display:none}.rank span{display:none}}
 
@@ -109,8 +109,23 @@ main,.hdr,.ftr{position:relative;z-index:1}
 .adm table{width:100%;border-collapse:collapse;font-size:14px}.adm th{color:var(--mut);text-align:left;font:600 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}.adm td,.adm th{padding:9px 8px;border-top:1px solid rgba(212,175,55,.12);vertical-align:middle}
 .adm input,.adm select{font:inherit;color:var(--ink);background:#14110c;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}.adm input:focus,.adm select:focus{outline:2px solid var(--g);outline-offset:1px}
 .arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.arow input[type=search],.arow input[type=text]{flex:1;min-width:160px}
-.adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.adm .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--mut);letter-spacing:.08em}
 .toggle{display:flex;align-items:center;gap:10px;margin:8px 0}.toggle input{accent-color:var(--g);transform:scale(1.2)}
 .bars{display:flex;align-items:flex-end;gap:5px;height:140px;margin:6px 0 26px}.bars div{flex:1;min-width:0;background:linear-gradient(180deg,var(--gl),var(--gd));border-radius:5px 5px 0 0;position:relative;min-height:2px}.bars span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
 .denied{max-width:480px;margin:12vh auto;text-align:center;padding:28px}
+
+/* ---- Mobil (Handy) ---- */
+.link.adm-link span{display:inline}
+.adm .apanel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.adm table{min-width:520px}
+@media(max-width:640px){
+  .ftr{flex-direction:column;align-items:flex-start;gap:14px}
+  .ftr nav a{display:inline-block;padding:8px 0;min-height:20px}
+  .adm-tabs button{padding:11px 16px;min-height:44px}
+  .adm .btn.sm,.adm select,.adm input{min-height:44px}
+  .legal-nav a{padding:10px 16px}
+  .doc{overflow-wrap:anywhere}
+}
+/* Einblend-Effekt (.rv) darf auf dem Handy kein seitliches Scrollen erzeugen */
+html,body{overflow-x:clip}
