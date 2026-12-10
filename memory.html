@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Memory – ohne Werbung</title>
+<title>Memory – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,7 +20,8 @@
 const K = Kit, ctx = K.ctx, PAIRS = 12, PL = K.PAL;
 const SYM = ['🐶', '🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐝', '🍕', '🚀', '⚽', '🎸'];
 let cards = [], first = -1, lock = false, moves = 0, startAt = 0, endAt = 0, over = false, overAt = 0, score = 0, best = 0, matched = 0, gid = 0;
-try { best = +localStorage.getItem('mem-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('mem-best')); } catch (e) {}
 const FACE = {}, EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 /* Vorderseite: Elfenbein mit Goldrand; gefundene Paare: Onyx mit hellem Goldrand */
 const face = (sym, done) => FACE[sym + done] || (FACE[sym + done] = (g, w, h) => {
@@ -44,7 +46,7 @@ function newGame() {
   cards = a; first = -1; lock = false; moves = 0; startAt = 0; endAt = 0; over = false; matched = 0; score = 0;
   K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
-const quitScore = () => { if (!over && matched > 0) { const s = Math.max(0, matched * 60 - moves * 10); if (s > 0) { try { Arcade.finish('memory', s); } catch (e) {} } } };
+const quitScore = () => { if (!over && matched > 0 && matched < PAIRS) { const s = Math.max(0, matched * 60 - moves * 10); if (s > 0) { try { Arcade.finish('memory', s); } catch (e) {} } } };
 function geo() {
   const { W, H } = K, cols = K.land ? 6 : 4, rows = 24 / cols, top = K.land ? 80 : 100, avail = H - top - 28;
   const s = Math.floor(Math.min((W - 44) / cols, avail / rows)), gx = (W - cols * s) / 2, gy = top + (avail - rows * s) / 2;
@@ -81,7 +83,10 @@ function finish(g) {
   endAt = performance.now(); const sec = (endAt - startAt) / 1000;
   score = Math.max(100, Math.round(2000 - moves * 25 - sec * 8));
   if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('mem-best', best); } catch (e) {} }
-  setTimeout(() => { if (g !== gid) return; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); Arcade.finish('memory', score); }, 700);
+  /* Score sofort sichern: Ein Neustart im 700-ms-Fenster vor dem Farewell darf den
+     erspielten Score nicht mehr durch einen Teil-Score (quitScore) ersetzen. */
+  Arcade.finish('memory', score);
+  setTimeout(() => { if (g !== gid) return; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); }, 700);
 }
 function drawCard(c, x, y, gm, now) {
   let dx = 0; if (c.sh) { const t = (now - c.sh) / 380; if (t < 1) dx = Math.sin(t * 30) * 4 * (1 - t); else c.sh = 0; }

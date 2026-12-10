@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Flappy – ohne Werbung</title>
+<title>Flappy – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,11 +20,12 @@
 const K = Kit, ctx = K.ctx;
 
 let by, vy, pipes, score, best = 0, over, overAt, started, submitted, spawnT, lastT = 0;
-try { best = +localStorage.getItem('flap-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('flap-best')); } catch (e) {}
 const GAP = 175, PW = 64, BX = 120, BR = 14;
 function newGame() { window.__luxRec = false; by = K.H / 2; vy = 0; pipes = []; score = 0; over = false; started = false; submitted = false; spawnT = 0; lastT = 0; K.audio(); K.go('play'); }
 function flap() { if (over) return; if (!started) { started = true; spawnT = 1.1; } vy = -430; K.beep(500, 700, .08, 'sine', .05); }
-function end() { over = true; overAt = performance.now(); K.beep(300, 60, .5, 'sawtooth', .07); if (!submitted) { submitted = true; if (score * 10 > best) { window.__luxRec = true; best = score * 10; try { localStorage.setItem('flap-best', best); } catch (e) {} } Arcade.finish('flap', score * 10); } }
+function end() { if (over) return; over = true; overAt = performance.now(); K.beep(300, 60, .5, 'sawtooth', .07); if (!submitted) { submitted = true; if (score * 10 > best) { window.__luxRec = true; best = score * 10; try { localStorage.setItem('flap-best', best); } catch (e) {} } if (score > 0) Arcade.finish('flap', score * 10); } }
 function game(now) {
   const { W, H } = K, dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now; const ground = H - 70;
   if (started && !over) {

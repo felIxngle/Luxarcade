@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Snake – ohne Werbung</title>
+<title>Snake – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,14 +20,15 @@
 const K = Kit, ctx = K.ctx, N = 18;
 let snake, dir, queue, apple, appleT, score, best = 0, over, overAt, last, speed, sw, submitted, eaten, won = false;
 const floaters = [];
-try { best = +localStorage.getItem('snake-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('snake-best')); } catch (e) {}
 
 function placeApple() { const free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y }); if (!free.length) { won = true; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); finish(); return; } apple = free[K.rnd(free.length)]; appleT = performance.now(); }
 function newGame() {
   window.__luxRec = false; snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; dir = { x: 1, y: 0 }; queue = []; score = 0; over = false; won = false; speed = 140; eaten = 0; submitted = false; floaters.length = 0;
   placeApple(); K.audio(); K.go('play'); last = performance.now() + 700; K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
-function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('snake-best', best); } catch (e) {} } Arcade.finish('snake', score); }
+function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('snake-best', best); } catch (e) {} } if (score > 0) Arcade.finish('snake', score); }
 function steer(d) {
   const ref = queue.length ? queue[queue.length - 1] : dir;
   if ((d.x === -ref.x && d.y === -ref.y) || (d.x === ref.x && d.y === ref.y) || queue.length >= 2) return; queue.push(d);

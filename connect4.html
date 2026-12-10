@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Vier gewinnt – ohne Werbung</title>
+<title>Vier gewinnt – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,7 +20,8 @@
 const K = Kit, ctx = K.ctx, P = K.PAL, R = 6, C = 7, PI = Math.PI;
 const LV = ['', 'Leicht', 'Mittel', 'Schwer'], DEPTH = [0, 2, 4, 4];
 let b, turn, level = 2, anim, hover = 3, armed = false, win, over, overAt, score = 0, best = 0, hm = 0, thinking = false, submitted, draw = false, px = -1, winT = 0, aiGen = 0, aiDeadline = 0;
-const loadBest = () => { try { best = +localStorage.getItem('c4-best-' + level) || 0; } catch (e) {} };
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+const loadBest = () => { try { best = cleanBest(localStorage.getItem('c4-best-' + level)); } catch (e) {} };
 loadBest();
 const COLS = { 1: P.rubin, 2: P.bernstein };
 const empty = () => Array.from({ length: R }, () => Array(C).fill(0));
@@ -124,7 +126,12 @@ K.run(now => {
   down(m) { const c = colAt(m); armed = c >= 0; if (armed) hover = c; },
   move(m) { const c = colAt(m); if (c >= 0 && (armed || !K.ptr.down)) hover = c; },
   up(m) { const c = colAt(m); if (armed && c >= 0) hover = c; if (!armed || hover < 0 || over || turn !== 1 || thinking || anim) { armed = false; return; } armed = false; if (drop(hover, 1)) hm++; },
-  key(e) { if ((e.code === 'Enter' || e.code === 'Space') && (K.scene === 'menu' || over)) newGame(); }
+  key(e) {
+    if (K.scene === 'menu' || over) { if (e.code === 'Enter' || e.code === 'Space') newGame(); return; }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); hover = Math.max(0, hover - 1); return; }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); hover = Math.min(C - 1, hover + 1); return; }
+    if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (turn === 1 && !thinking && !anim && drop(hover, 1)) hm++; }
+  }
 });
 })();
 </script>

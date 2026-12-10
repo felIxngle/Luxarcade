@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Block Puzzle Deluxe – ohne Werbung</title>
+<title>Block Puzzle Deluxe – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -38,13 +39,17 @@ const SHAPES = [[[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]], [[1, 1, 1, 1, 1]],
   [[1, 0], [1, 0], [1, 1]], [[0, 1], [0, 1], [1, 1]], [[1, 1], [1, 0], [1, 0]], [[1, 1], [0, 1], [0, 1]]];
 let paused = false, startT = 0, grid, pieces, score = 0, best = 0, combo = 0, over = false, overAt = 0, drag = null, lines = 0, maxCombo = 0, moves = 0, clears = [], rings = [], shards = [], submitted = false;
 const popT = {};
-try { best = +localStorage.getItem('bpd-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('bpd-best')); } catch (e) {}
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 function canPlace(sh, gx, gy) { for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) { if (!sh[y][x]) continue; const X = gx + x, Y = gy + y; if (X < 0 || Y < 0 || X >= N || Y >= N || grid[Y][X] !== null) return false; } return true; }
 function fitsAnywhere(sh) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (canPlace(sh, x, y)) return true; return false; }
 const newPiece = () => ({ sh: SHAPES[rnd(SHAPES.length)], ci: rnd(7), used: false, born: 0 });
-function refill() { for (let t = 0; t < 200; t++) { pieces = [newPiece(), newPiece(), newPiece()]; if (pieces.some(p => fitsAnywhere(p.sh))) break; } const n = performance.now(); pieces.forEach((p, i) => p.born = n + 150 + i * 110); }
-function reset() { window.__luxRec = false; submitted = false; grid = Array.from({ length: N }, () => Array(N).fill(null)); score = 0; combo = 0; over = false; drag = null; lines = 0; maxCombo = 0; moves = 0; clears = []; rings = []; shards = []; for (const k in popT) delete popT[k]; refill(); let guard = 0; while (!pieces.some(p => !p.used && fitsAnywhere(p.sh)) && guard++ < 50) refill(); if (moves > 0 && !pieces.some(p => !p.used && fitsAnywhere(p.sh))) { over = true; overAt = performance.now() + 700; if (!submitted) { submitted = true; Arcade.finish('blocks', score); } } }
+function refill() { for (let t = 0; t < 200; t++) { pieces = [newPiece(), newPiece(), newPiece()]; if (pieces.some(p => fitsAnywhere(p.sh))) break; }
+  /* Garantie: Solange ein freies Feld existiert, muss mindestens ein Teil passen (1×1) – sonst falsches Game Over / Soft-Lock */
+  if (!pieces.some(p => fitsAnywhere(p.sh)) && grid.some(r => r.some(v => v === null))) pieces[0] = { sh: [[1]], ci: rnd(7), used: false, born: performance.now() };
+  const n = performance.now(); pieces.forEach((p, i) => p.born = n + 150 + i * 110); }
+function reset() { window.__luxRec = false; submitted = false; grid = Array.from({ length: N }, () => Array(N).fill(null)); score = 0; combo = 0; over = false; drag = null; lines = 0; maxCombo = 0; moves = 0; clears = []; rings = []; shards = []; for (const k in popT) delete popT[k]; refill(); let guard = 0; while (!pieces.some(p => !p.used && fitsAnywhere(p.sh)) && guard++ < 50) refill(); }
 function linesAfter(sh, gx, gy) {
   const g = grid.map(r => r.slice()); for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) g[gy + y][gx + x] = 1;
   const rows = [], cols = []; for (let y = 0; y < N; y++) if (g[y].every(v => v !== null)) rows.push(y); for (let x = 0; x < N; x++) if (g.every(r => r[x] !== null)) cols.push(x); return { rows, cols };
@@ -148,7 +153,7 @@ function help(now) {
 }
 K.run(now => {
   K.bg();
-  if (K.scene === 'menu') K.menu(now, { rows: ['BLOCK', 'PUZZLE'], sub: 'Deluxe · ohne Werbung', play: startGame, game: 'blocks', best: () => best, extra: [{ label: () => 'Anleitung', fn: () => K.go('help') }] });
+  if (K.scene === 'menu') K.menu(now, { rows: ['BLOCK', 'PUZZLE'], sub: 'Deluxe', play: startGame, game: 'blocks', best: () => best, extra: [{ label: () => 'Anleitung', fn: () => K.go('help') }] });
   else if (K.scene === 'help') help(now); else game(now);
 }, {
   down(m, e) {

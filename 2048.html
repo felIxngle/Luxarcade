@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>2048 – ohne Werbung</title>
+<title>2048 – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -18,9 +19,10 @@
 (() => {
 const K = Kit, ctx = K.ctx, ANIM = 120;
 const TC = { 2: '#efe6d2', 4: '#e8d5a0', 8: '#f5c45a', 16: '#d99a2b', 32: '#d4af37', 64: '#9c7a24', 128: '#b8283f', 256: '#7d4fb8', 512: '#2a5db0', 1024: '#1e8c5a', 2048: '#f6e3a1' };
-let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, winAt = 0, sw = null;
+let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, winAt = 0, sw = null, moveGen = 0;
 const floaters = [];
-try { best = +localStorage.getItem('g2048-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('g2048-best')); } catch (e) {}
 
 const empty = () => Array.from({ length: 4 }, () => [0, 0, 0, 0]);
 function spawn() {
@@ -28,7 +30,7 @@ function spawn() {
   if (!free.length) return; const [r, c] = free[K.rnd(free.length)]; grid[r][c] = Math.random() < .9 ? 2 : 4; pops[r + ',' + c] = performance.now();
 }
 function newGame() {
-  window.__luxRec = false; grid = empty(); score = 0; shown = 0; over = false; anim = null; pops = {}; submitted = false; won = false; winOpen = false; floaters.length = 0; spawn(); spawn();
+  window.__luxRec = false; moveGen++; grid = empty(); score = 0; shown = 0; over = false; anim = null; pops = {}; submitted = false; won = false; winOpen = false; floaters.length = 0; spawn(); spawn();
   K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
 const P = (d, i, j) => d === 0 ? [i, j] : d === 2 ? [i, 3 - j] : d === 1 ? [j, i] : [3 - j, i];
@@ -51,7 +53,9 @@ function move(d) {
   }
   if (!moved) { K.beep(200, 150, .06, 'square', .03); return; }
   anim = { list, t0: performance.now() };
+  const g0 = moveGen; // Neustart während der Animation darf das alte Ergebnis nicht mehr anwenden
   setTimeout(() => {
+    if (g0 !== moveGen) return;
     grid = ng; anim = null; score += gain; const now = performance.now();
     merged.forEach(k => pops[k] = now);
     if (gain) { K.beep(500 + Math.min(600, gain * 4), 900 + Math.min(800, gain * 5), .15, 'triangle', .07); floaters.push({ t: '+' + gain, t0: now }); } else K.beep(380, 330, .05, 'sine', .04);
@@ -106,7 +110,8 @@ K.run(now => {
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return; move(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); },
   key(e) {
     const map = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowRight: 2, KeyD: 2, ArrowDown: 3, KeyS: 3 };
-    if (winOpen) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); winOpen = false; } return; }
+    if (winOpen) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); winOpen = false; if (!canMove()) { over = true; overAt = performance.now(); submit(); } } return; }
+    if (over && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); newGame(); return; }
     if (e.code in map) { e.preventDefault(); move(map[e.code]); }
     else if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) newGame();
     else if (e.code === 'KeyR' && K.scene === 'play') { submit(); newGame(); }

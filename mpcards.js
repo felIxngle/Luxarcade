@@ -50,13 +50,13 @@ const MM_RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const mmCard = c => typeof c === 'string' && /^[RYGB](7|8|9|10|J|Q|K|A)$/.test(c);
 const mmVal = c => ({ '7': 7, '8': 8, '9': 9, '10': 10, J: 20, Q: 10, K: 10, A: 11 }[c.slice(1)] || 0);
 const mmRank = c => c.slice(1);
-const okMM = s => isObj(s) && Array.isArray(s.disc) && s.disc.every(mmCard) && isObj(s.hands) && Array.isArray(s.order) && s.order.length >= 2 && s.order.length <= 6 &&
+const okMM = s => isObj(s) && Array.isArray(s.disc) && s.disc.every(mmCard) && (Array.isArray(s.deck) || Number.isFinite(+s.deckN)) && isObj(s.hands) && Array.isArray(s.order) && s.order.length >= 2 && s.order.length <= 6 &&
   s.order.every(v => typeof v === 'string' && v.length < 20) && int(s.cur, 0, s.order.length - 1) && (s.dir === 1 || s.dir === -1) && int(s.pend, 0, 30) &&
   typeof s.drew === 'boolean' && (s.drawn === null || mmCard(s.drawn)) && /^[RYGB]$/.test(s.suit) && mmCard(s.top) &&
-  (s.winner === null || typeof s.winner === 'string') && typeof s.log === 'string' &&
+  (s.winner === null || typeof s.winner === 'string') && typeof s.log === 'string' && s.log.length <= 200 &&
   s.order.every(id => { const h = s.hands[id]; return Array.isArray(h) ? h.every(mmCard) : typeof h === 'number'; });
 function mmDraw1(s) { if (!s.deck.length) { if (!s.disc || s.disc.length <= 1) return null; const t = s.disc.pop(); s.deck = M.shuffle(s.disc); s.disc = [t]; } return s.deck.length ? s.deck.pop() : null; }
-function mmGive(s, pid, n) { for (let i = 0; i < n; i++) { const c = mmDraw1(s); if (c) s.hands[pid].push(c); } }
+function mmGive(s, pid, n) { let got = 0; for (let i = 0; i < n; i++) { const c = mmDraw1(s); if (c) { s.hands[pid].push(c); got++; } } return got; }
 const mmNxt = (s, k) => (s.cur + s.dir * (k || 1) + s.order.length * 4) % s.order.length;
 const mmOk = (s, c) => { if (s.pend > 0) return mmRank(c) === '7'; if (mmRank(c) === 'J') return true; return c[0] === s.suit || mmRank(c) === mmRank(s.top); };
 let mmWish = null; // Karte, für die gerade eine Farbe gewünscht wird (nur Ansicht)
@@ -80,7 +80,7 @@ MP.add({ id: 'maumau', title: 'Mau-Mau', desc: 'Farbe oder Wert legen – Sieben
     const nm = (pl.find(p => p.id === pid) || {}).name;
     if (a.k === 'draw') {
       if (s.drew) return false;
-      if (s.pend > 0) { mmGive(s, pid, s.pend); s.log = nm + ' zieht +' + s.pend; s.pend = 0; s.cur = mmNxt(s); return true; }
+      if (s.pend > 0) { const got = mmGive(s, pid, s.pend); s.log = nm + ' zieht +' + got; s.pend = 0; s.cur = mmNxt(s); return true; }
       const c = mmDraw1(s); if (!c) { s.drew = true; s.drawn = null; s.log = nm + ' zieht (Stapel leer)'; return true; }
       h.push(c);
       if (mmOk(s, c)) { s.drew = true; s.drawn = c; s.log = nm + ' zieht'; } else { s.drew = false; s.drawn = null; s.cur = mmNxt(s); s.log = nm + ' zieht und passt'; }
@@ -174,8 +174,11 @@ const bjTotals = hand => { let t = 0, aces = 0; for (const c of hand) { const r 
 const bjTotal = hand => bjTotals(hand).best;
 const bjBust = hand => bjTotals(hand).low > 21;
 const bjIsBJ = hand => hand.length === 2 && bjTotal(hand) === 21;
-const okBJ = s => isObj(s) && Array.isArray(s.disc || []) && isObj(s.hands) && Array.isArray(s.order) && s.order.length >= 1 && s.order.length <= 5 &&
+const okBJ = s => isObj(s) && (s.disc === undefined || Array.isArray(s.disc)) && isObj(s.hands) && Array.isArray(s.order) && s.order.length >= 1 && s.order.length <= 5 &&
   s.order.every(v => typeof v === 'string' && v.length < 20) && int(s.cur, 0, s.order.length) && ['play', 'dealer', 'done'].includes(s.phase) &&
+  (s.nextDealerAt === undefined || Number.isFinite(s.nextDealerAt)) &&
+  (s.doubled === undefined || (isObj(s.doubled) && Object.values(s.doubled).every(v => typeof v === 'boolean'))) &&
+  (s.names === undefined || (isObj(s.names) && Object.values(s.names).every(v => typeof v === 'string' && v.length <= 20))) &&
   isObj(s.dealer) && Array.isArray(s.dealer.hand) && s.dealer.hand.every(bjCard) && isObj(s.stood) && isObj(s.results) &&
   (s.winner === null || typeof s.winner === 'string') && typeof s.log === 'string' &&
   s.order.every(id => { const h = s.hands[id]; return Array.isArray(h) ? h.every(bjCard) : typeof h === 'number'; });
@@ -206,6 +209,7 @@ MP.add({ id: 'blackjack', title: 'Blackjack', desc: 'Gegen den Dealer: 21 erreic
   public(s) {
     const p = Object.assign({}, s);
     if (Array.isArray(s.deck)) { p.deckN = s.deck.length; p.deck = []; }
+    if (Array.isArray(s.disc)) p.disc = [];
     /* Spieler-Blätter liegen beim Blackjack offen auf dem Tisch und bleiben sichtbar;
        nur die verdeckte Dealer-Karte wird bis zur Dealer-Phase zurückgehalten. */
     if (s.dealer && Array.isArray(s.dealer.hand)) p.dealer = s.phase === 'play' ? { hand: [s.dealer.hand[0]], n: s.dealer.hand.length } : { hand: s.dealer.hand.slice(), n: s.dealer.hand.length };

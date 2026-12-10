@@ -20,7 +20,7 @@ MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2,
     const s = { deck: mkDeck(), disc: [], hands: {}, order: pl.map(p => p.id), cur: 0, dir: 1, color: 'R', top: '', drew: false, drawn: null, unoPending: null, winner: null, log: '' };
     s.order.forEach(id => { s.hands[id] = []; give(s, id, 7); });
     let c; do { c = s.deck.pop(); if (c[0] === 'X') s.deck.unshift(c); } while (c[0] === 'X'); s.disc.push(c); s.top = c; s.color = c[0];
-    if (c[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (c[1] === 'V' && pl.length > 2) s.dir = -1; else if (c[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
+    if (c[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (c[1] === 'V') { if (pl.length > 2) s.dir = -1; else s.cur = 1 % pl.length; /* zu zweit wirkt Richtungswechsel wie Aussetzen */ } else if (c[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
     return s;
   },
   turn: s => s.winner ? null : s.order[s.cur],

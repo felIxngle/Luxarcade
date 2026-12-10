@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Breakout – ohne Werbung</title>
+<title>Breakout – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,7 +20,8 @@
 const K = Kit, ctx = K.ctx, BC = 8, BR = 6, RAD = 8;
 const ROWCOL = ['#b8283f', '#d99a2b', '#f5c45a', '#1e8c5a', '#2a5db0', '#7d4fb8'];
 let bricks, ball, px, lives, level, score, best = 0, over, overAt, submitted, lastT = 0, keys = {}, fx = [], floaters = [], bricksLeft;
-try { best = +localStorage.getItem('bo-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('bo-best')); } catch (e) {}
 const area = () => { const { W, H } = K, pw = Math.min(W - 24, 560); return { pw, x0: (W - pw) / 2, top: 100, bot: H - 24, py: H - 70, padW: Math.max(70, pw * .18) }; };
 function buildBricks() {
   const a = area(), gap = 4, bw = (a.pw - gap * (BC + 1)) / BC; bricks = []; bricksLeft = 0;
@@ -27,7 +29,7 @@ function buildBricks() {
 }
 function resetBall() { const a = area(); ball = { x: px, y: a.py - RAD - 8, vx: 0, vy: 0, stuck: true }; }
 function newGame() { window.__luxRec = false; const a = area(); px = K.W / 2; lives = 3; level = 1; score = 0; over = false; submitted = false; fx = []; floaters = []; buildBricks(); resetBall(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
-function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bo-best', best); } catch (e) {} } Arcade.finish('breakout', score); }
+function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bo-best', best); } catch (e) {} } if (score > 0) Arcade.finish('breakout', score); }
 function launch() { if (!ball.stuck || over) return; const sp = 300 + level * 20, ang = (Math.random() - .5) * .6; ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.stuck = false; K.beep(500, 800, .08, 'triangle', .06); }
 function step(dt) {
   const a = area(), pw = a.padW;

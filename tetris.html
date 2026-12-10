@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Tetris – ohne Werbung</title>
+<title>Tetris – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -21,7 +22,8 @@ const SH = { I: [[1, 1, 1, 1]], O: [[1, 1], [1, 1]], T: [[0, 1, 0], [1, 1, 1]], 
 const COL = { I: '#2a5db0', O: '#d99a2b', T: '#7d4fb8', S: '#1e8c5a', Z: '#b8283f', J: '#1f9aa8', L: '#d4af37' };
 const KEYS = Object.keys(SH);
 let board, cur, next, bag = [], score, lines, level, best = 0, over, overAt, dropT, clearing, submitted, g0 = null, floaters = [];
-try { best = +localStorage.getItem('tetris-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('tetris-best')); } catch (e) {}
 const rot = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
 const fits = (m, x, y) => m.every((row, j) => row.every((v, i) => !v || (x + i >= 0 && x + i < C && y + j < R && (y + j < 0 || !board[y + j][x + i]))));
 function draw7() { if (!bag.length) { bag = [...KEYS]; for (let i = 6; i > 0; i--) { const j = K.rnd(i + 1); [bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); }
@@ -29,7 +31,7 @@ function spawn() {
   const k = next || draw7(); next = draw7(); const m = SH[k]; cur = { k, m, x: Math.floor((C - m[0].length) / 2), y: 0 };
   if (!fits(m, cur.x, cur.y)) { over = true; overAt = performance.now(); K.beep(300, 60, .9, 'sawtooth', .08); finish(); }
 }
-function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('tetris-best', best); } catch (e) {} } Arcade.finish('tetris', score); }
+function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('tetris-best', best); } catch (e) {} } if (score > 0) Arcade.finish('tetris', score); }
 function newGame() {
   window.__luxRec = false; board = Array.from({ length: R }, () => Array(C).fill(null)); score = 0; lines = 0; level = 1; over = false; clearing = null; submitted = false; next = null; bag = []; floaters = [];
   spawn(); dropT = performance.now(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);

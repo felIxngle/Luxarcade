@@ -40,7 +40,7 @@ K.beep = (f, f2, d, type = 'triangle', v = 0.07, delay = 0) => {
 };
 K.toggleSound = () => { K.muted = !K.muted; try { localStorage.setItem('bpd-muted', K.muted ? '1' : '0'); } catch (e) {} K.audio(); K.beep(600, 900, .1, 'sine', .05); };
 
-K.rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+K.rr = (x, y, w, h, r) => { r = Math.max(0, Math.min(r || 0, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
 const tp = new Map();
 K.txt = (t, x, y, size, col = '#fff', al = 'center', w = '800') => {
   ctx.font = `${w} ${size}px ${FONT}`; ctx.textAlign = al; ctx.fillStyle = col;
@@ -72,8 +72,8 @@ K.button = (label, x, y, w, h, action, o = {}) => {
   if (st.h > .02) { ctx.globalAlpha = a * st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 14); ctx.stroke(); ctx.globalAlpha = a; }
   if (o.primary && !fx.reduced) { const ph = (((K.frameNow + (x * 3 + y) * 7) % 4600) / 4600) / .2; if (ph < 1) fx.shine(ctx, -w / 2, -h / 2, w, h, 14, ph); }
   if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.globalAlpha = a; }
-  K.txt(label.replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#1a1408' : '#efe6d2', 'center', '600'); ctx.restore();
-  if (a > .6) K.addBtn(x - w / 2, y + dy - h / 2, w, h, action, st);
+  K.txt(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#1a1408' : '#efe6d2', 'center', '600'); ctx.restore();
+  if (a > .6 && typeof action === 'function') K.addBtn(x - w / 2, y + dy - h / 2, w, h, action, st);
 };
 K.circle = (label, x, y, action) => {
   const st = K.btnFx(x, y, 44, 44); ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc); ctx.strokeStyle = 'rgba(212,175,55,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke();
@@ -85,32 +85,43 @@ K.go = s => { K.scene = s; K.t0 = performance.now(); };
 
 // Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, game, best, extra:[{label,fn}]}
 K.menu = (now, o) => {
-  const { W, H } = K, t = now - K.t0, maxl = Math.max(...o.rows.map(r => r.length)), s = Math.min(K.land ? 54 : 64, (W - 48) / (maxl * .66)), top = K.land ? 70 : Math.max(110, H * .14);
+  o = o || {};
+  const rows = Array.isArray(o.rows) && o.rows.length ? o.rows.map(r => String(r == null ? '' : r)) : ['LUX'];
+  const { W, H } = K, t = now - K.t0, maxl = Math.max(1, ...rows.map(r => r.length)), s = Math.min(K.land ? 54 : 64, (W - 48) / (maxl * .66)), top = K.land ? 70 : Math.max(110, H * .14);
   const fi = ease(t / 500);
   ctx.globalAlpha = fi; K.txt('LUX.ARCADE', W / 2, top - s * .95, 11, '#b8995a', 'center', '600');
-  o.rows.forEach((w, r) => { const yy = top + r * s * 1.05 + (1 - fi) * 14; K.stxt(w, W / 2, yy, s, K.gold(yy - s * .8, yy), 'center', '400'); });
-  const bottom = top + (o.rows.length - 1) * s * 1.05; { const lw = 56 * ease((t - 150) / 600); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - lw / 2, bottom + 22, lw, 1); }
-  K.txt(o.sub, W / 2, bottom + 58, 15, '#9a917f', 'center', '500'); ctx.globalAlpha = 1;
+  rows.forEach((w, r) => { const yy = top + r * s * 1.05 + (1 - fi) * 14; K.stxt(w, W / 2, yy, s, K.gold(yy - s * .8, yy), 'center', '400'); });
+  const bottom = top + (rows.length - 1) * s * 1.05; { const lw = 56 * ease((t - 150) / 600); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - lw / 2, bottom + 22, lw, 1); }
+  K.txt(o.sub == null ? '' : String(o.sub), W / 2, bottom + 58, 15, '#9a917f', 'center', '500'); ctx.globalAlpha = 1;
   const ready = t - 250, e = i => ease((ready - i * 70) / 400), dy = i => (1 - e(i)) * 20;
-  const bw = Math.min(280, W - 80), bh = K.land ? 44 : 52, user = (() => { try { return (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.user === 'function') ? Arcade.user() : null; } catch (e) { return null; } })(); let i = 0, yy = bottom + 104;
-  const add = (label, fn, opt = {}) => { K.button(label, W / 2, yy, bw, bh, fn, { a: e(i), dy: dy(i), size: 18, primary: opt.primary }); yy += bh + 10; i++; };
+  const bw = Math.min(280, W - 80), nBtn = 4 + ((o.extra || []).length), bh0 = K.land ? 44 : 52;
+  /* Kompakt-Layout: auf kurzen Querformat-Bildschirmen (Smartphone quer) würden die Buttons sonst unten herauslaufen */
+  const bh = (bottom + 104 + nBtn * (bh0 + 10) + 36 > H && H < 560) ? Math.max(36, bh0 - 8) : bh0;
+  const gap = bh === bh0 ? 10 : 8;
+  let yy = Math.min(bottom + 104, H - (nBtn * (bh + gap) + 40)); yy = Math.max(yy, bottom + 64);
+  const user = (() => { try { return (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.user === 'function') ? Arcade.user() : null; } catch (e) { return null; } })(); let i = 0;
+  const add = (label, fn, opt = {}) => { if (typeof fn !== 'function') return; K.button(label, W / 2, yy, bw, bh, fn, { a: e(i), dy: dy(i), size: 18, primary: opt.primary }); yy += bh + gap; i++; };
   add('Spielen', o.play, { primary: true });
-  (o.extra || []).forEach(x => add(x.label(), x.fn));
+  (o.extra || []).forEach(x => { try { add(x.label(), x.fn); } catch (e) {} });
   add('Bestenliste', () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} });
-  add(user ? (user.pro ? '(PRO) ' : '') + user.name.split(' ')[0].slice(0, 14) : 'Anmelden', () => { try { if (typeof Arcade === 'undefined' || !Arcade) return; if (user && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); else if (typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} });
+  add(user ? (user.pro ? '(PRO) ' : '') + String(user.name || 'Spieler').split(' ')[0].slice(0, 14) : 'Anmelden', () => { try { if (typeof Arcade === 'undefined' || !Arcade) return; if (user && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); else if (typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} });
   add(K.muted ? 'Ton: Aus' : 'Ton: An', K.toggleSound);
-  ctx.globalAlpha = e(i - 1); K.txt('Rekord  ' + o.best(), W / 2, Math.min(H - 16, yy + 18), 14, '#b8995a', 'center', '600'); ctx.globalAlpha = 1;
+  let best = '–'; try { const b = o.best ? o.best() : 0; best = Number.isFinite(+b) ? Math.max(0, Math.min(1e9, Math.round(+b))) : '–'; } catch (e) {}
+  ctx.globalAlpha = e(Math.max(0, i - 1)); K.txt('Rekord  ' + best, W / 2, Math.min(H - 16, yy + 18), 14, '#b8995a', 'center', '600'); ctx.globalAlpha = 1;
   K.circle('⌂', 34, 34, K.home);
 };
 // Ergebnis-Karte (einheitlicher lux.arcade-Abschied). o: {at, title, big, lines:[], again, game, accent, time (Sekunden), record}
 const fmtTime = s => { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 K.over = (now, o) => {
-  const { W, H } = K, el = now - o.at, t = ease(el / 400), pop = fx.reduced ? 1 : .94 + .06 * (el > 0 ? (K.fx.EASE ? K.fx.EASE.back(clamp(el / 520, 0, 1)) : 1) : 0);
-  if (K._ovAt !== o.at && el >= 0) { K._ovAt = o.at; K._ovRec = !!(o.record || (o.lines || []).some(l => /neuer rekord|new record/i.test(l))); fx.celebrate(K._ovRec, W / 2, H / 2 - 222); }
-  const rec = K._ovRec, acc = o.accent || '#d4af37';
-  const lines = (o.lines || []).slice(0, 4).map(l => String(l).replace(/^[^\wÄÖÜäöü]+\s*/, '').slice(0, 44));
+  o = o || {};
+  const { W, H } = K, at = Number.isFinite(+o.at) ? +o.at : now, el = Math.max(0, now - at), t = ease(el / 400), pop = fx.reduced ? 1 : .94 + .06 * (el > 0 ? (K.fx.EASE ? K.fx.EASE.back(clamp(el / 520, 0, 1)) : 1) : 0);
+  const rawLines = Array.isArray(o.lines) ? o.lines : [];
+  if (K._ovAt !== at && el >= 0) { K._ovAt = at; K._ovRec = !!(o.record || rawLines.some(l => /neuer rekord|new record/i.test(String(l)))); fx.celebrate(K._ovRec, W / 2, H / 2 - 222); }
+  const rec = K._ovRec, acc = (typeof o.accent === 'string' && o.accent) || '#d4af37';
+  const title = String(o.title == null ? 'Fertig' : o.title);
+  const lines = rawLines.slice(0, 4).map(l => String(l).replace(/^[^\wÄÖÜäöü]+\s*/, '').slice(0, 44));
   let rw = null; try { if (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === o.game && Date.now() - LuxProgress.lastReward.at < 20000) rw = LuxProgress.lastReward; } catch (e) {}
-  if (rw) lines.push('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : ''));
+  if (rw) lines.push('+' + (Math.max(0, Math.floor(+rw.gain) || 0)) + ' XP' + (rw.laurels ? ' · +' + (Math.max(0, Math.floor(+rw.laurels) || 0)) + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : ''));
   if (o.time) lines.push('Spielzeit: ' + fmtTime(o.time));
   const all = lines.slice(0, 6);
   const cw = 330, ch = 420, sc = Math.min(1, (W - 20) / cw, (H - 20) / ch);
@@ -119,13 +130,13 @@ K.over = (now, o) => {
   ctx.fillStyle = '#14120f'; K.rr(-165, -210, 330, 420, 22); ctx.fill();
   ctx.strokeStyle = rec ? `rgba(246,227,161,${.55 + .2 * Math.sin(now / 420)})` : 'rgba(212,175,55,.4)'; ctx.lineWidth = rec ? 1.6 : 1; ctx.stroke();
   ctx.fillStyle = acc; ctx.fillRect(-28, -176, 56, 1);
-  let big = String(o.big); if (!fx.reduced && /^\\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
-  K.stxt(String(o.title).length > 16 ? String(o.title).slice(0, 18) : o.title, 0, -136, String(o.title).length > 16 ? 26 : 32, '#f4ecd8');
+  let big = String(o.big == null ? '' : o.big); if (!fx.reduced && /^\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
+  K.stxt(title.length > 16 ? title.slice(0, 18) : title, 0, -136, title.length > 16 ? 26 : 32, '#f4ecd8');
   K.stxt(big, 0, -74, 60, acc && acc !== '#d4af37' ? acc : K.gold(-120, -70));
   all.forEach((l, i) => K.txt(l, 0, -42 + i * 24, 14, '#9a917f', 'center', '500'));
   { const ph = rec ? ((el - 600) % 4200) / 1000 : (el - 600) / 1000; if (el > 600 && ph > 0 && ph < 1) fx.shine(ctx, -165, -210, 330, 420, 22, ph); } ctx.restore();
   const dy = (1 - t) * 24;
-  K.button('Nochmal spielen', W / 2, H / 2 + 28, 230, 52, o.again, { primary: true, a: t, dy, size: 18 });
+  K.button('Nochmal spielen', W / 2, H / 2 + 28, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });
   K.button('Bestenliste', W / 2, H / 2 + 92, 230, 46, () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} }, { a: t, dy, size: 16 });
   K.button('Zurück zu den Spielen', W / 2, H / 2 + 148, 230, 46, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
 };
@@ -137,15 +148,16 @@ K.run = (draw, h = {}) => {
   const P = K.ptr, track = (e, down) => { const r = cv.getBoundingClientRect(); P.x = (e.clientX - r.left) / r.width * K.W; P.y = (e.clientY - r.top) / r.height * K.H; P.on = e.pointerType === 'mouse'; if (down !== undefined) P.down = down; };
   cv.addEventListener('pointerdown', e => {
     K.audio(); track(e, true); P.t = performance.now(); const m = pos(e);
-    for (let i = K.buttons.length - 1; i >= 0; i--) { const b = K.buttons[i]; if (m.x >= b.x && m.x <= b.x + b.w && m.y >= b.y && m.y <= b.y + b.h) { K.beep(700, 800, .04, 'sine', .04); if (b.st) b.st.p = performance.now(); fx.ripple(m.x, m.y, Math.min(34, b.h * .7)); b.action(); return; } }
-    if (K.scene === 'play' && h.down) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} h.down(m, e); }
+    for (let i = K.buttons.length - 1; i >= 0; i--) { const b = K.buttons[i]; if (m.x >= b.x && m.x <= b.x + b.w && m.y >= b.y && m.y <= b.y + b.h) { K.beep(700, 800, .04, 'sine', .04); if (b.st) b.st.p = performance.now(); fx.ripple(m.x, m.y, Math.min(34, b.h * .7)); if (typeof b.action === 'function') { try { b.action(); } catch (err) { console.warn(err); } } return; } }
+    if (K.scene === 'play' && h.down) { try { cv.setPointerCapture(e.pointerId); } catch (x) {} try { h.down(m, e); } catch (err) { console.warn(err); } }
   });
-  cv.addEventListener('pointermove', e => { track(e); if (K.scene === 'play' && h.move) h.move(pos(e), e); });
-  cv.addEventListener('pointerup', e => { track(e, false); if (K.scene === 'play' && h.up) h.up(pos(e), e); });
+  cv.addEventListener('pointermove', e => { track(e); if (K.scene === 'play' && h.move) { try { h.move(pos(e), e); } catch (err) { console.warn(err); } } });
+  cv.addEventListener('pointerup', e => { track(e, false); if (K.scene === 'play' && h.up) { try { h.up(pos(e), e); } catch (err) { console.warn(err); } } });
   cv.addEventListener('pointerleave', () => { P.on = false; }); cv.addEventListener('pointercancel', () => { P.on = false; P.down = false; });
-  addEventListener('keydown', e => { K.audio(); if (e.code === 'KeyM' && !K.typing) return K.toggleSound(); if (h.key) h.key(e); });
+  addEventListener('keydown', e => { const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable)) return; /* Tasten im Login-Formular (Leertaste im Passwort, Enter) dürfen kein Spiel starten / den Ton umschalten */
+    K.audio(); if (e.code === 'KeyM' && !K.typing) return K.toggleSound(); if (h.key) { try { h.key(e); } catch (err) { console.warn(err); } } });
   let ema = 16, lastQ = 0, lastT = 0;
-  (function loop(now) { requestAnimationFrame(loop); now = now || performance.now(); K.frameNow = now; fx.begin(ctx, now); K.dt = fx.dt || .016; K.buttons.length = 0; bn = 0;
+  const startLoop = () => { (function loop(now) { requestAnimationFrame(loop); now = now || performance.now(); K.frameNow = now; fx.begin(ctx, now); K.dt = fx.dt || .016; K.buttons.length = 0; bn = 0;
     /* adaptive Auflösung: bei dauerhaft langsamen Frames (alte iPads) Renderauflösung stufenweise senken */
     if (lastT) { ema += (Math.min(100, now - lastT) - ema) * .04; if (ema > 30 && now - lastQ > 2500 && K.scale > 1.05 && K.q > .5) { K.q *= .82; lastQ = now; K.layout(); ema = 18; } } lastT = now;
     const age = now - K.t0, S = K.scale, sk = fx.shakeOffset(), zoom = fx.reduced || age > 400 ? 0 : .02 * (1 - ease(age / 400));
@@ -155,7 +167,12 @@ K.run = (draw, h = {}) => {
     draw(now);
     ctx.setTransform(S, 0, 0, S, 0, 0); fx.overlay(ctx);
     const fa = fx.reduced ? 0 : 1 - ease(age / 380); if (fa > .01) { ctx.fillStyle = `rgba(11,10,9,${fa})`; ctx.fillRect(0, 0, K.W, K.H); }
-  })();
+  })(); };
+  /* Lade-Werbung (ads.js): Spielstart erst nach dem einmaligen Interstitial.
+     PRO-Nutzer und Fehler im Werbemodul starten das Spiel sofort – der
+     Spielfluss wird nie blockiert. */
+  try { if (window.LuxAds && typeof LuxAds.gate === 'function') { LuxAds.gate().then(startLoop, startLoop); return; } } catch (e) {}
+  startLoop();
 };
 return K;
 })();
