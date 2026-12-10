@@ -6,6 +6,7 @@
 <title>Arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <script src="catalog.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -24,10 +25,19 @@
   const id = new URLSearchParams(location.search).get('g'), e = CATALOG.find(x => x.id === id);
   if (!e || !e.pack) { location.replace('games.html'); return; }
   if (e.pack === 9) { location.replace('mp.html?g=' + id); return; } // Mehrspieler laufen über mp.html, nicht über ein pack9.js
+  /* Lade-Werbung (ads.js): erst das einmalige Interstitial, dann das Spiel. */
+  const boot = () => {
+  let started = false, failed = false;
+  const fail = () => { if (failed) return; failed = true; const m = document.getElementById('loaderr'); if (m) m.classList.add('on'); setTimeout(() => location.replace('games.html'), 1800); };
   const s = document.createElement('script'); s.src = 'pack' + e.pack + '.js';
-  s.onload = () => { const g = Mini.games[id]; if (!g) { location.replace('games.html'); return; } g.title = e.title; g.desc = e.desc; Mini.boot(id); };
-  s.onerror = () => { const m = document.getElementById('loaderr'); if (m) m.classList.add('on'); setTimeout(() => location.replace('games.html'), 1800); };
+  s.onload = () => { const g = Mini.games[id]; if (!g) { location.replace('games.html'); return; } g.title = e.title; g.desc = e.desc; try { Mini.boot(id); started = true; } catch (err) { console.warn(err); fail(); } };
+  s.onerror = fail;
+  /* Falls das Paket hängt (kein onload/onerror) oder der Start wirft: nicht ewig auf schwarzem Canvas stehen bleiben */
+  setTimeout(() => { if (!started) fail(); }, 12000);
   document.body.appendChild(s);
+  };
+  try { if (window.LuxAds && typeof LuxAds.gate === 'function') { LuxAds.gate().then(boot, boot); return; } } catch (err) {}
+  boot();
 })();
 </script>
 </body>

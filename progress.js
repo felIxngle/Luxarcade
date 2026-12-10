@@ -17,6 +17,8 @@ const daily = list => { if (!list || !list.length) return null; let h = day(); h
 function laurels(g) { g = g || {}; return [g.plays >= 1, g.plays >= 10, (g.records || 0) >= 3]; }
 function rank(xp) { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; const cur = RANKS[i], nx = RANKS[i + 1]; return { name: cur[1], level: i, xp, next: nx ? nx[0] : null, nextName: nx ? nx[1] : null, pct: nx ? (xp - cur[0]) / (nx[0] - cur[0]) : 1 }; }
 function record(game, score) {
+  if (typeof game !== 'string' || !IDS.includes(game)) return 0;
+  score = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0;
   const d = load(), g = d.games[game] || (d.games[game] = { plays: 0, best: 0, records: 0 });
   const before = laurels(g).filter(Boolean).length;
   g.plays++; g.last = Date.now(); let gain = 10; const isRecord = score > g.best;
@@ -35,8 +37,10 @@ window.LuxProgress = { load, rank, laurels, record, lastReward: null, daily: () 
 // Jeden Score, den ein Spiel über Arcade.finish meldet, auch für den Fortschritt zählen
 let A;
 try {
+  const existingArcade = window.Arcade; // Falls arcade.js wider Erwarten vor progress.js lief, geht der Wert nicht verloren
   Object.defineProperty(window, 'Arcade', { configurable: true, get: () => A, set(v) {
-    A = v; if (v && v.finish && !v.finish.__lux) { const f = v.finish; v.finish = function (game, score) { try { const s2 = Math.max(0, Math.floor(score) || 0), key = game + ':' + s2, now2 = Date.now(); const seen = v.finish.__seen || (v.finish.__seen = {}); if (seen.key === key && now2 - seen.t < 3000) return Promise.resolve('dup'); seen.key = key; seen.t = now2; record(game, s2); } catch (e) {} return f.apply(this, arguments); }; v.finish.__lux = 1; }
+    A = v; if (v && typeof v.finish === 'function' && !v.finish.__lux) { const f = v.finish; v.finish = function (game, score) { try { if (typeof game === 'string') { const s2 = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0, now2 = Date.now(); const seen = v.finish.__seen || (v.finish.__seen = {}); /* Idempotenz-Schlüssel ist nur das Spiel: mehrfache Finish-Aufrufe desselben Spiels binnen 3 s zählen einmal, auch bei wechselndem Score */ if (seen.key === game && now2 - seen.t < 3000) return Promise.resolve('dup'); seen.key = game; seen.t = now2; record(game, s2); } } catch (e) {} return f.apply(this, arguments); }; v.finish.__lux = 1; }
   } });
+  if (existingArcade) window.Arcade = existingArcade;
 } catch (e) {}
 })();

@@ -73,7 +73,7 @@ main,.hdr,.ftr{position:relative;z-index:1}
 .ftr{padding:34px 0 44px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:80px}
 .ftr .brand{font-size:17px}.ftr .lx-logo{width:24px;height:24px}
 .ftr nav{display:flex;gap:16px}.ftr nav a{color:var(--mut);text-decoration:none}.ftr nav a:hover{color:var(--gl)}
-@media(prefers-reduced-motion:reduce){.coin .in,.btn.p:after,.dust i{animation:none}.rv{opacity:1;transform:none;transition:none}.tilt,.med{transition:none}}
+@media(prefers-reduced-motion:reduce){.coin .in,.btn.p:after,.dust i{animation:none}.rv{opacity:1;transform:none;transition:none}.tilt,.med{transition:none}html{scroll-behavior:auto}}
 @media(max-width:640px){.link span{display:none}.rank span{display:none}}
 
 /* Hover-Feinschliff */

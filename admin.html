@@ -66,9 +66,9 @@ async function ads() {
   return `<div class="grid2"><div class="apanel panel"><h3>Werbung beim Spielstart</h3>
   <label class="toggle"><input type="checkbox" data-set="ads_enabled" data-bool ${on ? 'checked' : ''}> Einblendung aktiv (nie für Pro)</label>
   <div class="field"><label>Anbieter</label><select data-set="ads_provider">${[['placeholder', 'Platzhalter (lokal)'], ['ima', 'Google IMA SDK (VAST-Video) – ungetestet'], ['adsense', 'Google AdSense H5 Games – ungetestet']].map(([k, l]) => `<option value="${k}" ${(settings.ads_provider || 'placeholder') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-  <div class="field"><label>Dauer Platzhalter (Sek.)</label><input type="number" min="2" max="30" data-set="ads_duration" value="${v('ads_duration', '5')}"></div>
+  <div class="field"><label>Dauer (Sek.)</label><input type="number" min="2" max="30" data-set="ads_duration" value="${v('ads_duration', '6')}"></div>
   <div class="field"><label>Überspringbar nach (Sek.)</label><input type="number" min="0" max="30" data-set="ads_skip" value="${v('ads_skip', '3')}"></div>
-  <div class="field"><label>Mindestabstand zwischen zwei Anzeigen (Sek.)</label><input type="number" min="0" max="1800" data-set="ads_gap" value="${v('ads_gap', '120')}"></div>
+  <div class="field"><label>Mindestabstand zwischen zwei Anzeigen (Sek., 0 = nur einmal pro Start)</label><input type="number" min="0" max="1800" data-set="ads_gap" value="${v('ads_gap', '0')}"></div>
   <div class="field"><label>Publisher-ID (AdSense: ca-pub-…)</label><input type="text" data-set="ads_publisher_id" value="${v('ads_publisher_id')}"></div>
   <div class="field"><label>VAST-Ad-Tag-URL (IMA, https://…)</label><input type="text" data-set="ads_tag_url" value="${v('ads_tag_url')}"></div>
   <p class="notice">Echte Anbieter laufen erst, wenn die Content-Security-Policy in <code>vercel.json</code> erweitert und eine Einwilligungsabfrage eingebaut ist – siehe README-ADS.md. Bis dahin blockiert der Browser deren Skripte; das Spiel startet trotzdem (Timeout).</p></div>

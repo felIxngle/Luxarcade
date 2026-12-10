@@ -6,6 +6,7 @@
 <title>Reaktion – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,7 +20,8 @@
 const K = Kit, ctx = K.ctx;
 
 let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0;
-try { best = +localStorage.getItem('reaction-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('reaction-best')); } catch (e) {}
 function newGame() { rgen++; window.__luxRec = false; round = 0; times = []; over = false; submitted = false; score = 0; msg = ''; K.audio(); K.go('play'); arm(); }
 function arm() { state = 'wait'; waitUntil = performance.now() + 1200 + Math.random() * 2800; }
 function tap() {

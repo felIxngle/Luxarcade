@@ -6,6 +6,7 @@
 <title>Licht aus – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -18,8 +19,9 @@
 (() => {
 const K = Kit, ctx = K.ctx;
 
-const N = 5; let g, moves, startAt, endAt, over, overAt, score = 0, best = 0, submitted;
-try { best = +localStorage.getItem('lights-best') || 0; } catch (e) {}
+const N = 5; let g, moves, startAt, endAt, over, overAt, score = 0, best = 0, submitted, cur = { r: 2, c: 2 };
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('lights-best')); } catch (e) {}
 function toggle(r, c) { for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && cc >= 0 && rr < N && cc < N) g[rr][cc] = !g[rr][cc]; } }
 function newGame() { g = Array.from({ length: N }, () => Array(N).fill(false)); let n = 0; while (n < 9) { toggle(K.rnd(N), K.rnd(N)); n++; } if (g.every(r => r.every(v => !v))) toggle(2, 2);
   moves = 0; startAt = 0; over = false; submitted = false; score = 0; window.__luxRec = false; K.audio(); K.go('play'); }
@@ -31,10 +33,20 @@ function game(now) {
   K.txt('Züge  ' + moves, W / 2, 80, 22, '#f4ecd8', 'center', '600'); K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, newGame);
   K.txt('Mach alle Felder dunkel', W / 2, q.y0 - 24, 14, '#9a917f', 'center', '500');
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { ctx.fillStyle = g[r][c] ? '#f6e3a1' : '#15130f'; K.rr(q.x0 + c * q.c + 4, q.y0 + r * q.c + 4, q.c - 8, q.c - 8, 12); ctx.fill(); if (g[r][c]) { ctx.shadowColor = 'rgba(212,175,55,.55)'; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0; } else { ctx.strokeStyle = 'rgba(212,175,55,.25)'; ctx.lineWidth = 1; ctx.stroke(); } }
+  if (!over) { ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 2.5; K.rr(q.x0 + cur.c * q.c + 2, q.y0 + cur.r * q.c + 2, q.c - 4, q.c - 4, 12); ctx.stroke(); }
+  K.txt('Pfeiltasten: Feld wählen · Leertaste: schalten', W / 2, q.y0 + q.s + 30, 12, '#9a917f', 'center', '500');
   if (over) K.over(now, { at: overAt, title: 'Geschafft', big: score, accent: '#d4af37', again: newGame, game: 'lights', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, moves + ' Züge · ' + ((endAt - startAt) / 1000).toFixed(1) + ' s'] });
 }
 K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['LICHT AUS'], pal: [], sub: 'Tippen schaltet das Feld und seine Nachbarn', play: newGame, game: 'lights', best: () => best }); else game(now); },
-  { down(m) { const q = geo(), c = Math.floor((m.x - q.x0) / q.c), r = Math.floor((m.y - q.y0) / q.c); if (r >= 0 && c >= 0 && r < N && c < N) tap(r, c); }, key(e) { if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
+  { down(m) { const q = geo(), c = Math.floor((m.x - q.x0) / q.c), r = Math.floor((m.y - q.y0) / q.c); if (r >= 0 && c >= 0 && r < N && c < N) { cur = { r, c }; tap(r, c); } }, key(e) {
+    if (e.code === 'Enter' && (K.scene === 'menu' || over)) { newGame(); return; }
+    if (K.scene !== 'play' || over) return;
+    if (e.code === 'ArrowLeft') { e.preventDefault(); cur.c = Math.max(0, cur.c - 1); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); cur.c = Math.min(N - 1, cur.c + 1); }
+    else if (e.code === 'ArrowUp') { e.preventDefault(); cur.r = Math.max(0, cur.r - 1); }
+    else if (e.code === 'ArrowDown') { e.preventDefault(); cur.r = Math.min(N - 1, cur.r + 1); }
+    else if (e.code === 'Space') { e.preventDefault(); tap(cur.r, cur.c); }
+  } });
 
 })();
 </script>

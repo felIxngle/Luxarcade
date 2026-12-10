@@ -31,10 +31,10 @@ async function init() {
 }
 async function loadPro() {
   if (!sb || !user) { proInfo = { pro: false }; return proInfo; }
-  try { const { data, error } = await sb.rpc('my_pro'); if (!error && data) { proInfo = data; emit(); } } catch (e) {}
+  try { const { data, error } = await sb.rpc('my_pro'); if (!error && data && typeof data === 'object') { proInfo = { pro: !!data.pro, until: typeof data.until === 'string' ? data.until : undefined, discord: typeof data.discord === 'string' ? data.discord : undefined, waitlist: !!data.waitlist }; emit(); } } catch (e) {}
   return proInfo;
 }
-async function proInterest() { await ready; if (!sb) return 'offline'; if (!user) return 'login'; const { data, error } = await sb.rpc('pro_interest'); if (!error) { proInfo.waitlist = true; emit(); } return error ? 'error' : 'ok'; }
+async function proInterest() { await ready; if (!sb) return 'offline'; if (!user) return 'login'; try { const { error } = await sb.rpc('pro_interest'); if (!error) { proInfo.waitlist = true; emit(); } return error ? 'error' : 'ok'; } catch (e) { return 'error'; } }
 ready = init();
 
 const mail = n => n.toLowerCase() + '@spieler.arcade.invalid';
@@ -54,17 +54,20 @@ async function signupName(name, pw) {
   if (!r.ok) return j.error || 'Konto konnte nicht erstellt werden.';
   return loginName(name, pw);
 }
-async function logout() { await ready; if (sb) await sb.auth.signOut(); user = null; emit(); }
+async function logout() { await ready; if (sb) { try { await sb.auth.signOut(); } catch (e) {} } user = null; emit(); }
 
 async function submit(game, score) {
-  score = Math.floor(score);
+  if (typeof game !== 'string' || !(game in GAMES)) return 'skip';
+  score = Number.isFinite(+score) ? Math.floor(Math.max(0, Math.min(1e9, +score))) : 0;
   if (!(score > 0)) return 'skip';
   await ready;
   if (!enabled || !sb) return 'offline';
   if (!user) { queuePending(game, score); return 'login'; }
-  const { data, error } = await sb.rpc('submit_score', { p_game: game, p_score: score });
-  if (error) { console.warn(error); return 'error'; }
-  return data === 'saved' ? 'saved' : data === 'kept' ? 'kept' : data === 'login' ? 'login' : 'error';
+  try {
+    const { data, error } = await sb.rpc('submit_score', { p_game: game, p_score: score });
+    if (error) { console.warn(error); return 'error'; }
+    return data === 'saved' ? 'saved' : data === 'kept' ? 'kept' : data === 'login' ? 'login' : 'error';
+  } catch (e) { console.warn(e); return 'error'; }
 }
 function readPending() {
   try {
@@ -72,17 +75,20 @@ function readPending() {
     const parsed = JSON.parse(raw);
     // Altes Format (einzelnes Objekt) abwärtskompatibel lesen
     const list = Array.isArray(parsed) ? parsed : [parsed];
-    return list.filter(p => p && typeof p.game === 'string' && Number.isFinite(+p.score)).map(p => ({ id: typeof p.id === 'string' ? p.id : p.game + ':' + p.score + ':' + Math.random().toString(36).slice(2, 8), game: p.game, score: +p.score }));
+    return list.filter(p => p && typeof p.game === 'string' && (p.game in GAMES) && Number.isFinite(+p.score)).map(p => ({ id: typeof p.id === 'string' ? p.id.slice(0, 64) : p.game + ':' + p.score + ':' + Math.random().toString(36).slice(2, 8), game: p.game, score: Math.max(0, Math.min(1e9, Math.floor(+p.score))) })).filter(p => p.score > 0);
   } catch (e) { return []; }
 }
 function writePending(list) {
   try {
     const seen = new Set(), uniq = [];
     for (const p of list) { const k = p.id || (p.game + ':' + p.score); if (!seen.has(k)) { seen.add(k); uniq.push(p); } }
-    if (!uniq.length) localStorage.removeItem(PENDING); else localStorage.setItem(PENDING, JSON.stringify(uniq));
+    if (!uniq.length) localStorage.removeItem(PENDING); else localStorage.setItem(PENDING, JSON.stringify(uniq.slice(-100)));
   } catch (e) {}
 }
 function queuePending(game, score) {
+  if (typeof game !== 'string' || !(game in GAMES)) return;
+  score = Number.isFinite(+score) ? Math.floor(Math.max(0, Math.min(1e9, +score))) : 0;
+  if (!(score > 0)) return;
   const list = readPending();
   list.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), game, score });
   writePending(list);
@@ -103,10 +109,14 @@ async function flushPending() {
   } catch (e) {}
 }
 async function top(game, n = 20) {
+  if (typeof game !== 'string' || !(game in GAMES)) return null;
+  n = Number.isFinite(+n) ? Math.max(1, Math.min(50, Math.floor(+n))) : 20;
   await ready;
   if (!sb) return null;
-  const { data, error } = await sb.from('leaderboard').select('user_id,display_name,avatar_url,score,pro').eq('game', game).order('score', { ascending: false }).limit(n);
-  return error ? null : data;
+  try {
+    const { data, error } = await sb.from('leaderboard').select('user_id,display_name,score,pro').eq('game', game).order('score', { ascending: false }).limit(n);
+    return error ? null : data;
+  } catch (e) { return null; }
 }
 
 
@@ -255,7 +265,7 @@ async function openBoard(game = 'blocks') {
     list.innerHTML = rows.map((r, i) => `<div class="ar-row${me && r.user_id === me.id ? ' me' : ''}">
       <div class="ar-rank">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div>
       <div class="ar-av">👤</div>
-      <div class="ar-name"><span class="nm">${r.pro ? '<b class="ar-pro">PRO</b> ' : ''}${esc(r.display_name || 'Spieler')}</span>${(tg[r.user_id] || []).length ? `<div class="ar-tags">${tagChips(tg[r.user_id])}</div>` : ''}</div><div class="ar-score">${Number(r.score).toLocaleString('de-DE')}</div></div>`).join('');
+      <div class="ar-name"><span class="nm">${r.pro ? '<b class="ar-pro">PRO</b> ' : ''}${esc(r.display_name || 'Spieler')}</span>${(tg[r.user_id] || []).length ? `<div class="ar-tags">${tagChips(tg[r.user_id])}</div>` : ''}</div><div class="ar-score">${Number.isFinite(+r.score) ? Number(r.score).toLocaleString('de-DE') : '–'}</div></div>`).join('');
   }
   const sel = document.createElement('select'); sel.className = 'ar-sel';
   Object.entries(GAMES).sort((a, b) => a[1].localeCompare(b[1], 'de')).forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; sel.appendChild(o); });
@@ -273,11 +283,17 @@ window.Arcade = {
   onAuth(f) { listeners.add(f); ready.then(() => f(profile())); },
   // Praktisch für Spiele: Score senden und passende Meldung zeigen
   async finish(game, score) {
-    const _k = game + ':' + Math.max(0, Math.floor(score) || 0), _t = Date.now();
+    if (typeof game !== 'string' || !(game in GAMES)) return 'skip';
+    const s = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0;
+    if (!(s > 0)) return 'skip';
+    /* Idempotenz-Schlüssel ist bewusst nur das Spiel (nicht Spiel:Score): Wiederholte Finish-Aufrufe
+       desselben Spiels innerhalb von 3 s – z. B. mehrfaches Tippen auf „Home/Neustart" – dürfen nicht
+       mehrfach zählen, auch wenn sich der Score zwischen den Aufrufen ändert. */
+    const _k = game, _t = Date.now();
     if (lastFinish.k === _k && _t - lastFinish.t < 3000) return 'dup';
     lastFinish = { k: _k, t: _t };
-    const r = await submit(game, score);
-    if (r === 'saved') toast(`Score ${score} gespeichert 🏆`);
+    const r = await submit(game, s);
+    if (r === 'saved') toast(`Score ${s} gespeichert 🏆`);
     else if (r === 'login') toast('Melde dich an, um deinen Score zu speichern.');
     else if (r === 'error') toast('Score konnte nicht gespeichert werden.');
     return r;

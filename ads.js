@@ -1,120 +1,329 @@
-/* lux.arcade – Werbe-Platzhalter beim Öffnen eines Spiels (Pre-Roll).
-   - Läuft nur auf Spielseiten (Canvas), nie für PRO-Mitglieder.
-   - Standard ist ein lokaler Platzhalter (kein Netzwerk, keine Tracker).
-   - Frequenzbegrenzung: höchstens eine Einblendung pro 2 Minuten und Sitzung.
-   - Ein/Aus, Anbieter und Dauer kommen aus dem Admin-Dashboard (RPC public_settings); ohne Datenbank gelten die Defaults unten.
-   Echte Anbieter (Adapter unten) sind UNGETESTET und brauchen vorher Anpassungen an der Content-Security-Policy in vercel.json
-   sowie eine Einwilligungsabfrage (Cookie-/TCF-Banner), siehe README-ADS.md. */
+/* lux.arcade – Lade-Werbesystem (Hauswerbung beim Spielstart)
+   ------------------------------------------------------------------
+   Stand: Es gibt NOCH KEIN Werbenetzwerk und KEIN AdSense-Konto.
+   Bis ein echter Anbieter angebunden ist, zeigt dieses Modul nur
+   Hauswerbung (eigene Spots: PRO-Upsell, Sudoku, Quiz Royale, UNO).
+   Es werden keine Werbeeinnahmen erzeugt oder vorgetäuscht.
+
+   Einbau:
+   - game.html:  LuxAds.showOnce({ carry: true }) vor dem Launch-Overlay
+   - Spielseiten: LuxAds.gate() vor dem Boot (kit.js K.run, play.html,
+     mp.html, sudoku.html) – einmal pro Seitenaufruf / Start-Flow
+   - PRO-Nutzer (Arcade.user().pro, Supabase-RPC my_pro) sehen NIE Werbung.
+
+   Echte Fremdwerbung später: siehe Abschnitt „ANBIETER-STELLE" unten
+   und README-ADS.md (Account, Publisher-ID, CSP in vercel.json).
+
+   Admin-Einstellungen (admin.html → „Werbung"): Ein/Aus, Dauer, Skip-Zeit,
+   Mindestabstand und Anbieter kommen über die RPC public_settings
+   (Arcade.publicSettings). Ohne Datenbank gelten die Standardwerte unten
+   (= bisheriges Verhalten: Hauswerbung, einmal pro Start-Flow, ?noads aus). */
 (() => {
 'use strict';
-const DEFAULTS = { enabled: true, provider: 'placeholder', durationSec: 5, skipAfterSec: 3, minGapSec: 120, publisherId: '', adTagUrl: '' };
-const isGamePage = () => !!(document.getElementById('c') || document.querySelector('body > canvas'));
-const KEY = 'lux-ad-last';
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const race = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
 
-const CSS = `
-.lx-ad{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(6,5,4,.94);backdrop-filter:blur(8px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4ecd8;animation:lxIn .3s ease}
-@keyframes lxIn{from{opacity:0}}
-.lx-card{width:min(560px,100%);background:#14110c;border:1px solid rgba(212,175,55,.35);border-radius:20px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}
-.lx-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a99a72;border-bottom:1px solid rgba(212,175,55,.15)}
-.lx-slot{position:relative;aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:20px;overflow:hidden;background:radial-gradient(circle at 25% 20%,rgba(212,175,55,.22),transparent 55%),radial-gradient(circle at 80% 90%,rgba(246,227,161,.1),transparent 50%),#0f0c08}
-.lx-slot:before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(246,227,161,.14) 80%,transparent 90%);animation:lxSpin 6s linear infinite}
-@keyframes lxSpin{to{transform:rotate(360deg)}}
-.lx-copy{position:relative}.lx-copy h3{margin:0 0 6px;font:400 clamp(22px,5vw,34px)/1.1 Georgia,"Times New Roman",serif;color:#f6e3a1}
-.lx-copy p{margin:0;color:#a99a72;font-size:14px;line-height:1.5}
-.lx-bar{height:3px;background:rgba(212,175,55,.15)}.lx-bar i{display:block;height:100%;background:linear-gradient(90deg,#9c7a24,#f6e3a1);transform-origin:left;transform:scaleX(0)}
-.lx-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
-.lx-count{font-size:13px;color:#a99a72}
-.lx-btns{display:flex;gap:8px}
-.lx-btn{font:600 13px system-ui,sans-serif;border-radius:10px;padding:9px 16px;border:1px solid rgba(212,175,55,.4);background:transparent;color:#f6e3a1;cursor:pointer;text-decoration:none}
-.lx-btn[disabled]{opacity:.4;cursor:not-allowed}.lx-btn.p{background:linear-gradient(#f6e3a1,#d4af37);color:#1a1408;border:0}
-.lx-vid,.lx-vid video,.lx-vid div{width:100%;height:100%}
-@media(prefers-reduced-motion:reduce){.lx-slot:before,.lx-ad{animation:none}}`;
+/* ================= ANBIETER-STELLE (späteres Werbenetzwerk) =================
+   Solange hier nichts konfiguriert ist (null), läuft nur Hauswerbung.
+   Für echte Fremdwerbung hier den Provider eintragen, z. B.:
+     window.LUX_ADS_PROVIDER = {
+       scriptUrl: 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX',
+       slotId: '1234567890',
+       // Optional: eigene Render-Funktion, die den Slot in das übergebene
+       // Element einbaut. Fehlt sie, wird nur das Skript geladen und danach
+       // auf Hauswerbung zurückgefallen.
+       render: slotEl => { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
+     };
+   ACHTUNG: Ein echter Provider braucht zusätzlich eine CSP-Anpassung in
+   vercel.json (script-src / frame-src für die Ad-Domain) und einen
+   AdSense-/Netzwerk-Account mit Publisher-ID – siehe docs/advertising.md.
+   ========================================================================== */
+window.LUX_ADS_PROVIDER = null;
 
-// ---------- Adapter (Promise resolved IMMER; Fehler dürfen das Spiel nie blockieren) ----------
-const loadScript = (src, attrs = {}) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v)); s.onload = res; s.onerror = () => rej(new Error('load ' + src)); document.head.appendChild(s); });
-const adapters = {
-  // 1) lokaler Platzhalter
-  placeholder(cfg, root, done) {
-    const slot = root.querySelector('.lx-slot');
-    slot.innerHTML = '<div class="lx-copy"><h3>Hier läuft deine Werbung</h3><p>Pre-Roll-Slot (16:9). Anbieter und Dauer stellt der Admin ein.<br>Mit lux.arcade Pro spielst du ohne Werbung.</p></div>';
-    return { dur: cfg.durationSec, skip: cfg.skipAfterSec, ticking: true };
-  },
-  // 2) Google IMA SDK (VAST/VMAP-Video) – ungetestet. Braucht CSP: script-src/frame-src/img-src/connect-src für imasdk.googleapis.com, pubads.g.doubleclick.net u. a.
-  ima(cfg, root, done) {
-    if (!cfg.adTagUrl) { done('no-ad-tag'); return null; }
-    const slot = root.querySelector('.lx-slot'); slot.innerHTML = '<div class="lx-vid"><video playsinline muted></video><div></div></div>';
+/* Einstellungen aus dem Admin-Dashboard (Standard = bisheriges Verhalten). */
+const CFG = { enabled: true, duration: null, skip: null, gap: 0, provider: 'placeholder', publisherId: '', adTagUrl: '' };
+const GAP_KEY = 'lux-ad-last';
+
+const FLAG = 'lux-ads-shown'; // sessionStorage: Werbung in diesem Start-Flow schon gezeigt
+const SKIP_MS = 3000;         // Skip-Button aktiv nach 3 s
+const MAX_MS = 6000;          // Interstitial endet spätestens nach 6 s
+const RM_SKIP_MS = 0;         // prefers-reduced-motion: Skip sofort
+const RM_MAX_MS = 2000;       // prefers-reduced-motion: max. 2 s, statisch
+const ROTATE_MS = 2200;       // Wechsel der Haus-Spots
+
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+/* Haus-Spots: nur eigene Inhalte, keine Fremdwerbung, keine Tracker. */
+const SPOTS = [
+  { tag: 'lux.arcade Pro', title: 'Werbefrei mit PRO', body: 'Keine Werbeeinblendung beim Spielstart – 1,99 € pro Monat oder Lifetime 24,99 € einmalig.', cta: 'Pro ansehen', href: 'pro.html' },
+  { tag: 'Denken', title: 'Sudoku', body: 'Neun mal neun Logik auf grünem Filz. Drei Schwierigkeiten, Notizen und Bestenliste.', cta: 'Sudoku spielen', href: 'game.html?g=sudoku' },
+  { tag: 'Mehrspieler', title: 'Quiz Royale', body: 'Zehn Fragen, bis zu vier Spieler, je 20 Sekunden. Wer weiß am meisten?', cta: 'Quiz Royale spielen', href: 'mp.html?g=quizroyale' },
+  { tag: 'Mehrspieler', title: 'UNO', body: 'Karten ablegen – wer zuerst keine hat, gewinnt. Mit Freunden oder gegen Bots.', cta: 'UNO spielen', href: 'mp.html?g=uno' }
+];
+
+/* ---------- PRO-Erkennung (Arcade.user().pro, Supabase-RPC my_pro) ---------- */
+function isProSync() {
+  try { const A = window.Arcade; if (!A || typeof A.user !== 'function') return false; const u = A.user(); return !!(u && u.pro); } catch (e) { return false; }
+}
+function resolvePro() {
+  try {
+    if (isProSync()) return Promise.resolve(true);
+    const A = window.Arcade;
+    if (!A || typeof A.user !== 'function') return Promise.resolve(false);
+    if (!A.user()) return Promise.resolve(false); // nicht angemeldet -> kein PRO
+    if (typeof A.loadPro !== 'function') return Promise.resolve(false);
+    // Angemeldet, PRO-Status lädt evtl. noch: kurz warten, aber nie blockieren.
+    return Promise.race([
+      Promise.resolve().then(() => A.loadPro()).then(() => isProSync()).catch(() => false),
+      new Promise(r => setTimeout(() => r(isProSync()), 1200))
+    ]);
+  } catch (e) { return Promise.resolve(false); }
+}
+
+/* ---------- Einstellungen laden (Admin-Dashboard) ---------- */
+const loadScript = (src, attrs) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; Object.entries(attrs || {}).forEach(([k, v]) => s.setAttribute(k, v)); s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
+/* Anbieter-Adapter (UNGETESTET, brauchen CSP-Anpassung in vercel.json + Einwilligung, siehe README-ADS.md).
+   run(slotEl, done): done() beendet das Interstitial; Fehler -> stilles Fallback auf Hauswerbung. */
+const ADAPTERS = {
+  ima: cfg => !cfg.adTagUrl ? null : { maxSec: 35, run(slot, done) {
+    slot.innerHTML = '<div style="width:100%;aspect-ratio:16/9"><video playsinline muted style="width:100%;height:100%"></video><div style="position:absolute;inset:0"></div></div>';
     loadScript('https://imasdk.googleapis.com/js/sdkloader/ima3.js').then(() => {
-      const v = slot.querySelector('video'), box = slot.querySelector('.lx-vid div'), adc = new google.ima.AdDisplayContainer(box, v); adc.initialize();
+      const v = slot.querySelector('video'), box = v.nextElementSibling, adc = new google.ima.AdDisplayContainer(box, v); adc.initialize();
       const loader = new google.ima.AdsLoader(adc);
-      loader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, () => done('ima-error'));
+      loader.addEventListener(google.ima.AdErrorEvent.Type.AD_ERROR, () => done());
       loader.addEventListener(google.ima.AdsManagerLoadedEvent.Type.ADS_MANAGER_LOADED, e => {
         const m = e.getAdsManager(v);
-        [google.ima.AdErrorEvent.Type.AD_ERROR, google.ima.AdEvent.Type.ALL_ADS_COMPLETED, google.ima.AdEvent.Type.SKIPPED].forEach(t => m.addEventListener(t, () => { try { m.destroy(); } catch (e) {} done('ima'); }));
-        const r = box.getBoundingClientRect(); m.init(r.width || 560, r.height || 315, google.ima.ViewMode.NORMAL); m.start();
+        [google.ima.AdErrorEvent.Type.AD_ERROR, google.ima.AdEvent.Type.ALL_ADS_COMPLETED, google.ima.AdEvent.Type.SKIPPED].forEach(t => m.addEventListener(t, () => { try { m.destroy(); } catch (x) {} done(); }));
+        const r = box.getBoundingClientRect(); m.init(r.width || 480, r.height || 270, google.ima.ViewMode.NORMAL); m.start();
       });
       const req = new google.ima.AdsRequest(); req.adTagUrl = cfg.adTagUrl; loader.requestAds(req);
-    }).catch(() => done('ima-load-failed'));
-    return { dur: 30, skip: 0, ticking: false };
-  },
-  // 3) Google AdSense „H5 Games Ads“ (adBreak) – ungetestet. Braucht Freischaltung durch Google + CSP für pagead2.googlesyndication.com.
-  adsense(cfg, root, done) {
-    if (!cfg.publisherId) { done('no-publisher-id'); return null; }
+    }).catch(() => {});
+  } },
+  adsense: cfg => !cfg.publisherId ? null : { maxSec: 15, run(slot, done) {
     loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.publisherId), { crossorigin: 'anonymous' }).then(() => {
       window.adsbygoogle = window.adsbygoogle || []; window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
       window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
-      window.adBreak({ type: 'start', name: 'game-start', adBreakDone: () => done('adsense') });
-    }).catch(() => done('adsense-load-failed'));
-    return { dur: 12, skip: 0, ticking: false };
-  }
+      window.adBreak({ type: 'start', name: 'game-start', adBreakDone: () => done() });
+    }).catch(() => {});
+  } }
 };
+const num = v => (v === null || v === undefined || v === '') ? NaN : Number(v);
+let settingsP = null;
+function loadSettings() {
+  if (settingsP) return settingsP;
+  settingsP = Promise.race([
+    Promise.resolve().then(() => (window.Arcade && typeof Arcade.publicSettings === 'function') ? Arcade.publicSettings() : null),
+    new Promise(r => setTimeout(() => r(null), 1500))
+  ]).then(r => {
+    if (!r || typeof r !== 'object') return;
+    if (typeof r.ads_enabled === 'boolean') CFG.enabled = r.ads_enabled;
+    if (typeof r.ads_provider === 'string' && (r.ads_provider === 'placeholder' || ADAPTERS[r.ads_provider])) CFG.provider = r.ads_provider;
+    [['duration', 'ads_duration'], ['skip', 'ads_skip'], ['gap', 'ads_gap']].forEach(([k, rk]) => { const n = num(r[rk]); if (Number.isFinite(n) && n >= 0 && n <= 1800) CFG[k] = n; });
+    if (typeof r.ads_publisher_id === 'string') CFG.publisherId = r.ads_publisher_id.slice(0, 60);
+    if (typeof r.ads_tag_url === 'string' && /^https:\/\//.test(r.ads_tag_url)) CFG.adTagUrl = r.ads_tag_url.slice(0, 2000);
+    // Anbieter aus dem Admin nur nutzen, wenn im Code (LUX_ADS_PROVIDER) keiner fest eingetragen ist.
+    if (!window.LUX_ADS_PROVIDER && ADAPTERS[CFG.provider]) { const a = ADAPTERS[CFG.provider](CFG); if (a) window.LUX_ADS_PROVIDER = a; }
+  }).catch(() => {});
+  return settingsP;
+}
+function gapBlocks() {
+  if (!(CFG.gap > 0)) return false;
+  try { return Date.now() - (Number(sessionStorage.getItem(GAP_KEY)) || 0) < CFG.gap * 1000; } catch (e) { return false; }
+}
+function noteShown() { try { sessionStorage.setItem(GAP_KEY, String(Date.now())); } catch (e) {} }
 
-function run(cfg, game) {
+/* ---------- Session-Flag (einmal pro Start-Flow) ---------- */
+function consumeFlag() {
+  try { if (sessionStorage.getItem(FLAG)) { sessionStorage.removeItem(FLAG); return true; } } catch (e) {}
+  return false;
+}
+function setFlag() { try { sessionStorage.setItem(FLAG, '1'); } catch (e) {} }
+
+/* ---------- Interstitial ---------- */
+let styleDone = false;
+function ensureStyle() {
+  if (styleDone) return; styleDone = true;
+  const css = [
+    '.lux-ad{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 28%,#1d4d33,#123524 55%,#0b0a09 100%);color:#f4ecd8;font-family:"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif}',
+    '.lux-ad-card{width:min(100%,520px);text-align:center;background:linear-gradient(#211d17,#14120e);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:28px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(246,227,161,.15);box-sizing:border-box}',
+    '.lux-ad-badge{display:inline-block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#d4af37;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:5px 12px;margin-bottom:18px}',
+    '.lux-ad-spot{transition:opacity .35s ease}',
+    '.lux-ad-spot.lux-ad-fade{opacity:0}',
+    '.lux-ad-tag{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#9a917f;margin:0 0 8px}',
+    '.lux-ad-title{font-family:Didot,"Bodoni 72","Playfair Display",Georgia,serif;font-weight:400;font-size:clamp(30px,6vw,44px);line-height:1.1;color:#f6e3a1;margin:0 0 10px}',
+    '.lux-ad-body{color:#b8ad97;font-size:16px;line-height:1.6;margin:0 0 20px}',
+    '.lux-ad-cta{display:inline-block;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);border:1px solid #e9cf7c;border-radius:999px;padding:12px 26px;font-weight:700;font-size:15px;text-decoration:none;min-height:20px}',
+    '.lux-ad-cta:focus-visible,.lux-ad-skip:focus-visible{outline:2px solid #f6e3a1;outline-offset:3px}',
+    '.lux-ad-bar{height:3px;background:rgba(212,175,55,.18);border-radius:99px;overflow:hidden;margin:22px 0 14px}',
+    '.lux-ad-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f6e3a1)}',
+    '.lux-ad-skip{appearance:none;background:transparent;border:1px solid rgba(212,175,55,.4);color:#f4ecd8;border-radius:999px;padding:10px 22px;font:600 14px "Avenir Next",system-ui,sans-serif;cursor:pointer;min-height:44px}',
+    '.lux-ad-skip[disabled]{opacity:.45;cursor:default}',
+    '.lux-ad-note{font-size:12px;color:#7d7464;margin:12px 0 0}',
+    '@media (prefers-reduced-motion: reduce){.lux-ad-spot{transition:none}}'
+  ].join('\n');
+  try {
+    const st = document.createElement('style');
+    st.setAttribute('data-lux-ads', '');
+    st.textContent = css;
+    document.head.appendChild(st);
+  } catch (e) {}
+}
+
+/* Versucht, einen konfigurierten Fremd-Anbieter in den Slot zu laden.
+   Gibt true zurück, wenn ein Provider-Versuch läuft; sonst false (Hauswerbung). */
+function tryProvider(slotEl, onDone) {
+  const p = window.LUX_ADS_PROVIDER;
+  if (p && typeof p === 'object' && typeof p.run === 'function') { try { p.run(slotEl, onDone); return p; } catch (e) { return false; } }
+  if (!p || typeof p !== 'object' || typeof p.scriptUrl !== 'string' || !p.scriptUrl) return false;
+  try {
+    const done = () => { try { if (typeof p.render === 'function') p.render(slotEl); } catch (e) {} };
+    if (document.querySelector('script[src="' + p.scriptUrl + '"]')) { done(); return true; }
+    const s = document.createElement('script');
+    s.src = p.scriptUrl; s.async = true;
+    s.onload = done; s.onerror = () => {};
+    document.head.appendChild(s);
+    return true;
+  } catch (e) { return false; }
+}
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = text;
+  return n;
+}
+
+function showInterstitial() {
   return new Promise(resolve => {
-    if (!document.getElementById('lx-ad-css')) { const st = document.createElement('style'); st.id = 'lx-ad-css'; st.textContent = CSS; document.head.appendChild(st); }
-    const root = document.createElement('div'); root.className = 'lx-ad'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Anzeige');
-    root.innerHTML = '<div class="lx-card"><div class="lx-top"><span>Anzeige</span><span>' + game + '</span></div><div class="lx-slot"></div><div class="lx-bar"><i></i></div>' +
-      '<div class="lx-foot"><span class="lx-count"></span><span class="lx-btns"><a class="lx-btn" href="pro.html" target="_blank" rel="noopener">Werbefrei mit Pro</a><button class="lx-btn p" disabled>Überspringen</button></span></div></div>';
-    document.body.appendChild(root);
-    const bar = root.querySelector('.lx-bar i'), count = root.querySelector('.lx-count'), skip = root.querySelector('.lx-btn.p');
-    let finished = false, raf = 0;
-    const done = why => { if (finished) return; finished = true; cancelAnimationFrame(raf); root.remove(); try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {} (window.LuxAdLog = window.LuxAdLog || []).push({ at: Date.now(), provider: cfg.provider, result: why }); resolve(why); };
-    skip.onclick = () => done('skipped');
-    const plan = (adapters[cfg.provider] || adapters.placeholder)(cfg, root, done);
-    if (!plan) return;
-    const t0 = performance.now(), hard = plan.dur + 8;
-    (function tick(now) {
-      if (finished) return; const t = (now - t0) / 1000;
-      if (plan.ticking) bar.style.transform = 'scaleX(' + Math.min(1, t / plan.dur) + ')';
-      if (t >= plan.skip) { if (skip.disabled) { skip.disabled = false; skip.focus(); } count.textContent = plan.ticking ? 'Spiel startet in ' + Math.max(0, Math.ceil(plan.dur - t)) + ' s' : ''; }
-      else count.textContent = 'Überspringen in ' + Math.ceil(plan.skip - t) + ' s';
-      if (plan.ticking && t >= plan.dur) return done('completed');
-      if (t >= hard) return done('timeout');
-      raf = requestAnimationFrame(tick);
-    })(t0);
+    let done = false;
+    const timers = [];
+    const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+    const rm = reduced();
+    let maxMs = rm ? RM_MAX_MS : (CFG.duration !== null ? Math.max(1, CFG.duration) * 1000 : MAX_MS);
+    let skipMs = rm ? RM_SKIP_MS : (CFG.skip !== null ? CFG.skip * 1000 : SKIP_MS);
+    skipMs = Math.min(skipMs, maxMs);
+    const t0 = Date.now();
+    let overlay = null, skipBtn = null, barFill = null, spotEl = null, rotId = null;
+
+    const cleanup = () => {
+      timers.forEach(clearTimeout);
+      if (rotId !== null) clearInterval(rotId);
+      try { document.removeEventListener('keydown', onKey, true); } catch (e) {}
+      try { if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay); } catch (e) {}
+    };
+    const finish = () => { if (done) return; done = true; cleanup(); resolve(true); };
+
+    const onKey = e => {
+      if (!e || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+      if (skipBtn && !skipBtn.disabled) { try { e.preventDefault(); e.stopPropagation(); } catch (err) {} finish(); }
+    };
+
+    try {
+      ensureStyle();
+      overlay = el('div', 'lux-ad');
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', 'Werbung');
+
+      const card = el('div', 'lux-ad-card');
+      card.appendChild(el('span', 'lux-ad-badge', 'Werbung'));
+
+      spotEl = el('div', 'lux-ad-spot');
+      const tagEl = el('p', 'lux-ad-tag');
+      const titleEl = el('h2', 'lux-ad-title');
+      const bodyEl = el('p', 'lux-ad-body');
+      const ctaEl = el('a', 'lux-ad-cta');
+      spotEl.appendChild(tagEl); spotEl.appendChild(titleEl); spotEl.appendChild(bodyEl); spotEl.appendChild(ctaEl);
+      card.appendChild(spotEl);
+
+      const bar = el('div', 'lux-ad-bar');
+      barFill = el('i');
+      bar.appendChild(barFill);
+      card.appendChild(bar);
+
+      skipBtn = el('button', 'lux-ad-skip', 'Werbung überspringen');
+      skipBtn.type = 'button';
+      skipBtn.disabled = true;
+      skipBtn.addEventListener('click', finish);
+      card.appendChild(skipBtn);
+      card.appendChild(el('p', 'lux-ad-note', 'Hauswerbung von lux.arcade – keine Fremdwerbung, keine Tracker.'));
+
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
+
+      let idx = 0;
+      const renderSpot = i => {
+        const s = SPOTS[i % SPOTS.length];
+        tagEl.textContent = s.tag; titleEl.textContent = s.title; bodyEl.textContent = s.body;
+        ctaEl.textContent = s.cta; ctaEl.setAttribute('href', s.href);
+      };
+      renderSpot(0);
+      // Fremd-Anbieter (falls konfiguriert) darf den Slot übernehmen; sonst Haus-Spots.
+      const providerActive = tryProvider(spotEl, finish);
+      // Video-/Netzwerk-Anbieter brauchen länger als die Haus-Spots.
+      if (providerActive && providerActive.maxSec) maxMs = Math.max(maxMs, providerActive.maxSec * 1000);
+      if (!rm && !providerActive) {
+        rotId = setInterval(() => {
+          idx++;
+          spotEl.classList.add('lux-ad-fade');
+          later(() => { renderSpot(idx); spotEl.classList.remove('lux-ad-fade'); }, 350);
+        }, ROTATE_MS);
+      }
+
+      const tick = () => {
+        if (done) return;
+        const dt = Date.now() - t0;
+        if (barFill) barFill.style.width = Math.min(100, (dt / maxMs) * 100) + '%';
+        if (skipBtn) {
+          if (dt >= skipMs) {
+            if (skipBtn.disabled) { skipBtn.disabled = false; skipBtn.textContent = 'Werbung überspringen'; try { skipBtn.focus(); } catch (e) {} }
+          } else {
+            skipBtn.textContent = 'Werbung überspringen (' + Math.ceil((skipMs - dt) / 1000) + ')';
+          }
+        }
+      };
+      const tickId = setInterval(tick, 100); timers.push(tickId);
+      tick();
+      if (skipMs <= 0 && skipBtn) { skipBtn.disabled = false; try { skipBtn.focus(); } catch (e) {} }
+
+      document.addEventListener('keydown', onKey, true);
+      later(finish, maxMs);           // automatisches Ende
+      later(finish, maxMs + 1500);    // Sicherheitsnetz: nie blockieren
+    } catch (e) {
+      finish();
+    }
   });
 }
 
-async function main() {
-  if (!isGamePage() || /[?&]noads\b/.test(location.search)) return;
-  const A = window.Arcade; let cfg = { ...DEFAULTS };
-  // Pro-Status und Admin-Einstellungen parallel holen, höchstens 1,8 s warten
-  const [pro, remote] = await Promise.all([A && A.loadPro ? race(A.loadPro(), 1800) : null, A && A.publicSettings ? race(A.publicSettings(), 1800) : null]);
-  if ((pro && pro.pro) || (A && A.pro && A.pro().pro)) return;
-  if (remote && typeof remote === 'object') {
-    if (typeof remote.ads_enabled === 'boolean') cfg.enabled = remote.ads_enabled;
-    if (typeof remote.ads_provider === 'string' && adapters[remote.ads_provider]) cfg.provider = remote.ads_provider;
-    ['durationSec:ads_duration', 'skipAfterSec:ads_skip', 'minGapSec:ads_gap'].forEach(p => { const [k, r] = p.split(':'), n = remote[r] === null || remote[r] === undefined || remote[r] === '' ? NaN : Number(remote[r]); if (Number.isFinite(n) && n >= 0 && n <= 60 * 30) cfg[k] = n; });
-    if (typeof remote.ads_publisher_id === 'string') cfg.publisherId = remote.ads_publisher_id.slice(0, 60);
-    if (typeof remote.ads_tag_url === 'string' && /^https:\/\//.test(remote.ads_tag_url)) cfg.adTagUrl = remote.ads_tag_url.slice(0, 2000);
-  }
-  if (!cfg.enabled) return;
-  let last = 0; try { last = Number(sessionStorage.getItem(KEY)) || 0; } catch (e) {}
-  if (Date.now() - last < cfg.minGapSec * 1000) return;
-  const title = (document.title || '').replace(/\s*[–-]\s*lux\.arcade.*$/i, '').slice(0, 40);
-  await run(cfg, title.replace(/[<>&"]/g, ''));
+/* ---------- Öffentliche API ---------- */
+let gatePromise = null;
+let shownThisPage = false;
+
+function showOnce(opts) {
+  opts = opts || {};
+  if (shownThisPage || consumeFlag()) return Promise.resolve(false);
+  if (/[?&]noads\b/.test(location.search)) return Promise.resolve(false);
+  return Promise.all([resolvePro(), loadSettings()]).then(([isPro]) => {
+    if (isPro || !CFG.enabled || gapBlocks() || shownThisPage || consumeFlag()) return false;
+    return showInterstitial().then(shown => {
+      shownThisPage = !!shown;
+      if (shown) noteShown();
+      if (shown && opts.carry) setFlag(); // Zielseite nach dem Redirect kein 2. Mal
+      return shown;
+    });
+  }).catch(() => false);
 }
-window.LuxAds = { defaults: DEFAULTS, adapters: Object.keys(adapters) };
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', main); else main();
+
+function gate() {
+  if (!gatePromise) gatePromise = showOnce();
+  return gatePromise;
+}
+
+window.LuxAds = {
+  gate,
+  showOnce,
+  isPro: isProSync,
+  spots: SPOTS,
+  config: CFG,
+  adapters: Object.keys(ADAPTERS),
+  version: 2
+};
 })();

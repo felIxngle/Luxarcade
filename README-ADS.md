@@ -1,6 +1,6 @@
 # Werbung in lux.arcade (Pre-Roll-Platzhalter)
 
-**Stand:** `ads.js` blendet beim Öffnen einer Spielseite (Canvas) eine als „Anzeige“ gekennzeichnete Karte ein – 5 s, überspringbar nach 3 s, höchstens alle 120 s pro Sitzung, **nie für Pro-Mitglieder**. Ein/Aus, Anbieter, Dauer und Abstand stellt der Admin im Dashboard ein (Tab „Werbung & Einstellungen“, braucht `supabase/001_tags_admin.sql`). Ohne Migration gelten die Defaults in `ads.js`. `?noads` in der URL schaltet sie für Tests ab.
+**Stand:** `ads.js` (Live-Lade-Werbesystem, `LuxAds.gate()` / `LuxAds.showOnce()`) zeigt beim Spielstart eine als „Werbung“ gekennzeichnete **Hauswerbung** – einmal pro Start-Flow, überspringbar nach 3 s, **nie für Pro-Mitglieder**, `?noads` schaltet sie ab. Ein/Aus, Dauer, Skip-Zeit, Mindestabstand und Anbieter stellt der Admin im Dashboard ein (Tab „Werbung & Einstellungen“, braucht `supabase/001_tags_admin.sql`, Zugriff über `Arcade.publicSettings`). Ohne Migration gelten die Defaults in `ads.js` (6 s, Skip nach 3 s, kein Mindestabstand). Fremdwerbung läuft nur, wenn ein Anbieter eingetragen **und** die CSP angepasst ist; bis dahin fällt alles auf Hauswerbung zurück.
 
 ## Anbieter mit API/SDK (für echte Anzeigen)
 | Anbieter | Format | Anbindung | Hinweis |

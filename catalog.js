@@ -10,4 +10,8 @@ const CATALOG = [
 ['typing','Tippen','denken','Tippe Wörter in 45 Sekunden.',5],['arrows','Pfeile','arcade','Wische in Pfeilrichtung, so schnell es geht.',5],['chain','Kettenreaktion','puzzle','Ein Tipp, so viele Treffer wie möglich.',5],['pump','Pumpen','arcade','Pumpe den Ballon, aber nicht zu viel.',5],['tunnel','Tunnel','arcade','Steuere durch den engen Tunnel.',5],['guess','Zahlenraten','denken','Finde die Zahl in sieben Versuchen.',5],['popstar','Sterne sprengen','puzzle','Räume Gruppen gleicher Farbe ab.',5],['wordle','Wortraten','denken','Fünf Buchstaben, sechs Versuche.',5],['estimate','Schätzen','denken','Wie lang war die Linie?',5],['colormix','Farbmischen','denken','Mische die Zielfarbe nach.',5],
 ['uno','Uno','multi','Karten ablegen, wer zuerst keine hat, gewinnt.',9],['c4net','Vier gewinnt online','multi','Zu zweit online oder gegen einen Bot.',9],['blitz','Blitz-Duell','multi','Wer tippt zuerst, wenn der Kreis grün wird?',9],['maumau','Mau-Mau','multi','Farbe oder Wert legen – Sieben, Acht, Neun und Bube beachten.',9],['blackjack','Blackjack','multi','Gegen den Dealer: 21 erreichen, ohne zu überbieten.',9],['quizroyale','Quiz Royale','multi','Zehn Fragen, bis zu vier Spieler, eine Bühne.',9]
 ].map(([id, title, cat, desc, pack]) => ({ id, title, cat, desc, pack, isNew: pack > 0, href: pack === 9 ? 'mp.html?g=' + id : pack ? 'play.html?g=' + id : (id === 'g2048' ? '2048' : id) + '.html' }));
-if (window.Arcade) CATALOG.forEach(g => { Arcade.GAMES[g.id] = g.title; });
+/* Bestenlisten-Tabs brauchen die Spieltitel auch für Pack-Spiele. Falls arcade.js noch nicht gelaufen ist,
+   beim Laden der Seite erneut versuchen – sonst fehlen Pack-Spiele in der Auswahl. */
+const extendGames = () => { if (window.Arcade) CATALOG.forEach(g => { Arcade.GAMES[g.id] = g.title; }); };
+extendGames();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', extendGames);

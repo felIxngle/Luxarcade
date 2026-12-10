@@ -31,7 +31,7 @@ function init(K) {
   fx.tween = K.tween = (obj, props, ms = 400, ease = 'out', done) => {
     const e = typeof ease === 'function' ? ease : EASE[ease] || EASE.out, keys = Object.keys(props), from = keys.map(k => obj[k]);
     const t = { o: obj, k: keys, f: from, to: keys.map(k => props[k]), t0: performance.now(), d: Math.max(1, ms), e, done, dead: false, cancel() { this.dead = true; } };
-    if (fx.reduced) { keys.forEach((k, i) => { obj[k] = t.to[i]; }); if (done) done(); t.dead = true; return t; }
+    if (fx.reduced || keys.some((k, i) => !Number.isFinite(+from[i]) || !Number.isFinite(+t.to[i]))) { keys.forEach((k, i) => { obj[k] = t.to[i]; }); if (done) done(); t.dead = true; return t; }
     tw.push(t); return t;
   };
   const stepTween = n => { for (let i = tw.length - 1; i >= 0; i--) { const t = tw[i]; if (t.dead) { tw.splice(i, 1); continue; } const p = clamp((n - t.t0) / t.d, 0, 1), v = t.e(p); for (let j = 0; j < t.k.length; j++) t.o[t.k[j]] = t.f[j] + (t.to[j] - t.f[j]) * v; if (p >= 1) { tw.splice(i, 1); if (t.done) t.done(); } } };
@@ -40,7 +40,7 @@ function init(K) {
   const NP = 220, px = new Float32Array(NP), py = new Float32Array(NP), pvx = new Float32Array(NP), pvy = new Float32Array(NP), pl = new Float32Array(NP), pm = new Float32Array(NP), ps = new Float32Array(NP), pg = new Float32Array(NP), pk = new Uint8Array(NP), pr = new Float32Array(NP);
   let pn = 0;
   fx.burst = (x, y, o = {}) => {
-    if (fx.reduced) return; const n = o.n || 18, spd = o.speed || 160, life = o.life || 800, size = o.size || 1, grav = o.gravity === undefined ? 220 : o.gravity, kinds = o.kinds || [0, 1, 2, 3];
+    if (fx.reduced) return; const n = o.n || 18, spd = o.speed || 160, life = o.life || 800, size = o.size || 1, grav = o.gravity === undefined ? 220 : o.gravity, kinds = Array.isArray(o.kinds) && o.kinds.length ? o.kinds : [0, 1, 2, 3];
     for (let i = 0; i < n; i++) { const j = pn < NP ? pn++ : (Math.random() * NP) | 0, a = o.dir !== undefined ? o.dir + (Math.random() - .5) * (o.spread === undefined ? 1.2 : o.spread) : Math.random() * TAU, v = spd * (.35 + Math.random() * .65);
       px[j] = x + (Math.random() - .5) * (o.w || 0); py[j] = y + (Math.random() - .5) * (o.h || 0); pvx[j] = Math.cos(a) * v; pvy[j] = Math.sin(a) * v - (o.up || 0); pl[j] = pm[j] = life * (.6 + Math.random() * .6); ps[j] = size * (6 + Math.random() * 9); pg[j] = grav; pk[j] = kinds[(Math.random() * kinds.length) | 0]; pr[j] = Math.random() * TAU; }
   };
@@ -71,7 +71,7 @@ function init(K) {
 
   /* ---------- Zählwerk ---------- */
   const cnt = new Map();
-  fx.count = (id, target, ms = 600) => { let e = cnt.get(id); if (!e) { e = { cur: target, from: target, to: target, t0: now, ms }; cnt.set(id, e); return target; }
+  fx.count = (id, target, ms = 600) => { target = Number.isFinite(+target) ? +target : 0; let e = cnt.get(id); if (!e) { e = { cur: target, from: target, to: target, t0: now, ms }; if (cnt.size > 200) cnt.delete(cnt.keys().next().value); cnt.set(id, e); return target; }
     if (e.to !== target) { e.from = e.cur; e.to = target; e.t0 = now; e.ms = ms; } if (fx.reduced) e.cur = target; else { const t = clamp((now - e.t0) / e.ms, 0, 1); e.cur = e.from + (e.to - e.from) * EASE.out(t); } return Math.round(e.cur); };
   fx.countReset = id => cnt.delete(id);
 
@@ -143,7 +143,7 @@ function init(K) {
       const gr = c.createLinearGradient(q0[0], q0[1], q2[0], q2[1]); gr.addColorStop(0, `rgba(255,255,255,${.28 * k})`); gr.addColorStop(1, 'rgba(0,0,0,.14)'); c.fillStyle = gr; c.fill();
       c.save(); c.transform(u[0] * hs, u[1] * hs, w2[0] * hs, w2[1] * hs, ctr[0] * hs, ctr[1] * hs); c.fillStyle = pp; const pr2 = f === 1 ? .2 : .15; PIPS[f].forEach(p => { c.beginPath(); c.arc(p[0] * .5, p[1] * .5, pr2 * (f === 1 ? 1.3 : 1) * .9, 0, TAU); c.fill(); }); c.restore(); });
     c.restore(); });
-  const HX = new Map(); const hexRGB = h => { let r = HX.get(h); if (!r) { const n = parseInt(h.slice(1), 16); r = [n >> 16, (n >> 8) & 255, n & 255]; HX.set(h, r); } return r; };
+  const HX = new Map(); const hexRGB = h => { if (typeof h !== 'string' || !/^#[0-9a-f]{6}$/i.test(h)) return [239, 230, 210]; let r = HX.get(h); if (!r) { const n = parseInt(h.slice(1), 16); r = [n >> 16, (n >> 8) & 255, n & 255]; HX.set(h, r); } return r; };
   fx.hexRGB = hexRGB;
   return fx;
 }

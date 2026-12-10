@@ -10,7 +10,7 @@ const arc = (x, y, r, a, b, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; c
 const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 const line = (b, r, c, v) => { for (const [dr, dc] of DIRS) { const L = [r * 7 + c]; for (const sg of [1, -1]) for (let k = 1; k < 4; k++) { const rr = r + dr * k * sg, cc = c + dc * k * sg; if (rr < 0 || rr > 5 || cc < 0 || cc > 6 || b[rr * 7 + cc] !== v) break; L.push(rr * 7 + cc); } if (L.length >= 4) return L; } return null; };
 const slot = (b, c) => { for (let r = 5; r >= 0; r--) if (!b[r * 7 + c]) return r; return -1; };
-const okC4 = s => isObj(s) && Array.isArray(s.b) && s.b.length === 42 && s.b.every(v => v === 0 || v === 1 || v === 2) && Array.isArray(s.order) && s.order.length === 2 && s.order.every(v => typeof v === 'string' && v.length < 20) && (s.cur === 0 || s.cur === 1) && int(s.n, 0, 42) && int(s.last, -1, 41) && Array.isArray(s.line) && s.line.length <= 4 && s.line.every(v => int(v, 0, 41)) && (s.winner === null || typeof s.winner === 'string') && typeof s.draw === 'boolean';
+const okC4 = s => isObj(s) && Array.isArray(s.b) && s.b.length === 42 && s.b.every(v => v === 0 || v === 1 || v === 2) && Array.isArray(s.order) && s.order.length === 2 && s.order.every(v => typeof v === 'string' && v.length < 20) && (s.cur === 0 || s.cur === 1) && int(s.n, 0, 42) && int(s.last, -1, 41) && Array.isArray(s.line) && s.line.length <= 4 && s.line.every(v => int(v, 0, 41)) && (s.winner === null || typeof s.winner === 'string') && typeof s.draw === 'boolean' && (s.winner ? s.line.length >= 4 : s.line.length === 0) /* 5er-Reihe ist moeglich: line kann laenger als 4 sein */ && s.b.filter(Boolean).length === s.n;
 const A = { n: -1, fall: null, hover: 3, px: -1, armed: false, wt: 0 };
 const colOf = (x, m) => { const cs = Math.min(64, (x.W - 30) / 7), c = Math.floor((m.x - (x.W - cs * 7) / 2) / cs); return c >= 0 && c < 7 ? c : -1; };
 const myTurn = x => okC4(x.s) && x.s.order[x.s.cur] === x.me && !x.s.winner && !x.s.draw && !x.over;
@@ -61,7 +61,10 @@ const ROUNDS = 5, PHASES = ['wait', 'go', 'show', 'end'];
 const mk = () => Object.create(null);
 const nextRound = (s, t) => { s.round++; s.phase = 'wait'; s.goAt = t + 1500 + Math.random() * 2500; s.locked = mk(); s.win = null; s.botAt = mk(); s.msg = ''; };
 const okB = s => isObj(s) && PHASES.includes(s.phase) && Array.isArray(s.order) && s.order.length >= 1 && s.order.length <= 12 && s.order.every(i => typeof i === 'string' && i.length < 20) && isObj(s.scores) && isObj(s.locked) && isObj(s.names) &&
-  s.order.every(i => int(s.scores[i], 0, 99) && typeof s.names[i] === 'string') && int(s.round, 0, ROUNDS + 1) && typeof s.msg === 'string' && int(s.ms, 0, 1e7) && (s.win === null || typeof s.win === 'string');
+  s.order.every(i => int(s.scores[i], 0, 99) && typeof s.names[i] === 'string' && s.names[i].length <= 20) && int(s.round, 0, ROUNDS + 1) && typeof s.msg === 'string' && s.msg.length <= 80 && int(s.ms, 0, 1e7) && (s.win === null || typeof s.win === 'string') &&
+  Object.values(s.locked).every(v => typeof v === 'boolean') &&
+  (s.botAt === undefined || (isObj(s.botAt) && Object.values(s.botAt).every(v => Number.isFinite(v)))) &&
+  (s.goAt === undefined || Number.isFinite(s.goAt)) && (s.goT === undefined || Number.isFinite(s.goT)) && (s.nextAt === undefined || Number.isFinite(s.nextAt));
 const B = { sig: '', t0: 0, lock: false, hit: 0 };
 MP.add({ id: 'blitz', title: 'Blitz-Duell', desc: 'Tippe zuerst, wenn der Kreis grün wird.', min: 2, max: 6, proMax: 10,
   init(pl) { const s = { order: pl.map(p => p.id), names: mk(), scores: mk(), round: 0, phase: 'wait', goAt: 0, goT: 0, nextAt: 0, locked: mk(), win: null, botAt: mk(), msg: '', ms: 0 }; pl.forEach(p => { s.names[p.id] = String(p.name).slice(0, 14); s.scores[p.id] = 0; }); nextRound(s, performance.now()); return s; },
