@@ -36,6 +36,15 @@
           "value": "same-origin"
         }
       ]
+    },
+    {
+      "source": "/(.*)\\.(js|css|svg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
     }
   ]
 }

@@ -109,6 +109,27 @@ async function top(game, n = 20) {
   return error ? null : data;
 }
 
+
+// ---------- Tags (Rollen/Titel neben dem Namen). Brauchen die RPC tags_for aus supabase/001_tags_admin.sql; ohne sie bleibt alles beim PRO-Abzeichen. ----------
+const tagCache = new Map();
+const HEX = /^#[0-9a-fA-F]{6}$/;
+async function tagsFor(ids) {
+  await ready; const out = {};
+  const want = [...new Set((ids || []).filter(Boolean))].slice(0, 100);
+  if (!sb || !want.length) return out;
+  const miss = want.filter(id => { const c = tagCache.get(id); return !c || Date.now() - c.t > 60000; });
+  if (miss.length) {
+    try { const { data, error } = await sb.rpc('tags_for', { p_ids: miss });
+      if (!error && Array.isArray(data)) { miss.forEach(id => tagCache.set(id, { t: Date.now(), tags: [] })); data.forEach(r => { const c = tagCache.get(r.user_id); if (c) c.tags.push({ tag: String(r.tag), label: String(r.label || r.tag), color: HEX.test(r.color) ? r.color : '#d4af37' }); }); } } catch (e) {}
+  }
+  want.forEach(id => { const c = tagCache.get(id); if (c) out[id] = c.tags; });
+  return out;
+}
+const tagChips = list => (list || []).map(t => `<b class="ar-tag" style="--tc:${HEX.test(t.color) ? t.color : '#d4af37'}">${esc(t.label)}</b>`).join('');
+async function publicSettings() { await ready; if (!sb) return null; try { const { data, error } = await sb.rpc('public_settings'); return error ? null : data; } catch (e) { return null; } }
+async function isAdmin() { await ready; if (!sb || !user) return false; try { const { data, error } = await sb.rpc('is_admin'); return !error && data === true; } catch (e) { return false; } }
+async function rpc(name, args) { await ready; if (!sb) return { error: { message: 'offline' } }; if (!user) return { error: { message: 'login' } }; return sb.rpc(name, args || {}); }
+
 // ---------- UI: Toast + Bestenlisten-Fenster ----------
 const css = document.createElement('style');
 css.textContent = `
@@ -131,7 +152,8 @@ css.textContent = `
 .ar-row.me{background:rgba(255,255,255,.12);outline:1px solid rgba(255,255,255,.3)}
 .ar-rank{width:28px;text-align:center;font-weight:800;color:#ffd43b}
 .ar-av{width:30px;height:30px;border-radius:50%;background:#3a3080;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px}
-.ar-name{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-name{flex:1;min-width:0;font-weight:700}.ar-name .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.ar-tag{--tc:#d4af37;display:inline-block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);border:1px solid var(--tc);border-radius:99px;padding:3px 7px;background:rgba(255,255,255,.04)}
 .ar-score{font-weight:800;font-variant-numeric:tabular-nums}
 .ar-msg{padding:26px 18px;text-align:center;color:#b9b2ee;font-weight:600;line-height:1.5}
 .ar-foot{padding:12px 16px 16px;display:flex;gap:8px;align-items:center;justify-content:center;border-top:1px solid rgba(255,255,255,.1)}
@@ -229,11 +251,11 @@ async function openBoard(game = 'blocks') {
     const rows = await top(game, 25);
     if (!rows) { list.innerHTML = '<div class="ar-msg">Bestenliste konnte nicht geladen werden.</div>'; return; }
     if (!rows.length) { list.innerHTML = '<div class="ar-msg">Noch keine Einträge – sei der Erste! 🚀</div>'; return; }
-    const me = profile();
+    const me = profile(), tg = await tagsFor(rows.map(r => r.user_id));
     list.innerHTML = rows.map((r, i) => `<div class="ar-row${me && r.user_id === me.id ? ' me' : ''}">
       <div class="ar-rank">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div>
       <div class="ar-av">👤</div>
-      <div class="ar-name">${r.pro ? '<b class="ar-pro">PRO</b> ' : ''}${esc(r.display_name || 'Spieler')}</div><div class="ar-score">${Number(r.score).toLocaleString('de-DE')}</div></div>`).join('');
+      <div class="ar-name"><span class="nm">${r.pro ? '<b class="ar-pro">PRO</b> ' : ''}${esc(r.display_name || 'Spieler')}</span>${(tg[r.user_id] || []).length ? `<div class="ar-tags">${tagChips(tg[r.user_id])}</div>` : ''}</div><div class="ar-score">${Number(r.score).toLocaleString('de-DE')}</div></div>`).join('');
   }
   const sel = document.createElement('select'); sel.className = 'ar-sel';
   Object.entries(GAMES).sort((a, b) => a[1].localeCompare(b[1], 'de')).forEach(([k, n]) => { const o = document.createElement('option'); o.value = k; o.textContent = n; sel.appendChild(o); });
@@ -246,6 +268,7 @@ function closeBoard() { if (modal) { modal._cleanup && modal._cleanup(); modal.r
 window.Arcade = {
   enabled, GAMES,
   user: profile, login, logout, submit, top, openBoard, closeBoard, toast,
+  tagsFor, tagChips, isAdmin, rpc, publicSettings,
   pro: () => proInfo, loadPro: async () => { await ready; return loadPro(); }, proInterest,
   onAuth(f) { listeners.add(f); ready.then(() => f(profile())); },
   // Praktisch für Spiele: Score senden und passende Meldung zeigen

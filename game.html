@@ -77,9 +77,10 @@ $('#main').innerHTML = `
   </div>
   <section style="padding-top:16px"><div class="box panel rv"><h3>Die Besten</h3><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
-if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(rows => {
+if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
+  const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
   $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'
-    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')}</span><span class="sc">${Number(r.score).toLocaleString('de-DE')}</span></li>`).join('');
+    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')} ${Arcade.tagChips ? Arcade.tagChips(tg[r.user_id]) : ''}</span><span class="sc">${Number(r.score).toLocaleString('de-DE')}</span></li>`).join('');
 }).catch(() => { try { $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>'; } catch (e) {} });
 else $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>';
 let going = false;

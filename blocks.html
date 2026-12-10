@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Block Puzzle Deluxe – ohne Werbung</title>
+<title>Block Puzzle Deluxe – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
 <style>
@@ -148,7 +148,7 @@ function help(now) {
 }
 K.run(now => {
   K.bg();
-  if (K.scene === 'menu') K.menu(now, { rows: ['BLOCK', 'PUZZLE'], sub: 'Deluxe · ohne Werbung', play: startGame, game: 'blocks', best: () => best, extra: [{ label: () => 'Anleitung', fn: () => K.go('help') }] });
+  if (K.scene === 'menu') K.menu(now, { rows: ['BLOCK', 'PUZZLE'], sub: 'Deluxe', play: startGame, game: 'blocks', best: () => best, extra: [{ label: () => 'Anleitung', fn: () => K.go('help') }] });
   else if (K.scene === 'help') help(now); else game(now);
 }, {
   down(m, e) {

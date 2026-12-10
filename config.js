@@ -3,7 +3,7 @@ window.ARCADE_CONFIG = {
   url: 'https://yxapbknkquofblvfzpoq.supabase.co',
   key: 'sb_publishable_szdhoJsdEB40nCJc8UWRqA_RVzp7PNq'
 };
-document.write('<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="lux.css"><script src="depth.js"><\/script><script src="fx.js"><\/script><script src="progress.js"><\/script>');
+document.write('<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="stylesheet" href="lux.css"><script src="depth.js"><\/script><script src="fx.js"><\/script><script src="progress.js"><\/script><script src="ads.js" defer><\/script>');
 (function () {
   const fix = () => { const t = document.title.replace(/\s*[–-]\s*(Arcade|ohne Werbung)\s*$/i, ''), n = /lux\.arcade/.test(t) ? t : t + ' – lux.arcade'; if (document.title !== n) document.title = n; };
   document.addEventListener('DOMContentLoaded', () => { fix(); if (document.getElementById('c') || document.querySelector('body > canvas')) document.documentElement.classList.add('lux-game'); });
