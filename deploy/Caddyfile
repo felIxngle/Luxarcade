@@ -1,0 +1,40 @@
+# lux.arcade – Webserver (Caddy) für den Hostinger-VPS in Düsseldorf.
+# Caddy holt das HTTPS-Zertifikat automatisch bei Let's Encrypt.
+# Bewusst KEINE Zugriffsprotokolle (kein "log"-Block) – Datensparsamkeit (DSGVO).
+{
+	admin off
+}
+
+www.luxarcade.de {
+	redir https://luxarcade.de{uri} permanent
+}
+
+luxarcade.de {
+	root * /srv
+	encode zstd gzip
+
+	header {
+		# Google-Domains nur für AdSense; geladen werden sie erst nach Einwilligung (consent.js).
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com https://www.googletagservices.com https://*.doubleclick.net https://www.google.com https://imasdk.googleapis.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://www.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; connect-src 'self' https://yxapbknkquofblvfzpoq.supabase.co wss://yxapbknkquofblvfzpoq.supabase.co https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), accelerometer=(), gyroscope=(), magnetometer=(), interest-cohort=()"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		Cross-Origin-Opener-Policy "same-origin-allow-popups"
+		-Server
+	}
+
+	@assets path *.js *.css *.svg
+	header @assets Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+	@vendor path /vendor/*
+	header @vendor Cache-Control "public, max-age=604800"
+	@html path / *.html
+	header @html Cache-Control "no-cache"
+
+	file_server
+
+	handle_errors {
+		respond "Seite nicht gefunden – https://luxarcade.de" 404
+	}
+}

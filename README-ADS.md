@@ -11,8 +11,11 @@
 | Poki / CrazyGames | SDK, Portal-Verteilung | nicht vorgesehen | Werbung läuft auf deren Plattform, nicht auf eigener Domain |
 | AdinPlay u. a. | Pre-Roll für HTML5-Spiele | Adapter fehlt noch | Konditionen/Mindesttraffic prüfen |
 
-## Vor dem Scharfschalten (Pflicht)
-1. **CSP in `vercel.json` erweitern.** Aktuell blockiert sie fremde Skripte, Frames und Bilder (`script-src 'self' …jsdelivr`, `img-src 'self' data:`, kein `frame-src`). Je Anbieter die dokumentierten Domains ergänzen.
-2. **Einwilligung (Cookie-/TCF-Banner)** vor dem Laden jeder Fremdwerbung (EU: § 25 TDDDG, DSGVO). Ohne Consent keine Anbieter-Skripte laden.
-3. **Datenschutzerklärung (Abschnitt 7) und Werbehinweise** an den gewählten Anbieter anpassen.
-4. Texte „Ohne Werbung“ prüfen: Seite wirbt jetzt mit „werbefrei mit Pro“.
+## Google AdSense scharfschalten (Stand: vorbereitet)
+1. AdSense-Konto anlegen, Website `luxarcade.de` hinzufügen und von Google prüfen lassen.
+2. Publisher-ID (`ca-pub-…`) und die ID eines Anzeigenblocks (Typ „Display“, responsiv) in `config.js` bei `window.LUX_ADSENSE` eintragen.
+3. Datei `ads.txt` im Hauptordner anlegen: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0` (eigene Nummer einsetzen).
+4. In AdSense unter **Datenschutz & Mitteilungen → Europäische Vorschriften** die DSGVO-Mitteilung aktivieren (von Google zertifizierte CMP, Pflicht für Anzeigen im EWR).
+5. Neu deployen (Push → Image wird gebaut → auf dem VPS neu ziehen).
+
+Einwilligung: `consent.js` fragt erst, wenn eine Google-Anzeige anstünde. Ohne „Werbung erlauben“ wird nichts von Google geladen, dann läuft Hauswerbung. Widerruf über „Datenschutz-Einstellungen“ in der Fußzeile. Die CSP für die Google-Domains steht in `deploy/Caddyfile`.

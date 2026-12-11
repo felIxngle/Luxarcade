@@ -5,7 +5,7 @@
    - Nur der öffentliche Stand wird gebroadcastet; Hände/gezogene Karten gehen gezielt (`to`), Antworten gezielt an den Host.
    - Was damit NICHT schließbar ist: Absender-Identität (jede ID ist fälschbar), Host-Impersonation, Mitlesen durch
      böswillige Clients, Score-Manipulation per Konsole (Arcade.finish ist clientseitig). Das bräuchte echte
-     Server-Autorität (Vercel Function + Supabase Service-Key, RLS/serverseitige Score-Prüfung) – bewusst nicht gefakt. */
+     Server-Autorität (Server-Funktion + Supabase Service-Key, RLS/serverseitige Score-Prüfung) – bewusst nicht gefakt. */
 (() => {
 'use strict';
 const K = Kit, M = Mini, { T, R, O, C, btn } = M, ctx = K.ctx;

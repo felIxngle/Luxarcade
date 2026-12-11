@@ -1,9 +1,9 @@
 /* lux.arcade – Lade-Werbesystem (Hauswerbung beim Spielstart)
    ------------------------------------------------------------------
-   Stand: Es gibt NOCH KEIN Werbenetzwerk und KEIN AdSense-Konto.
-   Bis ein echter Anbieter angebunden ist, zeigt dieses Modul nur
-   Hauswerbung (eigene Spots: PRO-Upsell, Sudoku, Quiz Royale, UNO).
-   Es werden keine Werbeeinnahmen erzeugt oder vorgetäuscht.
+   Google AdSense ist vorbereitet: Publisher-ID und Anzeigenblock in config.js
+   (window.LUX_ADSENSE) eintragen. Google wird NUR nach Einwilligung geladen
+   (consent.js); ohne Einwilligung oder ohne ID läuft Hauswerbung
+   (eigene Spots: PRO-Upsell, Sudoku, Quiz Royale, UNO).
 
    Einbau:
    - game.html:  LuxAds.showOnce({ carry: true }) vor dem Launch-Overlay
@@ -12,7 +12,7 @@
    - PRO-Nutzer (Arcade.user().pro, Supabase-RPC my_pro) sehen NIE Werbung.
 
    Echte Fremdwerbung später: siehe Abschnitt „ANBIETER-STELLE" unten
-   und README-ADS.md (Account, Publisher-ID, CSP in vercel.json).
+   und README-ADS.md (Account, Publisher-ID, CSP in deploy/Caddyfile).
 
    Admin-Einstellungen (admin.html → „Werbung"): Ein/Aus, Dauer, Skip-Zeit,
    Mindestabstand und Anbieter kommen über die RPC public_settings
@@ -32,14 +32,14 @@
        // auf Hauswerbung zurückgefallen.
        render: slotEl => { (window.adsbygoogle = window.adsbygoogle || []).push({}); }
      };
-   ACHTUNG: Ein echter Provider braucht zusätzlich eine CSP-Anpassung in
-   vercel.json (script-src / frame-src für die Ad-Domain) und einen
-   AdSense-/Netzwerk-Account mit Publisher-ID – siehe docs/advertising.md.
+   ACHTUNG: Ein anderer Provider braucht zusätzlich eine CSP-Anpassung in
+   deploy/Caddyfile (script-src / frame-src für die Ad-Domain) – siehe README-ADS.md.
    ========================================================================== */
 window.LUX_ADS_PROVIDER = null;
 
 /* Einstellungen aus dem Admin-Dashboard (Standard = bisheriges Verhalten). */
-const CFG = { enabled: true, duration: null, skip: null, gap: 0, provider: 'placeholder', publisherId: '', adTagUrl: '' };
+const AS = window.LUX_ADSENSE || {};
+const CFG = { enabled: true, duration: null, skip: null, gap: 0, provider: 'placeholder', publisherId: /^ca-pub-\d{10,20}$/.test(AS.client || '') ? AS.client : '', adSlot: /^\d{6,20}$/.test(AS.slot || '') ? AS.slot : '', adTagUrl: '' };
 const GAP_KEY = 'lux-ad-last';
 
 const FLAG = 'lux-ads-shown'; // sessionStorage: Werbung in diesem Start-Flow schon gezeigt
@@ -80,10 +80,10 @@ function resolvePro() {
 
 /* ---------- Einstellungen laden (Admin-Dashboard) ---------- */
 const loadScript = (src, attrs) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; Object.entries(attrs || {}).forEach(([k, v]) => s.setAttribute(k, v)); s.onload = res; s.onerror = () => rej(new Error('load')); document.head.appendChild(s); });
-/* Anbieter-Adapter (UNGETESTET, brauchen CSP-Anpassung in vercel.json + Einwilligung, siehe README-ADS.md).
+/* Anbieter-Adapter. google:true = läuft nur nach Einwilligung (consent.js).
    run(slotEl, done): done() beendet das Interstitial; Fehler -> stilles Fallback auf Hauswerbung. */
 const ADAPTERS = {
-  ima: cfg => !cfg.adTagUrl ? null : { maxSec: 35, run(slot, done) {
+  ima: cfg => !cfg.adTagUrl ? null : { google: true, maxSec: 35, run(slot, done) {
     slot.innerHTML = '<div style="width:100%;aspect-ratio:16/9"><video playsinline muted style="width:100%;height:100%"></video><div style="position:absolute;inset:0"></div></div>';
     loadScript('https://imasdk.googleapis.com/js/sdkloader/ima3.js').then(() => {
       const v = slot.querySelector('video'), box = v.nextElementSibling, adc = new google.ima.AdDisplayContainer(box, v); adc.initialize();
@@ -97,7 +97,24 @@ const ADAPTERS = {
       const req = new google.ima.AdsRequest(); req.adTagUrl = cfg.adTagUrl; loader.requestAds(req);
     }).catch(() => {});
   } },
-  adsense: cfg => !cfg.publisherId ? null : { maxSec: 15, run(slot, done) {
+  adsense: cfg => !cfg.publisherId ? null : cfg.adSlot ? { google: true, maxSec: 0, run(slot) {
+    /* Normaler AdSense-Anzeigenblock im Interstitial. Bleibt er leer, kommt die Hauswerbung zurück. */
+    const keep = slot.innerHTML;
+    slot.innerHTML = '';
+    const ins = document.createElement('ins');
+    ins.className = 'adsbygoogle';
+    ins.style.cssText = 'display:block;min-height:250px;width:100%';
+    ins.setAttribute('data-ad-client', cfg.publisherId);
+    ins.setAttribute('data-ad-slot', cfg.adSlot);
+    ins.setAttribute('data-ad-format', 'auto');
+    ins.setAttribute('data-full-width-responsive', 'true');
+    slot.appendChild(ins);
+    try { const n = slot.parentNode.querySelector('.lux-ad-note'); if (n) n.textContent = 'Anzeige – bereitgestellt von Google AdSense.'; } catch (e) {}
+    const back = () => { try { if (ins.isConnected && (ins.getAttribute('data-ad-status') === 'unfilled' || !ins.querySelector('iframe'))) slot.innerHTML = keep; } catch (e) {} };
+    loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.publisherId), { crossorigin: 'anonymous' })
+      .then(() => { (window.adsbygoogle = window.adsbygoogle || []).push({}); setTimeout(back, 2500); })
+      .catch(() => { slot.innerHTML = keep; });
+  } } : { google: true, maxSec: 15, run(slot, done) {
     loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.publisherId), { crossorigin: 'anonymous' }).then(() => {
       window.adsbygoogle = window.adsbygoogle || []; window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
       window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
@@ -117,11 +134,14 @@ function loadSettings() {
     if (typeof r.ads_enabled === 'boolean') CFG.enabled = r.ads_enabled;
     if (typeof r.ads_provider === 'string' && (r.ads_provider === 'placeholder' || ADAPTERS[r.ads_provider])) CFG.provider = r.ads_provider;
     [['duration', 'ads_duration'], ['skip', 'ads_skip'], ['gap', 'ads_gap']].forEach(([k, rk]) => { const n = num(r[rk]); if (Number.isFinite(n) && n >= 0 && n <= 1800) CFG[k] = n; });
-    if (typeof r.ads_publisher_id === 'string') CFG.publisherId = r.ads_publisher_id.slice(0, 60);
+    if (typeof r.ads_publisher_id === 'string' && /^ca-pub-\d{10,20}$/.test(r.ads_publisher_id.trim())) CFG.publisherId = r.ads_publisher_id.trim();
     if (typeof r.ads_tag_url === 'string' && /^https:\/\//.test(r.ads_tag_url)) CFG.adTagUrl = r.ads_tag_url.slice(0, 2000);
-    // Anbieter aus dem Admin nur nutzen, wenn im Code (LUX_ADS_PROVIDER) keiner fest eingetragen ist.
-    if (!window.LUX_ADS_PROVIDER && ADAPTERS[CFG.provider]) { const a = ADAPTERS[CFG.provider](CFG); if (a) window.LUX_ADS_PROVIDER = a; }
-  }).catch(() => {});
+  }).catch(() => {}).then(() => {
+    // Anbieter aus dem Admin, sonst AdSense, sobald in config.js eine Publisher-ID steht.
+    // Nur nutzen, wenn im Code (LUX_ADS_PROVIDER) keiner fest eingetragen ist.
+    const name = CFG.provider !== 'placeholder' ? CFG.provider : (CFG.publisherId ? 'adsense' : '');
+    if (!window.LUX_ADS_PROVIDER && ADAPTERS[name]) { const a = ADAPTERS[name](CFG); if (a) window.LUX_ADS_PROVIDER = a; }
+  });
   return settingsP;
 }
 function gapBlocks() {
@@ -171,6 +191,7 @@ function ensureStyle() {
    Gibt true zurück, wenn ein Provider-Versuch läuft; sonst false (Hauswerbung). */
 function tryProvider(slotEl, onDone) {
   const p = window.LUX_ADS_PROVIDER;
+  if (p && p.google && !(window.LuxConsent && LuxConsent.ads())) return false; // ohne Einwilligung nichts von Google
   if (p && typeof p === 'object' && typeof p.run === 'function') { try { p.run(slotEl, onDone); return p; } catch (e) { return false; } }
   if (!p || typeof p !== 'object' || typeof p.scriptUrl !== 'string' || !p.scriptUrl) return false;
   try {
@@ -303,7 +324,8 @@ function showOnce(opts) {
   if (/[?&]noads\b/.test(location.search)) return Promise.resolve(false);
   return Promise.all([resolvePro(), loadSettings()]).then(([isPro]) => {
     if (isPro || !CFG.enabled || gapBlocks() || shownThisPage || consumeFlag()) return false;
-    return showInterstitial().then(shown => {
+    const p = window.LUX_ADS_PROVIDER;
+    return ((p && p.google && window.LuxConsent) ? LuxConsent.ask().catch(() => false) : Promise.resolve()).then(() => showInterstitial()).then(shown => {
       shownThisPage = !!shown;
       if (shown) noteShown();
       if (shown && opts.carry) setFlag(); // Zielseite nach dem Redirect kein 2. Mal

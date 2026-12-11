@@ -3,7 +3,7 @@ window.Net = (() => {
 'use strict';
 const cfg = window.ARCADE_CONFIG || {}, local = /[?&]local\b/.test(location.search), id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('');
 let cp = null;
-const client = () => cp || (cp = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm').then(({ createClient }) =>
+const client = () => cp || (cp = import('./vendor/supabase.esm.js').then(({ createClient }) =>
   createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 20 } } })));
 function open(code, onmsg, onstatus) {
   code = String(code == null ? '' : code).slice(0, 64);

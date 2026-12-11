@@ -21,7 +21,7 @@ function emit() { listeners.forEach(f => { try { f(profile()); } catch (e) {} })
 async function init() {
   if (!enabled) return;
   try {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+    const { createClient } = await import('./vendor/supabase.esm.js');
     sb = createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
     const { data } = await sb.auth.getSession();
     user = data.session ? data.session.user : null;
