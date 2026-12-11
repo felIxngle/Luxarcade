@@ -27,7 +27,7 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="angebot.html">Atmo AI Solutions</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
+  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
 }
 const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
