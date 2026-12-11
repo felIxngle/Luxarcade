@@ -16,7 +16,7 @@ function header() {
   h.innerHTML = `${brand()}<nav class="nav" aria-label="Hauptnavigation">
     <a class="link${page === 'games.html' ? ' on' : ''}" href="games.html" aria-label="Spiele">${I.icon('puzzle')}<span>Spiele</span></a>
     <a class="link${page === 'pro.html' ? ' on' : ''}" href="pro.html" aria-label="Pro">${I.icon('pro')}<span>Pro</span></a>
-    <a class="rank" href="games.html#fortschritt" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
+    <a class="rank" href="erfolge.html" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
     <span id="acct"></span></nav>`;
   const acct = p => { const a = $('#acct'); if (!a) return;
     a.innerHTML = p ? `<button class="btn sm" id="me">${p.pro ? '<span class="badge">PRO</span> ' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : `<button class="btn sm p" id="li">Anmelden</button>`;
@@ -27,7 +27,7 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
+  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
   $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
 }
