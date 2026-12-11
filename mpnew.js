@@ -1,4 +1,4 @@
-/* Reversi (2 Spieler) und Tic-Tac-Toe online (2 Spieler). Der Host rechnet; jede Aktion wird streng geprüft
+/* Reversi, Tic-Tac-Toe online und Käsekästchen (je 2 Spieler). Der Host rechnet; jede Aktion wird streng geprüft
    (Typ, Feldindex, nur der Spieler am Zug, nur gültige Züge). Bots füllen freie Plätze. */
 (() => {
 const K = Kit, M = Mini, { T } = M, ctx = K.ctx, P = K.PAL;
@@ -136,4 +136,67 @@ MP.add({ id: 'tttnet', title: 'Tic-Tac-Toe', desc: 'Drei in einer Reihe – wer 
     } else if (!s.done) T(mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', W / 2, by, 16, mine ? P.ivory : P.muted, 'center', '600'); },
   move(x, m) { TA.hover = cellT(x, m); },
   up(x, m) { const i = cellT(x, m); if (i >= 0 && myT(x) && !x.s.b[i]) x.act({ k: 'put', i }); } });
+
+/* ---------------- Käsekästchen ---------------- */
+// 4×4 Kästchen, 5×5 Punkte. Kanten 0–19 waagerecht (Zeile r 0–4, Spalte c 0–3), 20–39 senkrecht (Zeile r 0–3, Spalte c 0–4).
+const DB = 4, NE = 40;
+const boxEdges = k => { const r = k / DB | 0, c = k % DB; return [r * DB + c, (r + 1) * DB + c, 20 + r * 5 + c, 20 + r * 5 + c + 1]; };
+const BOXES_OF = Array.from({ length: NE }, (_, i) => { const o = []; for (let k = 0; k < DB * DB; k++) if (boxEdges(k).includes(i)) o.push(k); return o; });
+const sides = (e, k) => boxEdges(k).filter(i => e[i]).length;
+const okDb = s => isObj(s) && Array.isArray(s.e) && s.e.length === NE && s.e.every(v => v === 0 || v === 1 || v === 2) && Array.isArray(s.bx) && s.bx.length === DB * DB &&
+  s.bx.every(v => v === 0 || v === 1 || v === 2) && okOrder(s.order) && (s.cur === 0 || s.cur === 1) && int(s.last, -1, NE - 1) && typeof s.done === 'boolean';
+const DA = { hover: -1, n: 0, t: 0 };
+const geoDb = x => { const cs = Math.min(76, (x.W - 60) / DB); return { cs, x0: (x.W - cs * DB) / 2, y0: Math.max(150, x.H * .24) }; };
+const edgeXY = (g, i) => { if (i < 20) { const r = i / DB | 0, c = i % DB; return [g.x0 + c * g.cs, g.y0 + r * g.cs, g.x0 + (c + 1) * g.cs, g.y0 + r * g.cs]; }
+  const j = i - 20, r = j / 5 | 0, c = j % 5; return [g.x0 + c * g.cs, g.y0 + r * g.cs, g.x0 + c * g.cs, g.y0 + (r + 1) * g.cs]; };
+const edgeAt = (x, m) => { if (!okDb(x.s)) return -1; const g = geoDb(x); let best = -1, bd = g.cs * .32;
+  for (let i = 0; i < NE; i++) { if (x.s.e[i]) continue; const [a, b, c, d] = edgeXY(g, i), dist = Math.hypot(m.x - (a + c) / 2, m.y - (b + d) / 2); if (dist < bd) { bd = dist; best = i; } }
+  return best; };
+const myDb = x => okDb(x.s) && !x.s.done && x.s.order[x.s.cur] === x.me && !x.over;
+MP.add({ id: 'boxes', title: 'Käsekästchen', desc: 'Striche ziehen, Kästchen schließen – wer eins schließt, ist gleich nochmal dran.', min: 2, max: 2,
+  init: pl => ({ e: Array(NE).fill(0), bx: Array(DB * DB).fill(0), order: pl.map(p => p.id), cur: 0, last: -1, done: false }),
+  turn: s => okDb(s) && !s.done ? s.order[s.cur] : null,
+  apply(s, pid, a, pl) {
+    if (!okDb(s) || typeof pid !== 'string' || !isObj(a) || s.done || !botOk(pl, pid, a)) return false;
+    if (a.k !== 'put' || !int(a.i, 0, NE - 1) || s.order[s.cur] !== pid || s.e[a.i]) return false;
+    s.e[a.i] = s.cur + 1; s.last = a.i; let got = 0;
+    for (const k of BOXES_OF[a.i]) if (!s.bx[k] && sides(s.e, k) === 4) { s.bx[k] = s.cur + 1; got++; }
+    if (!got) s.cur = 1 - s.cur;
+    if (s.e.every(Boolean)) s.done = true;
+    return true; },
+  bot(s) {
+    const free = s.e.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!free.length) return null;
+    const pick = l => l[Math.floor(Math.random() * l.length)];
+    const take = free.filter(i => BOXES_OF[i].some(k => !s.bx[k] && sides(s.e, k) === 3));
+    if (take.length && Math.random() < .95) return { k: 'put', i: pick(take), bt: BOT };
+    const safe = free.filter(i => BOXES_OF[i].every(k => sides(s.e, k) < 2));
+    if (safe.length) return { k: 'put', i: pick(safe), bt: BOT };
+    // keine sichere Kante mehr: die geben, die dem Gegner am wenigsten Kästchen öffnet
+    let best = free[0], bv = 99;
+    for (const i of free) { const e = s.e.slice(); e[i] = 3; let n = 0, grow = true;
+      while (grow) { grow = false; for (let k = 0; k < DB * DB; k++) if (!s.bx[k] && sides(e, k) === 3) { const j = boxEdges(k).find(q => !e[q]); if (j !== undefined) { e[j] = 3; n++; grow = true; } } }
+      if (n < bv) { bv = n; best = i; } }
+    return { k: 'put', i: best, bt: BOT }; },
+  result(s) { if (!okDb(s) || !s.done) return null; const a = count(s.bx, 1), b = count(s.bx, 2);
+    if (a === b) return { winner: null, pts: 0, lines: [a + ' : ' + b + ' Kästchen'] };
+    return { winner: s.order[a > b ? 0 : 1], pts: 100 + Math.abs(a - b) * 20, lines: [a + ' : ' + b + ' Kästchen'] }; },
+  draw(x) {
+    const { W, s } = x; if (!okDb(s)) throw new Error('bad state');
+    const g = geoDb(x), mine = myDb(x), filled = s.e.filter(Boolean).length;
+    if (filled !== DA.n) { DA.n = filled; DA.t = x.now; if (filled) K.beep(520, 640, .05, 'triangle', .03); }
+    players2(x, s, s.cur, s.done, [2, 1]);
+    T(count(s.bx, 1) + ' : ' + count(s.bx, 2), W / 2, 140, 15, P.muted, 'center', '600');
+    for (let k = 0; k < DB * DB; k++) if (s.bx[k]) { const r = k / DB | 0, c = k % DB, px = g.x0 + c * g.cs, py = g.y0 + r * g.cs;
+      ctx.fillStyle = s.bx[k] === 1 ? 'rgba(244,236,216,.16)' : 'rgba(212,175,55,.26)'; ctx.fillRect(px + 3, py + 3, g.cs - 6, g.cs - 6);
+      T(String(x.nm(s.order[s.bx[k] - 1])).slice(0, 1).toUpperCase(), px + g.cs / 2, py + g.cs / 2 + 7, Math.round(g.cs * .32), s.bx[k] === 1 ? P.ivory : P.goldLight, 'center', '600'); }
+    ctx.lineCap = 'round';
+    for (let i = 0; i < NE; i++) { const [a, b, c, d] = edgeXY(g, i);
+      if (s.e[i]) { ctx.strokeStyle = s.e[i] === 1 ? P.ivory : P.gold; ctx.lineWidth = i === s.last ? 5 : 4; }
+      else if (mine && i === DA.hover) { ctx.strokeStyle = 'rgba(246,227,161,.45)'; ctx.lineWidth = 4; }
+      else { ctx.strokeStyle = 'rgba(212,175,55,.10)'; ctx.lineWidth = 2; }
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+    ctx.fillStyle = P.goldLight; for (let r = 0; r <= DB; r++) for (let c = 0; c <= DB; c++) { ctx.beginPath(); ctx.arc(g.x0 + c * g.cs, g.y0 + r * g.cs, 4, 0, 7); ctx.fill(); }
+    if (!s.done) T(mine ? 'Du bist dran – zieh einen Strich' : String(x.nm(s.order[s.cur])) + ' ist dran', W / 2, g.y0 + g.cs * DB + 46, 15, mine ? P.ivory : P.muted, 'center', '600'); },
+  move(x, m) { DA.hover = edgeAt(x, m); },
+  up(x, m) { const i = edgeAt(x, m); if (i >= 0 && myDb(x)) x.act({ k: 'put', i }); } });
 })();
