@@ -14,7 +14,7 @@
 ## Google AdSense scharfschalten (Stand: vorbereitet)
 1. AdSense-Konto anlegen, Website `luxarcade.de` hinzufügen und von Google prüfen lassen.
 2. Publisher-ID (`ca-pub-…`) und die ID eines Anzeigenblocks (Typ „Display“, responsiv) in `config.js` bei `window.LUX_ADSENSE` eintragen.
-3. Datei `ads.txt` im Hauptordner anlegen: `google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0` (eigene Nummer einsetzen).
+3. `ads.txt` liegt im Hauptordner (pub-1393475239485811).
 4. In AdSense unter **Datenschutz & Mitteilungen → Europäische Vorschriften** die DSGVO-Mitteilung aktivieren (von Google zertifizierte CMP, Pflicht für Anzeigen im EWR).
 5. Neu deployen (Push → Image wird gebaut → auf dem VPS neu ziehen).
 

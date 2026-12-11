@@ -97,7 +97,7 @@ const ADAPTERS = {
       const req = new google.ima.AdsRequest(); req.adTagUrl = cfg.adTagUrl; loader.requestAds(req);
     }).catch(() => {});
   } },
-  adsense: cfg => !cfg.publisherId ? null : cfg.adSlot ? { google: true, maxSec: 0, run(slot) {
+  adsense: cfg => !cfg.publisherId || !(cfg.adSlot || AS.h5) ? null : cfg.adSlot ? { google: true, maxSec: 0, run(slot) {
     /* Normaler AdSense-Anzeigenblock im Interstitial. Bleibt er leer, kommt die Hauswerbung zurück. */
     const keep = slot.innerHTML;
     slot.innerHTML = '';
