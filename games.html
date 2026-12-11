@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alle Spiele – lux.arcade</title>
 <meta name="theme-color" content="#0b0a09">
@@ -47,7 +48,7 @@ const { $, esc, CATN, card } = LuxSite, I = LuxIcons, G = CATALOG;
 const CATS = [['alle', 'Alle'], ['arcade', 'Arcade'], ['puzzle', 'Puzzle'], ['denken', 'Denken'], ['brett', 'Brett'], ['multi', 'Mehrspieler']];
 $('#sub').textContent = G.length + ' Minispiele. Alle mit Bestenliste und drei Lorbeeren – 16 Klassiker zusätzlich mit eigener Spielseite.';
 const P = LuxProgress.load(), r = LuxProgress.rank(P.xp), won = G.reduce((n, g) => n + LuxProgress.laurels(P.games[g.id]).filter(Boolean).length, 0);
-$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h3>${r.name}</h3><p>${r.xp} XP${r.next ? ` · noch ${r.next - r.xp} XP bis ${r.nextName}` : ' · höchster Rang erreicht'}</p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
+$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h3>${r.name}</h3><p>${r.xp} XP${r.next ? ` · noch ${r.next - r.xp} XP bis ${r.nextName}` : ' · höchster Rang erreicht'}${LuxProgress.streak ? ` · Serie ${LuxProgress.streak().n} ${LuxProgress.streak().n === 1 ? 'Tag' : 'Tage'}` : ''} · <a href="erfolge.html" style="color:var(--gl)">Aufgaben &amp; Erfolge</a></p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
 let cat = CATS.some(c => c[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'alle', q = '';
 function render() {
   const t = q.trim().toLowerCase(), list = G.filter(g => (cat === 'alle' || g.cat === cat) && (!t || (g.title + ' ' + g.desc + ' ' + CATN[g.cat]).toLowerCase().includes(t)));

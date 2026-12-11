@@ -1,4 +1,11 @@
-/* Mehrspieler-Shell: Raumcode, Lobby, Host-Logik. Spiele registrieren sich mit MP.add({...}). Der Host rechnet, alle anderen schicken nur Aktionen. */
+/* Mehrspieler-Shell: Raumcode, Lobby, Host-Logik. Spiele registrieren sich mit MP.add({...}). Der Host rechnet, alle anderen schicken nur Aktionen.
+   SICHERHEIT (ehrlich, Stand dieser Datei): Supabase Broadcast ist ein offener Kanal – jeder mit dem Raumcode kann
+   Nachrichten senden und (mit einem eigenen Client, der den `to`-Filter umgeht) alle Nachrichten lesen. Darum:
+   - Alle eingehenden Nachrichten werden validiert (Typ, Felder, Wertebereiche, Größe, Sequenz/Dedup); Unbekanntes wird verworfen.
+   - Nur der öffentliche Stand wird gebroadcastet; Hände/gezogene Karten gehen gezielt (`to`), Antworten gezielt an den Host.
+   - Was damit NICHT schließbar ist: Absender-Identität (jede ID ist fälschbar), Host-Impersonation, Mitlesen durch
+     böswillige Clients, Score-Manipulation per Konsole (Arcade.finish ist clientseitig). Das bräuchte echte
+     Server-Autorität (Server-Funktion + Supabase Service-Key, RLS/serverseitige Score-Prüfung) – bewusst nicht gefakt. */
 (() => {
 'use strict';
 const K = Kit, M = Mini, { T, R, O, C, btn } = M, ctx = K.ctx;
@@ -6,7 +13,15 @@ const MP = window.MP = { games: {}, add(g) { MP.games[g.id] = g; }, hot: (x, y, 
 M.over = () => false;
 const BN = ['Ada', 'Max', 'Lia', 'Tom', 'Eva', 'Jan'];
 let G, net = null, isHost = false, hostId = '', code = '', players = [], st = null, msg = '', inp = '', over = null, scored = false, botT = 0, joinAt = 0, joinT = 0, lastRecv = 0, hbT = 0, syncT = 0, ui = {}, netOk = true;
-let pendingAct = null, myHand = null, myHandSeq = -1, roundStart = 0, hostGoneAt = 0, rematchAsked = false;
+let pendingAct = null, myHand = null, myHandSeq = -1, myDrawn = null, myDrawnSeq = -1, roundStart = 0, hostGoneAt = 0, rematchAsked = false;
+/* Nachrichten-Sequenzen (Replay/Dedup): jede gesendete Nachricht trägt eine streng
+   steigende Nummer (_s). Der Host prüft sie pro Spieler-ID, Clients prüfen sie für
+   Host-Nachrichten. Das ersetzt keine Authentifizierung (Absender-IDs im Broadcast
+   sind fälschbar, siehe SECURITY.md-Hinweis in mpquiz/mp.js-Kommentaren) – es macht
+   aber Replays und versehentliche Duplikate wirkungslos. */
+let sendSeq = -1, lastHostSeq = -1;
+const joinAttempts = []; // Zeitstempel fehlgeschlagener Beitrittsversuche (Client-Rate-Limit)
+const hostJoinAttempts = []; // Zeitstempel aller Join-Nachrichten am Host (Host-Rate-Limit)
 const me = { id: Net.id };
 /* Quiz Royale Rejoin: stabiles Spieler-Token – 12 Zeichen in localStorage ('lux-quiz-token'),
    plus eine sitzungsgebundene Endung (sessionStorage), damit zwei Tabs desselben Browsers
@@ -24,83 +39,165 @@ const isPro = () => { const u = window.Arcade && Arcade.user && Arcade.user(); r
 const maxP = () => roomMax || (isPro() && G.proMax ? G.proMax : G.max);
 const pub = a => a.map(p => ({ id: p.id, name: p.name, bot: !!p.bot }));
 const nameOf = id => (players.find(p => p.id === id) || { name: '?' }).name;
-const myName = () => { const u = window.Arcade && Arcade.user && Arcade.user(); if (u && u.name) return (u.pro ? '(PRO) ' : '') + u.name.split(' ')[0].slice(0, 14); try { let n = localStorage.getItem('mp-name'); if (!n) { n = 'Spieler' + (10 + K.rnd(90)); localStorage.setItem('mp-name', n); } return n; } catch (e) { return 'Spieler'; } };
-const send = o => { if (net) net.send(isHost ? Object.assign({ from: me.id }, o) : o); }; // Host-Nachrichten tragen die Absender-ID, Clients prüfen sie (siehe onMsg)
+const myName = () => { const u = window.Arcade && Arcade.user && Arcade.user(); if (u && u.name) return sanitizeName((u.pro ? '(PRO) ' : '') + u.name.split(' ')[0]); try { let n = localStorage.getItem('mp-name'); if (!n) { n = 'Spieler' + (10 + K.rnd(90)); localStorage.setItem('mp-name', n); } return sanitizeName(n); } catch (e) { return 'Spieler'; } };
+/* Namen: Steuerzeichen entfernen, trimmen, auf 20 Zeichen begrenzen. Alle Namen werden
+   nur per Canvas-TEXT bzw. textContent gerendert (kein innerHTML) – das hier verhindert
+   zusätzlich Zeilenumbruch-/Steuerzeichen-Tricks und überlange Namen in Logs/Ergebnissen. */
+const sanitizeName = v => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 20) || 'Spieler';
+const send = o => { if (!net) return; sendSeq++; const m = Object.assign({ _s: sendSeq, from: me.id }, o);
+  /* Aktionen/Heartbeat gehen gezielt an den Host (net.js filtert `to` bei ehrlichen
+     Clients) – Quiz-Antworten u. ä. stehen damit nicht mehr im Klartext im Broadcast
+     für jeden Mitspieler. Ein böswilliger Client, der den Filter umgeht, kann sie
+     weiterhin lesen (Broadcast-Kanal, kein E2E) – siehe offenes Restrisiko. */
+  if (!isHost && hostId && (o.t === 'act' || o.t === 'hb' || o.t === 'bye' || o.t === 'rematch')) m.to = hostId;
+  net.send(m); };
 // Eingehende Daten sind unvertrauenswürdig (jeder im Kanal kann senden): Form, Länge und Größe prüfen
 const okId = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v);
-const okPlayers = a => Array.isArray(a) && a.length >= 1 && a.length <= 12 && a.every(p => p && typeof p === 'object' && okId(p.id) && typeof p.name === 'string' && p.name.length <= 24 && typeof p.bot === 'boolean');
+const okSeq = v => v === undefined || (Number.isInteger(v) && v >= 0 && v <= 1e9);
+const okPlayers = a => Array.isArray(a) && a.length >= 1 && a.length <= 12 && a.every(p => p && typeof p === 'object' && okId(p.id) && typeof p.name === 'string' && p.name.length <= 20 && !/[\u0000-\u001F\u007F]/.test(p.name) && typeof p.bot === 'boolean');
 const okState = s => s && typeof s === 'object' && !Array.isArray(s) && JSON.stringify(s).length < 30000;
-const CODE_LEN = 6, CODE_AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const okResult = r => r && typeof r === 'object' && !Array.isArray(r) && (r.winner === null || typeof r.winner === 'string') &&
+  (!r.winners || (Array.isArray(r.winners) && r.winners.length <= 12 && r.winners.every(w => w && typeof w === 'object' && typeof w.id === 'string' && Number.isInteger(w.pts) && w.pts >= 0 && w.pts <= 10000))) &&
+  (!r.pts || (Number.isInteger(r.pts) && r.pts >= 0 && r.pts <= 10000)) &&
+  (!r.lines || (Array.isArray(r.lines) && r.lines.length <= 12 && r.lines.every(l => typeof l === 'string' && l.length <= 80)));
+/* Aktion-Validierung (generisch, vor den spielspezifischen apply()-Prüfungen):
+   höchstens 8 Felder, kurze String-Werte, kein verschachteltes Objekt/Array. */
+const okAct = a => !!a && typeof a === 'object' && !Array.isArray(a) && Object.keys(a).length >= 1 && Object.keys(a).length <= 8 &&
+  Object.values(a).every(v => v === null || typeof v === 'number' || typeof v === 'boolean' || (typeof v === 'string' && v.length <= 8));
+const CODE_LEN = 7, CODE_AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // 24^7 ≈ 4,6 Mrd. (≈32 Bit) – 6 Zeichen (24^6 ≈ 191 Mio.) waren für einen online ratbaren Code zu wenig
 const newCode = () => { const out = []; while (out.length < CODE_LEN) { const b = crypto.getRandomValues(new Uint8Array(12)); for (const v of b) if (v < 240 && out.length < CODE_LEN) out.push(CODE_AB[v % 24]); } return out.join(''); }; // ohne Modulo-Verzerrung
 const now = () => performance.now();
 function closeNet() { if (net) { net.close(); net = null; } }
 function openNet() { closeNet(); netOk = true; net = Net.open(code, onMsg, s => { if (s === 'error') { netOk = false; msg = 'Verbindung zum Server fehlgeschlagen'; } }); }
-function leave(keepMsg) { if (net) { send({ t: 'bye', id: me.id }); closeNet(); } isHost = false; st = null; over = null; players = []; code = ''; inp = ''; pendingAct = null; myHand = null; myHandSeq = -1; if (!keepMsg) msg = ''; K.go('home'); }
+function leave(keepMsg) { if (net) { send({ t: 'bye', id: me.id }); closeNet(); } isHost = false; hostId = ''; lastHostSeq = -1; sendSeq = -1; st = null; over = null; players = []; code = ''; inp = ''; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; if (!keepMsg) msg = ''; K.go('home'); }
 /* Fairness: Clients bekommen nur den öffentlichen Stand (keine fremden Hände, keine Deck-Reihenfolge).
-   Eigene Hände gehen als gezielte Nachricht an den jeweiligen Spieler (net.js filtert nach `to`). */
+   Eigene Hände gehen als gezielte Nachricht an den jeweiligen Spieler (net.js filtert nach `to`).
+   Die gezogene Karte (`drawn`) steht NICHT im öffentlichen Stand: Sie geht gezielt nur an
+   den Spieler, der gezogen hat (sendHands), sonst wüssten alle, welche Karte er gezogen hat. */
 function publicState(s) {
   if (!s || typeof s !== 'object') return s;
-  if (G && typeof G.public === 'function') return G.public(s);
+  if (G && typeof G.public === 'function') { const p = G.public(s); if (p && typeof p === 'object' && 'drawn' in p) p.drawn = null; return p; }
   const p = Object.assign({}, s);
   if (Array.isArray(s.deck)) { p.deckN = s.deck.length; p.deck = []; }
   if (s.hands && typeof s.hands === 'object' && !Array.isArray(s.hands)) { const h = {}; for (const id of Object.keys(s.hands)) h[id] = Array.isArray(s.hands[id]) ? s.hands[id].length : s.hands[id]; p.hands = h; }
+  if ('drawn' in p) p.drawn = null;
   return p;
 }
 function sendHands() {
   if (!st || !st.hands || typeof st.hands !== 'object') return;
-  for (const p of players) { if (p.bot || p.id === me.id) continue; const h = st.hands[p.id]; if (Array.isArray(h)) send({ t: 'hand', to: p.id, seq: st.seq, hand: h.slice() }); }
+  for (const p of players) { if (p.bot || p.id === me.id) continue; const h = st.hands[p.id]; if (Array.isArray(h)) send({ t: 'hand', to: p.id, seq: st.seq, hand: h.slice(), drawn: (st.drew && Array.isArray(st.order) && st.order[st.cur] === p.id && typeof st.drawn === 'string') ? st.drawn : null }); }
 }
 function sendState() { if (!st) return; send({ t: 'state', s: publicState(st), players: pub(players) }); sendHands(); }
 function mergeHand(s) {
-  if (!s || myHand === null || myHandSeq !== s.seq) return s;
-  if (!s.hands || typeof s.hands !== 'object') return s;
-  const h = Object.assign({}, s.hands); h[me.id] = myHand.slice(); return Object.assign({}, s, { hands: h });
+  if (!s) return s;
+  let out = s;
+  if (myHand !== null && myHandSeq === s.seq && s.hands && typeof s.hands === 'object') { const h = Object.assign({}, s.hands); h[me.id] = myHand.slice(); out = Object.assign({}, s, { hands: h }); }
+  if (myDrawn !== null && myDrawnSeq === s.seq) out = Object.assign({}, out, { drawn: myDrawn });
+  return out;
 }
 const okHand = h => Array.isArray(h) && h.length <= 150 && h.every(c => typeof c === 'string' && c.length >= 1 && c.length <= 4);
+const okDrawn = v => v === null || (typeof v === 'string' && v.length >= 1 && v.length <= 4);
 function bump() { if (!st) return; st.seq = (st.seq || 0) + 1; sendState(); checkOver(); }
 function lobbyMsg() { send({ t: 'lobby', host: me.id, max: maxP(), players: pub(players) }); }
-function checkOver() { const r = st && G.result(st); if (r && !over) { over = Object.assign({ at: now() + 600, startedAt: roundStart }, r); if (!scored) { scored = true; const winners = Array.isArray(r.winners) ? r.winners : (r.winner ? [{ id: r.winner, pts: r.pts }] : []); const mine = winners.find(w => w && w.id === me.id); if (mine && mine.pts > 0) { try { Arcade.finish(G.id, mine.pts); } catch (e) {} } } } else if (!r) { over = null; scored = false; } }
+function awardWinners(winners) {
+  if (scored) return; scored = true;
+  const mine = (winners || []).find(w => w && w.id === me.id);
+  if (mine && Number.isInteger(mine.pts) && mine.pts > 0 && mine.pts <= 10000) { try { Arcade.finish(G.id, mine.pts); } catch (e) {} }
+}
+/* Ergebnis: Der Host rechnet die Punkte aus seinem vollständigen Stand (er kennt alle
+   Hände) und schickt sie per 'over' an alle. Clients werten ihr lokal aus dem
+   öffentlichen Stand gerechnetes Ergebnis NICHT für Punkte aus: Dort stehen fremde
+   Hände nur als Anzahlen, UNO/Mau-Mau hätten sonst fälschlich immer 50 Punkte
+   ergeben. Offline (kein Netz) bzw. als Host ist der lokale Stand vollständig,
+   dort wird direkt gewertet. */
+function checkOver() {
+  const r = st && G.result(st);
+  if (r && !over) {
+    over = Object.assign({ at: now() + 600, startedAt: roundStart }, r);
+    const winners = Array.isArray(r.winners) ? r.winners : (r.winner ? [{ id: r.winner, pts: r.pts }] : []);
+    if (isHost || !net) awardWinners(winners);
+    if (isHost && net) send({ t: 'over', res: { winner: r.winner === undefined ? null : r.winner, winners, pts: r.pts || 0, lines: Array.isArray(r.lines) ? r.lines.slice(0, 10) : [] } });
+  } else if (!r) { over = null; scored = false; }
+}
 function doAct(pid, a) { if (!st || over) return false; if (G.apply(st, pid, a, players)) { botT = 0; bump(); return true; } return false; }
 const act = a => { if (over) return; if (isHost) doAct(me.id, a); else { pendingAct = { a, seq: st ? st.seq : -1, at: now(), tries: 0 }; send({ t: 'act', id: me.id, a }); } };
-function startGame() { st = G.init(pub(players)); ui = {}; over = null; scored = false; botT = 0; pendingAct = null; myHand = null; myHandSeq = -1; roundStart = performance.now(); hostGoneAt = 0; rematchAsked = false; K.go('play'); st.seq = 0; send({ t: 'start', players: pub(players), s: publicState(st) }); sendHands(); checkOver(); }
+function startGame() { st = G.init(pub(players)); ui = {}; over = null; scored = false; botT = 0; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; roundStart = performance.now(); hostGoneAt = 0; rematchAsked = false; K.go('play'); st.seq = 0; send({ t: 'start', players: pub(players), s: publicState(st) }); sendHands(); checkOver(); }
 function hostRoom(online) {
   isHost = true; hostId = me.id; roomMax = 0; roomMax = maxP(); players = [{ id: me.id, name: myName(), bot: false, seen: now() }]; msg = '';
   if (online) { code = newCode(); openNet(); K.go('lobby'); }
   else { code = ''; while (players.length < maxP()) addBot(); startGame(); }
 }
 function addBot() { const n = players.filter(p => p.bot).length; const suf = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(36)).join('').slice(0, 8); players.push({ id: 'bot' + suf, name: 'Bot ' + BN[n % BN.length], bot: true, seen: 0 }); }
-function joinRoom(c) { roomMax = 0; hostId = ''; code = c; isHost = false; players = []; msg = ''; pendingAct = null; myHand = null; myHandSeq = -1; openNet(); joinAt = now(); joinT = 0; K.go('wait'); }
+function joinRoom(c) {
+  /* Client-Rate-Limit fürs Raten von Raumcodes: höchstens 5 Versuche in 60 s.
+     (Der Host begrenzt zusätzlich eingehende Joins; ein verteiltes Raten über viele
+     Clients/IDs bleibt im reinen Broadcast-Stack nicht schließbar.) */
+  const t = now(); while (joinAttempts.length && t - joinAttempts[0] > 60000) joinAttempts.shift();
+  if (joinAttempts.length >= 5) { msg = 'Zu viele Versuche – bitte eine Minute warten'; K.go('join'); return; }
+  joinAttempts.push(t);
+  roomMax = 0; hostId = ''; lastHostSeq = -1; sendSeq = -1; code = c; isHost = false; players = []; msg = ''; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; openNet(); joinAt = now(); joinT = 0; K.go('wait'); }
 function onMsg(m) {
-  if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string') return; const t = now();
+  if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string' || m.t.length > 12) return;
+  const t = now();
+  /* Größenbremse gegen übergroße Payloads (einzelne Nachrichten; State hat eigene Grenze in okState) */
+  try { if (JSON.stringify(m).length > 20000) return; } catch (e) { return; }
   if (m.to && m.to !== me.id) return; // gezielte Nachricht (z. B. eigene Hand) für jemand anderen
+  if (m.from !== undefined && typeof m.from !== 'string') return;
   if (isHost) {
-    if (!okId(m.id)) return;
-    const p = players.find(x => x.id === m.id);
+    /* Host-Seite: Absender-ID muss eine bekannte Spieler-ID sein; `from` muss – wenn
+       gesetzt – mit `id` übereinstimmen (inkonsistente Nachrichten verwerfen). Achtung:
+       Das ist keine Authentifizierung: Jeder im Kanal kann eine beliebige ID behaupten.
+       Echte Absender-Authentifizierung bräuchte einen Server – siehe offenes Restrisiko. */
+    if (!okId(m.id) || !Number.isInteger(m._s) || m._s < 0 || m._s > 1e9 || (m.from !== undefined && m.from !== m.id)) return; // _s ist Pflicht: ohne Sequenznummer kein Replay-/Dedup-Schutz moeglich
     if (m.t === 'join') {
+      /* Host-Rate-Limit: höchstens 10 Joins in 10 s (global), sonst still verwerfen
+         (kein Reject, damit der Angreifer kein schnelles Ja/Nein-Orakel bekommt). */
+      while (hostJoinAttempts.length && t - hostJoinAttempts[0] > 10000) hostJoinAttempts.shift();
+      if (hostJoinAttempts.length >= 10) return;
+      hostJoinAttempts.push(t);
       const tk = typeof m.token === 'string' && /^[A-Za-z0-9]{12}-[A-Za-z0-9]{6}$/.test(m.token) ? m.token : '';
       const old = tk ? players.find(x => x.token === tk && x.id !== me.id) : null; // Quiz Royale Rejoin: bekanntes Token = derselbe Spieler (neue Verbindungs-ID, Name und Punkte bleiben)
       if (old) {
-        if (st && !(G && typeof G.rejoin === 'function')) { send({ t: 'reject', id: m.id, why: 'Das Spiel läuft schon' }); return; } // Spiele ohne Rejoin-Hook: altes Verhalten (ablehnen)
+        if (Number.isInteger(m._s)) old.seqLast = m._s;
+        if (st && !(G && typeof G.rejoin === 'function')) { send({ t: 'reject', to: m.id, id: m.id, why: 'Das Spiel läuft schon' }); return; } // Spiele ohne Rejoin-Hook: altes Verhalten (ablehnen)
         const oldId = old.id; old.id = m.id; old.bot = false; old.seen = t;
         if (st && oldId !== m.id) { try { G.rejoin(st, oldId, m.id); } catch (e) {} }
         lobbyMsg(); if (st) bump(); return;
       }
-      if (!p) { if (K.scene !== 'lobby' || players.length >= maxP()) { send({ t: 'reject', id: m.id, why: K.scene === 'lobby' ? 'Der Raum ist voll' : 'Das Spiel läuft schon' }); return; } players.push({ id: m.id, name: String(m.name || 'Spieler').slice(0, 14), bot: false, seen: t, token: tk }); } else p.seen = t; lobbyMsg(); }
-    else if (m.t === 'hb' && p) p.seen = t;
-    else if (m.t === 'bye' && p) { if (K.scene === 'lobby') players = players.filter(x => x !== p); else p.bot = true; K.scene === 'lobby' ? lobbyMsg() : bump(); }
-    else if (m.t === 'act' && p && m.a && typeof m.a === 'object' && !Array.isArray(m.a)) doAct(m.id, m.a); // Doppelte Aktionen sind harmlos: apply() prüft Zug/Stand und lehnt veraltete Aktionen ab
-    else if (m.t === 'rematch' && p && over) startGame(); // Nicht-Host bittet um Revanche
+      const p = players.find(x => x.id === m.id);
+      if (p && p.bot) { send({ t: 'reject', to: m.id, id: m.id, why: 'Ungültige Spieler-ID' }); return; } // Bot-IDs dürfen sich nicht als Spieler anmelden
+      if (!p) { if (K.scene !== 'lobby' || players.length >= maxP()) { send({ t: 'reject', to: m.id, id: m.id, why: K.scene === 'lobby' ? 'Der Raum ist voll' : 'Das Spiel läuft schon' }); return; } players.push({ id: m.id, name: sanitizeName(m.name), bot: false, seen: t, token: tk, seqLast: Number.isInteger(m._s) ? m._s : -1 }); }
+      else { if (Number.isInteger(m._s) && m._s <= (p.seqLast === undefined ? -1 : p.seqLast)) return; p.seqLast = m._s; p.seen = t; }
+      lobbyMsg();
+      return;
+    }
+    const p = players.find(x => x.id === m.id);
+    if (!p || p.bot) return; // Unbekannte IDs und Bot-IDs dürfen keine Aktionen schicken (Bots spielt nur der Host)
+    if (!Number.isInteger(m._s) || m._s <= (p.seqLast === undefined ? -1 : p.seqLast)) return; // Replay / Duplikat verwerfen
+    p.seqLast = m._s; p.seen = t;
+    if (m.t === 'hb') { /* nur Lebenszeichen, oben schon verbucht */ }
+    else if (m.t === 'bye') { if (K.scene === 'lobby') players = players.filter(x => x !== p); else p.bot = true; K.scene === 'lobby' ? lobbyMsg() : bump(); }
+    else if (m.t === 'act' && okAct(m.a)) doAct(m.id, m.a); // Doppelte Aktionen sind harmlos: apply() prüft Zug/Stand und lehnt veraltete Aktionen ab
+    else if (m.t === 'rematch' && over) startGame(); // Nicht-Host bittet um Revanche
+    /* Unbekannte Nachrichtentypen werden still verworfen (kein Default-Zweig). */
   } else {
+    /* Client-Seite: Nur Nachrichten vom bekannten Host annehmen. `from` ist im
+       Broadcast fälschbar – ein Angreifer im Raum kann sich als Host ausgeben
+       (kritisch, nur mit Server-Autorität schließbar). Die _s-Prüfung macht
+       zusätzlich Replays alter Host-Nachrichten wirkungslos. */
+    if (!Number.isInteger(m._s) || m._s < 0 || m._s > 1e9) return; // _s ist Pflicht (s. o.)
+    if (m._s <= lastHostSeq) return; lastHostSeq = m._s;
     if (m.t === 'reject' && m.id === me.id && okId(m.from) && (!hostId || m.from === hostId)) { msg = String(m.why || 'Beitritt abgelehnt').slice(0, 60); leave(true); }
-    else if (m.t === 'hand' && m.to === me.id && Number.isInteger(m.seq) && okHand(m.hand)) { myHand = m.hand.slice(); myHandSeq = m.seq; if (st && st.seq === m.seq) { st = mergeHand(st); } }
+    else if (m.t === 'hand' && m.from === hostId && m.to === me.id && Number.isInteger(m.seq) && okHand(m.hand) && okDrawn(m.drawn === undefined ? null : m.drawn)) { myHand = m.hand.slice(); myHandSeq = m.seq; myDrawn = m.drawn === undefined ? null : m.drawn; myDrawnSeq = m.seq; if (st && st.seq === m.seq) { st = mergeHand(st); } }
     else if (m.t === 'lobby') { if (!okId(m.host) || m.from !== m.host || !okPlayers(m.players) || (hostId && m.host !== hostId)) return; hostId = m.host; roomMax = Math.max(2, Math.min(12, (m.max | 0) || G.max)); players = m.players; lastRecv = t; if (players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby')) { if (K.scene === 'wait') K.go('lobby'); } }
-    else if (m.t === 'start' && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby' || !st)) { players = m.players; st = mergeHand(m.s); ui = {}; over = null; scored = false; pendingAct = null; lastRecv = t; hostGoneAt = 0; rematchAsked = false; K.go('play'); checkOver(); }
-    else if (m.t === 'state' && (K.scene === 'play' || K.scene === 'wait' || K.scene === 'lobby') && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id)) { st = mergeHand(m.s); players = m.players; lastRecv = t; hostGoneAt = 0; if (pendingAct && st.seq > pendingAct.seq) pendingAct = null; if (K.scene !== 'play') { ui = {}; over = null; scored = false; K.go('play'); } checkOver(); }
-    else if (m.t === 'back' && K.scene === 'play' && m.from === hostId) { st = null; over = null; pendingAct = null; myHand = null; myHandSeq = -1; K.go('lobby'); }
+    else if (m.t === 'start' && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby' || !st || over)) { /* `|| over`: Rematch nach Spielende wurde früher verworfen (Soft-Lock), weil die Szene noch 'play' war */ players = m.players; st = mergeHand(m.s); ui = {}; over = null; scored = false; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; lastRecv = t; hostGoneAt = 0; rematchAsked = false; K.go('play'); checkOver(); }
+    else if (m.t === 'state' && (K.scene === 'play' || K.scene === 'wait' || K.scene === 'lobby') && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id)) { if (st && Number.isInteger(m.s.seq) && Number.isInteger(st.seq) && m.s.seq < st.seq) return; /* veralteten Stand (Replay) verwerfen */ st = mergeHand(m.s); players = m.players; lastRecv = t; hostGoneAt = 0; if (pendingAct && st.seq > pendingAct.seq) pendingAct = null; if (K.scene !== 'play') { ui = {}; over = null; scored = false; K.go('play'); } checkOver(); }
+    else if (m.t === 'over' && m.from === hostId && okResult(m.res)) { /* Host-autoritative Punkte (siehe checkOver): nur diese werten Clients für Arcade.finish aus */ const winners = Array.isArray(m.res.winners) ? m.res.winners : (m.res.winner ? [{ id: m.res.winner, pts: m.res.pts || 0 }] : []); if (!over) over = Object.assign({ at: now() + 600, startedAt: roundStart }, m.res); else { over.winner = m.res.winner; over.winners = winners; over.pts = m.res.pts || 0; over.lines = m.res.lines || []; } awardWinners(winners); }
+    else if (m.t === 'back' && K.scene === 'play' && m.from === hostId) { st = null; over = null; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; K.go('lobby'); }
     else if (m.t === 'bye' && m.id === hostId && m.from === hostId) { msg = 'Der Host hat den Raum verlassen'; leave(true); }
   }
 }
-function toLobby() { if (!isHost || !net) return; st = null; over = null; pendingAct = null; myHand = null; myHandSeq = -1; send({ t: 'back' }); lobbyMsg(); K.go('lobby'); }
+function toLobby() { if (!isHost || !net) return; st = null; over = null; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; send({ t: 'back' }); lobbyMsg(); K.go('lobby'); }
 /* Steuerung für Spiele mit eigenem Ergebnis-Fenster (G.ownOver): dieselben Aktionen wie drawOver, die Host-Logik bleibt hier */
 const CTL = { again: () => { if (isHost && over) startGame(); else if (!isHost && over) CTL.rematch(); }, rematch: () => { if (!isHost && net && over && !rematchAsked) { rematchAsked = true; send({ t: 'rematch', id: me.id }); } }, lobby: toLobby, leave: () => leave() };
 const X = () => ({ W: K.W, H: K.H, s: st, me: me.id, players, nm: nameOf, act, hot: MP.hot, ui, now: now(), isHost, over: !!over, res: over, net: !!net, ctl: CTL });
@@ -118,7 +215,7 @@ function drawHome() {
 function typeCode(ch) { if (ch === 'BACK') inp = inp.slice(0, -1); else if (ch === 'ENTER') { if (inp.length === CODE_LEN) joinRoom(inp); } else if (/^[A-Z]$/.test(ch) && inp.length < CODE_LEN) { inp += ch; if (inp.length === CODE_LEN) joinRoom(inp); } }
 function drawJoin() {
   const W = K.W; title(110, 'Raum beitreten', 'Code vom Host eingeben');
-  for (let i = 0; i < CODE_LEN; i++) { const x = W / 2 + (i - (CODE_LEN - 1) / 2) * 52; M.O(x - 22, 190, 44, 64, 12, inp[i] ? '#f4ecd8' : 'rgba(212,175,55,.35)', 1.5); if (inp[i]) T(inp[i], x, 235, 34, '#f4ecd8', 'center', '700'); }
+  const csp = Math.min(52, (W - 32) / CODE_LEN); for (let i = 0; i < CODE_LEN; i++) { const x = W / 2 + (i - (CODE_LEN - 1) / 2) * csp; M.O(x - 22, 190, 44, 64, 12, inp[i] ? '#f4ecd8' : 'rgba(212,175,55,.35)', 1.5); if (inp[i]) T(inp[i], x, 235, 34, '#f4ecd8', 'center', '700'); }
   if (msg) T(msg, W / 2, 285, 15, '#e5718a', 'center', '600');
   M.kb(Math.max(320, K.H - 230), null, typeCode, true);
 }
@@ -150,7 +247,8 @@ function drawOver() {
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc);
   ctx.fillStyle = '#14120f'; K.rr(-165, -190, 330, 380, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = '#d4af37'; ctx.fillRect(-28, -156, 56, 1);
-  const w = over.winner, title = w === me.id ? 'Gewonnen' : w ? nameOf(w) + ' gewinnt' : 'Unentschieden';
+  const w = over.winner, wins = Array.isArray(over.winners) ? over.winners : [];
+  const title = wins.length > 1 ? (wins.some(x => x && x.id === me.id) ? 'Gewonnen (geteilt)' : wins.length + ' Gewinner') : w === me.id ? 'Gewonnen' : w ? nameOf(w) + ' gewinnt' : 'Unentschieden';
   K.stxt(title.length > 18 ? title.slice(0, 17) + '…' : title, 0, -120, 30, '#f4ecd8');
   K.stxt(String(over.pts || 0), 0, -58, 52, K.gold(-100, -50));
   let lines = (over.lines || []).slice(0, 10).map(l => String(l).slice(0, 44));
@@ -179,7 +277,7 @@ function hostTick(dt) {
   const tp = !over && G.turn && G.turn(st), p = tp && players.find(x => x.id === tp);
   if (p && p.bot) { if (!botT) botT = t + 800 + Math.random() * 700; else if (t >= botT) { botT = 0; const a = G.bot(st, tp, players); if (a) doAct(tp, a); } } else botT = 0;
   players.forEach(q => { if (!q.bot && q.id !== me.id && t - q.seen > 9000) { q.bot = true; if (st && st.bots) st.bots[q.id] = true; bump(); } });
-  if (net && t - syncT > 3000) { syncT = t; if (st) st.seq = (st.seq || 0) + 1; sendState(); if (st) { send({ t: 'start', players: pub(players), s: publicState(st) }); sendHands(); } }
+  if (net && t - syncT > 3000) { syncT = t; if (st) { st.seq = (st.seq || 0) + 1; sendState(); } }
 }
 let lastT = 0;
 function frame(t) {
@@ -187,7 +285,7 @@ function frame(t) {
   if (net && t - hbT > 2000) { hbT = t; if (!isHost) send({ t: 'hb', id: me.id }); else if (sc === 'lobby') lobbyMsg(); }
   if (sc === 'home') drawHome(); else if (sc === 'join') drawJoin(); else if (sc === 'wait') drawWait(); else if (sc === 'lobby') drawLobby();
   else if (sc === 'play' && st) {
-    if (isHost) hostTick(dt); else if (net && t - lastRecv > 10000) { if (st && K.scene === 'play') { hostGoneAt = hostGoneAt || t; } else { msg = 'Verbindung zum Host verloren'; leave(true); return; } }
+    if (isHost) hostTick(dt); else if (net && t - lastRecv > 10000) { if (st && K.scene === 'play') { hostGoneAt = hostGoneAt || t; if (t - hostGoneAt > 30000) { msg = 'Der Host hat das Spiel verlassen'; leave(true); return; } } else { msg = 'Verbindung zum Host verloren'; leave(true); return; } }
     else if (lastRecv && t - lastRecv < 5000) hostGoneAt = 0;
     else if (!isHost && net && pendingAct && t - pendingAct.at > 1000) { if (pendingAct.tries >= 5) pendingAct = null; else { pendingAct.tries++; pendingAct.at = t; send({ t: 'act', id: me.id, a: pendingAct.a }); } }
     if (st) { try { G.draw(X(), dt); } catch (e) { console.warn(e); msg = 'Ungültige Daten empfangen'; leave(true); return; } T(G.title + (code ? ' · ' + code : ''), K.W / 2, 40, 16, '#9a917f', 'center', '600'); if (over && !G.ownOver) drawOver(); else if (hostGoneAt && !over) drawHostGone(); }
@@ -212,4 +310,7 @@ MP.boot = () => {
   if (window.Arcade && Arcade.onAuth) Arcade.onAuth(() => { if (isHost && K.scene === 'lobby' && net) { roomMax = 0; roomMax = maxP(); lobbyMsg(); } });
   MP.act = act; MP.debug = () => ({ scene: K.scene, code, isHost, players, st, over, msg });
 };
+/* Test-Hook (nur für den Node-Harness, keine neue Fähigkeit: onMsg ist ohnehin über
+   den Broadcast-Kanal erreichbar). Ermöglicht bösartige Payload-Tests gegen onMsg. */
+MP._test = { onMsg, publicState, sanitizeName, okAct, okPlayers, okState, okResult };
 })();

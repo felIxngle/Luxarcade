@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sudoku – lux.arcade</title>
 <meta name="theme-color" content="#0b0a09">
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <script src="catalog.js"></script>
 <script src="icons.js"></script>
 <script src="site.js"></script>
@@ -149,7 +151,7 @@ function startTimer() {
   running = true; lastTick = Date.now();
   timerId = setInterval(tick, 250);
 }
-function stopTimer() { running = false; if (timerId) { clearInterval(timerId); timerId = null; } tick(); }
+function stopTimer() { if (running && state) { const now = Date.now(); state.elapsedMs += now - lastTick; lastTick = now; } running = false; if (timerId) { clearInterval(timerId); timerId = null; } }
 function pauseTimer() { if (running) { tick(); running = false; if (timerId) { clearInterval(timerId); timerId = null; } } }
 
 document.addEventListener('visibilitychange', () => {
@@ -185,7 +187,7 @@ for (let n = 1; n <= 9; n++) {
 }
 
 function pushUndo() {
-  undoStack.push({ values: state.values.slice(), notes: state.notes.map(a => a.slice()), mistakes: state.mistakes });
+  undoStack.push({ values: state.values.slice(), notes: state.notes.map(a => (a || []).slice()), mistakes: state.mistakes });
   if (undoStack.length > 100) undoStack.shift();
 }
 
@@ -223,7 +225,7 @@ function enterNumber(n) {
   if (!state || won || state.given[selected]) return;
   if (notesMode) {
     pushUndo();
-    const notes = state.notes[selected];
+    const notes = state.notes[selected] || (state.notes[selected] = []);
     const k = notes.indexOf(n);
     if (k >= 0) notes.splice(k, 1); else notes.push(n);
     state.notes[selected] = notes.sort();
@@ -236,8 +238,9 @@ function enterNumber(n) {
   state.notes[selected] = [];
   // Notiz in allen betroffenen Zellen entfernen
   S.peers(selected).forEach(p => {
-    const k = state.notes[p].indexOf(n);
-    if (k >= 0) state.notes[p].splice(k, 1);
+    const pn = state.notes[p] || (state.notes[p] = []);
+    const k = pn.indexOf(n);
+    if (k >= 0) pn.splice(k, 1);
   });
   if (n !== state.solution[selected]) {
     state.mistakes++;
@@ -267,6 +270,19 @@ function undo() {
   render(); persist();
 }
 
+function showWin(score, submitScore) {
+  $('#win-time').textContent = 'Deine Zeit: ' + fmt(state.elapsedMs) + (state.mistakes ? ' · ' + state.mistakes + ' Fehler' : ' · fehlerfrei');
+  $('#win-diff').textContent = 'Schwierigkeit: ' + S.DIFFICULTY[state.difficulty].name;
+  $('#win-score').textContent = score.toLocaleString('de-DE');
+  $('#win').classList.add('on');
+  const xpEl = document.querySelector('#win-xp');
+  let rw = null;
+  if (submitScore && window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
+  if (submitScore) rw = (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === 'sudoku') ? LuxProgress.lastReward : null;
+  if (xpEl) xpEl.textContent = rw ? ('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : '')) : '';
+  $('#win-new').focus();
+}
+
 function checkWin() {
   if (!state || won || !S.isComplete(state.values, state.solution)) return;
   won = true;
@@ -275,14 +291,7 @@ function checkWin() {
   const score = S.scoreFor(state.difficulty, seconds);
   state.submitted = true;
   persist();
-  $('#win-time').textContent = 'Deine Zeit: ' + fmt(state.elapsedMs) + (state.mistakes ? ' · ' + state.mistakes + ' Fehler' : ' · fehlerfrei');
-  $('#win-diff').textContent = 'Schwierigkeit: ' + S.DIFFICULTY[state.difficulty].name;
-  $('#win-score').textContent = score.toLocaleString('de-DE');
-  $('#win').classList.add('on');
-  if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
-  const rw = (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === 'sudoku') ? LuxProgress.lastReward : null;
-  const xpEl = document.querySelector('#win-xp'); if (xpEl) xpEl.textContent = rw ? ('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : '')) : '';
-  $('#win-new').focus();
+  showWin(score, true);
 }
 
 function newPuzzle(difficulty, keepSave) {
@@ -343,24 +352,28 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'u' || e.key === 'U') { undo(); }
 });
 
-/* ---------- Start: gespeichertes Rätsel fortsetzen oder neu ---------- */
+/* ---------- Start: gespeichertes Rätsel fortsetzen oder neu ----------
+   Lade-Werbung (ads.js): erst das einmalige Interstitial, dann der Start. */
+const start = () => {
 const saved = S.loadGame();
 if (saved && S.isValidGrid(saved.puzzle) && S.isValidGrid(saved.solution)) {
   state = saved;
   won = S.isComplete(state.values, state.solution);
-  // Bereits gelöstes, aber noch nicht gemeldetes Rätsel: Score einmalig melden.
-  if (won && !state.submitted) {
-    const score = S.scoreFor(state.difficulty, Math.floor(state.elapsedMs / 1000));
-    state.submitted = true;
-    persist();
-    if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
-  }
   render();
-  if (!won) startTimer();
-  else { $('#st-time').textContent = fmt(state.elapsedMs); }
+  if (won) {
+    // Bereits gelöstes Rätsel: Abschluss-Overlay zeigen, damit das Brett
+    // nicht eingefroren ohne Rückmeldung dasteht. Der Score wird nur
+    // gemeldet, wenn das noch nicht passiert ist (einmalig).
+    const score = S.scoreFor(state.difficulty, Math.floor(state.elapsedMs / 1000));
+    if (!state.submitted) { state.submitted = true; persist(); showWin(score, true); }
+    else showWin(score, false);
+    $('#st-time').textContent = fmt(state.elapsedMs);
+  } else startTimer();
 } else {
   newPuzzle('mittel');
 }
+};
+try { if (window.LuxAds && typeof LuxAds.gate === 'function') { LuxAds.gate().then(start, start); } else { start(); } } catch (e) { start(); }
 })();
 </script>
 </body>

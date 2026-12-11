@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spiel – lux.arcade</title>
 <meta name="theme-color" content="#0b0a09">
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <script src="catalog.js"></script>
 <script src="icons.js"></script>
 <script src="site.js"></script>
@@ -70,21 +72,27 @@ $('#main').innerHTML = `
     </div>
   </div>
   <div class="cols">
-    <div class="box panel rv"><h3>So spielst du</h3><ul class="how">${HOW[g.cat].map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    <div class="box panel rv"><h3>So spielst du</h3><ul class="how">${(HOW[g.cat] || HOW.arcade).map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
     <div class="box panel rv" style="--d:.06s"><h3>Dein Fortschritt</h3>
       <div class="stats"><div><b>${st.best || '–'}</b><span>Rekord</span></div><div><b>${st.plays}</b><span>Runden</span></div><div><b>${lau.filter(Boolean).length}/3</b><span>Lorbeeren</span></div></div>
       <ul class="lr">${['Die erste Runde', 'Zehn Runden gespielt', 'Drei neue Rekorde'].map((t, i) => `<li class="${lau[i] ? 'on' : ''}"><i></i>${t}${i === 1 && !lau[1] ? ` <span class="muted">(${st.plays}/10)</span>` : ''}${i === 2 && !lau[2] ? ` <span class="muted">(${st.records || 0}/3)</span>` : ''}</li>`).join('')}</ul></div>
   </div>
   <section style="padding-top:16px"><div class="box panel rv"><h3>Die Besten</h3><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
-if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(rows => {
+if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
+  const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
   $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'
-    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')}</span><span class="sc">${Number(r.score).toLocaleString('de-DE')}</span></li>`).join('');
+    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')} ${Arcade.tagChips ? Arcade.tagChips(tg[r.user_id]) : ''}</span><span class="sc">${Number.isFinite(+r.score) ? Number(r.score).toLocaleString('de-DE') : '–'}</span></li>`).join('');
 }).catch(() => { try { $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>'; } catch (e) {} });
 else $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>';
 let going = false;
-const go = () => { if (going) return; going = true; const L = $('#launch'); L.innerHTML = coin(I.icon(g.id), 200) + `<p>${esc(g.title)}</p>`;
-  requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = g.href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
+const go = () => { if (going) return; going = true;
+  const launch = () => { const L = $('#launch'); L.innerHTML = coin(I.icon(g.id), 200) + `<p>${esc(g.title)}</p>`;
+    requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = g.href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
+  /* Lade-Werbung: erst das Interstitial (PRO: kein Interstitial, altes Verhalten).
+     carry:true markiert die Zielseite, damit sie kein zweites Mal wirbt. */
+  try { if (window.LuxAds && typeof LuxAds.showOnce === 'function') { LuxAds.showOnce({ carry: true }).then(launch, launch); return; } } catch (e) {}
+  launch(); };
 $('#play').onclick = go; $('#board').onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(g.id); } catch (e) {} };
 addEventListener('keydown', e => { if (e.key === 'Enter' && !document.querySelector('.ar-modal') && document.activeElement && !/INPUT|BUTTON/.test(document.activeElement.tagName)) go(); });
 addEventListener('pageshow', e => { if (e.persisted) { going = false; $('#launch').classList.remove('on'); } });

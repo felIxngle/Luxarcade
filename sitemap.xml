@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://arcade-minigames-neaegelefelix.vercel.app/</loc></url>
-  <url><loc>https://arcade-minigames-neaegelefelix.vercel.app/games.html</loc></url>
-  <url><loc>https://arcade-minigames-neaegelefelix.vercel.app/pro.html</loc></url>
+  <url><loc>https://luxarcade.de/</loc></url>
+  <url><loc>https://luxarcade.de/games.html</loc></url>
+  <url><loc>https://luxarcade.de/pro.html</loc></url>
+  <url><loc>https://luxarcade.de/faq.html</loc></url>
+  <url><loc>https://luxarcade.de/impressum.html</loc></url>
+  <url><loc>https://luxarcade.de/agb.html</loc></url>
+  <url><loc>https://luxarcade.de/widerruf.html</loc></url>
+  <url><loc>https://luxarcade.de/datenschutz.html</loc></url>
+  <url><loc>https://luxarcade.de/erfolge.html</loc></url>
 </urlset>

@@ -2,10 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Schach gegen die KI – ohne Werbung</title>
+<title>Schach gegen die KI – lux.arcade</title>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -101,7 +103,9 @@ function evaluate(st) { // aus Sicht von Weiß
   return s;
 }
 function order(st, ms) { return ms.sort((a, b) => ((st.b[b.to] ? VAL[st.b[b.to].p] * 10 - VAL[st.b[b.from].p] : 0) + (b.promo ? 800 : 0)) - ((st.b[a.to] ? VAL[st.b[a.to].p] * 10 - VAL[st.b[a.from].p] : 0) + (a.promo ? 800 : 0))); }
+let aiNodes = 0, aiDeadline = 0;
 function negamax(st, depth, a, b, ply) {
+  if ((++aiNodes & 255) === 0 && performance.now() > aiDeadline) return st.turn === 'w' ? evaluate(st) : -evaluate(st); // Zeitbudget: statisch abbrechen statt einzufrieren
   const ms = legal(st);
   if (!ms.length) return inCheck(st, st.turn) ? -99000 + ply : 0;
   if (depth === 0) { const e = evaluate(st); return st.turn === 'w' ? e : -e; }
@@ -113,8 +117,9 @@ function aiMove(st, level) {
   const ms = legal(st); if (!ms.length) return null;
   if (level === 1 && Math.random() < 0.45) return ms[Math.floor(Math.random() * ms.length)];
   const depth = level === 1 ? 1 : level === 2 ? 2 : 3;
+  aiNodes = 0; aiDeadline = performance.now() + 1500;
   let best = -Infinity, pick = [];
-  for (const m of order(st, ms)) { const v = -negamax(apply(st, m), depth - 1, -Infinity, Infinity, 1) + Math.random() * (level === 1 ? 80 : 6); if (v > best + 0.001) { best = v; pick = [m]; } }
+  for (const m of order(st, ms)) { if (pick.length && performance.now() > aiDeadline) break; const v = -negamax(apply(st, m), depth - 1, -Infinity, Infinity, 1) + Math.random() * (level === 1 ? 80 : 6); if (v > best + 0.001) { best = v; pick = [m]; } }
   return pick[0] || ms[0];
 }
 const posKey = s => s.b.map(q => q ? q.c + q.p : '.').join('') + s.turn + JSON.stringify(s.cast) + s.ep;
@@ -142,7 +147,8 @@ function gameResult(st) {
 const GL = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
 const LIGHT = '#e9dfc4', DARK = '#5b4331';
 let st = startState(), level = 1, sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, SQ = 44, BX = 24, BY = 150, best = 0, hist = [], chessGen = 0;
-const loadBest = () => { try { best = +localStorage.getItem('chess-best-' + level) || 0; } catch (e) {} };
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+const loadBest = () => { try { best = cleanBest(localStorage.getItem('chess-best-' + level)); } catch (e) {} };
 loadBest();
 const LV = ['', 'Leicht', 'Mittel', 'Schwer'];
 function geo() { const { W, H } = K; if (K.land) { SQ = 58; BY = 96; } else { SQ = Math.floor(Math.min((W - 24) / 8, (H - 290) / 8)); BY = 130 + Math.max(0, H - 290 - 8 * SQ) * .4; } BX = (W - 8 * SQ) / 2; }

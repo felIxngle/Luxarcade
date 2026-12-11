@@ -11,22 +11,25 @@ const page = location.pathname.split('/').pop() || 'index.html';
 function header() {
   const h = $('#hdr'); if (!h) return;
   let r = { pct: 0, level: 0, name: 'Novize', xp: 0 };
-  try { if (PR && typeof PR.rank === 'function' && typeof PR.load === 'function') r = PR.rank(PR.load().xp); } catch (e) {}
+  try { if (PR && typeof PR.rank === 'function' && typeof PR.load === 'function') { r = PR.rank(PR.load().xp); if (!Number.isFinite(r.pct)) r.pct = 0; r.pct = Math.max(0, Math.min(1, r.pct)); } } catch (e) {}
   h.className = 'hdr wrap';
   h.innerHTML = `${brand()}<nav class="nav" aria-label="Hauptnavigation">
     <a class="link${page === 'games.html' ? ' on' : ''}" href="games.html" aria-label="Spiele">${I.icon('puzzle')}<span>Spiele</span></a>
     <a class="link${page === 'pro.html' ? ' on' : ''}" href="pro.html" aria-label="Pro">${I.icon('pro')}<span>Pro</span></a>
-    <a class="rank" href="games.html#fortschritt" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
+    <a class="rank" href="erfolge.html" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
     <span id="acct"></span></nav>`;
   const acct = p => { const a = $('#acct'); if (!a) return;
     a.innerHTML = p ? `<button class="btn sm" id="me">${p.pro ? '<span class="badge">PRO</span> ' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : `<button class="btn sm p" id="li">Anmelden</button>`;
+    if (p && window.Arcade && Arcade.tagsFor) { Arcade.tagsFor([p.id]).then(t => { const l = (t[p.id] || []).slice(0, 1), b = $('#me'); if (l.length && b && !b.querySelector('.ar-tag')) b.insertAdjacentHTML('beforeend', ' ' + Arcade.tagChips(l)); }).catch(() => {}); }
+    if (p && window.Arcade && Arcade.isAdmin) { Arcade.isAdmin().then(ok => { const n = document.querySelector('.nav'); if (ok && n && !n.querySelector('[data-adm]')) n.insertAdjacentHTML('afterbegin', '<a class="link adm-link" data-adm href="admin.html"><span>Admin</span></a>'); }).catch(() => {}); }
     const li = $('#li'), me = $('#me'); if (li) li.onclick = () => { try { if (window.Arcade && typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} }; if (me) me.onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); } catch (e) {} }; };
   try { if (window.Arcade && typeof Arcade.onAuth === 'function') Arcade.onAuth(acct); else acct(null); } catch (e) { acct(null); }
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="#" id="fbd">Bestenlisten</a></nav><span>Keine Werbung. Keine Tracker.</span>`;
+  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
+  $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
 }
 const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tilt(root) {
@@ -48,8 +51,9 @@ function dust(n = 18) {
   document.body.prepend(d);
 }
 const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
-const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="game.html?g=${g.id}"><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${CATN[g.cat]}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
+const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="game.html?g=${encodeURIComponent(g.id)}"><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
 const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
 window.LuxSite = { $, esc, CATN, card, coin, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
-document.addEventListener('DOMContentLoaded', () => { header(); footer(); dust(); tilt(); reveal(); });
+const bootSite = () => { header(); footer(); dust(); tilt(); reveal(); };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootSite); else bootSite();
 })();

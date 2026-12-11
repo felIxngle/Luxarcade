@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin – lux.arcade</title>
+<meta name="theme-color" content="#0b0a09">
+<script src="config.js"></script>
+<script src="arcade.js"></script>
+<script src="catalog.js"></script>
+<script src="icons.js"></script>
+<script src="site.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header id="hdr"></header>
+<main class="wrap adm" id="app"><p class="muted">Lade …</p></main>
+<footer id="ftr"></footer>
+<script>
+/* Zugriffskontrolle passiert in der Datenbank (is_admin() in jeder admin_*-Funktion). Diese Seite ist nur die Oberfläche. */
+const { esc } = LuxSite, A = window.Arcade, app = document.getElementById('app');
+let tab = 'overview', settings = {}, speed = null;
+const TABS = [['overview', 'Übersicht'], ['users', 'Nutzer & Tags'], ['ads', 'Werbung & Einstellungen'], ['speed', 'Speed-Check']];
+const fmt = t => new Date(t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+const title = id => (A.GAMES && A.GAMES[id]) || id;
+const msg = (h, extra = '') => { app.innerHTML = `<div class="denied panel"><h1 style="font-size:32px;margin:0 0 10px">${h}</h1>${extra}</div>`; };
+const call = async (fn, args) => { const r = await A.rpc(fn, args); if (r.error) throw new Error(r.error.message || 'Fehler'); return r.data; };
+
+async function boot() {
+  if (!A || !A.enabled) return msg('Online-Modus aus', '<p class="muted">Die Datenbank ist nicht verbunden.</p>');
+  A.onAuth(async p => {
+    if (!p) return msg('Admin-Bereich', '<p class="muted">Bitte melde dich mit deinem Konto an.</p><button class="btn p" id="li">Anmelden</button>') || (document.getElementById('li').onclick = () => A.login());
+    const ok = await A.isAdmin();
+    if (!ok) return msg('Kein Zugriff', '<p class="muted">Dieses Konto hat keine Admin-Rechte – oder die Datenbank-Migration <code>supabase/001_tags_admin.sql</code> ist noch nicht eingespielt.</p><a class="btn" href="./">Zur Startseite</a>');
+    render();
+  });
+}
+async function render() {
+  app.innerHTML = `<p class="eyebrow">Verwaltung</p><h1>Dashboard</h1><div class="adm-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-t="${k}" class="${k === tab ? 'on' : ''}" aria-selected="${k === tab}">${l}</button>`).join('')}</div><div id="pane"><p class="muted">Lade …</p></div>`;
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  const pane = document.getElementById('pane');
+  try { pane.innerHTML = await ({ overview, users, ads, speed: speedTab })[tab](); bind(pane); } catch (e) { pane.innerHTML = `<div class="apanel panel"><p class="notice">Fehler: ${esc(e.message)}</p></div>`; }
+}
+async function overview() {
+  const s = await call('admin_stats'), max = Math.max(1, ...s.per_game.map(g => g.n));
+  return `<div class="kpis">${[['Konten', s.users], ['Neu (7 Tage)', s.signups7d], ['Scores', s.scores], ['Pro aktiv', s.pro], ['Pro-Vormerkungen', s.waitlist]].map(([l, v]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="grid2"><div class="apanel panel"><h3>Scores pro Spiel (Top 12)</h3><div class="bars">${s.per_game.slice(0, 12).map(g => `<div style="height:${Math.max(2, g.n / max * 100)}%" title="${esc(title(g.game))}: ${g.n}"><span>${g.n}</span></div>`).join('')}</div><p class="muted" style="margin:0;font-size:12px">${s.per_game.slice(0, 12).map(g => esc(title(g.game))).join(' · ')}</p></div>
+  <div class="apanel panel"><h3>Letzte Scores</h3><table><tbody>${s.recent.map(r => `<tr><td>${esc(r.display_name || '?')}</td><td>${esc(title(r.game))}</td><td><b>${Number(r.score).toLocaleString('de-DE')}</b></td><td class="muted">${fmt(r.created_at)}</td><td><button class="btn sm" data-delscore="${r.id}" aria-label="Score löschen">✕</button></td></tr>`).join('') || '<tr><td class="muted">Noch keine.</td></tr>'}</tbody></table></div></div>`;
+}
+let query = '';
+async function users() {
+  const [rows, defs] = await Promise.all([call('admin_users', { p_q: query, p_limit: 60 }), A.tagDefs ? A.tagDefs() : Promise.resolve(null)]);
+  const MANUAL = [['admin', 'Admin'], ['mod', 'Mod'], ['vip', 'VIP'], ['creator', 'Creator'], ['tester', 'Beta-Tester']];
+  return `<div class="apanel panel"><h3>Nutzer</h3><form class="arow" id="sf"><input type="search" id="q" value="${esc(query)}" placeholder="Benutzername suchen" aria-label="Suche"><button class="btn sm">Suchen</button></form>
+  <table style="margin-top:12px"><thead><tr><th>Name</th><th>Tags</th><th>Pro</th><th>Scores</th><th>Aktionen</th></tr></thead><tbody>${rows.map(u => `<tr data-u="${u.id}"><td><b>${esc(u.name || '?')}</b><br><small class="muted">seit ${new Date(u.created_at).toLocaleDateString('de-DE')}</small></td>
+  <td>${u.tags.map(t => `<span class="ar-tag" style="--tc:#d4af37">${esc((MANUAL.find(m => m[0] === t) || [0, t])[1])} <button data-untag="${esc(t)}" aria-label="Tag entfernen" style="all:unset;cursor:pointer">×</button></span>`).join(' ') || '<small class="muted">–</small>'}</td>
+  <td>${u.pro_until ? 'bis ' + new Date(u.pro_until).toLocaleDateString('de-DE') : '–'}</td><td>${u.scores}</td>
+  <td><div class="arow"><select data-addtag aria-label="Tag vergeben"><option value="">+ Tag</option>${MANUAL.filter(m => !u.tags.includes(m[0])).map(m => `<option value="${m[0]}">${m[1]}</option>`).join('')}</select>
+  <select data-pro aria-label="Pro"><option value="">Pro …</option><option value="31">+31 Tage</option><option value="366">+1 Jahr</option><option value="36500">Lifetime</option><option value="0">Entziehen</option></select></div></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Keine Treffer.</td></tr>'}</tbody></table>
+  <p class="muted" style="font-size:12px">„Rekordhalter“ wird automatisch vergeben (Platz 1 in einem Spiel) und taucht hier nicht auf. Der letzte Admin kann nicht entfernt werden.</p></div>`;
+}
+async function ads() {
+  settings = await call('admin_get_settings');
+  const v = (k, d = '') => esc(settings[k] ?? d), on = settings.ads_enabled !== 'false';
+  return `<div class="grid2"><div class="apanel panel"><h3>Werbung beim Spielstart</h3>
+  <label class="toggle"><input type="checkbox" data-set="ads_enabled" data-bool ${on ? 'checked' : ''}> Einblendung aktiv (nie für Pro)</label>
+  <div class="field"><label>Anbieter</label><select data-set="ads_provider">${[['placeholder', 'Platzhalter (lokal)'], ['ima', 'Google IMA SDK (VAST-Video) – ungetestet'], ['adsense', 'Google AdSense (ID/Anzeigenblock in config.js)']].map(([k, l]) => `<option value="${k}" ${(settings.ads_provider || 'placeholder') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div class="field"><label>Dauer (Sek.)</label><input type="number" min="2" max="30" data-set="ads_duration" value="${v('ads_duration', '6')}"></div>
+  <div class="field"><label>Überspringbar nach (Sek.)</label><input type="number" min="0" max="30" data-set="ads_skip" value="${v('ads_skip', '3')}"></div>
+  <div class="field"><label>Mindestabstand zwischen zwei Anzeigen (Sek., 0 = nur einmal pro Start)</label><input type="number" min="0" max="1800" data-set="ads_gap" value="${v('ads_gap', '0')}"></div>
+  <div class="field"><label>Publisher-ID (AdSense: ca-pub-…)</label><input type="text" data-set="ads_publisher_id" value="${v('ads_publisher_id')}"></div>
+  <div class="field"><label>VAST-Ad-Tag-URL (IMA, https://…)</label><input type="text" data-set="ads_tag_url" value="${v('ads_tag_url')}"></div>
+  <p class="notice">Google-Anzeigen laufen nur nach Einwilligung der Besucher (consent.js). Publisher-ID und Anzeigenblock stehen in <code>config.js</code>, die erlaubten Google-Domains in der CSP in <code>deploy/Caddyfile</code> – siehe README-ADS.md. Ohne Einwilligung oder ohne ID: Hauswerbung.</p></div>
+  <div class="apanel panel"><h3>Discord (Pro)</h3><div class="field"><label>Einladungslink</label><input type="text" data-set="discord_invite" value="${v('discord_invite')}" placeholder="https://discord.gg/…"></div><p class="muted" style="font-size:13px">Wird Pro-Mitgliedern auf der Pro-Seite angezeigt.</p></div></div>`;
+}
+async function speedTab() {
+  return `<div class="apanel panel"><h3>Schnelligkeitscheck</h3><p class="muted">Lädt Seiten in einem unsichtbaren Frame und misst Web-Vitals, Gewicht und Caching der Dateien dieser Auslieferung.</p><button class="btn p" id="runspeed">Check starten</button> <span class="muted" id="sstate"></span></div>${speed ? speedHtml() : ''}`;
+}
+const TH = { lcp: [2500, 4000], cls: [.1, .25], fcp: [1800, 3000], ttfb: [800, 1800] };
+const rate = (m, v) => v == null ? 'na' : v <= TH[m][0] ? 'good' : v <= TH[m][1] ? 'mid' : 'bad';
+const col = { good: '#7adf9a', mid: '#f0b94a', bad: '#ff6b6b', na: '#9a917f' };
+function speedHtml() {
+  return `<div class="grid2">${speed.pages.map(p => `<div class="apanel panel"><h3>${esc(p.url)}</h3><table><tbody>${[['FCP', 'fcp', p.fcp, ' ms'], ['LCP', 'lcp', p.lcp, ' ms'], ['CLS', 'cls', p.cls, ''], ['TTFB', 'ttfb', p.ttfb, ' ms']].map(([l, k, v, u]) => `<tr><td>${l}</td><td style="color:${col[rate(k, v)]}"><b>${v == null ? '–' : v + u}</b></td></tr>`).join('')}<tr><td>Requests / JS</td><td>${p.res} / ${p.js}</td></tr></tbody></table></div>`).join('')}</div>
+  <div class="apanel panel"><h3>Dateien (ohne Cache)</h3><table><thead><tr><th>Datei</th><th>KB</th><th>ms</th><th>Cache-Control</th></tr></thead><tbody>${speed.files.map(f => `<tr><td>${esc(f.url)}</td><td>${f.kb}</td><td style="color:${f.ms > 400 ? col.bad : f.ms > 150 ? col.mid : col.good}">${f.ms}</td><td class="muted">${esc(f.cc || '–')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function runSpeed() {
+  const st = document.getElementById('sstate'); st.textContent = 'Messe …';
+  const pages = ['./', 'games.html', 'pro.html'];
+  const out = [];
+  for (const u of pages) out.push(await new Promise(res => {
+    const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;width:390px;height:800px;border:0;opacity:0;pointer-events:none;z-index:-1'; f.src = u + (u.includes('?') ? '&' : '?') + 'sc=' + Date.now();
+    f.onload = () => setTimeout(() => { let r = { url: u === './' ? 'Startseite' : u };
+      try { const w = f.contentWindow, n = w.performance.getEntriesByType('navigation')[0], rs = w.performance.getEntriesByType('resource');
+        r.ttfb = Math.round(n.responseStart); r.fcp = Math.round((w.performance.getEntriesByName('first-contentful-paint')[0] || {}).startTime) || null; r.res = rs.length + 1; r.js = rs.filter(x => /\.js/.test(x.name)).length;
+        r.lcp = null; r.cls = null; const po = ent => new Promise(ok => { try { new w.PerformanceObserver(l => ok(l.getEntries())).observe({ type: ent, buffered: true }); setTimeout(() => ok([]), 300); } catch (e) { ok([]); } });
+        Promise.all([po('largest-contentful-paint'), po('layout-shift')]).then(([l, c]) => { r.lcp = l.length ? Math.round(l[l.length - 1].startTime) : null; r.cls = +c.filter(x => !x.hadRecentInput).reduce((s, x) => s + x.value, 0).toFixed(3); f.remove(); res(r); });
+      } catch (e) { f.remove(); res(r); } }, 2500);
+    document.body.appendChild(f); }));
+  const files = ['site.css', 'lux.css', 'arcade.js', 'catalog.js', 'icons.js', 'site.js', 'kit.js', 'fx.js', 'depth.js', 'progress.js', 'ads.js'], fr = [];
+  for (const u of files) { const t0 = performance.now(); try { const r = await fetch(u, { cache: 'no-store' }), b = await r.blob(); fr.push({ url: u, kb: +(b.size / 1024).toFixed(1), ms: Math.round(performance.now() - t0), cc: r.headers.get('cache-control') }); } catch (e) { fr.push({ url: u, kb: 0, ms: 0, cc: 'Fehler' }); } }
+  speed = { pages: out, files: fr }; render();
+}
+function bind(pane) {
+  const sf = pane.querySelector('#sf'); if (sf) sf.onsubmit = e => { e.preventDefault(); query = pane.querySelector('#q').value.trim(); render(); };
+  const rs = pane.querySelector('#runspeed'); if (rs) rs.onclick = () => { rs.disabled = true; runSpeed(); };
+  const act = async (fn, args, ok) => { try { const r = await call(fn, args); if (r !== 'ok' && r !== 'granted' && r !== 'revoked') alert('Nicht möglich: ' + r); } catch (e) { alert('Fehler: ' + e.message); } render(); };
+  pane.querySelectorAll('[data-addtag]').forEach(s => s.onchange = () => s.value && act('admin_set_tag', { p_user: s.closest('[data-u]').dataset.u, p_tag: s.value, p_on: true }));
+  pane.querySelectorAll('[data-untag]').forEach(b => b.onclick = () => act('admin_set_tag', { p_user: b.closest('[data-u]').dataset.u, p_tag: b.dataset.untag, p_on: false }));
+  pane.querySelectorAll('[data-pro]').forEach(s => s.onchange = () => { if (s.value === '') return; const d = Number(s.value); if (d === 0 && !confirm('Pro wirklich entziehen?')) return render(); act('admin_pro', { p_user: s.closest('[data-u]').dataset.u, p_days: d }); });
+  pane.querySelectorAll('[data-delscore]').forEach(b => b.onclick = () => confirm('Score endgültig löschen?') && act('admin_delete_score', { p_id: Number(b.dataset.delscore) }));
+  pane.querySelectorAll('[data-set]').forEach(i => i.onchange = async () => { const val = i.hasAttribute('data-bool') ? String(i.checked) : i.value.trim(); try { const r = await call('admin_set_setting', { p_key: i.dataset.set, p_value: val }); if (r !== 'ok') { alert('Ungültiger Wert (' + r + ')'); render(); } else i.style.outline = '2px solid #7adf9a'; } catch (e) { alert('Fehler: ' + e.message); } });
+}
+boot();
+</script>
+</body>
+</html>
