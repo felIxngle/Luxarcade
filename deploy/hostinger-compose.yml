@@ -1,0 +1,39 @@
+# So läuft lux.arcade aktuell auf dem Hostinger-VPS (Projekt "luxarcade" im Docker-Manager).
+# "fetch" holt beim Start den aktuellen Stand aus dem (öffentlichen) GitHub-Repo, "web" ist Caddy.
+# Update = Projekt im Docker-Manager neu deployen (oder: docker compose up -d --force-recreate).
+services:
+  fetch:
+    image: alpine/git:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        rm -rf /tmp/r
+        git clone --depth 1 -b claude/lux-arcade-features-optimization-m7a0hc https://github.com/felIxngle/Luxarcade.git /tmp/r
+        cp /tmp/r/deploy/Caddyfile /conf/Caddyfile
+        cd /tmp/r && rm -rf .git .github supabase deploy Dockerfile .dockerignore docker-compose.yml vercel.json *.md
+        find /site -mindepth 1 -delete
+        cp -r /tmp/r/. /site/
+    volumes:
+      - site:/site
+      - conf:/conf
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      fetch:
+        condition: service_completed_successfully
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - site:/srv:ro
+      - conf:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  site: {}
+  conf: {}
+  caddy_data: {}
+  caddy_config: {}

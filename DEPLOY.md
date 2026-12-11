@@ -2,6 +2,9 @@
 
 Ziel: `https://luxarcade.de` läuft auf dem eigenen VPS in Deutschland, Vercel wird danach abgeschaltet.
 
+## Aktueller Betrieb (seit 11.12.2026)
+Auf dem VPS läuft das Docker-Projekt `luxarcade` aus `deploy/hostinger-compose.yml`: Es klont beim Start den Branch aus dem öffentlichen Repo und liefert ihn mit Caddy aus. Update: im Hostinger Docker-Manager das Projekt neu deployen. Wird das Repo wieder privat, auf das Image (`docker-compose.yml`, Package öffentlich) umstellen.
+
 ## Was im Paket steckt
 - `Dockerfile` – fertiges Image: statische Seite + Caddy-Webserver (HTTPS automatisch per Let's Encrypt).
 - `deploy/Caddyfile` – Sicherheits-Header und CSP (wie bisher in `vercel.json`, plus Google-Domains für AdSense), `www` → ohne `www`, keine Zugriffsprotokolle.
