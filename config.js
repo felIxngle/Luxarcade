@@ -6,7 +6,7 @@ window.ARCADE_CONFIG = {
 // Google AdSense: Publisher-ID (ca-pub-…) und Anzeigenblock-ID aus dem AdSense-Konto eintragen.
 // Leer = keine Google-Werbung, nur Hauswerbung. Google wird ohnehin erst nach Einwilligung geladen (consent.js).
 // Ohne slot laufen keine Google-Anzeigen (nur Hauswerbung). h5: true = H5-Games-Anzeigen (adBreak), braucht Freischaltung durch Google.
-window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '', h5: false };
+window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false };
 /* document.write ist hier bewusst synchron: depth.js/fx.js/progress.js müssen VOR arcade.js laufen,
    weil progress.js einen Setter auf window.Arcade installiert, der Arcade.finish umschließt.
    Auf keinen Fall auf dynamisch eingefügte Skripte (async) umstellen – dann liefe arcade.js zuerst,
