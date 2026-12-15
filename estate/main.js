@@ -483,7 +483,7 @@ function sheet(kind, refresh) {
     case 'over': {
       const rank = st.players.map((p, i) => ({ p, i, w: p.out ? -1 : R.worth(st, i) })).sort((a, b) => (b.i === st.winner) - (a.i === st.winner) || b.w - a.w);
       h = `<h2><small>SPIEL BEENDET</small>${st.winner === me ? 'Du gewinnst!' : esc(st.players[st.winner].name) + ' gewinnt'}</h2>
-        <div class="le-over-rank">${rank.map((r, k) => `<div>${k + 1}. ${tokImg(r.p.token, 'le-av')}<b>${esc(r.p.name)}</b><span>${r.w < 0 ? 'bankrott' : fmt(r.w)}</span></div>`).join('')}</div>
+        <p class="le-hint">Rangliste nach Vermögen: Geld + Grundstücke + Gebäude.</p><div class="le-over-rank">${rank.map((r, k) => `<div>${k + 1}. ${tokImg(r.p.token, 'le-av')}<b>${esc(r.p.name)}</b><span>${r.w < 0 ? 'bankrott' : fmt(r.w)}</span></div>`).join('')}</div>
         <div class="stack">${mode === 'local' ? '<button class="le-btn" id="ovAgain">Neues Spiel</button>' : ''}<button class="le-btn alt" id="ovMenu">Zum Menü</button><button class="le-btn alt" data-close>Brett ansehen</button></div>`;
       break;
     }

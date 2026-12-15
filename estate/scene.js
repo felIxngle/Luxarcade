@@ -96,25 +96,25 @@ function boardTexture(n) {
       icon(g, t.type, d * 0.32, t.type === 'gotojail' ? '#8f1d22' : '#8a6a2a');
       g.font = `700 ${fs * 1.25}px "Avenir Next",system-ui,sans-serif`;
       const lines = t.type === 'jail' ? ['GEFÄNGNIS'] : t.type === 'start' ? ['START'] : t.type === 'lounge' ? ['VIP-LOUNGE'] : ['AB INS', 'GEFÄNGNIS'];
-      lines.forEach((l, j) => g.fillText(l, 0, d * 0.3 + j * fs * 1.4 - (lines.length - 1) * fs * 0.7));
+      lines.forEach((l, j) => g.fillText(l, 0, d * 0.3 + j * fs * 1.4 - (lines.length - 1) * fs * 0.7, d * 0.9));
       g.font = `500 ${fs * 0.85}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#6d5a35';
       const sub = t.type === 'start' ? '+2.000 L beim Überqueren' : t.type === 'jail' ? 'oder nur zu Besuch' : t.type === 'lounge' ? 'Entspannen' : '';
-      if (sub) g.fillText(sub, 0, -d * 0.34);
+      if (sub) g.fillText(sub, 0, -d * 0.34, d * 0.9);
     } else if (t.type === 'prop') {
       g.fillStyle = COLORS[t.g]; g.fillRect(-w / 2, -d / 2, w, d * 0.24);
       const sh = g.createLinearGradient(0, -d / 2, 0, -d / 2 + d * 0.24); sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = sh; g.fillRect(-w / 2, -d / 2, w, d * 0.24);
       g.fillStyle = ink; g.font = `700 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
-      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.12 + j * fs * 1.25));
-      g.font = `600 ${fs * 1.05}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#5b4a2a'; g.fillText(fmt(t.price), 0, d * 0.36);
+      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.12 + j * fs * 1.25, w * 0.9));
+      g.font = `600 ${fs * 1.05}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#5b4a2a'; g.fillText(fmt(t.price), 0, d * 0.36, w * 0.9);
     } else {
       g.font = `700 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
-      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.25));
+      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.25, w * 0.9));
       icon(g, t.type, w * 0.5, t.type === 'fortune' ? '#7a4fc0' : t.type === 'vault' ? '#2c6e5a' : t.type === 'tax' ? '#8f1d22' : '#6b5426');
       g.font = `600 ${fs * 1.05}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#5b4a2a';
       const p = t.price ? fmt(t.price) : t.amount ? 'Zahle ' + fmt(t.amount) : '';
-      if (p) g.fillText(p, 0, d * 0.36);
+      if (p) g.fillText(p, 0, d * 0.36, w * 0.9);
     }
     g.restore();
   }
@@ -158,7 +158,7 @@ export function createScene(canvasEl, opts) {
   let quality = opts.quality || (mobile ? 1 : 2); /* 0 sparsam, 1 ausgewogen, 2 hoch */
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: quality > 0, powerPreference: 'high-performance', alpha: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = quality > 0; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = quality > 0; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x060605); scene.fog = new THREE.Fog(0x060605, 40, 95);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
