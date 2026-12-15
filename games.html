@@ -19,17 +19,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <meta name="theme-color" content="#0b0a09">
-<script src="config.js" data-head="static"></script>
+<script src="core.js" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="lux.css">
-<script src="depth.js"></script>
-<script src="fx.js"></script>
-<script src="progress.js"></script>
-<script src="consent.js"></script>
 <script src="arcade.js"></script>
 <script src="catalog.js"></script>
 <script src="icons.js"></script>
@@ -41,7 +37,7 @@
   .prog{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:24px 28px;margin-bottom:40px}
   .big{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--g) calc(var(--p)*1turn),rgba(212,175,55,.14) 0);display:grid;place-items:center}
   .big i{width:60px;height:60px;border-radius:50%;background:#12100c;display:grid;place-items:center;font:400 26px var(--serif);color:var(--gl);font-style:normal}
-  .prog h3{margin:0 0 4px;font-size:28px}.prog p{margin:0;color:var(--mut);font-size:14px}
+  .prog h2{margin:0 0 4px;font-size:28px}.prog p{margin:0;color:var(--mut);font-size:14px}
   .prog .n{text-align:right;font-family:var(--serif);font-size:30px}.prog .n small{display:block;font:12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
   .bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:32px;padding-bottom:18px;border-bottom:1px solid var(--line)}
   .search{flex:1 1 220px;background:transparent;border:0;color:var(--ink);padding:10px 2px;font:400 21px var(--serif);outline:none;border-radius:0}
@@ -58,7 +54,8 @@
 <header id="hdr"></header>
 <main class="wrap">
   <p class="eyebrow rv" style="margin-top:56px">Die Kollektion</p>
-  <h1 class="rv" style="margin-top:0">Alle <i class="gold">Spiele.</i></h1>
+  <h1 class="rv" style="margin-top:0" id="h1">Alle <i class="gold">Spiele.</i></h1>
+  <p class="lead rv" id="catlead" hidden></p>
   <div class="sub rv" id="sub"></div>
   <div class="prog panel rv" id="fortschritt"></div>
   <div class="bar"><label class="ar-sr" for="q">Spiel suchen</label><input class="search" id="q" type="search" placeholder="Spiel suchen …" aria-label="Spiel suchen" autocomplete="off"><div class="chips" id="chips"></div></div>
@@ -71,13 +68,16 @@ const { $, esc, CATN, card } = LuxSite, I = LuxIcons, G = CATALOG;
 const CATS = [['alle', 'Alle'], ['arcade', 'Arcade'], ['puzzle', 'Puzzle'], ['denken', 'Denken'], ['brett', 'Brett'], ['multi', 'Mehrspieler']];
 $('#sub').textContent = G.length + ' Minispiele. Alle mit Bestenliste und drei Lorbeeren – 16 Klassiker zusätzlich mit eigener Spielseite.';
 const P = LuxProgress.load(), r = LuxProgress.rank(P.xp), won = G.reduce((n, g) => n + LuxProgress.laurels(P.games[g.id]).filter(Boolean).length, 0);
-$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h3>${r.name}</h3><p>${r.xp} XP${r.next ? ` · noch ${r.next - r.xp} XP bis ${r.nextName}` : ' · höchster Rang erreicht'}${LuxProgress.streak ? ` · Serie ${LuxProgress.streak().n} ${LuxProgress.streak().n === 1 ? 'Tag' : 'Tage'}` : ''} · <a href="erfolge.html" style="color:var(--gl)">Aufgaben &amp; Erfolge</a></p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
-let cat = CATS.some(c => c[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'alle', q = '';
+$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h2>${r.name}</h2><p>${r.xp} XP${r.next ? ` · noch ${r.next - r.xp} XP bis ${r.nextName}` : ' · höchster Rang erreicht'}${LuxProgress.streak ? ` · Serie ${LuxProgress.streak().n} ${LuxProgress.streak().n === 1 ? 'Tag' : 'Tage'}` : ''} · <a href="erfolge.html" style="color:var(--gl)">Aufgaben &amp; Erfolge</a></p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
+const CATT = { arcade: 'Arcade-Spiele', puzzle: 'Puzzle-Spiele', denken: 'Denkspiele', brett: 'Brett- und Kartenspiele', multi: 'Mehrspieler-Spiele' };
+let cat = CATS.some(c => c[0] === window.LUX_CAT) ? window.LUX_CAT : CATS.some(c => c[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'alle', q = '';
 function render() {
   const t = q.trim().toLowerCase(), list = G.filter(g => (cat === 'alle' || g.cat === cat) && (!t || (g.title + ' ' + g.desc + ' ' + CATN[g.cat]).toLowerCase().includes(t)));
+  $('#h1').innerHTML = cat === 'alle' ? 'Alle <i class="gold">Spiele.</i>' : `<i class="gold">${esc(CATT[cat])}</i>`;
+  const ld = window.LUX_CATD && cat !== 'alle' ? window.LUX_CATD[cat] : ''; $('#catlead').hidden = !ld; $('#catlead').textContent = ld || ''; $('#sub').hidden = !!ld;
   $('#grid').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Nichts gefunden.</div>';
   $('#chips').innerHTML = CATS.map(([k, n]) => `<button class="chip${k === cat ? ' on' : ''}" data-cat="${k}">${k === 'alle' ? '' : I.icon(k)}${n}</button>`).join('');
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? location.pathname : '#' + cat); render(); });
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? '/games.html' : '/kategorie/' + cat + '.html'); document.title = cat === 'alle' ? 'Alle Spiele – kostenlose Online-Spiele | lux.arcade' : CATT[cat] + ' kostenlos online spielen | lux.arcade'; render(); });
   LuxSite.refresh($('#grid'));
 }
 $('#q').addEventListener('input', e => { q = e.target.value; render(); });

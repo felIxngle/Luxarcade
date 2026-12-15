@@ -27,7 +27,7 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a><a href="#" id="finst" hidden>App installieren</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
+  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a><a href="#" id="finst" hidden>App installieren</a></nav><nav class="fcat" aria-label="Kategorien">${Object.keys(CATN).map(k => `<a href="kategorie/${k}.html">${CATN[k]}</a>`).join('')}</nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
   $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
   /* App installieren: Android/Chrome über das Installations-Angebot des Browsers, iPhone/iPad mit kurzer Anleitung */

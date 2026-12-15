@@ -65,7 +65,7 @@ for (const g of CATALOG) {
 <script>window.LUX_GAME_ID = ${JSON.stringify(g.id)};</script>`;
   // Inhalt für Suchmaschinen ohne JavaScript – das Skript der Seite ersetzt ihn sofort durch die volle Ansicht.
   const body = `<main class="wrap" id="main"><article class="seo">
-  <p class="crumb"><a href="games.html">Spiele</a> · ${esc(CATN[g.cat])}</p>
+  <p class="crumb"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${esc(CATN[g.cat])}</a></p>
   <h1>${esc(g.title)}</h1>
   <p class="desc">${esc(g.desc)} ${g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
   <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
@@ -100,3 +100,68 @@ ${main.concat(pages).map(p => `  <url><loc>${SITE}/${p}</loc><lastmod>${today}</
 </urlset>
 `);
 console.log(`${pages.length} Spielseiten, ${touched} Beschreibungen ergänzt, Sitemap mit ${main.length + pages.length} Adressen`);
+
+// Kategorie-Seiten /kategorie/<kat>.html aus games.html: eigene Adresse, Titel und Text je Kategorie (für Suchanfragen wie „Puzzle-Spiele kostenlos“)
+const CATP = {
+  arcade: ['Arcade-Spiele', 'Schnelle Runden für zwischendurch: Reaktion, Geschick und die Jagd nach dem Highscore. Jede Runde dauert nur ein, zwei Minuten.'],
+  puzzle: ['Puzzle-Spiele', 'Knobeln in deinem Tempo: Zahlen, Farben, Steine und Wege. Plane ein paar Züge voraus und knacke deinen Rekord.'],
+  denken: ['Denkspiele', 'Gedächtnis, Kopfrechnen, Wörter und Konzentration: kurze Trainingsrunden, die den Kopf wach machen.'],
+  brett: ['Brett- und Kartenspiele', 'Klassiker gegen den Computer: Schach, Vier gewinnt, Karten und Würfel – sofort losspielen, ohne Aufbau.'],
+  multi: ['Mehrspieler-Spiele', 'Spiele online mit Freunden: Raum erstellen, Code teilen, loslegen. Oder sofort gegen Bots, wenn gerade niemand Zeit hat.']
+};
+const gtpl = read('games.html');
+const gTitle = '<title>Alle Spiele – kostenlose Online-Spiele | lux.arcade</title>', gEnd = '<meta name="theme-color" content="#0b0a09">';
+if (!gtpl.includes(gTitle) || !gtpl.includes(gEnd) || !gtpl.includes('<div class="grid" id="grid"></div>')) throw new Error('games.html hat sich verändert – Generator anpassen');
+const catPages = [];
+for (const [k, [name, blurb]] of Object.entries(CATP)) {
+  const list = CATALOG.filter(g => g.cat === k), url = `${SITE}/kategorie/${k}.html`;
+  const title = `${name} kostenlos online spielen – ${list.length} Spiele | lux.arcade`;
+  const desc = clip(`${list.length} ${name} kostenlos im Browser: ${list.slice(0, 4).map(g => g.title).join(', ')} und mehr. Ohne Download, am Handy und PC.`, 158);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${name} – lux.arcade`, description: desc, url, inLanguage: 'de',
+      mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/spiele/${g.id}.html`, name: g.title })) } },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Spiele', item: SITE + '/games.html' },
+      { '@type': 'ListItem', position: 3, name, item: url }] }
+  ];
+  const head = `<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="lux.arcade">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="${esc(name)} kostenlos spielen – lux.arcade">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${SITE}/og/site.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}/og/site.jpg">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script>window.LUX_CAT = ${JSON.stringify(k)}; window.LUX_CATD = ${JSON.stringify(Object.fromEntries(Object.entries(CATP).map(([a, b]) => [a, b[1]])))};</script>
+`;
+  const a = gtpl.indexOf(gTitle), b = gtpl.indexOf(gEnd);
+  let html = gtpl.slice(0, a) + head + gtpl.slice(b);
+  html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">')
+    .replace('Alle <i class="gold">Spiele.</i></h1>', `<i class="gold">${esc(name)}</i></h1>`)
+    .replace('<p class="lead rv" id="catlead" hidden></p>', `<p class="lead rv" id="catlead">${esc(blurb)}</p>`)
+    .replace('<div class="grid" id="grid"></div>', `<div class="grid" id="grid"><ul>${list.map(g => `<li><a href="spiele/${g.id}.html">${esc(g.title)}</a> – ${esc(g.desc)}</li>`).join('')}</ul></div>`);
+  write(`kategorie/${k}.html`, `<!-- Automatisch erzeugt von tools/build-seo.mjs aus games.html – nicht von Hand bearbeiten. -->\n` + html);
+  catPages.push(`kategorie/${k}.html`);
+}
+{ const s = read('sitemap.xml'); write('sitemap.xml', s.replace('</urlset>', catPages.map(p => `  <url><loc>${SITE}/${p}</loc><lastmod>${today}</lastmod><priority>0.85</priority></url>`).join('\n') + '\n</urlset>')); }
+console.log(`${catPages.length} Kategorie-Seiten`);
+
+// FAQ: strukturierte Daten (FAQPage) aus den <details>-Einträgen von faq.html, damit Google die Antworten direkt anzeigen kann
+{
+  let s = read('faq.html');
+  const strip = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const qa = [...s.matchAll(/<details[^>]*><summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => ({ '@type': 'Question', name: strip(m[1]), acceptedAnswer: { '@type': 'Answer', text: strip(m[2]) } }));
+  const tag = `<script type="application/ld+json" id="faq-ld">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa }).replace(/</g, '\\u003c')}</script>`;
+  s = /<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/.test(s) ? s.replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/, tag) : s.replace('<script src="core.js"', tag + '\n<script src="core.js"');
+  write('faq.html', s);
+  console.log(`FAQ: ${qa.length} Fragen als strukturierte Daten`);
+}
