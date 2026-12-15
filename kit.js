@@ -80,7 +80,7 @@ K.circle = (label, x, y, action) => {
   if (st.h > .02 || st.pulse > .02) { ctx.globalAlpha = Math.min(1, st.h * .6 + st.pulse * .5); ctx.strokeStyle = '#f6e3a1'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   K.txt(label, 0, 6, 16, '#e8d08a', 'center', '400'); ctx.restore(); K.addBtn(x - 22, y - 22, 44, 44, action, st);
 };
-K.home = () => { const f = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search).get('g'), id = (f === 'play' || f === 'mp') ? q : f === '2048' ? 'g2048' : f; location.href = id && /^[a-z0-9]+$/.test(id) ? 'game.html?g=' + id : 'games.html'; };
+K.home = () => { const f = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search).get('g'), id = (f === 'play' || f === 'mp') ? q : f === '2048' ? 'g2048' : f; location.href = id && /^[a-z0-9]+$/.test(id) ? 'spiele/' + id + '.html' : 'games.html'; };
 K.go = s => { K.scene = s; K.t0 = performance.now(); };
 
 // Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, game, best, extra:[{label,fn}]}

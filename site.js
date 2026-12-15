@@ -51,7 +51,7 @@ function dust(n = 18) {
   document.body.prepend(d);
 }
 const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
-const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="game.html?g=${encodeURIComponent(g.id)}"><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
+const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="spiele/${encodeURIComponent(g.id)}.html"><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
 const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
 window.LuxSite = { $, esc, CATN, card, coin, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
 const bootSite = () => { header(); footer(); dust(); tilt(); reveal(); };

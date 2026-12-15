@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>lux.arcade – Die feine Spielesammlung</title>
-<meta name="description" content="lux.arcade: über 60 edle Minispiele für Browser und iPad. Server in Deutschland, kurze Werbung beim Spielstart, mit Bestenlisten, Rängen und Mehrspieler.">
+<title>lux.arcade – 77 kostenlose Online-Spiele im Browser</title>
+<meta name="description" content="77 kostenlose Online-Spiele ohne Download: Snake, Sudoku, Schach, 2048, Lux Estate und Mehrspieler mit Freunden. Im Browser am Handy, Tablet und PC – mit Bestenlisten.">
 <meta name="theme-color" content="#0b0a09">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://luxarcade.de/">
@@ -15,10 +15,14 @@
 <meta property="og:description" content="60+ edle Minispiele in Schwarz und Gold, für Browser und iPad. Kurze Werbung beim Spielstart – werbefrei mit PRO.">
 <meta property="og:url" content="https://luxarcade.de/">
 <meta property="og:locale" content="de_DE">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://luxarcade.de/og/site.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <meta name="twitter:title" content="lux.arcade – Die feine Spielesammlung">
 <meta name="twitter:description" content="60+ edle Minispiele in Schwarz und Gold, für Browser und iPad. Kurze Werbung beim Spielstart – werbefrei mit PRO.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"lux.arcade","url":"https://luxarcade.de/","inLanguage":"de","description":"Edle Minispiele für Browser und iPad."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"lux.arcade","url":"https://luxarcade.de/","inLanguage":"de","description":"Kostenlose Online-Spiele im Browser: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele.","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/","logo":"https://luxarcade.de/logo.svg"}}</script>
 <script src="config.js"></script>
 <script src="arcade.js"></script>
 <script src="catalog.js"></script>
@@ -138,7 +142,7 @@ $('#ranks').innerHTML = LuxProgress.RANKS.map(([xp, n], i) => `<span class="${i 
 let bannerOff = false; try { bannerOff = !!localStorage.getItem('lx-banner-off'); } catch (e) {}
 if (bannerOff) $('#lxb').hidden = true;
 $('#lxbx').onclick = () => { $('#lxb').hidden = true; try { localStorage.setItem('lx-banner-off', '1'); } catch (e) {} };
-$('#rnd').onclick = e => { e.preventDefault(); location.href = 'game.html?g=' + CATALOG[Math.floor(Math.random() * CATALOG.length)].id; };
+$('#rnd').onclick = e => { e.preventDefault(); location.href = 'spiele/' + CATALOG[Math.floor(Math.random() * CATALOG.length)].id + '.html'; };
 } catch (e) { console.warn('Startseite konnte nicht vollständig geladen werden', e); }
 </script>
 </body>

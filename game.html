@@ -5,6 +5,7 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spiel – lux.arcade</title>
+<meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#0b0a09">
 <script src="config.js"></script>
 <script src="arcade.js"></script>
@@ -47,10 +48,12 @@
 <script>
 const { $, esc, CATN, card, coin } = LuxSite, I = LuxIcons;
 const LP = window.LuxProgress || { game: () => ({ plays: 0, best: 0, records: 0 }), laurels: () => [false, false, false], daily: () => null };
-const g = CATALOG.find(x => x.id === new URLSearchParams(location.search).get('g'));
+const gid = window.LUX_GAME_ID || new URLSearchParams(location.search).get('g');
+const g = CATALOG.find(x => x.id === gid);
 if (!g) location.replace('games.html');
+/* Alte Links (game.html?g=…) auf die Seite für Suchmaschinen umleiten */
+else if (!window.LUX_GAME_ID) location.replace('spiele/' + g.id + '.html' + location.hash);
 else {
-document.title = g.title + ' – lux.arcade';
 const HOW = {
   arcade: ['Tippe auf „Spiel starten“. Im Spiel startest du mit „Spielen“ oder der Eingabetaste.', 'Steuerung mit Finger, Maus oder Pfeiltasten und Leertaste.', 'Jede Runde ist kurz. Schlage deinen Rekord und hole dir die Lorbeeren.'],
   puzzle: ['Lies das Ziel oben im Spiel und plane ein paar Züge voraus.', 'Tippen oder Klicken genügt, Tastatur funktioniert meist auch.', 'Weniger Züge oder mehr Punkte bringen einen höheren Score.'],

@@ -11,7 +11,7 @@ services:
         rm -rf /tmp/r
         git clone --depth 1 -b claude/lux-arcade-features-optimization-m7a0hc https://github.com/felIxngle/Luxarcade.git /tmp/r
         cp /tmp/r/deploy/Caddyfile /conf/Caddyfile
-        cd /tmp/r && rm -rf .git .github supabase deploy Dockerfile .dockerignore docker-compose.yml vercel.json *.md estate/test estate/README.md
+        cd /tmp/r && rm -rf .git .github supabase deploy Dockerfile .dockerignore docker-compose.yml vercel.json *.md estate/test estate/README.md tools
         find /site -mindepth 1 -delete
         cp -r /tmp/r/. /site/
     volumes:

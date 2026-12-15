@@ -54,7 +54,7 @@ const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce
 /* Haus-Spots: nur eigene Inhalte, keine Fremdwerbung, keine Tracker. */
 const SPOTS = [
   { tag: 'lux.arcade Pro', title: 'Werbefrei mit PRO', body: 'Keine Werbeeinblendung beim Spielstart – 1,99 € pro Monat oder Lifetime 24,99 € einmalig.', cta: 'Pro ansehen', href: 'pro.html' },
-  { tag: 'Denken', title: 'Sudoku', body: 'Neun mal neun Logik auf grünem Filz. Drei Schwierigkeiten, Notizen und Bestenliste.', cta: 'Sudoku spielen', href: 'game.html?g=sudoku' },
+  { tag: 'Denken', title: 'Sudoku', body: 'Neun mal neun Logik auf grünem Filz. Drei Schwierigkeiten, Notizen und Bestenliste.', cta: 'Sudoku spielen', href: 'spiele/sudoku.html' },
   { tag: 'Mehrspieler', title: 'Quiz Royale', body: 'Zehn Fragen, bis zu vier Spieler, je 20 Sekunden. Wer weiß am meisten?', cta: 'Quiz Royale spielen', href: 'mp.html?g=quizroyale' },
   { tag: 'Mehrspieler', title: 'UNO', body: 'Karten ablegen – wer zuerst keine hat, gewinnt. Mit Freunden oder gegen Bots.', cta: 'UNO spielen', href: 'mp.html?g=uno' }
 ];
