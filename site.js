@@ -27,9 +27,23 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
+  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a><a href="#" id="finst" hidden>App installieren</a></nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
   $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
+  /* App installieren: Android/Chrome über das Installations-Angebot des Browsers, iPhone/iPad mit kurzer Anleitung */
+  const inst = $('#finst'), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const show = () => { if (!standalone) inst.hidden = false; };
+  if (window.__luxInstall || ios) show(); addEventListener('lux-installable', show);
+  addEventListener('appinstalled', () => { inst.hidden = true; });
+  inst.onclick = e => { e.preventDefault(); const ev = window.__luxInstall;
+    if (ev) { ev.prompt(); ev.userChoice.finally(() => { window.__luxInstall = null; inst.hidden = true; }); }
+    else { const m = document.createElement('div'); m.className = 'ar-modal';
+      m.innerHTML = `<div class="ar-card" style="padding:0 0 18px"><div class="ar-head"><h2>Als App installieren</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
+        <ol style="margin:4px 22px 0;padding-left:20px;line-height:1.9;color:#e9e2d0"><li>Tippe auf das <b>Teilen-Symbol</b> (unten beim iPhone, oben beim iPad).</li><li>Wähle <b>„Zum Home-Bildschirm“</b>.</li><li>Tippe auf <b>„Hinzufügen“</b>.</li></ol>
+        <p style="margin:12px 22px 0;color:#a99570;font-size:14px">Danach startet lux.arcade wie eine App – im Vollbild und ohne Adressleiste.</p></div>`;
+      document.body.appendChild(m); const close = () => m.remove();
+      m.addEventListener('pointerdown', ev => { if (ev.target === m) close(); }); m.querySelector('.ar-x').onclick = close; } };
 }
 const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tilt(root) {

@@ -36,7 +36,9 @@ luxarcade.de {
 	header @og Cache-Control "public, max-age=604800"
 	@vendor path /vendor/*
 	header @vendor Cache-Control "public, max-age=604800"
-	@html path / *.html
+	@icons path /icons/*
+	header @icons Cache-Control "public, max-age=604800"
+	@html path / *.html /sw.js /manifest.webmanifest
 	header @html Cache-Control "no-cache"
 
 	file_server

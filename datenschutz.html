@@ -7,7 +7,17 @@
 <title>Datenschutz – lux.arcade</title>
 <meta name="description" content="Datenschutzerklärung für lux.arcade">
 <meta name="theme-color" content="#0b0a09">
-<script src="config.js"></script>
+<script src="config.js" data-head="static"></script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="lux.css">
+<script src="depth.js"></script>
+<script src="fx.js"></script>
+<script src="progress.js"></script>
+<script src="consent.js"></script>
 <script src="arcade.js"></script>
 <script src="catalog.js"></script>
 <script src="icons.js"></script>
@@ -25,7 +35,7 @@
 <h2>2. Konto und Bestenlisten</h2>
 <p>Für ein Konto speichern wir deinen selbst gewählten Benutzernamen und dein Passwort (nur als Hash). Es ist keine E-Mail-Adresse nötig. Wenn du einen Score speicherst, wird er zusammen mit Benutzername, Spiel, Punktzahl und Zeitpunkt in der öffentlich einsehbaren Bestenliste angezeigt. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Dasselbe gilt für Tags und das PRO-Zeichen neben deinem Namen. Die Daten liegen bei <b>Supabase</b> (Rechenzentrum Frankfurt, EU).</p>
 <h2>3. Lokale Speicherung im Browser</h2>
-<p>XP, Rang, Lorbeeren, Einstellungen und noch nicht übertragene Scores speichern wir im <i>localStorage</i> deines Browsers; sie verlassen dein Gerät nur, wenn du einen Score einreichst. Diese Speicherung ist für den von dir genutzten Dienst erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Anmeldesitzung wird ebenfalls lokal gespeichert.</p>
+<p>XP, Rang, Lorbeeren, Einstellungen und noch nicht übertragene Scores speichern wir im <i>localStorage</i> deines Browsers; sie verlassen dein Gerät nur, wenn du einen Score einreichst. Damit die Seite schnell lädt und ohne Internet funktioniert, legt ein Service Worker die Dateien von lux.arcade zusätzlich im Browser-Zwischenspeicher ab; darin stehen keine persönlichen Daten. Öffnest du einen Herausforderungs-Link, merkt sich der Browser die vorgelegte Punktzahl nur bis zum Schließen des Tabs (<i>sessionStorage</i>). Diese Speicherung ist für den von dir genutzten Dienst erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Eine Anmeldesitzung wird ebenfalls lokal gespeichert.</p>
 <h2>4. Hosting und Server-Logs</h2>
 <p>Die Seite läuft auf einem eigenen Server bei <b>Hostinger</b> (Hostinger International Ltd., Larnaka, Zypern) im Rechenzentrum <b>Düsseldorf, Deutschland</b>. Mit Hostinger besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO). Beim Aufruf verarbeitet der Server technisch notwendig deine IP-Adresse, den Zeitpunkt, die abgerufene Datei und die Browserkennung, um die Seite auszuliefern (Art. 6 Abs. 1 lit. f DSGVO). Zugriffsprotokolle werden nicht gespeichert. Die Verbindung ist per TLS verschlüsselt (Zertifikat von Let’s Encrypt; dabei werden keine Besucherdaten übertragen).</p>
 <h2>5. Keine externen Skripte ohne Einwilligung</h2>

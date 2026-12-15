@@ -1,0 +1,22 @@
+{
+  "name": "lux.arcade – Spiele",
+  "short_name": "lux.arcade",
+  "description": "Kostenlose Online-Spiele in Schwarz und Gold: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele.",
+  "lang": "de",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Alle Spiele", "url": "/games.html", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lux Estate", "url": "/estate.html", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

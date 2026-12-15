@@ -536,12 +536,19 @@ export function createScene(canvasEl, opts) {
   }
 
   /* Hauptschleife mit einfacher Leistungsanpassung */
-  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, running = true, idleT = 0;
+  /* Ruhemodus: Ohne Animation und ohne Kamera-Bewegung reichen 30 Bilder pro Sekunde für das sanfte Leuchten –
+     das halbiert auf 60-Hz-Geräten (und mehr auf 120-Hz-Handys) die Rechenlast und schont den Akku. */
+  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, running = true, idleT = 0, acc = 0, busyUntil = 0;
+  const wake = () => { busyUntil = performance.now() + 500; };
+  controls.addEventListener('change', wake);
+  ['pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(ev => canvasEl.addEventListener(ev, wake, { passive: true }));
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (document.hidden) return;
+    acc += Math.min(0.1, (now - last) / 1000); last = now;
+    if (document.hidden) { acc = 0; return; }
+    if (fpsChecked && !anims.length && !introRunning && now > busyUntil && acc < 1 / 31) return;
+    const dt = Math.min(0.1, acc); acc = 0;
     for (let k = anims.length - 1; k >= 0; k--) { const a = anims[k]; a.t += dt; const u = Math.min(1, a.t / a.dur); a.fn(u, dt); if (u >= 1) { anims.splice(k, 1); a.res(); } }
     idleT += dt;
     players.forEach(P => {
@@ -553,7 +560,6 @@ export function createScene(canvasEl, opts) {
     if (pulseT >= 0) { pulseT += dt; hlMat.opacity = Math.max(0, 0.55 * (1 - pulseT / 1.4)); if (pulseT > 1.4) { pulseT = -1; if (hlTile === pulseTile) hlMat.opacity = 0; } }
     else if (hlTile >= 0 && sticky) hlMat.opacity = 0.28 + Math.sin(idleT * 3) * 0.1;
     goldRing.material.opacity = 0.35 + Math.sin(idleT * 1.5) * 0.15;
-    sky.children.forEach((b, k) => { if (b.material === winMat) return; });
     if (!introRunning) controls.update();
     applyShift();
     renderer.render(scene, camera);

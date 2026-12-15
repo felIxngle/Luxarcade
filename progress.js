@@ -118,8 +118,66 @@ let A;
 try {
   const existingArcade = window.Arcade; // Falls arcade.js wider Erwarten vor progress.js lief, geht der Wert nicht verloren
   Object.defineProperty(window, 'Arcade', { configurable: true, get: () => A, set(v) {
-    A = v; if (v && typeof v.finish === 'function' && !v.finish.__lux) { const f = v.finish; v.finish = function (game, score) { try { if (typeof game === 'string') { const s2 = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0, now2 = Date.now(); const seen = v.finish.__seen || (v.finish.__seen = {}); /* Idempotenz-Schlüssel ist nur das Spiel: mehrfache Finish-Aufrufe desselben Spiels binnen 3 s zählen einmal, auch bei wechselndem Score */ if (seen.key === game && now2 - seen.t < 3000) return Promise.resolve('dup'); seen.key = game; seen.t = now2; record(game, s2); } } catch (e) {} return f.apply(this, arguments); }; v.finish.__lux = 1; }
+    A = v; if (v && typeof v.finish === 'function' && !v.finish.__lux) { const f = v.finish; v.finish = function (game, score) { try { if (typeof game === 'string') { const s2 = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0, now2 = Date.now(); const seen = v.finish.__seen || (v.finish.__seen = {}); /* Idempotenz-Schlüssel ist nur das Spiel: mehrfache Finish-Aufrufe desselben Spiels binnen 3 s zählen einmal, auch bei wechselndem Score */ if (seen.key === game && now2 - seen.t < 3000) return Promise.resolve('dup'); seen.key = game; seen.t = now2; record(game, s2); if (s2 > 0) setTimeout(() => { try { window.LuxShare && LuxShare.offer(game, s2); } catch (e) {} }, 900); } } catch (e) {} return f.apply(this, arguments); }; v.finish.__lux = 1; }
   } });
   if (existingArcade) window.Arcade = existingArcade;
 } catch (e) {}
+})();
+
+/* Ergebnis teilen und Herausforderungs-Links.
+   Nach jeder Runde (Arcade.finish) erscheint oben kurz „Ergebnis teilen“. Der geteilte Link
+   luxarcade.de/spiele/<spiel>.html?beat=<punkte> zeigt Freunden die vorgelegte Punktzahl.
+   Bewusst nur die Zahl, kein Name: niemand kann über einen Link fremden Text auf die Seite bringen. */
+(() => {
+  const SITE = 'https://luxarcade.de', KEY = 'lux-beat';
+  let chal = null;
+  try {
+    const n = parseInt(new URLSearchParams(location.search).get('beat'), 10);
+    if (window.LUX_GAME_ID && n > 0 && n < 1e9) sessionStorage.setItem(KEY, JSON.stringify({ g: window.LUX_GAME_ID, s: n }));
+    const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (c && typeof c.g === 'string' && Number.isFinite(c.s)) chal = c;
+  } catch (e) {}
+  let el, hideT;
+  const css = () => {
+    if (document.getElementById('lux-share-css')) return;
+    const s = document.createElement('style'); s.id = 'lux-share-css';
+    s.textContent = '.lux-share{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#14120f;border:1px solid rgba(212,175,55,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#e9e1cf;font:600 14px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}'
+      + '.lux-share.on{transform:translate(-50%,0)}.lux-share span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+      + '.lux-share button{border:0;border-radius:999px;cursor:pointer;font:inherit}.lux-share .go{padding:8px 14px;background:linear-gradient(180deg,#f6e3a1,#d4af37);color:#14120f}.lux-share .x{width:32px;height:32px;background:transparent;color:#b8ad97;font-size:18px}'
+      + '@media (prefers-reduced-motion:reduce){.lux-share{transition:none}}';
+    document.head.appendChild(s);
+  };
+  const hide = () => { if (el) el.classList.remove('on'); };
+  function offer(game, score) {
+    try {
+      if (typeof game !== 'string' || !(score > 0) || !document.body) return;
+      const name = (window.Arcade && Arcade.GAMES && Arcade.GAMES[game]) || 'lux.arcade';
+      const rw = window.LuxProgress && LuxProgress.lastReward;
+      let msg = rw && rw.game === game && rw.isRecord ? 'Neuer Rekord: ' : 'Ergebnis: ';
+      msg += score.toLocaleString('de-DE') + ' Punkte';
+      if (chal && chal.g === game) {
+        if (score > chal.s) { msg = 'Herausforderung geschafft!'; try { sessionStorage.removeItem(KEY); } catch (e) {} chal = null; }
+        else msg = 'Noch ' + (chal.s - score + 1).toLocaleString('de-DE') + ' Punkte bis zum Sieg';
+      }
+      css();
+      if (!el) {
+        el = document.createElement('div'); el.className = 'lux-share'; el.setAttribute('role', 'status');
+        el.innerHTML = '<span></span><button type="button" class="go">Teilen</button><button type="button" class="x" aria-label="Schließen">×</button>';
+        el.querySelector('.x').onclick = hide;
+        document.body.appendChild(el);
+      }
+      el.querySelector('span').textContent = msg;
+      const url = SITE + '/spiele/' + encodeURIComponent(game) + '.html?beat=' + score;
+      const text = 'Ich habe ' + score.toLocaleString('de-DE') + ' Punkte bei ' + name + ' auf lux.arcade geschafft. Schaffst du mehr?';
+      el.querySelector('.go').onclick = async () => {
+        clearTimeout(hideT);
+        try { if (navigator.share) { await navigator.share({ title: name + ' · lux.arcade', text, url }); hide(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(text + ' ' + url); if (window.Arcade && Arcade.toast) Arcade.toast('Link kopiert. Schick ihn an deine Freunde!'); hide(); }
+        catch (e) { prompt('Link zum Teilen:', url); }
+      };
+      requestAnimationFrame(() => el.classList.add('on'));
+      clearTimeout(hideT); hideT = setTimeout(hide, 12000);
+    } catch (e) {}
+  }
+  window.LuxShare = { offer, challenge: () => chal };
 })();

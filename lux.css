@@ -30,7 +30,7 @@ html.lux-game,html.lux-game body{background:#0b0a09 !important}
 @keyframes lx-sheen{0%{background-position:-160% 0}100%{background-position:260% 0}}
 html body .ar-modal{animation:lx-fade .22s ease-out both}
 html body .ar-card{animation:lx-rise .34s cubic-bezier(.2,.8,.2,1) both}
-html body .ar-toast{animation:lx-rise .28s ease-out both}
+html body .ar-toast{animation:lx-toast .28s ease-out both}@keyframes lx-toast{from{opacity:0;transform:translate(-50%,14px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
 html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .2s,border-color .2s,filter .2s}
 @media (hover:hover){html body .ar-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}html body .ar-x:hover{background:rgba(212,175,55,.12)}html body .ar-row:hover{background:rgba(212,175,55,.1)}}
 html body .ar-btn:active{transform:translateY(2px) scale(.985)}
