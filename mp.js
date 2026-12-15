@@ -201,9 +201,19 @@ function toLobby() { if (!isHost || !net) return; st = null; over = null; pendin
 /* Steuerung für Spiele mit eigenem Ergebnis-Fenster (G.ownOver): dieselben Aktionen wie drawOver, die Host-Logik bleibt hier */
 const CTL = { again: () => { if (isHost && over) startGame(); else if (!isHost && over) CTL.rematch(); }, rematch: () => { if (!isHost && net && over && !rematchAsked) { rematchAsked = true; send({ t: 'rematch', id: me.id }); } }, lobby: toLobby, leave: () => leave() };
 const X = () => ({ W: K.W, H: K.H, s: st, me: me.id, players, nm: nameOf, act, hot: MP.hot, ui, now: now(), isHost, over: !!over, res: over, net: !!net, ctl: CTL });
-const title = (y, a, b) => { T('LUX.ARCADE', K.W / 2, y - 44, 11, '#b8995a', 'center', '600'); K.stxt(a, K.W / 2, y, 44, K.gold(y - 36, y)); ctx.fillStyle = '#d4af37'; ctx.fillRect(K.W / 2 - 28, y + 12, 56, 1); if (b) T(b, K.W / 2, y + 40, 15, '#9a917f', 'center', '500'); };
+// Titel und Untertitel passen sich der Breite an: Titel wird kleiner, Untertitel bricht notfalls in zwei Zeilen um.
+// Rückgabe: zusätzliche Höhe durch die zweite Zeile (für darunterliegende Zeilen).
+const title = (y, a, b) => { const W = K.W, max = W - 32; T('LUX.ARCADE', W / 2, y - 44, 11, '#b8995a', 'center', '600');
+  let ts = 44; ctx.font = '400 44px ' + SERIF_T; const tw = ctx.measureText(a).width; if (tw > max) ts = Math.max(26, Math.floor(44 * max / tw));
+  K.stxt(a, W / 2, y, ts, K.gold(y - 36, y)); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - 28, y + 12, 56, 1);
+  if (!b) return 0; ctx.font = '500 15px ' + SANS_T;
+  if (ctx.measureText(b).width <= max) { T(b, W / 2, y + 40, 15, '#9a917f', 'center', '500'); return 0; }
+  const words = String(b).split(' '); let l1 = '', i = 0; ctx.font = '500 14px ' + SANS_T;
+  while (i < words.length && ctx.measureText((l1 ? l1 + ' ' : '') + words[i]).width <= max) l1 += (l1 ? ' ' : '') + words[i++];
+  T(l1, W / 2, y + 38, 14, '#9a917f', 'center', '500'); T(words.slice(i).join(' '), W / 2, y + 56, 14, '#9a917f', 'center', '500'); return 18; };
+const SERIF_T = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif', SANS_T = '"Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif'; // wie in kit.js
 function drawHome() {
-  const W = K.W; title(130, G.title.toUpperCase(), G.desc); T(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ' · Pro-Räume bis ' + G.proMax : '') + ' · Bots füllen leere Plätze', W / 2, 192, 14, '#7d7464', 'center', '500');
+  const W = K.W, dy = title(130, G.title.toUpperCase(), G.desc); T(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ' · Pro-Räume bis ' + G.proMax : '') + ' · Bots füllen leere Plätze', W / 2, 192 + dy, dy ? 13 : 14, '#7d7464', 'center', '500');
   const bw = Math.min(300, W - 80); let y = 260;
   btn('Gegen Bots spielen', W / 2, y, bw, 56, () => hostRoom(false), { primary: true, size: 18 }); y += 68;
   btn('Raum erstellen', W / 2, y, bw, 52, () => hostRoom(true), { size: 18 }); y += 64;
