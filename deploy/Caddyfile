@@ -32,6 +32,10 @@ luxarcade.de {
 	@html path / *.html
 	header @html Cache-Control "no-cache"
 
+	# Lux Estate ist fertig gebaut, aber noch nicht freigegeben. Diese Sperre entfällt erst nach Zustimmung.
+	@estate path /estate.html /estate /estate/*
+	respond @estate "Seite nicht gefunden – https://luxarcade.de" 404
+
 	file_server
 
 	handle_errors {

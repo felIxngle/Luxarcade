@@ -281,6 +281,8 @@ window.Arcade = {
   tagsFor, tagChips, isAdmin, rpc, publicSettings,
   pro: () => proInfo, loadPro: async () => { await ready; return loadPro(); }, proInterest,
   onAuth(f) { listeners.add(f); ready.then(() => f(profile())); },
+  /* Supabase-Client für Seiten mit eigener Online-Logik (z. B. Lux Estate) */
+  async client() { await ready; return sb; },
   // Praktisch für Spiele: Score senden und passende Meldung zeigen
   async finish(game, score) {
     if (typeof game !== 'string' || !(game in GAMES)) return 'skip';
