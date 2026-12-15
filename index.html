@@ -72,7 +72,7 @@
 </style>
 </head>
 <body>
-<div class="lx-banner" id="lxb" role="region" aria-label="Hinweis"><span><b>Neu:</b> Mehrspieler-Räume und lux.arcade Pro. <a href="pro.html">Mehr erfahren</a></span><button type="button" aria-label="Hinweis schließen" id="lxbx">✕</button></div>
+<div class="lx-banner" id="lxb" role="region" aria-label="Hinweis"><span><b>Neu:</b> Lux Estate – das Immobilienspiel in 3D, online mit Freunden. <a href="spiele/estate.html">Jetzt spielen</a></span><button type="button" aria-label="Hinweis schließen" id="lxbx">✕</button></div>
 <header id="hdr"></header>
 <main class="wrap">
   <div class="hero">
@@ -145,9 +145,9 @@ const d = CATALOG.find(g => g.id === LuxProgress.daily()) || CATALOG[0];
 $('#daily').innerHTML = `${coin(I.icon(d.id), 170)}<div><span class="tag">+40 XP heute</span><h2>${esc(d.title)}</h2><p>${esc(d.desc)} Heute bringt die erste Runde 40 Extra-Erfahrung.</p><a class="btn p" href="game.html?g=${d.id}">Zum Spiel</a></div>`;
 const r = LuxProgress.rank(LuxProgress.load().xp);
 $('#ranks').innerHTML = LuxProgress.RANKS.map(([xp, n], i) => `<span class="${i === r.level ? 'on' : ''}">${n} · ${xp} XP</span>`).join('');
-let bannerOff = false; try { bannerOff = !!localStorage.getItem('lx-banner-off'); } catch (e) {}
+let bannerOff = false; try { bannerOff = !!localStorage.getItem('lx-banner-estate'); } catch (e) {}
 if (bannerOff) $('#lxb').hidden = true;
-$('#lxbx').onclick = () => { $('#lxb').hidden = true; try { localStorage.setItem('lx-banner-off', '1'); } catch (e) {} };
+$('#lxbx').onclick = () => { $('#lxb').hidden = true; try { localStorage.setItem('lx-banner-estate', '1'); } catch (e) {} };
 $('#rnd').onclick = e => { e.preventDefault(); location.href = 'spiele/' + CATALOG[Math.floor(Math.random() * CATALOG.length)].id + '.html'; };
 } catch (e) { console.warn('Startseite konnte nicht vollständig geladen werden', e); }
 </script>

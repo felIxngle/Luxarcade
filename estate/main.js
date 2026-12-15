@@ -50,6 +50,11 @@ function layout() {
   const rect = id => { const el = $(id); return el && !el.hidden && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null; };
   const top = rect('top'), hand = rect('hand'), panel = rect('panel'), side = rect('side'), fab = rect('fab');
   const t = top ? top.bottom / H : 0.1;
+  if (matchMedia('(max-height:520px) and (orientation:landscape) and (pointer:coarse)').matches) {
+    /* Handy quer: Grundstücke und Würfeln stehen rechts, das Brett bekommt die volle Höhe links */
+    const r = Math.max(hand ? (W - hand.left) / W : 0, fab ? (W - fab.left) / W : 0) + 0.01;
+    scene.setInsets({ top: t, bottom: 0.03, left: 0.02, right: r }); return;
+  }
   let b = Math.max(hand ? (H - hand.top) / H : 0, fab ? (H - fab.top) / H : 0);
   const l = side ? side.right / W : 0.02, r = panel ? (W - panel.left) / W : 0.02;
   scene.setInsets({ top: t, bottom: b, left: l, right: r });
@@ -59,6 +64,11 @@ function wire() {
   $('bBack').onclick = () => confirmLeave();
   $('bSound').onclick = () => { prefs.sound = !prefs.sound; savePrefs(); scene.setMuted(!prefs.sound); $('bSound').classList.toggle('off', !prefs.sound); };
   $('bSound').classList.toggle('off', !prefs.sound);
+  /* Nah-Ansicht (nur Hochformat): Kamera folgt der Figur am Zug; der Knopf schaltet aufs ganze Brett um */
+  const zoomUi = () => { const z = $('bZoom'), on = scene.follow; z.hidden = !scene.canFollow; z.classList.toggle('off', !on); z.setAttribute('aria-pressed', on ? 'true' : 'false'); z.setAttribute('aria-label', on ? 'Ganzes Brett zeigen' : 'Nah-Ansicht einschalten'); };
+  if (prefs.follow === false) scene.setFollow(false);
+  $('bZoom').onclick = () => { prefs.follow = !scene.follow; savePrefs(); scene.setFollow(prefs.follow); zoomUi(); };
+  addEventListener('resize', zoomUi); zoomUi();
   $('bMain').onclick = mainAction;
   $('bMenu').onclick = () => sheet('menu');
   document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => sheet(b.dataset.sheet));

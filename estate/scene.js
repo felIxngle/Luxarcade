@@ -86,10 +86,10 @@ function boardTexture(n) {
     const t = BOARD[i], tg = tileGeo(i), w = tg.w * k, d = C * k;
     g.save(); g.translate((tg.x + S / 2) * k, (tg.z + S / 2) * k); g.rotate(-tg.side * Math.PI / 2);
     /* lokales System: Breite w (x), Tiefe d (y), y = -d/2 zeigt zur Brettmitte */
-    const lg2 = g.createLinearGradient(0, -d / 2, 0, d / 2); lg2.addColorStop(0, '#f1ebdd'); lg2.addColorStop(1, '#d9cfba');
+    const lg2 = g.createLinearGradient(0, -d / 2, 0, d / 2); lg2.addColorStop(0, '#ede3cd'); lg2.addColorStop(1, '#d3c5a5');
     g.fillStyle = lg2; g.fillRect(-w / 2, -d / 2, w, d);
-    g.strokeStyle = 'rgba(120,92,40,0.55)'; g.lineWidth = n * 0.0011; g.strokeRect(-w / 2, -d / 2, w, d);
-    const ink = '#1b1712', fs = n * 0.0105;
+    g.strokeStyle = 'rgba(150,112,44,0.8)'; g.lineWidth = n * 0.0013; g.strokeRect(-w / 2, -d / 2, w, d);
+    const ink = '#0f0c08', fs = n * 0.0122;
     g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
     if (tg.corner) {
       g.rotate(Math.PI / 4 * (i === 0 ? -1 : 1) * 0 );
@@ -97,22 +97,23 @@ function boardTexture(n) {
       g.font = `700 ${fs * 1.25}px "Avenir Next",system-ui,sans-serif`;
       const lines = t.type === 'jail' ? ['GEFÄNGNIS'] : t.type === 'start' ? ['START'] : t.type === 'lounge' ? ['VIP-LOUNGE'] : ['AB INS', 'GEFÄNGNIS'];
       lines.forEach((l, j) => g.fillText(l, 0, d * 0.3 + j * fs * 1.4 - (lines.length - 1) * fs * 0.7, d * 0.9));
-      g.font = `500 ${fs * 0.85}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#6d5a35';
+      g.font = `600 ${fs * 0.85}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#4f3f20';
       const sub = t.type === 'start' ? '+2.000 L beim Überqueren' : t.type === 'jail' ? 'oder nur zu Besuch' : t.type === 'lounge' ? 'Entspannen' : '';
       if (sub) g.fillText(sub, 0, -d * 0.34, d * 0.9);
     } else if (t.type === 'prop') {
-      g.fillStyle = COLORS[t.g]; g.fillRect(-w / 2, -d / 2, w, d * 0.24);
-      const sh = g.createLinearGradient(0, -d / 2, 0, -d / 2 + d * 0.24); sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0.12)'); g.fillStyle = sh; g.fillRect(-w / 2, -d / 2, w, d * 0.24);
-      g.fillStyle = ink; g.font = `700 ${fs}px "Avenir Next",system-ui,sans-serif`;
+      g.fillStyle = COLORS[t.g]; g.fillRect(-w / 2, -d / 2, w, d * 0.27);
+      const sh = g.createLinearGradient(0, -d / 2, 0, -d / 2 + d * 0.27); sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0.14)'); g.fillStyle = sh; g.fillRect(-w / 2, -d / 2, w, d * 0.27);
+      g.fillStyle = 'rgba(150,112,44,0.9)'; g.fillRect(-w / 2, -d / 2 + d * 0.27, w, n * 0.0012);
+      g.fillStyle = ink; g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
-      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.12 + j * fs * 1.25, w * 0.9));
-      g.font = `600 ${fs * 1.05}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#5b4a2a'; g.fillText(fmt(t.price), 0, d * 0.36, w * 0.9);
+      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.07 + j * fs * 1.22, w * 0.92));
+      g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015'; g.fillText(fmt(t.price), 0, d * 0.37, w * 0.92);
     } else {
-      g.font = `700 ${fs}px "Avenir Next",system-ui,sans-serif`;
+      g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
-      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.25, w * 0.9));
+      lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.22, w * 0.92));
       icon(g, t.type, w * 0.5, t.type === 'fortune' ? '#7a4fc0' : t.type === 'vault' ? '#2c6e5a' : t.type === 'tax' ? '#8f1d22' : '#6b5426');
-      g.font = `600 ${fs * 1.05}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#5b4a2a';
+      g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015';
       const p = t.price ? fmt(t.price) : t.amount ? 'Zahle ' + fmt(t.amount) : '';
       if (p) g.fillText(p, 0, d * 0.36, w * 0.9);
     }
@@ -157,7 +158,7 @@ export function createScene(canvasEl, opts) {
   const mobile = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
   let quality = opts.quality || (mobile ? 1 : 2); /* 0 sparsam, 1 ausgewogen, 2 hoch */
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: quality > 0, powerPreference: 'high-performance', alpha: false });
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
   renderer.shadowMap.enabled = quality > 0; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x060605); scene.fog = new THREE.Fog(0x060605, 40, 95);
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,7 +188,7 @@ export function createScene(canvasEl, opts) {
   const board = new THREE.Group(); scene.add(board);
   const slabMat = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0a, roughness: 0.35, metalness: 0.2, clearcoat: 0.6 });
   const slab = new THREE.Mesh(new RoundedBoxGeometry(S + 0.9, 0.6, S + 0.9, 4, 0.18), slabMat); slab.position.y = H0 - 0.3 - 0.001; slab.receiveShadow = true; slab.castShadow = true; board.add(slab);
-  const topMat = new THREE.MeshPhysicalMaterial({ map: tex(boardTexture(n)), roughness: 0.42, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.25 });
+  const topMat = new THREE.MeshPhysicalMaterial({ map: tex(boardTexture(n)), roughness: 0.5, metalness: 0.04, clearcoat: 0.2, clearcoatRoughness: 0.3 });
   const top = new THREE.Mesh(new THREE.PlaneGeometry(S, S), topMat); top.rotation.x = -Math.PI / 2; top.position.y = H0 + 0.002; top.receiveShadow = true; board.add(top);
   const goldMat = materials().gold;
   const frameG = new THREE.Group();
@@ -428,8 +429,8 @@ export function createScene(canvasEl, opts) {
       if (hooks.before) hooks.before(e);
       switch (e.k) {
         case 'dice': await rollDice(e.d); break;
-        case 'move': await walk(e.p, e.from, e.to, e.n, e.jump); break;
-        case 'jail': { const P = players[e.p]; if (P) { sound('bad'); await hopTo(P, P.tile, 10, 0, true, 0.9); } break; }
+        case 'move': focus(e.to, Math.min(1.6, 0.35 + Math.abs(e.n) * 0.15)); await walk(e.p, e.from, e.to, e.n, e.jump); break;
+        case 'jail': { const P = players[e.p]; if (P) { sound('bad'); focus(10, 0.8); await hopTo(P, P.tile, 10, 0, true, 0.9); } break; }
         case 'free': { const P = players[e.p]; if (P) await hopTo(P, 10, 10, 0, false, 0.35); break; }
         case 'buy': { const bar = ownerBars[e.t], pl = st.players[e.p]; bar.visible = true; bar.material.color.set(pl.color); bar.material.emissive.set(pl.color); bar.scale.set(0.01, 1, 0.01); anim(0.5, t => { const s = easeOut(t); bar.scale.set(s, 1, s); }); const tg = tileGeo(e.t); sparkle(tg.x, tg.z); sound('buy'); landingPulse(e.t); await wait(0.45); break; }
         case 'build': setHouses(e.t, e.lv, !e.sold); houses[e.t].userData.lv = e.lv; sound(e.sold ? 'coin' : 'buy'); await wait(e.sold ? 0.2 : 0.55); break;
@@ -442,7 +443,7 @@ export function createScene(canvasEl, opts) {
         }
         case 'bankrupt': { const P = players[e.p]; if (P) { sound('bad'); await anim(0.9, t => { P.root.position.y = H0 - t * 1.2; P.token.rotation.z = t * 1.2; }); P.root.visible = false; P.out = true; } for (let i = 0; i < 40; i++) { const o = st.own[i]; ownerBars[i].visible = o >= 0; if (o >= 0) { ownerBars[i].material.color.set(st.players[o].color); ownerBars[i].material.emissive.set(st.players[o].color); } } break; }
         case 'trade': if (e.ok) { [...(e.give || []), ...(e.get || [])].forEach(t => { const o = st.own[t]; if (o >= 0) { ownerBars[t].material.color.set(st.players[o].color); ownerBars[t].material.emissive.set(st.players[o].color); } const tg = tileGeo(t); sparkle(tg.x, tg.z); }); sound('buy'); await wait(0.4); } break;
-        case 'turn': setActive(e.p); break;
+        case 'turn': setActive(e.p); { const P = players[e.p]; if (P && !P.out) focus(P.tile, 0.8); } break;
         case 'over': { setActive(-1); const P = players[e.p]; sound('win'); confetti(); if (P) { P.root.visible = true; await anim(2.2, t => { P.root.position.y = H0 + easeOut(Math.min(1, t * 2)) * 1.4; P.token.rotation.y += 0.05; }); } break; }
         case 'card': case 'auction': case 'bid': case 'pass': case 'offer': case 'debt': break;
       }
@@ -478,13 +479,25 @@ export function createScene(canvasEl, opts) {
     shift.x = ((insets.left - insets.right)) - (minX + maxX) / 2; shift.y = ((insets.bottom - insets.top)) - (minY + maxY) / 2;
     home.pos.copy(camera.position); home.target.set(0, 0, 0);
     controls.minDistance = hi * 0.45; controls.maxDistance = hi * 1.3;
-    if (!userMoved && !introRunning) { camera.position.copy(home.pos); controls.target.copy(home.target); }
+    if (!userMoved && !introRunning) { camera.position.copy(home.pos); controls.target.copy(home.target); if (focusTile >= 0 && followActive()) { const tg = tileGeo(focusTile); controls.target.set(tg.x * 0.7, 0, tg.z * 0.7); camera.position.copy(home.pos).multiplyScalar(0.66).add(controls.target); } }
     applyShift();
   }
   const shift = { x: 0, y: 0 };
   function applyShift() { camera.updateProjectionMatrix(); camera.projectionMatrix.elements[8] = -shift.x; camera.projectionMatrix.elements[9] = -shift.y; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
   controls.addEventListener('start', () => { userMoved = true; });
+  /* Nah-Ansicht im Hochformat: Die Kamera rückt näher und folgt der Figur, die gerade dran ist.
+     So werden die Felder auf dem Handy etwa anderthalbmal so groß. Wer selbst dreht oder zoomt, behält seine Ansicht. */
+  let follow = opts.follow !== false, focusTile = -1, camAnim = 0;
+  const followActive = () => follow && !userMoved && !introRunning && (canvasEl.clientHeight || innerHeight) > (canvasEl.clientWidth || innerWidth) * 1.15;
+  function focus(tile, dur) {
+    if (!followActive() || tile < 0) return;
+    focusTile = tile;
+    const tg = tileGeo(tile), t1 = new THREE.Vector3(tg.x * 0.7, 0, tg.z * 0.7), p1 = home.pos.clone().multiplyScalar(0.66).add(t1);
+    const p0 = camera.position.clone(), t0 = controls.target.clone(), id = ++camAnim;
+    anim(dur || 0.7, t => { if (id !== camAnim || userMoved) return; const e = ease(t); controls.target.lerpVectors(t0, t1, e); camera.position.lerpVectors(p0, p1, e); });
+  }
   function resetCamera() {
+    camAnim++; focusTile = -1;
     userMoved = false; const p0 = camera.position.clone(), t0 = controls.target.clone();
     return anim(0.8, t => { const e = ease(t); camera.position.lerpVectors(p0, home.pos, e); controls.target.lerpVectors(t0, home.target, e); });
   }
@@ -577,6 +590,9 @@ export function createScene(canvasEl, opts) {
   return {
     setState, play, setPlayers, setActive, intro, resetCamera, fit, select, thumbnails, sound, sparkle, confetti,
     setInsets(o) { insets = Object.assign(insets, o); fit(); },
+    setFollow(on) { follow = !!on; if (!follow) return resetCamera(); userMoved = false; const P = players[active]; if (P) focus(P.tile, 0.7); },
+    get follow() { return follow; }, get canFollow() { return (canvasEl.clientHeight || innerHeight) > (canvasEl.clientWidth || innerWidth) * 1.15; },
+    focus,
     onTile(f) { onTile = f; },
     setRotate(on) { controls.enableRotate = !!on; },
     setMuted(m) { muted = !!m; }, get muted() { return muted; },

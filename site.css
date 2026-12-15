@@ -129,3 +129,12 @@ main,.hdr,.ftr{position:relative;z-index:1}
 }
 /* Einblend-Effekt (.rv) darf auf dem Handy kein seitliches Scrollen erzeugen */
 html,body{overflow-x:clip}
+/* Handy: größere Tippflächen und lesbare Mini-Beschriftungen */
+@media (max-width:700px){
+  .card .cat{font-size:12px}.card .new{font-size:11px}
+  .crumb a{display:inline-block;padding:10px 2px;margin:-10px 0}
+  .lx-banner a{display:inline-block;padding:8px 2px;margin:-8px 0}
+  .lx-banner button{min-width:44px;min-height:44px}
+  .prog p a{display:inline-block;padding:8px 0;margin:-8px 0}
+}
+@media (pointer:coarse){.cta small{display:none}}
