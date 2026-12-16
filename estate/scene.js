@@ -4,12 +4,12 @@ import { OrbitControls, RoomEnvironment, RoundedBoxGeometry } from '../vendor/th
 import { BOARD, COLORS, fmt } from './rules.js';
 import { buildToken, materials } from './tokens.js';
 
-export const S = 20, C = 2.6, W = (S - 2 * C) / 9, H0 = 0.3; /* Brettgröße, Eckfeld, Feldbreite, Oberkante */
+const S = 20, C = 2.6, W = (S - 2 * C) / 9, H0 = 0.3; /* Brettgröße, Eckfeld, Feldbreite, Oberkante */
 const GOLD = '#d6ad55', CHAMP = '#f4d58a';
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeOut = t => 1 - Math.pow(1 - t, 3);
 
 /* Feldmitte und Ausrichtung (side 0 = unten/vorn, gegen den Uhrzeigersinn wie auf einem echten Brett) */
-export function tileGeo(i) {
+function tileGeo(i) {
   const side = Math.floor(i / 10), k = i % 10, h = S / 2, cc = C / 2;
   let x, z, w = k ? W : C;
   if (side === 0) { x = k ? h - C - (k - 0.5) * W : h - cc; z = h - cc; }
@@ -488,7 +488,8 @@ export function createScene(canvasEl, opts) {
   /* Nah-Ansicht im Hochformat: Die Kamera rückt näher und folgt der Figur, die gerade dran ist.
      So werden die Felder auf dem Handy etwa anderthalbmal so groß. Wer selbst dreht oder zoomt, behält seine Ansicht. */
   let follow = opts.follow !== false, focusTile = -1, camAnim = 0;
-  const followActive = () => follow && !userMoved && !introRunning && (canvasEl.clientHeight || innerHeight) > (canvasEl.clientWidth || innerWidth) * 1.15;
+  const tall = () => (canvasEl.clientHeight || innerHeight) > (canvasEl.clientWidth || innerWidth) * 1.15; /* Hochformat: Nah-Ansicht möglich */
+  const followActive = () => follow && !userMoved && !introRunning && tall();
   function focus(tile, dur) {
     if (!followActive() || tile < 0) return;
     focusTile = tile;
@@ -551,12 +552,11 @@ export function createScene(canvasEl, opts) {
   /* Hauptschleife mit einfacher Leistungsanpassung */
   /* Ruhemodus: Ohne Animation und ohne Kamera-Bewegung reichen 30 Bilder pro Sekunde für das sanfte Leuchten –
      das halbiert auf 60-Hz-Geräten (und mehr auf 120-Hz-Handys) die Rechenlast und schont den Akku. */
-  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, running = true, idleT = 0, acc = 0, busyUntil = 0;
+  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, idleT = 0, acc = 0, busyUntil = 0;
   const wake = () => { busyUntil = performance.now() + 500; };
   controls.addEventListener('change', wake);
   ['pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(ev => canvasEl.addEventListener(ev, wake, { passive: true }));
   function frame(now) {
-    if (!running) return;
     requestAnimationFrame(frame);
     acc += Math.min(0.1, (now - last) / 1000); last = now;
     if (document.hidden) { acc = 0; return; }
@@ -588,16 +588,13 @@ export function createScene(canvasEl, opts) {
   fit(); requestAnimationFrame(frame);
 
   return {
-    setState, play, setPlayers, setActive, intro, resetCamera, fit, select, thumbnails, sound, sparkle, confetti,
+    setState, play, setPlayers, intro, resetCamera, select, thumbnails,
     setInsets(o) { insets = Object.assign(insets, o); fit(); },
     setFollow(on) { follow = !!on; if (!follow) return resetCamera(); userMoved = false; const P = players[active]; if (P) focus(P.tile, 0.7); },
-    get follow() { return follow; }, get canFollow() { return (canvasEl.clientHeight || innerHeight) > (canvasEl.clientWidth || innerWidth) * 1.15; },
-    focus,
+    get follow() { return follow; }, get canFollow() { return tall(); },
     onTile(f) { onTile = f; },
     setRotate(on) { controls.enableRotate = !!on; },
-    setMuted(m) { muted = !!m; }, get muted() { return muted; },
-    setQuality, get quality() { return quality; },
-    get busy() { return anims.length > 0; },
-    destroy() { running = false; renderer.dispose(); }
+    setMuted(m) { muted = !!m; },
+    setQuality, get quality() { return quality; }
   };
 }

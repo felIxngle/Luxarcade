@@ -168,6 +168,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .le-seat button{border:1px solid var(--line);background:none;color:var(--mut);border-radius:9px;width:34px;height:34px}
 .le-code{font:400 46px var(--serif);letter-spacing:.2em;text-align:center;color:var(--champ);margin:6px 0}
 .le-games{display:flex;flex-direction:column;gap:6px}
+.le-lbl{font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut)}
+.le-lbl.gap{margin-top:16px}
 .le-hint{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
 .le-over-rank{display:flex;flex-direction:column;gap:6px;margin:14px 0}
 .le-over-rank div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
