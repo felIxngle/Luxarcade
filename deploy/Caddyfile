@@ -41,6 +41,9 @@ luxarcade.de {
 	@html path / *.html /sw.js /manifest.webmanifest
 	header @html Cache-Control "no-cache"
 
+	# Lichterstadt wurde durch Lux Estate ersetzt – alte Links und Suchtreffer weiterleiten.
+	redir /spiele/lichter.html /spiele/estate.html permanent
+
 	file_server
 
 	handle_errors {

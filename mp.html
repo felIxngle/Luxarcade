@@ -31,9 +31,10 @@
 <script src="mpmore.js"></script>
 <script src="mpquiz.js"></script>
 <script src="mpnew.js"></script>
-<script src="mplicht.js"></script>
 <script>
 (function () {
+  /* Lichterstadt ist in Lux Estate aufgegangen: alte Links sofort weiterleiten, noch vor der Lade-Werbung */
+  if (new URLSearchParams(location.search).get('g') === 'lichter') { location.replace('estate.html'); return; }
   function fail() {
     document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box"><h1 style="color:#d4af37;font-weight:400;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#9a917f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#1a1408;background:#d4af37;padding:12px 24px;border-radius:23px;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600">Zurück zur Spieleübersicht</a></div>';
   }

@@ -30,29 +30,31 @@ export const start = g => call({ op: 'start', id: g.id });
 export const leave = g => call({ op: 'leave', id: g.id });
 export const resign = g => call({ op: 'resign', id: g.id });
 export const act = (g, a) => call({ op: 'act', id: g.id, ver: g.ver, a });
-export const nudge = g => call({ op: 'nudge', id: g.id });
+const nudge = id => call({ op: 'nudge', id });
 export async function mine() { if (!window.Arcade || !Arcade.user || !Arcade.user()) return []; const r = await call({ op: 'mine' }); return r.ok ? r.games : []; }
 
 /* Änderungen am Spiel abonnieren. Bei jeder Änderung holt der Browser den Stand über die Function (dort wird "me" berechnet). */
-let watchdog = null, lastSeen = 0;
+let watchdog = null, statusCb = null;
+/* Einmalig registriert, damit mehrere Online-Spiele nacheinander keine doppelten Listener anhäufen */
+const reconnect = () => { if (!document.hidden && statusCb) statusCb('reconnect'); };
+addEventListener('online', reconnect);
+document.addEventListener('visibilitychange', reconnect);
 export async function listen(id, onGame, onStatus) {
-  leaveChannel();
+  leaveChannel(); statusCb = onStatus || null;
   const sb = await client(); if (!sb) return;
   let pending = false;
-  const pull = async () => { if (pending) return; pending = true; const r = await get(id); pending = false; if (r.ok) { lastSeen = Date.now(); onGame(r.game); } };
+  const pull = async () => { if (pending) return; pending = true; const r = await get(id); pending = false; if (r.ok) onGame(r.game); };
   chan = sb.channel('estate-' + id)
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'estate_games', filter: 'id=eq.' + id }, () => pull())
-    .subscribe(st => { if (st === 'SUBSCRIBED') pull(); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') onStatus && onStatus('error'); });
+    .subscribe(st => { if (st === 'SUBSCRIBED') pull(); else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') statusCb && statusCb('error'); });
   /* Sicherheitsnetz: falls Realtime ausfällt oder ein Mitspieler nicht reagiert, regelmäßig nachsehen und anstupsen */
   watchdog = setInterval(async () => {
     if (document.hidden) return;
-    const r = await nudge({ id });
+    const r = await nudge(id);
     if (r.ok && r.game) onGame(r.game);
   }, 20000);
-  addEventListener('online', () => onStatus && onStatus('reconnect'));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) onStatus && onStatus('reconnect'); });
 }
 export function leaveChannel() {
-  if (watchdog) clearInterval(watchdog); watchdog = null;
+  if (watchdog) clearInterval(watchdog); watchdog = null; statusCb = null;
   if (chan) { try { chan.unsubscribe(); } catch (e) {} chan = null; }
 }

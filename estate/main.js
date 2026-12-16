@@ -86,12 +86,12 @@ function tokImg(id, cls) { return `<img class="${cls || ''}" src="${thumbs[id] |
 function menu() {
   stopBot(); Online.leaveChannel(); mode = null; game = null;
   showGame(false); scene.setPlayers([]); scene.select(-1);
-  const saved = safeJSON(localStorage.getItem(SAVE));
+  const saved = safeJSON(localStorage.getItem(SAVE)), canResume = !!(saved.players && saved.phase !== 'over');
   const s = screen(`<div class="le-box le-glass">
     <div class="le-hero"><div class="le-logo"><i>lux</i> estate</div><p>Kaufe Grundstücke, baue Häuser und Hotels und werde zum reichsten Spieler am Tisch.</p></div>
     <div class="stack" style="display:flex;flex-direction:column;gap:10px">
-      ${saved && saved.players && saved.phase !== 'over' ? '<button class="le-btn" id="mResume">Weiterspielen <small>Runde ' + (saved.round | 0) + '</small></button>' : ''}
-      <button class="le-btn${saved && saved.players && saved.phase !== 'over' ? ' alt' : ''}" id="mBots">Gegen Bots spielen</button>
+      ${canResume ? '<button class="le-btn" id="mResume">Weiterspielen <small>Runde ' + (saved.round | 0) + '</small></button>' : ''}
+      <button class="le-btn${canResume ? ' alt' : ''}" id="mBots">Gegen Bots spielen</button>
       <div class="le-row"><button class="le-btn alt" id="mCreate">Online-Raum erstellen</button><button class="le-btn alt" id="mJoin">Mit Code beitreten</button></div>
       <div id="mMine"></div>
       <div class="le-row"><button class="le-btn alt" id="mRules">Spielregeln</button><a class="le-btn alt" href="games.html" style="text-decoration:none">Alle Spiele</a></div>
@@ -168,9 +168,8 @@ function saveLocal() { if (mode !== 'local' || !state) return; try { if (state.p
 async function doAct(p, a) {
   if (mode === 'online') {
     if (p !== me) return;
-    setBusyUI(true);
+    $('bMain').disabled = true;
     const r = await Online.act(game, a);
-    setBusyUI(false);
     if (!r.ok) { if (r.game) receive(r.game); if (!r.stale) toast(r.err || 'Aktion nicht möglich.'); render(); return; }
     receive(r.game);
     return;
@@ -248,7 +247,7 @@ async function joinFlow(code) {
   if (!Arcade.user()) { menu(); return needLogin(() => joinFlow(code)); }
   screen('<div class="le-box le-glass"><p class="le-hint">Verbinde mit Raum ' + esc(code) + ' …</p></div>');
   const r = await Online.join(code, prefs.token);
-  if (!r.ok) { toast(r.err); history.replaceState(null, '', location.pathname); return menu(); }
+  if (!r.ok) { toast(r.err); return toMenu(); }
   history.replaceState(null, '', '?r=' + r.game.code);
   openOnline(r.game);
 }
@@ -287,20 +286,19 @@ function lobby() {
     <div class="le-row" style="margin-top:16px"><button class="le-btn alt" id="lLeave">Verlassen</button>${host ? `<button class="le-btn" id="lStart" ${seats.length < 2 ? 'disabled' : ''}>Spiel starten</button>` : '<button class="le-btn" disabled>Warte auf den Gastgeber …</button>'}</div>
     <p class="le-hint">Freunde öffnen den Link oder geben den Code unter „Mit Code beitreten“ ein.</p>
   </div>`);
-  const link = location.origin + location.pathname + '?r=' + g.code;
-  s.querySelector('#lCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(link).then(() => toast('Link kopiert.'), () => toast(link)); };
+  const link = inviteLink();
+  s.querySelector('#lCopy').onclick = copyInvite;
   const sh = s.querySelector('#lShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Lux Estate', text: 'Spiel mit mir Lux Estate auf lux.arcade – Raum ' + g.code, url: link }).catch(() => {});
   s.querySelectorAll('[data-tok]').forEach(b => b.onclick = async () => { prefs.token = b.dataset.tok; savePrefs(); const r = await Online.lobby(game, { op: 'token', token: b.dataset.tok }); if (!r.ok) toast(r.err); else receive(r.game); });
   s.querySelectorAll('[data-bot]').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'addbot', level: b.dataset.bot }); if (!r.ok) toast(r.err); else receive(r.game); });
   s.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'rmbot', seat: +b.dataset.rm }); if (!r.ok) toast(r.err); else receive(r.game); });
   s.querySelectorAll('#lRounds button').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'rounds', rounds: +b.dataset.v }); if (!r.ok) toast(r.err); else receive(r.game); });
-  s.querySelector('#lLeave').onclick = async () => { await Online.leave(game); history.replaceState(null, '', location.pathname); menu(); };
+  s.querySelector('#lLeave').onclick = async () => { await Online.leave(game); toMenu(); };
   const st = s.querySelector('#lStart'); if (st) st.onclick = async () => { st.disabled = true; const r = await Online.start(game); if (!r.ok) { toast(r.err); st.disabled = false; } else receive(r.game); };
 }
 
 /* ---------- Oberfläche ---------- */
 function myDecision() { return state && R.actor(state) === me && !state.players[me].out && state.phase !== 'over'; }
-function setBusyUI(on) { $('bMain').disabled = on || $('bMain').disabled; }
 function render() {
   if (!state) return;
   const st = state, cur = st.players[st.cur];
@@ -399,7 +397,7 @@ function deed(t, st) {
 }
 function openTile(t) { selTile = t; scene.select(t); sheet('tile'); }
 function sheet(kind, refresh) {
-  if (!state && !['rules', 'settings', 'menu'].includes(kind)) { if (kind === 'rules' || kind === 'settings') {} else return; }
+  if (!state && !['rules', 'settings', 'menu'].includes(kind)) return;
   const S = $('sheet'), st = state;
   sheetKind = kind; $('sheetWrap').hidden = false;
   const x = '<button class="x" aria-label="Schließen" data-close>×</button>';
@@ -437,8 +435,8 @@ function sheet(kind, refresh) {
       const from = st.players[tr.from], mine = tr.to === me;
       const li = (ts, cash) => (ts.map(t => `<div class="le-chk"><i style="--c:${B[t].type === 'prop' ? R.COLORS[B[t].g] : '#555'}"></i>${esc(B[t].name)}<span>${fmt(B[t].price)}</span></div>`).join('') + (cash ? `<div class="le-chk"><i style="--c:var(--gold)"></i>Geld<span>${fmt(cash)}</span></div>` : '')) || '<p class="le-hint">nichts</p>';
       h = `<h2><small>HANDELSANGEBOT</small>${mine ? esc(from.name) + ' bietet dir' : 'Angebot an ' + esc(st.players[tr.to].name)}</h2>
-        <h3 style="font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut)">${mine ? 'DU BEKOMMST' : 'ER/SIE BEKOMMT'}</h3><div class="le-list">${li(tr.give, tr.cashGive)}</div>
-        <h3 style="font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut)">${mine ? 'DU GIBST' : 'DAFÜR'}</h3><div class="le-list">${li(tr.get, tr.cashGet)}</div>
+        <h3 class="le-lbl">${mine ? 'DU BEKOMMST' : 'ER/SIE BEKOMMT'}</h3><div class="le-list">${li(tr.give, tr.cashGive)}</div>
+        <h3 class="le-lbl">${mine ? 'DU GIBST' : 'DAFÜR'}</h3><div class="le-list">${li(tr.get, tr.cashGet)}</div>
         ${mine ? '<div class="le-row" style="margin-top:16px"><button class="le-btn alt" data-a="reject">Ablehnen</button><button class="le-btn" data-a="accept">Annehmen</button></div>' : '<p class="le-hint">Warte auf die Antwort …</p>'}`;
       break;
     }
@@ -463,8 +461,8 @@ function sheet(kind, refresh) {
       const ok = (t, o) => st.own[t] === o && !(B[t].type === 'prop' && R.GROUPS[B[t].g].some(y => st.lv[y] > 0));
       const list = (o, name) => B.filter(t => R.BUYABLE(t.i) && ok(t.i, o)).map(t => `<label class="le-chk"><input type="checkbox" name="${name}" value="${t.i}"><i style="--c:${t.type === 'prop' ? R.COLORS[t.g] : '#555'}"></i>${esc(t.name)}<span>${fmt(t.price)}${st.mort[t.i] ? ' · H' : ''}</span></label>`).join('') || '<p class="le-hint">keine handelbaren Felder</p>';
       h = `${x}<h2><small>HANDEL ANBIETEN</small>Mit wem?</h2><div class="le-seg" id="trTo">${others.map(i => `<button data-to="${i}" class="${i === to ? 'on' : ''}">${esc(st.players[i].name.split(' ')[0])}</button>`).join('')}</div>
-        <h3 style="font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut);margin-top:16px">DU GIBST</h3><div class="le-list">${list(me, 'give')}</div><input class="le-input" id="trCG" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[me].cash)})" style="margin-top:6px">
-        <h3 style="font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut);margin-top:16px">DU BEKOMMST</h3><div class="le-list">${list(to, 'get')}</div><input class="le-input" id="trCR" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[to].cash)})" style="margin-top:6px">
+        <h3 class="le-lbl gap">DU GIBST</h3><div class="le-list">${list(me, 'give')}</div><input class="le-input" id="trCG" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[me].cash)})" style="margin-top:6px">
+        <h3 class="le-lbl gap">DU BEKOMMST</h3><div class="le-list">${list(to, 'get')}</div><input class="le-input" id="trCR" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[to].cash)})" style="margin-top:6px">
         <div class="stack"><button class="le-btn" id="trGo">Angebot senden</button></div>`;
       S.dataset.to = to;
       break;
@@ -476,7 +474,7 @@ function sheet(kind, refresh) {
       break;
     }
     case 'settings': h = `${x}<h2>Einstellungen</h2>
-      <h3 style="font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut)">GRAFIK</h3><div class="le-seg" id="qSeg">${['Sparsam', 'Ausgewogen', 'Hoch'].map((n, q) => `<button data-q="${q}" class="${scene.quality === q ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <h3 class="le-lbl">GRAFIK</h3><div class="le-seg" id="qSeg">${['Sparsam', 'Ausgewogen', 'Hoch'].map((n, q) => `<button data-q="${q}" class="${scene.quality === q ? 'on' : ''}">${n}</button>`).join('')}</div>
       <p class="le-hint" style="text-align:left">„Sparsam“ schaltet Schatten und Partikel ab – ideal für ältere Handys und lange Akkulaufzeit.</p>
       <div class="stack">
         <label class="le-chk"><input type="checkbox" id="oSound" ${prefs.sound ? 'checked' : ''}>Ton</label>
@@ -511,7 +509,7 @@ function sheet(kind, refresh) {
     if (!a.give.length && !a.get.length && !a.cashGive && !a.cashGet) return toast('Wähle mindestens ein Feld oder einen Betrag.');
     closeSheet(); doAct(me, a);
   };
-  const fc = S.querySelector('#fCopy'); if (fc) fc.onclick = () => { const link = location.origin + location.pathname + '?r=' + game.code; navigator.clipboard ? navigator.clipboard.writeText(link).then(() => toast('Link kopiert.')) : toast(link); };
+  const fc = S.querySelector('#fCopy'); if (fc) fc.onclick = copyInvite;
   const fn = S.querySelector('#fNew'); if (fn) fn.onclick = () => { closeSheet(); needLogin(createRoom); };
   const fj = S.querySelector('#fJoin'); if (fj) fj.onclick = () => { closeSheet(); needLogin(askCode); };
   S.querySelectorAll('#qSeg [data-q]').forEach(b => b.onclick = () => { scene.setQuality(+b.dataset.q); prefs.quality = +b.dataset.q; savePrefs(); sheet('settings'); toast('Grafik geändert. Für die volle Wirkung die Seite neu laden.'); });
@@ -519,14 +517,17 @@ function sheet(kind, refresh) {
   const orr = S.querySelector('#oRot'); if (orr) orr.onchange = () => { prefs.rotate = orr.checked; savePrefs(); scene.setRotate(prefs.rotate); };
   const of = S.querySelector('#oFast'); if (of) of.onchange = () => { prefs.fast = of.checked; savePrefs(); };
   const oc = S.querySelector('#oCam'); if (oc) oc.onclick = () => { scene.resetCamera(); closeSheet(); };
-  const lm = S.querySelector('#lvMenu'); if (lm) lm.onclick = () => { closeSheet(); history.replaceState(null, '', location.pathname); menu(); };
+  const lm = S.querySelector('#lvMenu'); if (lm) lm.onclick = () => { closeSheet(); toMenu(); };
   const lr = S.querySelector('#lvResign'); if (lr) lr.onclick = async () => { if (!confirm('Wirklich aufgeben?')) return; const r = await Online.resign(game); closeSheet(); if (!r.ok) toast(r.err); else receive(r.game); };
   const ln = S.querySelector('#lvNew'); if (ln) ln.onclick = () => { localStorage.removeItem(SAVE); closeSheet(); menu(); };
   const oa = S.querySelector('#ovAgain'); if (oa) oa.onclick = () => { closeSheet(); setupBots(); };
-  const om = S.querySelector('#ovMenu'); if (om) om.onclick = () => { closeSheet(); history.replaceState(null, '', location.pathname); menu(); };
+  const om = S.querySelector('#ovMenu'); if (om) om.onclick = () => { closeSheet(); toMenu(); };
   if (!refresh) S.scrollTop = 0;
 }
 function confirmLeave() { if (mode) sheet('leave'); else menu(); }
+function toMenu() { history.replaceState(null, '', location.pathname); menu(); }
+const inviteLink = () => location.origin + location.pathname + '?r=' + game.code;
+function copyInvite() { const link = inviteLink(); if (!navigator.clipboard) return toast(link); navigator.clipboard.writeText(link).then(() => toast('Link kopiert.'), () => toast(link)); }
 
 const TILE_HELP = {
   start: 'Jedes Mal, wenn du über Start ziehst oder darauf landest, bekommst du 2.000 L.',
