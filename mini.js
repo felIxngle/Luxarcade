@@ -21,7 +21,7 @@ const nearTap = () => performance.now() - K.ptr.t < 700;
 M.ok = () => { M.beep(600, 900, .1); if (nearTap()) K.fx.burst(K.ptr.x, K.ptr.y, { n: 7, speed: 90, life: 520, size: .7, gravity: 60, kinds: [1, 2] }); };
 M.bad = () => { M.beep(220, 110, .25, 'sawtooth', .07); };
 let hudText = ''; M.hud = s => { hudText = s; };
-M.grid = n => { const { W, H } = K, s = Math.min(W - 40, H - 220, 480), c = s / n; return { n, s, c, x0: (W - s) / 2, y0: Math.max(100, (H - s) / 2 + 10) }; };
+M.grid = n => { const { W, H } = K, s = Math.max(80, Math.min(W - 40, H - 220, 480)), c = s / n; return { n, s, c, x0: (W - s) / 2, y0: Math.max(100, (H - s) / 2 + 10) }; };
 M.cell = (m, g) => { const x = Math.floor((m.x - g.x0) / g.c), y = Math.floor((m.y - g.y0) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
 M.btn = (label, x, y, w, h, fn, o = {}) => {
   const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? 14 : o.r; ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
@@ -47,9 +47,9 @@ M.boot = id => {
   const G = M.games[id]; document.title = (G.title || id) + ' – lux.arcade';
   let over = false, overAt = 0, best = 0, lastT = 0, lines = [], score = 0, startT = 0;
   M.elapsed = () => startT ? (performance.now() - startT) / 1000 : 0;
-  const bk = 'mini-best-' + id; try { best = +localStorage.getItem(bk) || 0; } catch (e) {}
+  const bk = 'mini-best-' + id; try { best = +localStorage.getItem(bk) || 0; if (!Number.isFinite(best) || best < 0) best = 0; best = Math.min(best, 1e9); } catch (e) { best = 0; }
   M.over = () => over;
-  M.end = (s, l) => { if (over) return; over = true; overAt = performance.now() + 450; score = Math.max(0, Math.round(s)); lines = l || []; const wasRecord = score > best; M.lastRecord = wasRecord; if (wasRecord) { best = score; try { localStorage.setItem(bk, best); } catch (e) {} } try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.finish === 'function') { const r = Arcade.finish(id, score); if (r && typeof r.catch === 'function') r.catch(() => {}); } } catch (e) {} };
+  M.end = (s, l) => { if (over) return; over = true; overAt = performance.now() + 450; score = Number.isFinite(+s) ? Math.max(0, Math.min(1e9, Math.round(+s))) : 0; lines = Array.isArray(l) ? l : []; const wasRecord = score > best; M.lastRecord = wasRecord; if (wasRecord) { best = score; try { localStorage.setItem(bk, best); } catch (e) {} } try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.finish === 'function') { const r = Arcade.finish(id, score); if (r && typeof r.catch === 'function') r.catch(() => {}); } } catch (e) {} };
   const start = () => { over = false; lastT = 0; hudText = ''; startT = performance.now(); K.typing = !!G.typing; K.audio(); G.start(); K.go('play'); };
   const words = G.title.toUpperCase().split(' '), rows = G.title.length > 9 && words.length > 1 ? words : [G.title.toUpperCase()];
   K.run(now => {

@@ -17,7 +17,7 @@ const put = (i, p) => { b[i] = p; const a = an[i] = { d: 1 }; tw(a, { d: 0 }, 46
 const fin = () => { let l; if ((l = win(1))) { sc += 3; wins++; msg = 'Gewonnen'; wc = GL; M.ok(); } else if ((l = win(2))) { msg = 'Verloren'; wc = ROSE; M.bad(); } else if (!emp().length) { sc += 1; msg = 'Unentschieden'; ph = 'res'; tm = 1; return true; } else return false;
   wl = l; wp = { u: 0 }; tw(wp, { u: 1 }, 520, 'out'); ph = 'res'; tm = 1.7; if (wc === GL) { const m = ctr(l[1]); X.burst(m[0], m[1], { n: 24, speed: 170 }); } return true; };
 const ai = () => { const e = emp(); let m = -1; if (Math.random() < .2) m = pick(e); for (const p of [2, 1]) if (m < 0) for (const i of e) { b[i] = p; const w = win(p); b[i] = 0; if (w) { m = i; break; } } if (m < 0 && !b[4]) m = 4; if (m < 0) { const c = e.filter(i => [0, 2, 6, 8].includes(i)); m = c.length ? pick(c) : pick(e); } put(m, 2); };
-M.add({ id: 'tictactoe', start() { RID++; b = Array(9).fill(0); an = []; wl = null; sc = 0; ph = 'me'; tm = 0; msg = ''; },
+M.add({ id: 'tictactoe', start() { RID++; b = Array(9).fill(0); an = []; wl = null; sc = 0; wins = 0; ph = 'me'; tm = 0; msg = ''; },
   draw(now, dt) { const g = gg = M.grid(3); this.g = g; panel(g.x0 - 14, g.y0 - 14, g.s + 28, g.s + 28, 22); ctx.strokeStyle = 'rgba(212,175,55,.5)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 1; i < 3; i++) { ctx.moveTo(g.x0 + i * g.c, g.y0 + 6); ctx.lineTo(g.x0 + i * g.c, g.y0 + g.s - 6); ctx.moveTo(g.x0 + 6, g.y0 + i * g.c); ctx.lineTo(g.x0 + g.s - 6, g.y0 + i * g.c); } ctx.stroke();
     b.forEach((v, i) => { if (!v) return; const [x, y] = ctr(i), r = g.c * .33, d = an[i] ? an[i].d : 0, yy = y - d * g.c * .55, hot = wl && wl.includes(i);
       shad(x + 2, y + r * .82, r * (1 - d * .35), .5 * (1 - d * .7)); ctx.save(); ctx.globalAlpha = 1 - d * .4; M.C(x, yy, r, v === 1 ? PL.gold : PL.saphir); CO(x, yy, r * .96, 'rgba(246,227,161,.55)', 1.4);
@@ -44,6 +44,7 @@ M.add({ id: 'nim', start() { RID++; sc = 0; gh = []; np(0); },
 
 { let tubes, sel, lvl, sc, moves, rects, pour, busy;
 const col = JC, solved = () => tubes.every(t => !t.length || (t.length === 4 && t.every(c => c === t[0])));
+const hasMove = () => tubes.some((t, i) => { if (!t.length) return false; const top = t[t.length - 1], fullMono = t.length === 4 && t.every(c => c === top); return tubes.some((d, j) => { if (j === i || d.length >= 4) return false; if (!d.length) return !fullMono; return d[d.length - 1] === top; }); });
 const gen = () => { const nc = 3 + lvl; let s; do { const segs = []; for (let c = 0; c < nc; c++) for (let k = 0; k < 4; k++) segs.push(c); shuffle(segs); tubes = []; for (let i = 0; i < nc + 2; i++) tubes.push(i < nc ? segs.slice(i * 4, i * 4 + 4) : []); } while (solved()); sel = -1; moves = 0; pour = null; busy = false; };
 const tap = i => { if (busy) return; if (sel < 0) { if (tubes[i].length) sel = i; return; } if (sel === i) { sel = -1; return; } const si = sel, s = tubes[si], d = tubes[i], c = s[s.length - 1]; if (d.length === 4 || (d.length && d[d.length - 1] !== c)) { M.bad(); sel = tubes[i].length ? i : -1; return; } let n = 0; while (s.length && s[s.length - 1] === c && d.length < 4) { d.push(s.pop()); n++; } moves++; sel = -1; M.beep(500, 700, .08);
   busy = true; pour = { s: si, d: i, c, n, u: 0 };
@@ -60,7 +61,7 @@ M.add({ id: 'watersort', start() { RID++; lvl = 0; sc = 0; gen(); },
       ctx.restore(); });
     if (pour && pour.u > .12 && pour.u < .9) { const [dx, dy] = ps[pour.d], [sx, sy] = ps[pour.s], dr = dr0, a = dr * am0 * .62, px = sx + (dx - dr * 38 - sx) * am0, py = sy + (dy - sy - 34) * am0, mx = px + dr * tw_ / 2 * Math.cos(a), my = py + dr * tw_ / 2 * Math.sin(a), ty = dy + th - 8 - tubes[pour.d].length * 36 * Math.min(1, pour.u * 1.2);
       ctx.strokeStyle = col[pour.c]; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my + 2); ctx.quadraticCurveTo(mx + dr * 8, my + 40, dx, Math.max(my + 12, ty)); ctx.stroke(); }
-    const by = 130 + rows * (th + 40) + 20; btn('Neu mischen (−25)', K.W / 2 - 100, by, 180, 44, () => { if (!busy && sc >= 25) { sc -= 25; gen(); } }, { size: 15 }); btn('Aufgeben', K.W / 2 + 100, by, 180, 44, () => end(0, ['Aufgegeben']), { size: 15 }); hud('Stufe ' + (lvl + 1) + ' von 3  ·  Züge ' + moves + '  ·  ' + sc + ' Punkte'); },
+    const by = 130 + rows * (th + 40) + 20, stuck = !busy && !pour && !hasMove(); btn(stuck ? 'Neu mischen (kostenlos)' : 'Neu mischen (−25)', K.W / 2 - 100, by, 180, 44, () => { if (!busy && (stuck || sc >= 25)) { if (!stuck) sc -= 25; gen(); } }, { size: 15 }); btn('Aufgeben', K.W / 2 + 100, by, 180, 44, () => end(0, ['Aufgegeben']), { size: 15 }); hud('Stufe ' + (lvl + 1) + ' von 3  ·  Züge ' + moves + '  ·  ' + sc + ' Punkte'); },
   down(m) { const i = rects.findIndex(r => m.x >= r[0] && m.x <= r[0] + r[2] && m.y >= r[1] && m.y <= r[1] + r[3]); if (i >= 0) tap(i); } }); }
 
 { let g, left, pc, ct; const N = 8, NC = 5, col = JC;

@@ -65,7 +65,7 @@ const okQ = s => isObj(s) && Array.isArray(s.order) && s.order.length >= 2 && s.
   s.order.every(v => typeof v === 'string' && v.length < 20) && isObj(s.names) && isObj(s.scores) &&
   s.order.every(id => typeof s.names[id] === 'string' && int(s.scores[id], 0, ROUNDS * 100)) &&
   int(s.round, 1, ROUNDS) && int(s.qi, 0, ROUNDS - 1) && ['ask', 'reveal', 'done'].includes(s.phase) &&
-  int(s.seed, 0, 1e9) && isObj(s.submitted) && isObj(s.lastGain) &&
+  (s.seed === undefined || int(s.seed, 0, 1e9)) && isObj(s.submitted) && isObj(s.lastGain) && (s.bots === undefined || (isObj(s.bots) && Object.values(s.bots).every(v => typeof v === 'boolean'))) &&
   s.order.every(id => s.submitted[id] === undefined || typeof s.submitted[id] === 'boolean') &&
   (s.qIdx === undefined || (Array.isArray(s.qIdx) && s.qIdx.length === ROUNDS && s.qIdx.every(v => int(v, 0, QUESTIONS.length - 1)) && new Set(s.qIdx).size === ROUNDS)) &&
   (s.endsAt === undefined || Number.isFinite(s.endsAt)) &&
@@ -105,23 +105,6 @@ function answer(x, ans) {
   if (s.submitted && s.submitted[x.me]) { M.bad(); return; }
   x.act({ ans, round: s.round });
 }
-/* Rangliste melden: Die Shell (mp.js checkOver) meldet nur einen eindeutigen Gewinner.
-   Bei Gleichstand auf Platz 1 meldet hier jeder Erstplatzierte einmalig seinen eigenen
-   Punktestand – Guard per Spiel (Seed) im Modul und in localStorage gegen Refresh. */
-let reportedKey = '';
-function maybeReport(s, me) {
-  if (s.phase !== 'done' || !me) return;
-  const rank = ranking(s), top = rank.length ? rank[0].score : 0;
-  if (!(top > 0)) return;
-  const mine = rank.find(r => r.id === me);
-  if (!mine || mine.score !== top) return;
-  if (rank.filter(r => r.score === top).length < 2) return; // Einzelgewinner: meldet die Shell
-  const key = 'lux-quiz-done:' + s.seed;
-  if (reportedKey === key) return;
-  reportedKey = key;
-  try { if (localStorage.getItem(key) === '1') return; localStorage.setItem(key, '1'); } catch (e) {}
-  try { if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('quizroyale', mine.score); } catch (e) {}
-}
 let lastSig = '', seqSeen = -1, recvAt = 0, recvLeft = TIME_MS, RM = false;
 try {
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -156,7 +139,7 @@ MP.add({
      Vor der Auflösung: weder die korrekte Antwort noch einzelne Antworten – nur submitted-Flags. */
   public(s) {
     const p = Object.assign({}, s);
-    delete p.qIdx; delete p.endsAt;
+    delete p.qIdx; delete p.endsAt; delete p.seed; // Seed NICHT broadcasten: Aus dem Seed laesst sich pickQs() exakt nachrechnen (Fragen + richtige Antworten im Voraus). Der Seed bleibt nur beim Host.
     p.left = Math.max(0, Math.min(TIME_MS, Math.round((s.endsAt || performance.now()) - performance.now())));
     const q = curQ(s);
     p.quest = q ? { q: q.q, o: q.o.slice(), c: q.c } : null;
@@ -235,7 +218,6 @@ MP.add({
       }
       lastSig = sig;
     }
-    if (s.phase === 'done') maybeReport(s, me);
     /* Bühne: dunkelgrüner Filz, konzentrische Messingringe, smaragdgrünes Licht (Canvas, kein Bild) */
     const cx = W / 2, cy = H * .40, rx = Math.min(W * .46, 340), ry = Math.min(H * .17, 130);
     const glowA = RM ? .10 : .08 + .05 * Math.sin(x.now / 700);

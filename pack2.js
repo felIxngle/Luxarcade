@@ -79,7 +79,7 @@ M.add({ id: 'maze', start() { lvl = 0; tm = 45; sx = null; gen(); },
     M.R(g.x0 + (n - 1) * c + c * .2, g.y0 + (n - 1) * c + c * .2, c * .6, c * .6, 3, PL.smaragd); M.C(g.x0 + (px + .5) * c, g.y0 + (py + .5) * c, c * .3, IV);
     hud(Math.ceil(Math.max(0, tm)) + ' s  ·  Labyrinth ' + (lvl + 1)); if (tm <= 0) end(lvl * 100, [lvl + ' Labyrinthe gelöst']); },
   down(m) { sx = m.x; sy = m.y; }, up() { sx = null; },
-  move(m) { if (sx === null) return; const dx = m.x - sx, dy = m.y - sy, th = g.c * .55; if (Math.max(Math.abs(dx), Math.abs(dy)) < th) return; if (Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? 1 : -1, 0); else step(0, dy > 0 ? 1 : -1); sx = m.x; sy = m.y; },
+  move(m) { if (sx === null || !K.ptr.down) return; const dx = m.x - sx, dy = m.y - sy, th = g.c * .55; if (Math.max(Math.abs(dx), Math.abs(dy)) < th) return; if (Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? 1 : -1, 0); else step(0, dy > 0 ? 1 : -1); sx = m.x; sy = m.y; },
   key(e) { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code]; if (d) step(d[0], d[1]); } }); }
 
 { let x, y, vx, vy, fuel, pad, pw, lvl, sc, tx, flame;

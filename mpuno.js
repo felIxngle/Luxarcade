@@ -20,7 +20,7 @@ MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2,
     const s = { deck: mkDeck(), disc: [], hands: {}, order: pl.map(p => p.id), cur: 0, dir: 1, color: 'R', top: '', drew: false, drawn: null, unoPending: null, winner: null, log: '' };
     s.order.forEach(id => { s.hands[id] = []; give(s, id, 7); });
     let c; do { c = s.deck.pop(); if (c[0] === 'X') s.deck.unshift(c); } while (c[0] === 'X'); s.disc.push(c); s.top = c; s.color = c[0];
-    if (c[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (c[1] === 'V' && pl.length > 2) s.dir = -1; else if (c[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
+    if (c[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (c[1] === 'V') { if (pl.length > 2) s.dir = -1; else s.cur = 1 % pl.length; /* zu zweit wirkt Richtungswechsel wie Aussetzen */ } else if (c[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
     return s;
   },
   turn: s => s.winner ? null : s.order[s.cur],
@@ -599,14 +599,14 @@ function setGlow(c, show) { E.glow.style.setProperty('--gc', JW[c] || '#d4af37')
 // ---- Zustand prüfen und vergleichen ----
 function snap(s, myId) {
   const order = Array.isArray(s.order) ? s.order.filter(v => typeof v === 'string' && v.length <= 40).slice(0, 12) : [];
-  const H = s.hands && typeof s.hands === 'object' ? s.hands : null, hOf = id => H && Object.prototype.hasOwnProperty.call(H, id) && Array.isArray(H[id]) ? H[id] : null;
+  const H = s.hands && typeof s.hands === 'object' ? s.hands : null, hOf = id => H && Object.prototype.hasOwnProperty.call(H, id) && (Array.isArray(H[id]) || typeof H[id] === 'number') ? H[id] : null;
   const cnt = order.map(id => { const h = hOf(id); return Array.isArray(h) ? Math.min(h.length, 150) : (typeof h === 'number' ? Math.min(h, 150) : 0); });
   const mh = hOf(myId), mine = Array.isArray(mh) ? mh.filter(c => typeof c === 'string' && OKC.test(c)).slice(0, 150) : [];
   const disc = Array.isArray(s.disc) ? s.disc : [], top = typeof s.top === 'string' && OKC.test(s.top) ? s.top : '', n = order.length;
   const o = { seq: Number.isFinite(+s.seq) ? +s.seq : 0, order, cnt, mine, top, cur: n ? (((s.cur | 0) % n) + n) % n : 0, dir: s.dir === -1 ? -1 : 1, drew: s.drew === true,
     color: typeof s.color === 'string' && /^[RYGB]$/.test(s.color) ? s.color : top && top[0] !== 'X' ? top[0] : 'R',
     winner: typeof s.winner === 'string' && order.includes(s.winner) ? s.winner : null, discLen: Math.min(disc.length, 999),
-    dl: disc.slice(-7).filter(c => typeof c === 'string' && OKC.test(c)), deckLen: Array.isArray(s.deck) ? Math.min(s.deck.length, 999) : (Number.isFinite(+s.deckN) ? Math.min(+s.deckN, 999) : 0), log: typeof s.log === 'string' ? s.log.slice(0, 80) : '',
+    dl: disc.slice(-7).filter(c => typeof c === 'string' && OKC.test(c)), deckLen: Math.min(Array.isArray(s.deck) && s.deck.length ? s.deck.length : (Number.isFinite(+s.deckN) ? Math.max(0, +s.deckN) : 0), 999), log: typeof s.log === 'string' ? s.log.slice(0, 80) : '',
     drawn: typeof s.drawn === 'string' && OKC.test(s.drawn) ? s.drawn : null, unoPending: typeof s.unoPending === 'string' && order.includes(s.unoPending) ? s.unoPending : null };
   // Plausibel nur, wenn alle 108 Karten verteilt sind und jede Spieler-ID einmal vorkommt (gefälschte Stände werden nicht gezeigt)
   o.ok = n >= 2 && !!top && new Set(order).size === n && (!Array.isArray(mh) || mine.length === mh.length) && o.cnt.reduce((a, b) => a + b, 0) + o.deckLen + o.discLen === 108;

@@ -2,10 +2,20 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Reaktion – ohne Werbung</title>
-<script src="config.js"></script>
+<title>Reaktion – lux.arcade</title>
+<meta name="description" content="Reaktion kostenlos im Browser spielen: Fünf Runden, so schnell du kannst. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
+<link rel="canonical" href="https://luxarcade.de/reaction.html">
+<script src="core.js" data-head="static"></script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="lux.css">
 <script src="arcade.js"></script>
+<script src="ads.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -19,7 +29,8 @@
 const K = Kit, ctx = K.ctx;
 
 let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0;
-try { best = +localStorage.getItem('reaction-best') || 0; } catch (e) {}
+const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+try { best = cleanBest(localStorage.getItem('reaction-best')); } catch (e) {}
 function newGame() { rgen++; window.__luxRec = false; round = 0; times = []; over = false; submitted = false; score = 0; msg = ''; K.audio(); K.go('play'); arm(); }
 function arm() { state = 'wait'; waitUntil = performance.now() + 1200 + Math.random() * 2800; }
 function tap() {

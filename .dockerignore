@@ -1,0 +1,10 @@
+.git
+.github
+supabase
+*.md
+vercel.json
+Dockerfile
+.dockerignore
+docker-compose.yml
+deploy/*
+!deploy/Caddyfile

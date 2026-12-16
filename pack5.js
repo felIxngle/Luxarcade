@@ -62,7 +62,7 @@ M.add({ id: 'guess', typing: true, start() { secret = 1 + rnd(100); used = 0; in
 const grp = (x, y) => { const c = g[y][x], seen = new Set([y * N + x]), st = [[x, y]]; if (!c) return []; while (st.length) { const [a, b] = st.pop(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const X = a + dx, Y = b + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && g[Y][X] === c && !seen.has(Y * N + X)) { seen.add(Y * N + X); st.push([X, Y]); } }); } return [...seen]; };
 const any = () => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x] && grp(x, y).length > 1) return true; return false; };
 const col = ['', PL.rubin, PL.bernstein, PL.smaragd, PL.saphir];
-M.add({ id: 'popstar', start() { g = Array.from({ length: N }, () => Array.from({ length: N }, () => 1 + rnd(4))); sc = 0; },
+M.add({ id: 'popstar', start() { do { g = Array.from({ length: N }, () => Array.from({ length: N }, () => 1 + rnd(4))); } while (!any()); sc = 0; },
   draw() { const gr = M.grid(N); this.g = gr; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y][x]) M.R(gr.x0 + x * gr.c + 2, gr.y0 + y * gr.c + 2, gr.c - 4, gr.c - 4, 8, col[g[y][x]]); T('Gruppen ab 2 Steinen antippen', K.W / 2, gr.y0 + gr.s + 36, 15, TX, 'center', '500'); hud(String(sc)); },
   down(m) { const i = M.cell(m, this.g); if (i < 0) return; const x = i % N, y = (i / N) | 0, G = grp(x, y); if (G.length < 2) return; G.forEach(k => g[(k / N) | 0][k % N] = 0); sc += G.length * (G.length - 1); M.beep(400 + G.length * 40, 600, .08);
     for (let c = 0; c < N; c++) { const col2 = []; for (let r = N - 1; r >= 0; r--) if (g[r][c]) col2.push(g[r][c]); for (let r = N - 1; r >= 0; r--) g[r][c] = col2[N - 1 - r] || 0; }
@@ -97,5 +97,5 @@ M.add({ id: 'colormix', start() { rd = 0; sc = 0; res = 0; nr(); },
   draw() { const cx = K.W / 2, w = Math.min(180, K.W / 2 - 24); M.R(cx - w - 8, 90, w, 130, 16, rgb(tg)); M.R(cx + 8, 90, w, 130, 16, rgb(v)); T('Ziel', cx - w / 2 - 8, 244, 14, TX, 'center', '600'); T('Deine Mischung', cx + w / 2 + 8, 244, 14, TX, 'center', '600');
     [PL.rubin, PL.smaragd, PL.saphir].forEach((c, i) => { const y = sy(i); M.R(60, y - 2, K.W - 120, 4, 2, 'rgba(212,175,55,.25)'); M.C(60 + v[i] / 255 * (K.W - 120), y, 15, c); });
     if (ph === 'res') { T(res + ' Punkte', cx, K.H * .56 + 164, 24, IV, 'center', '700'); btn(rd >= 4 ? 'Ergebnis' : 'Weiter', cx, K.H * .56 + 214, 220, 50, nx, { primary: true }); } else btn('Fertig', cx, K.H * .56 + 164, 220, 50, conf, { primary: true }); hud('Runde ' + (rd + 1) + ' von 5  ·  ' + sc); },
-  down(m) { if (ph !== 'mix') return; drag = -1; for (let i = 0; i < 3; i++) if (Math.abs(m.y - sy(i)) < 26) drag = i; if (drag >= 0) v[drag] = sl(m.x); }, move(m) { if (drag >= 0 && ph === 'mix') v[drag] = sl(m.x); }, up() { drag = -1; } }); }
+  down(m) { if (ph !== 'mix') return; drag = -1; for (let i = 0; i < 3; i++) if (Math.abs(m.y - sy(i)) < 26) drag = i; if (drag >= 0) v[drag] = sl(m.x); }, move(m) { if (drag >= 0 && ph === 'mix' && K.ptr.down) v[drag] = sl(m.x); }, up() { drag = -1; } }); }
 })();

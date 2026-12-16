@@ -2,23 +2,34 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>lux.arcade – Die feine Spielesammlung</title>
-<meta name="description" content="lux.arcade: über 60 edle Minispiele für Browser und iPad. Ohne Werbung, ohne Tracker, mit Bestenlisten, Rängen und Mehrspieler.">
+<title>lux.arcade – 77 kostenlose Online-Spiele im Browser</title>
+<meta name="description" content="77 kostenlose Online-Spiele ohne Download: Snake, Sudoku, Schach, 2048, Lux Estate und Mehrspieler mit Freunden. Im Browser am Handy, Tablet und PC – mit Bestenlisten.">
 <meta name="theme-color" content="#0b0a09">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://arcade-minigames-neaegelefelix.vercel.app/">
+<link rel="canonical" href="https://luxarcade.de/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lux.arcade">
 <meta property="og:title" content="lux.arcade – Die feine Spielesammlung">
-<meta property="og:description" content="60+ edle Minispiele in Schwarz und Gold, für Browser und iPad. Ohne Werbung.">
-<meta property="og:url" content="https://arcade-minigames-neaegelefelix.vercel.app/">
+<meta property="og:description" content="77 kostenlose Online-Spiele in Schwarz und Gold: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele. Ohne Download, am Handy und PC.">
+<meta property="og:url" content="https://luxarcade.de/">
 <meta property="og:locale" content="de_DE">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://luxarcade.de/og/site.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <meta name="twitter:title" content="lux.arcade – Die feine Spielesammlung">
-<meta name="twitter:description" content="60+ edle Minispiele in Schwarz und Gold, für Browser und iPad. Ohne Werbung.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"lux.arcade","url":"https://arcade-minigames-neaegelefelix.vercel.app/","inLanguage":"de","description":"Edle Minispiele für Browser und iPad."}</script>
-<script src="config.js"></script>
+<meta name="twitter:description" content="77 kostenlose Online-Spiele in Schwarz und Gold: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele. Ohne Download, am Handy und PC.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"lux.arcade","url":"https://luxarcade.de/","inLanguage":"de","description":"Kostenlose Online-Spiele im Browser: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele.","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/","logo":"https://luxarcade.de/logo.svg"}}</script>
+<script src="core.js" data-head="static"></script>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="lux.css">
 <script src="arcade.js"></script>
 <script src="catalog.js"></script>
 <script src="icons.js"></script>
@@ -41,7 +52,7 @@
   .stat{padding:30px 0;text-align:center}.stat+.stat{border-left:1px solid var(--line)}
   .stat b{display:block;font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.1}.stat span{color:var(--mut);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
   .daily{display:grid;grid-template-columns:auto 1fr;gap:clamp(24px,5vw,60px);align-items:center;padding:clamp(28px,5vw,48px)}
-  .daily h3{font-size:clamp(34px,5vw,52px);margin:0 0 10px}.daily p{color:var(--mut);margin:0 0 24px;line-height:1.6;max-width:30em}
+  .daily h2{font-size:clamp(34px,5vw,52px);margin:0 0 10px}.daily p{color:var(--mut);margin:0 0 24px;line-height:1.6;max-width:30em}
   .tag{display:inline-block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#1a1408;background:var(--g);border-radius:999px;padding:5px 10px;margin-bottom:14px}
   .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
   .salon{display:block;padding:26px;color:inherit;text-decoration:none}
@@ -61,24 +72,24 @@
 </style>
 </head>
 <body>
-<div class="lx-banner" id="lxb" role="region" aria-label="Hinweis"><span><b>Neu:</b> Mehrspieler-Räume und lux.arcade Pro. <a href="pro.html">Mehr erfahren</a></span><button type="button" aria-label="Hinweis schließen" id="lxbx">✕</button></div>
+<div class="lx-banner" id="lxb" role="region" aria-label="Hinweis"><span><b>Neu:</b> Lux Estate – das Immobilienspiel in 3D, online mit Freunden. <a href="spiele/estate.html">Jetzt spielen</a></span><button type="button" aria-label="Hinweis schließen" id="lxbx">✕</button></div>
 <header id="hdr"></header>
 <main class="wrap">
   <div class="hero">
     <div class="rv">
       <p class="eyebrow">Die feine Spielesammlung</p>
       <h1>Spielen, <i class="gold">veredelt.</i></h1>
-      <p><span id="n0">72</span> Minispiele in Schwarz und Gold, für Browser und iPad. Ohne Werbung. Mit Rängen, Lorbeeren, Bestenlisten und Runden mit Freunden.</p>
+      <p><span id="n0">76</span> Minispiele in Schwarz und Gold, für Browser und iPad. Kurze Werbung beim Spielstart, werbefrei mit PRO. Mit Rängen, Lorbeeren, Bestenlisten und Runden mit Freunden.</p>
       <div class="cta"><a class="btn p lg" href="games.html">Jetzt spielen</a><a class="btn lg" id="rnd" href="games.html">Zufälliges Spiel</a></div>
     </div>
     <div class="stage" aria-hidden="true"><div class="cube" id="cube"></div></div>
   </div>
 
   <div class="stats rv">
-    <div class="stat"><b class="gold" id="n">72</b><span>Spiele</span></div>
+    <div class="stat"><b class="gold" id="n">76</b><span>Spiele</span></div>
     <div class="stat"><b class="gold">7</b><span>Ränge</span></div>
     <div class="stat"><b class="gold" id="nl">216</b><span>Lorbeeren</span></div>
-    <div class="stat"><b class="gold">0</b><span>Werbung</span></div>
+    <div class="stat"><b class="gold">0 €</b><span>Kostenlos spielen</span></div>
   </div>
 
   <section>
@@ -127,17 +138,17 @@ const { $, esc, CATN, card, coin } = LuxSite, I = LuxIcons;
 const DESC = { arcade: 'Schnelle Reflexe und hohe Scores.', puzzle: 'Knobeln, kombinieren, Felder räumen.', denken: 'Rechnen, Merken, Wörter und Wissen.', brett: 'Karten, Würfel und Strategie gegen die KI.', multi: 'Mit Freunden per Raumcode, Bots füllen auf.' };
 $('#n').textContent = $('#n0').textContent = CATALOG.length; $('#nl').textContent = CATALOG.length * 3; $('#all').textContent = 'Alle ' + CATALOG.length + ' Spiele ansehen';
 $('#cube').innerHTML = [I.logo(), I.icon('crown'), I.icon('gem'), I.icon('cards'), I.icon('dice'), I.icon('star')].map((s, i) => `<div class="face f${i + 1}">${s}</div>`).join('');
-$('#cats').innerHTML = Object.keys(CATN).map((k, i) => `<a class="salon panel tilt rv" style="--d:${i * .06}s" href="games.html#${k}"><span class="med">${I.icon(k)}</span><em>${CATALOG.filter(g => g.cat === k).length} Spiele</em><b>${CATN[k]}</b><span>${DESC[k]}</span></a>`).join('');
+$('#cats').innerHTML = Object.keys(CATN).map((k, i) => `<a class="salon panel tilt rv" style="--d:${i * .06}s" href="kategorie/${k}.html"><span class="med">${I.icon(k)}</span><em>${CATALOG.filter(g => g.cat === k).length} Spiele</em><b>${CATN[k]}</b><span>${DESC[k]}</span></a>`).join('');
 const FEAT = ['uno', 'tetris', 'snake', 'chess', 'g2048', 'fruit', 'wordle', 'c4net'];
 $('#feat').innerHTML = FEAT.map(id => CATALOG.find(g => g.id === id)).filter(Boolean).map(card).join('');
 const d = CATALOG.find(g => g.id === LuxProgress.daily()) || CATALOG[0];
-$('#daily').innerHTML = `${coin(I.icon(d.id), 170)}<div><span class="tag">+40 XP heute</span><h3>${esc(d.title)}</h3><p>${esc(d.desc)} Heute bringt die erste Runde 40 Extra-Erfahrung.</p><a class="btn p" href="game.html?g=${d.id}">Zum Spiel</a></div>`;
+$('#daily').innerHTML = `${coin(I.icon(d.id), 170)}<div><span class="tag">+40 XP heute</span><h2>${esc(d.title)}</h2><p>${esc(d.desc)} Heute bringt die erste Runde 40 Extra-Erfahrung.</p><a class="btn p" href="game.html?g=${d.id}">Zum Spiel</a></div>`;
 const r = LuxProgress.rank(LuxProgress.load().xp);
 $('#ranks').innerHTML = LuxProgress.RANKS.map(([xp, n], i) => `<span class="${i === r.level ? 'on' : ''}">${n} · ${xp} XP</span>`).join('');
-let bannerOff = false; try { bannerOff = !!localStorage.getItem('lx-banner-off'); } catch (e) {}
+let bannerOff = false; try { bannerOff = !!localStorage.getItem('lx-banner-estate'); } catch (e) {}
 if (bannerOff) $('#lxb').hidden = true;
-$('#lxbx').onclick = () => { $('#lxb').hidden = true; try { localStorage.setItem('lx-banner-off', '1'); } catch (e) {} };
-$('#rnd').onclick = e => { e.preventDefault(); location.href = 'game.html?g=' + CATALOG[Math.floor(Math.random() * CATALOG.length)].id; };
+$('#lxbx').onclick = () => { $('#lxb').hidden = true; try { localStorage.setItem('lx-banner-estate', '1'); } catch (e) {} };
+$('#rnd').onclick = e => { e.preventDefault(); location.href = 'spiele/' + CATALOG[Math.floor(Math.random() * CATALOG.length)].id + '.html'; };
 } catch (e) { console.warn('Startseite konnte nicht vollständig geladen werden', e); }
 </script>
 </body>

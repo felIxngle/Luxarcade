@@ -71,8 +71,8 @@ const rs = d => { b = { x: K.W / 2, y: K.H / 2, vx: rf(-140, 140), vy: d * (260 
 M.add({ id: 'pong', start() { px = ax = K.W / 2; sc = 0; lives = 3; rs(1); },
   draw(now, dt) { const py = K.H - 56, ay = 90, py0 = b.y; b.x += b.vx * dt; b.y += b.vy * dt; if (b.x < 10) { b.x = 10; b.vx = Math.abs(b.vx); } if (b.x > K.W - 10) { b.x = K.W - 10; b.vx = -Math.abs(b.vx); }
     const sp = Math.min(380, 180 + sc * 12); ax += Math.max(-sp * dt, Math.min(sp * dt, b.x - ax));
-    if (b.vy > 0 && py0 + 8 <= py && b.y + 8 >= py && b.y < py + 40 && Math.abs(b.x - px) <= 58) { b.vy = -Math.min(700, b.vy * 1.04); b.vx += (b.x - px) * 4; M.beep(500, 600, .05); }
-    if (b.vy < 0 && py0 - 8 >= ay + 14 && b.y - 8 <= ay + 14 && b.y > ay - 6 && Math.abs(b.x - ax) <= 58) { b.vy = Math.min(700, -b.vy * 1.02); b.vx += (b.x - ax) * 3; M.beep(400, 500, .05); }
+    if (b.vy > 0 && Math.min(py0, b.y) <= py + 22 && Math.max(py0, b.y) >= py - 8 && Math.abs(b.x - px) <= 58) { b.vy = -Math.min(700, b.vy * 1.04); b.vx += (b.x - px) * 4; M.beep(500, 600, .05); }
+    if (b.vy < 0 && Math.min(py0, b.y) <= ay + 22 && Math.max(py0, b.y) >= ay - 8 && Math.abs(b.x - ax) <= 58) { b.vy = Math.min(700, -b.vy * 1.02); b.vx += (b.x - ax) * 3; M.beep(400, 500, .05); }
     b.vx = Math.max(-520, Math.min(520, b.vx));
     if (b.y > K.H + 10) { lives--; M.bad(); if (lives <= 0) end(sc, [sc + ' Punkte']); else rs(-1); } else if (b.y < 60) { sc++; M.ok(); rs(1); }
     M.R(ax - 52, ay, 104, 14, 7, PL.goldDark); M.R(px - 52, py, 104, 14, 7, IV); M.C(b.x, b.y, 8, IV); hud(sc + '  ·  Leben ' + lives); },
@@ -88,7 +88,7 @@ M.add({ id: 'invaders', start() { wave = 1; sc = 0; px = K.W / 2; bl = []; eb = 
     live.forEach(a => M.R(ox + a.c * 46, oy + a.r * 36, 30, 20, 6, LX[a.r])); let dead = false;
     for (let i = bl.length - 1; i >= 0; i--) { const b = bl[i]; b.y -= 520 * dt; M.R(b.x - 2, b.y, 4, 12, 2, IV); const h = live.find(a => a.a && b.x > ox + a.c * 46 && b.x < ox + a.c * 46 + 30 && b.y > oy + a.r * 36 && b.y < oy + a.r * 36 + 20); if (h) { h.a = false; sc += 10; bl.splice(i, 1); M.beep(300, 150, .08, 'square', .04); } else if (b.y < 50) bl.splice(i, 1); }
     for (let i = eb.length - 1; i >= 0; i--) { const b = eb[i]; b.y += 250 * dt; M.R(b.x - 2, b.y, 4, 12, 2, PL.rubin); if (b.y > K.H - 70 && b.y < K.H - 40 && Math.abs(b.x - px) < 24) { eb.splice(i, 1); lives--; M.bad(); if (lives <= 0) dead = true; } else if (b.y > K.H) eb.splice(i, 1); }
-    live.forEach(a => { if (oy + a.r * 36 + 20 > K.H - 90) dead = true; });
+    live.forEach(a => { if (a.a && oy + a.r * 36 + 20 > K.H - 90) dead = true; });
     M.R(px - 24, K.H - 58, 48, 16, 6, IV); M.R(px - 4, K.H - 68, 8, 12, 2, IV); hud(sc + '  ·  Welle ' + wave + '  ·  Leben ' + lives); if (dead) end(sc, ['Welle ' + wave]); },
   down(m) { mv(m.x); }, move(m) { mv(m.x); }, key(e) { if (e.code === 'ArrowLeft') mv(px - 40); if (e.code === 'ArrowRight') mv(px + 40); } }); }
 
@@ -113,5 +113,5 @@ M.add({ id: 'fruit', start() { fr = []; sc = 0; lives = 3; sp = 0; tr = []; dn =
     tr = tr.filter(p => now - p.t < 220); ctx.lineWidth = 4; ctx.lineCap = 'round'; for (let i = 1; i < tr.length; i++) { ctx.strokeStyle = `rgba(244,236,216,${1 - (now - tr[i].t) / 220})`; ctx.beginPath(); ctx.moveTo(tr[i - 1].x, tr[i - 1].y); ctx.lineTo(tr[i].x, tr[i].y); ctx.stroke(); }
     hud(sc + '  ·  Leben ' + lives); },
   down(m) { dn = true; lp = m; tr.push({ x: m.x, y: m.y, t: performance.now() }); }, up() { dn = false; tr = []; },
-  move(m) { if (!dn) return; cut(lp.x, lp.y, m.x, m.y); lp = m; tr.push({ x: m.x, y: m.y, t: performance.now() }); } }); }
+  move(m) { if (!dn || !K.ptr.down) return; cut(lp.x, lp.y, m.x, m.y); lp = m; tr.push({ x: m.x, y: m.y, t: performance.now() }); } }); }
 })();

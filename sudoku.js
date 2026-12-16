@@ -64,6 +64,11 @@
    * Zelle mit den wenigsten Kandidaten. Liefert {count, solution}. */
   function solve(grid, limit) {
     limit = limit || 2;
+    /* Widerspruch in den Vorgaben (z. B. zwei gleiche Zahlen in einer Zeile)
+     * würde die Suche sonst in einen praktisch endlosen Baum treiben: Die
+     * festen Zellen werden nie geprüft, ein Abschluss existiert gar nicht
+     * (Schubfach-Beweis). Darum: ungültiges Brett sofort als unlösbar melden. */
+    if (!grid || grid.length !== 81 || !isValidGrid(grid)) return { count: 0, solution: null };
     var g = clone(grid), count = 0, firstSolution = null;
     function search() {
       if (count >= limit) return;
@@ -143,10 +148,12 @@
 
   function scoreFor(difficulty, seconds) {
     var base = (DIFFICULTY[difficulty] || DIFFICULTY.mittel).base;
-    return base + Math.max(0, 600 - Math.floor(seconds));
+    var s = Math.max(0, Math.floor(Number(seconds)) || 0);
+    return base + Math.max(0, 600 - s);
   }
 
   function isComplete(values, solution) {
+    if (!values || !solution || values.length !== 81 || solution.length !== 81) return false;
     for (var i = 0; i < 81; i++) if (values[i] !== solution[i]) return false;
     return true;
   }
@@ -187,6 +194,13 @@
     if (!isValidGrid(d.puzzle) || !isValidGrid(d.solution)) return null;
     if (d.solution.some(function (v) { return v === 0; })) return null;
     for (var i = 0; i < 81; i++) if (d.puzzle[i] && d.puzzle[i] !== d.solution[i]) return null; // Rätsel widerspricht der Lösung -> korrupt
+    // Das Rätsel muss eindeutig lösbar sein und die gespeicherte Lösung muss
+    // genau diese einzige Lösung sein – sonst ist der Save manipuliert
+    // (z. B. beliebiges leeres Brett + fremde Lösung). solve() ist hier
+    // sicher: Das Brett hat isValidGrid bereits bestanden.
+    var chk = solve(d.puzzle, 2);
+    if (chk.count !== 1 || !chk.solution) return null;
+    for (var q = 0; q < 81; q++) if (chk.solution[q] !== d.solution[q]) return null;
     if (!Array.isArray(d.given) || d.given.length !== 81) d.given = d.puzzle.map(function (v) { return v !== 0; });
     for (var j = 0; j < 81; j++) { if (typeof d.given[j] !== 'boolean') d.given[j] = !!d.given[j]; if (d.given[j] !== (d.puzzle[j] !== 0)) return null; }
     if (!Array.isArray(d.notes) || d.notes.length !== 81) d.notes = Array.from({ length: 81 }, function () { return []; });
