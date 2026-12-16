@@ -303,7 +303,10 @@ function render() {
   if (!state) return;
   const st = state, cur = st.players[st.cur];
   $('round').textContent = st.maxRounds ? `Runde ${st.round}/${st.maxRounds}` : `Runde ${st.round}`;
-  $('players').innerHTML = st.players.map((p, i) => `<div class="le-player${i === st.cur && st.phase !== 'over' ? ' on' : ''}${p.out ? ' out' : ''}" style="--c:${p.color}" data-p="${i}">${tokImg(p.token)}<div><b>${esc(p.bot ? p.name.replace(/\s*\([^)]*\)\s*$/, '') : p.name)}${i === me && mode && p.name !== 'Du' ? ' (du)' : ''}</b><span>${p.out ? 'bankrott' : fmt(p.cash)}${p.bot ? '<i class="bot">' + esc(LEVEL_NAMES[p.bot] || 'Bot') + '</i>' : ''}</span></div></div>`).join('');
+  $('players').innerHTML = st.players.map((p, i) => `<div class="le-player${i === st.cur && st.phase !== 'over' ? ' on' : ''}${p.out ? ' out' : ''}" style="--c:${p.color}" data-p="${i}">${tokImg(p.token)}<div><b>${esc(p.bot ? p.name.replace(/\s*\([^)]*\)\s*$/, '') : p.name)}${i === me && mode && p.name !== 'Du' ? ' (du)' : ''}</b><span>${p.out ? 'bankrott' : fmt(p.cash).replace(/ L$/, '<i class="u"> L</i>')}${p.bot ? '<i class="bot">' + esc(LEVEL_NAMES[p.bot] || 'Bot') + '</i>' : ''}</span></div></div>`).join('');
+  /* Auf dem Handy passt nicht jeder Spieler in die Leiste: den Spieler am Zug ins Bild schieben */
+  const bar = $('players'), on = bar.querySelector('.le-player.on');
+  if (on && bar.scrollWidth > bar.clientWidth) { const l = on.offsetLeft - bar.offsetLeft, r = l + on.offsetWidth; if (l < bar.scrollLeft || r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = l - 6; }
   /* Am Zug */
   const act = R.actor(st), actorP = st.players[act];
   $('turn').innerHTML = st.phase === 'over' ? `<div><h3>Spiel beendet</h3><p>${esc(st.players[st.winner].name)} gewinnt</p></div>` :
