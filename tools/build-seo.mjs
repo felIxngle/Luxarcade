@@ -25,8 +25,13 @@ const HOW = {
   multi: ['„Gegen Bots spielen“ startet sofort. Für Freunde: Raum erstellen und den Code teilen.', 'Freunde öffnen das Spiel und geben den Code ein, oder öffnen deinen Link.', 'Freie Plätze füllen Bots, so kannst du jederzeit loslegen.']
 };
 
+/* Abweichende Anleitung und Texte für Spiele ohne Bots */
+const NOBOTS = new Set(['kritzel']);
+const HOW_ID = {
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.']
+};
 const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
-const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
+const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
 const tpl = read('game.html');
 if (!tpl.includes('<title>Spiel – lux.arcade</title>') || !tpl.includes('<main class="wrap" id="main"></main>')) throw new Error('game.html hat sich verändert – Generator anpassen');
@@ -38,7 +43,7 @@ for (const g of CATALOG) {
   const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 6);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, image: img, inLanguage: 'de', genre: GENRE[g.cat], gamePlatform: ['Webbrowser', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'Alle', isAccessibleForFree: true,
-      playMode: g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
+      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },
@@ -67,10 +72,10 @@ for (const g of CATALOG) {
   const body = `<main class="wrap" id="main"><article class="seo">
   <p class="crumb"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${esc(CATN[g.cat])}</a></p>
   <h1>${esc(g.title)}</h1>
-  <p class="desc">${esc(g.desc)} ${g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
+  <p class="desc">${esc(g.desc)} ${NOBOTS.has(g.id) ? 'Spiele online mit bis zu zwölf Freunden – im Browser auf Handy, Tablet und PC.' : g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
   <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
   <h2>So spielst du ${esc(g.title)}</h2>
-  <ol>${HOW[g.cat].map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  <ol>${(HOW_ID[g.id] || HOW[g.cat]).map(t => `<li>${esc(t)}</li>`).join('')}</ol>
   <h2>Ähnliche Spiele</h2>
   <ul>${sim.map(x => `<li><a href="spiele/${x.id}.html">${esc(x.title)}</a> – ${esc(x.desc)}</li>`).join('')}</ul>
 </article></main>`;

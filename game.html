@@ -69,6 +69,10 @@ const HOW = {
   brett: ['Du spielst gegen den Computer. Er zieht nach dir.', 'Wähle deinen Zug per Tippen oder Klick.', 'Siege und gute Ergebnisse zählen für die Bestenliste.'],
   multi: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und den Code teilen.', 'Freunde öffnen das Spiel und geben den Code ein, oder öffnen deinen Link.', 'Pro-Mitglieder öffnen größere Räume. Freie Plätze füllen Bots.']
 };
+/* Eigene Anleitung für Spiele, die vom Schema ihrer Kategorie abweichen (Kritzel-Party hat keine Bots) */
+const HOW_ID = {
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.']
+};
 const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
@@ -85,7 +89,7 @@ $('#main').innerHTML = `
     </div>
   </div>
   <div class="cols">
-    <div class="box panel rv"><h2>So spielst du</h2><ul class="how">${(HOW[g.cat] || HOW.arcade).map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    <div class="box panel rv"><h2>So spielst du</h2><ul class="how">${(HOW_ID[g.id] || HOW[g.cat] || HOW.arcade).map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
     <div class="box panel rv" style="--d:.06s"><h2>Dein Fortschritt</h2>
       <div class="stats"><div><b>${st.best || '–'}</b><span>Rekord</span></div><div><b>${st.plays}</b><span>Runden</span></div><div><b>${lau.filter(Boolean).length}/3</b><span>Lorbeeren</span></div></div>
       <ul class="lr">${['Die erste Runde', 'Zehn Runden gespielt', 'Drei neue Rekorde'].map((t, i) => `<li class="${lau[i] ? 'on' : ''}"><i></i>${t}${i === 1 && !lau[1] ? ` <span class="muted">(${st.plays}/10)</span>` : ''}${i === 2 && !lau[2] ? ` <span class="muted">(${st.records || 0}/3)</span>` : ''}</li>`).join('')}</ul></div>
