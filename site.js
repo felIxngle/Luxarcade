@@ -8,16 +8,29 @@ const PR = window.LuxProgress || { rank: xp => ({ pct: 0, level: 0, name: 'Noviz
 const CATN = { arcade: 'Arcade', puzzle: 'Puzzle', denken: 'Denken', brett: 'Brett', multi: 'Mehrspieler' };
 const brand = () => `<a class="brand" href="./">${I.logo()}<span>lux<em>.</em>arcade</span></a>`;
 const page = location.pathname.split('/').pop() || 'index.html';
+/* Saubere Adressen (/games, /spiele/snake) wie .html-Adressen behandeln */
+const path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const slug = page.replace(/\.html$/, '');
+const TAB = path === '/' || path === '' ? 'start' : /^\/(games$|kategorie\/|spiele\/)/.test(path) ? 'spiele' : path === '/erfolge' ? 'erfolge' : path === '/pro' ? 'pro' : '';
+const NOTAB = /^(sudoku|admin)$/.test(slug);
 function header() {
   const h = $('#hdr'); if (!h) return;
   let r = { pct: 0, level: 0, name: 'Novize', xp: 0 };
   try { if (PR && typeof PR.rank === 'function' && typeof PR.load === 'function') { r = PR.rank(PR.load().xp); if (!Number.isFinite(r.pct)) r.pct = 0; r.pct = Math.max(0, Math.min(1, r.pct)); } } catch (e) {}
   h.className = 'hdr wrap';
   h.innerHTML = `${brand()}<nav class="nav" aria-label="Hauptnavigation">
-    <a class="link${page === 'games.html' ? ' on' : ''}" href="games.html" aria-label="Spiele">${I.icon('puzzle')}<span>Spiele</span></a>
-    <a class="link${page === 'pro.html' ? ' on' : ''}" href="pro.html" aria-label="Pro">${I.icon('pro')}<span>Pro</span></a>
+    <a class="link${slug === 'games' ? ' on' : ''}" href="games.html" aria-label="Spiele">${I.icon('puzzle')}<span>Spiele</span></a>
+    <a class="link${slug === 'pro' ? ' on' : ''}" href="pro.html" aria-label="Pro">${I.icon('pro')}<span>Pro</span></a>
     <a class="rank" href="erfolge.html" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
     <span id="acct"></span></nav>`;
+  /* Handy: Navigationsleiste am unteren Rand (Daumen-Bedienung); per CSS nur auf schmalen Bildschirmen sichtbar */
+  if (!NOTAB && !document.querySelector('.tabbar')) {
+    const t = (k, href, ic, label) => `<a href="${href}"${TAB === k ? ' class="on" aria-current="page"' : ''}>${ic}<span>${label}</span></a>`;
+    const bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Navigation');
+    bar.innerHTML = t('start', './', I.icon('gem'), 'Start') + t('spiele', 'games.html', I.icon('puzzle'), 'Spiele')
+      + t('erfolge', 'erfolge.html', `<span class="ring" style="--p:${r.pct.toFixed(3)}" aria-hidden="true"><i>${r.level + 1}</i></span>`, 'Erfolge') + t('pro', 'pro.html', I.icon('pro'), 'Pro');
+    document.body.appendChild(bar); document.body.classList.add('has-tab');
+  }
   const acct = p => { const a = $('#acct'); if (!a) return;
     a.innerHTML = p ? `<button class="btn sm" id="me">${p.pro ? '<span class="badge">PRO</span> ' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : `<button class="btn sm p" id="li">Anmelden</button>`;
     if (p && window.Arcade && Arcade.tagsFor) { Arcade.tagsFor([p.id]).then(t => { const l = (t[p.id] || []).slice(0, 1), b = $('#me'); if (l.length && b && !b.querySelector('.ar-tag')) b.insertAdjacentHTML('beforeend', ' ' + Arcade.tagChips(l)); }).catch(() => {}); }
@@ -27,7 +40,7 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<nav><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a><a href="#" id="finst" hidden>App installieren</a></nav><nav class="fcat" aria-label="Kategorien">${Object.keys(CATN).map(k => `<a href="kategorie/${k}.html">${CATN[k]}</a>`).join('')}</nav><span>Werbefrei mit Pro · Keine Tracker</span>`;
+  f.innerHTML = `${brand()}<div class="flinks"><nav class="fmain" aria-label="Entdecken"><p class="fh">Entdecken</p><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="#" id="finst" hidden>App installieren</a></nav><nav class="flegal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav></div><nav class="fcat" aria-label="Kategorien"><p class="fh">Salons</p>${Object.keys(CATN).map(k => `<a href="kategorie/${k}.html">${CATN[k]}</a>`).join('')}</nav><span class="ftag">Werbefrei mit Pro · Keine Tracker</span>`;
   $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
   $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
   /* App installieren: Android/Chrome über das Installations-Angebot des Browsers, iPhone/iPad mit kurzer Anleitung */
