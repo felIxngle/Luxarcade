@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/schulte.jpg">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Zahlentabelle","description":"Tippe die Zahlen 1 bis 16 der Reihe nach.","url":"https://luxarcade.de/spiele/schulte.html","image":"https://luxarcade.de/og/schulte.jpg","inLanguage":"de","genre":"Denkspiel","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Zahlentabelle","item":"https://luxarcade.de/spiele/schulte.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Zahlentabelle","description":"Tippe die Zahlen 1 bis 16 der Reihe nach.","url":"https://luxarcade.de/spiele/schulte.html","image":"https://luxarcade.de/og/schulte.jpg","inLanguage":"de","genre":"Denkspiel","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Zahlentabelle","item":"https://luxarcade.de/spiele/schulte.html"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie viele Zahlen gibt es?","acceptedAnswer":{"@type":"Answer","text":"16."}},{"@type":"Question","name":"Was ist eine gute Zeit?","acceptedAnswer":{"@type":"Answer","text":"Unter 30 Sekunden sind schon sehr gut."}}]}]</script>
 <script>window.LUX_GAME_ID = "schulte";</script>
 <meta name="theme-color" content="#0b0a09">
 <script src="core.js" data-head="static"></script>
@@ -56,6 +56,7 @@
   .lb{list-style:none;margin:0;padding:0;counter-reset:r}.lb li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(212,175,55,.1);font-size:15px}
   .lb li:before{counter-increment:r;content:counter(r);font-family:var(--serif);color:var(--g);width:1.4em}
   .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{color:var(--gl);font-variant-numeric:tabular-nums}
+  .seo-text{margin:56px 0 24px;padding:30px 32px;max-width:760px;border-top:1px solid var(--line);color:var(--mut);line-height:1.75}.seo-text h2{font-size:22px;color:var(--ink);margin:26px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ink);margin-top:12px}.seo-text dd{margin:2px 0 0}
   .muted{color:var(--mut);font-size:14px}
   .launch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,175,55,.25),#0b0a09 60%);opacity:0;pointer-events:none;transition:opacity .35s}
   .launch.on{opacity:1;pointer-events:auto}
@@ -90,6 +91,7 @@
   <p><a class="btn p lg" href="play.html?g=schulte">Zahlentabelle jetzt spielen</a></p>
   <h2>So spielst du Zahlentabelle</h2>
   <ol><li>Konzentriere dich: Es zählt Tempo und Genauigkeit.</li><li>Antworten per Tippen oder über die eingeblendete Tastatur.</li><li>Fehler kosten Punkte oder Zeit, also lieber kurz nachdenken.</li></ol>
+  <section class="seo-text"><h2>Über Zahlentabelle</h2><p>Die Schulte-Tabelle ist ein Konzentrationstest, benannt nach dem deutschen Psychologen Walter Schulte. Du tippst die Zahlen von 1 bis 16 der Reihe nach, so schnell du kannst. Der Test trainiert Aufmerksamkeit und das periphere Sehen.</p><h2>Tipps und Strategie</h2><ul><li>Fixiere die Mitte und nimm den Rest mit dem Randblick wahr.</li><li>Such die nächste Zahl, während du die aktuelle antippst.</li><li>Wiederholung verbessert die Zeit.</li></ul><h2>Häufige Fragen</h2><dl><dt>Wie viele Zahlen gibt es?</dt><dd>16.</dd><dt>Was ist eine gute Zeit?</dt><dd>Unter 30 Sekunden sind schon sehr gut.</dd></dl></section>
   <h2>Ähnliche Spiele</h2>
   <ul><li><a href="spiele/memory.html">Memory</a> – Paare finden mit wenig Zügen.</li><li><a href="spiele/mines.html">Minesweeper</a> – Das Minenfeld mit Logik räumen.</li><li><a href="spiele/sudoku.html">Sudoku</a> – Neun mal neun Logik auf grünem Filz.</li><li><a href="spiele/simon.html">Simon</a> – Farben und Töne merken.</li><li><a href="spiele/stopwatch.html">Stoppuhr</a> – Stoppe die Zeit ohne Hinsehen.</li><li><a href="spiele/stroop.html">Farbwort</a> – Nenne die Farbe, nicht das Wort.</li></ul>
 </article></main>
@@ -118,6 +120,7 @@ const HOW_ID = {
 const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
+const seoKeep = $('#main .seo-text'), seoHtml = seoKeep ? seoKeep.outerHTML : '';
 $('#main').innerHTML = `
   <div class="crumb rv"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
@@ -138,6 +141,7 @@ $('#main').innerHTML = `
   </div>
   <section style="padding-top:16px"><div class="box panel rv"><h2>Die Besten</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
+if (seoHtml) $('#main').insertAdjacentHTML('beforeend', seoHtml);
 if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
   const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
   $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'

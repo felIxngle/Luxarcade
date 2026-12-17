@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/flap.jpg">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Flappy","description":"Tippen, flattern, Röhren ausweichen.","url":"https://luxarcade.de/spiele/flap.html","image":"https://luxarcade.de/og/flap.jpg","inLanguage":"de","genre":"Arcade","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Flappy","item":"https://luxarcade.de/spiele/flap.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Flappy","description":"Tippen, flattern, Röhren ausweichen.","url":"https://luxarcade.de/spiele/flap.html","image":"https://luxarcade.de/og/flap.jpg","inLanguage":"de","genre":"Arcade","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Flappy","item":"https://luxarcade.de/spiele/flap.html"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Warum ist Flappy so schwer?","acceptedAnswer":{"@type":"Answer","text":"Es gibt keine zweite Chance. Ein Fehler beendet die Runde, und schon kleine Timing-Fehler summieren sich."}},{"@type":"Question","name":"Wie viele Punkte sind gut?","acceptedAnswer":{"@type":"Answer","text":"Mit 20 bis 30 Röhren bist du bereits sehr sicher unterwegs."}},{"@type":"Question","name":"Läuft es auch ohne Tastatur?","acceptedAnswer":{"@type":"Answer","text":"Ja, ein Tipp auf den Bildschirm genügt."}}]}]</script>
 <script>window.LUX_GAME_ID = "flap";</script>
 <meta name="theme-color" content="#0b0a09">
 <script src="core.js" data-head="static"></script>
@@ -56,6 +56,7 @@
   .lb{list-style:none;margin:0;padding:0;counter-reset:r}.lb li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(212,175,55,.1);font-size:15px}
   .lb li:before{counter-increment:r;content:counter(r);font-family:var(--serif);color:var(--g);width:1.4em}
   .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{color:var(--gl);font-variant-numeric:tabular-nums}
+  .seo-text{margin:56px 0 24px;padding:30px 32px;max-width:760px;border-top:1px solid var(--line);color:var(--mut);line-height:1.75}.seo-text h2{font-size:22px;color:var(--ink);margin:26px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ink);margin-top:12px}.seo-text dd{margin:2px 0 0}
   .muted{color:var(--mut);font-size:14px}
   .launch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,175,55,.25),#0b0a09 60%);opacity:0;pointer-events:none;transition:opacity .35s}
   .launch.on{opacity:1;pointer-events:auto}
@@ -90,6 +91,7 @@
   <p><a class="btn p lg" href="flap.html">Flappy jetzt spielen</a></p>
   <h2>So spielst du Flappy</h2>
   <ol><li>Tippe auf „Spiel starten“. Im Spiel startest du mit „Spielen“ oder der Eingabetaste.</li><li>Steuerung mit Finger, Maus oder Pfeiltasten und Leertaste.</li><li>Jede Runde ist kurz. Schlage deinen Rekord und hole dir die Lorbeeren.</li></ol>
+  <section class="seo-text"><h2>Über Flappy</h2><p>Flappy Bird erschien 2013 und wurde 2014 plötzlich zum Phänomen. Der Entwickler Dong Nguyen aus Vietnam nahm es kurz darauf selbst aus den App-Stores, weil ihn der Rummel belastete. Das Spiel selbst ist radikal einfach: Ein Tipp lässt den Vogel flattern, dazwischen fällt er. Du musst durch Lücken zwischen Röhren fliegen. Es gibt keine Level und keine Extras. Den Reiz macht der Rhythmus aus: Wer das Timing gefunden hat, spielt entspannt, wer es verliert, scheitert in Sekunden.</p><h2>Tipps und Strategie</h2><ul><li>Tippe gleichmäßig und kurz. Gleichmäßiger Takt ist wichtiger als Schnelligkeit.</li><li>Schau auf die nächste Lücke, nicht auf den Vogel.</li><li>Fliege möglichst knapp unter der Mitte der Lücke, so bleibt Platz für eine Korrektur nach oben.</li><li>Wenn du aus dem Rhythmus kommst, hör kurz auf und starte neu, statt dich festzuspielen.</li></ul><h2>Häufige Fragen</h2><dl><dt>Warum ist Flappy so schwer?</dt><dd>Es gibt keine zweite Chance. Ein Fehler beendet die Runde, und schon kleine Timing-Fehler summieren sich.</dd><dt>Wie viele Punkte sind gut?</dt><dd>Mit 20 bis 30 Röhren bist du bereits sehr sicher unterwegs.</dd><dt>Läuft es auch ohne Tastatur?</dt><dd>Ja, ein Tipp auf den Bildschirm genügt.</dd></dl></section>
   <h2>Ähnliche Spiele</h2>
   <ul><li><a href="spiele/tetris.html">Tetris</a> – Blöcke stapeln, Reihen räumen.</li><li><a href="spiele/snake.html">Snake</a> – Äpfel fressen, nirgends anstoßen.</li><li><a href="spiele/breakout.html">Breakout</a> – Ball lenken, alle Steine zerstören.</li><li><a href="spiele/reaction.html">Reaktion</a> – Fünf Runden, so schnell du kannst.</li><li><a href="spiele/whack.html">Maulwurf</a> – Tippe die Maulwürfe, bevor sie abtauchen.</li><li><a href="spiele/tapdot.html">Punktjagd</a> – Triff jeden Punkt, bevor der Ring schrumpft.</li></ul>
 </article></main>
@@ -118,6 +120,7 @@ const HOW_ID = {
 const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
+const seoKeep = $('#main .seo-text'), seoHtml = seoKeep ? seoKeep.outerHTML : '';
 $('#main').innerHTML = `
   <div class="crumb rv"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
@@ -138,6 +141,7 @@ $('#main').innerHTML = `
   </div>
   <section style="padding-top:16px"><div class="box panel rv"><h2>Die Besten</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
+if (seoHtml) $('#main').insertAdjacentHTML('beforeend', seoHtml);
 if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
   const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
   $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'
