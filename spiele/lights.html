@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/lights.jpg">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Licht aus","description":"Alle Felder dunkel schalten.","url":"https://luxarcade.de/spiele/lights.html","image":"https://luxarcade.de/og/lights.jpg","inLanguage":"de","genre":"Puzzle","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Licht aus","item":"https://luxarcade.de/spiele/lights.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Licht aus","description":"Alle Felder dunkel schalten.","url":"https://luxarcade.de/spiele/lights.html","image":"https://luxarcade.de/og/lights.jpg","inLanguage":"de","genre":"Puzzle","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Licht aus","item":"https://luxarcade.de/spiele/lights.html"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Ist jedes Rätsel lösbar?","acceptedAnswer":{"@type":"Answer","text":"In der Regel ja, die Felder werden aus einer Lösung heraus erzeugt."}},{"@type":"Question","name":"Wie viele Züge brauche ich?","acceptedAnswer":{"@type":"Answer","text":"Das variiert, wenige Felder genügen oft."}},{"@type":"Question","name":"Warum schalten sich Nachbarn mit um?","acceptedAnswer":{"@type":"Answer","text":"Das ist die Grundregel des Spiels."}}]}]</script>
 <script>window.LUX_GAME_ID = "lights";</script>
 <meta name="theme-color" content="#0b0a09">
 <script src="core.js" data-head="static"></script>
@@ -56,6 +56,7 @@
   .lb{list-style:none;margin:0;padding:0;counter-reset:r}.lb li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(212,175,55,.1);font-size:15px}
   .lb li:before{counter-increment:r;content:counter(r);font-family:var(--serif);color:var(--g);width:1.4em}
   .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{color:var(--gl);font-variant-numeric:tabular-nums}
+  .seo-text{margin:56px 0 24px;padding:30px 32px;max-width:760px;border-top:1px solid var(--line);color:var(--mut);line-height:1.75}.seo-text h2{font-size:22px;color:var(--ink);margin:26px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ink);margin-top:12px}.seo-text dd{margin:2px 0 0}
   .muted{color:var(--mut);font-size:14px}
   .launch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,175,55,.25),#0b0a09 60%);opacity:0;pointer-events:none;transition:opacity .35s}
   .launch.on{opacity:1;pointer-events:auto}
@@ -90,6 +91,7 @@
   <p><a class="btn p lg" href="lights.html">Licht aus jetzt spielen</a></p>
   <h2>So spielst du Licht aus</h2>
   <ol><li>Lies das Ziel oben im Spiel und plane ein paar Züge voraus.</li><li>Tippen oder Klicken genügt, Tastatur funktioniert meist auch.</li><li>Weniger Züge oder mehr Punkte bringen einen höheren Score.</li></ol>
+  <section class="seo-text"><h2>Über Licht aus</h2><p>„Lights Out“ erschien 1995 als elektronisches Handspiel von Tiger Electronics. Auf einem Raster aus Feldern sind einige beleuchtet. Wenn du ein Feld antippst, schaltet es sich selbst und seine direkten Nachbarn um, eine kleine Kreuzform. Ziel ist es, alle Felder dunkel zu bekommen. Hinter dem einfachen Prinzip steckt echte Mathematik. Das Rätsel lässt sich mit linearer Algebra über dem Körper mit zwei Elementen beschreiben, und jede Lösung lässt sich systematisch finden.</p><h2>Tipps und Strategie</h2><ul><li>Tippe kein Feld zweimal an. Zwei Klicks heben sich auf und bringen nichts.</li><li>Die Reihenfolge der Züge spielt keine Rolle, nur welche Felder du insgesamt antippst.</li><li>Arbeite dich Reihe für Reihe von oben nach unten vor: Mach jede Reihe dunkel, indem du die Felder darunter antippst.</li><li>Wenn am Ende in der letzten Reihe Lichter übrig bleiben, kombinierst du die Anfangszüge in der ersten Reihe anders.</li></ul><h2>Häufige Fragen</h2><dl><dt>Ist jedes Rätsel lösbar?</dt><dd>In der Regel ja, die Felder werden aus einer Lösung heraus erzeugt.</dd><dt>Wie viele Züge brauche ich?</dt><dd>Das variiert, wenige Felder genügen oft.</dd><dt>Warum schalten sich Nachbarn mit um?</dt><dd>Das ist die Grundregel des Spiels.</dd></dl></section>
   <h2>Ähnliche Spiele</h2>
   <ul><li><a href="spiele/blocks.html">Block Puzzle</a> – Teile ablegen, Reihen und Spalten räumen.</li><li><a href="spiele/match3.html">Juwelen-Match</a> – Dreierketten bilden in 25 Zügen.</li><li><a href="spiele/g2048.html">2048</a> – Zahlen verschmelzen bis zur 2048.</li><li><a href="spiele/slide.html">Schiebepuzzle</a> – Zahlen von 1 bis 15 sortieren.</li><li><a href="spiele/maze.html">Labyrinth</a> – Finde den Ausgang, solange die Zeit läuft.</li><li><a href="spiele/watersort.html">Wassersortieren</a> – Sortiere die Farben in die Röhren.</li></ul>
 </article></main>
@@ -118,6 +120,7 @@ const HOW_ID = {
 const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
+const seoKeep = $('#main .seo-text'), seoHtml = seoKeep ? seoKeep.outerHTML : '';
 $('#main').innerHTML = `
   <div class="crumb rv"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
@@ -138,6 +141,7 @@ $('#main').innerHTML = `
   </div>
   <section style="padding-top:16px"><div class="box panel rv"><h2>Die Besten</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
+if (seoHtml) $('#main').insertAdjacentHTML('beforeend', seoHtml);
 if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
   const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
   $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'

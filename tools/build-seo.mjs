@@ -33,8 +33,15 @@ const HOW_ID = {
 const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
 const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
+const TEXTS = JSON.parse(read('tools/game-texts.json'));
 const tpl = read('game.html');
 if (!tpl.includes('<title>Spiel – lux.arcade</title>') || !tpl.includes('<main class="wrap" id="main"></main>')) throw new Error('game.html hat sich verändert – Generator anpassen');
+
+
+// Eigener Fließtext je Spiel (tools/game-texts.json): Hintergrund, Tipps, häufige Fragen. game.html übernimmt diesen Block beim Rendern.
+const textOf = g => { const t = TEXTS[g.id]; if (!t) return '';
+  return `<section class="seo-text"><h2>Über ${esc(g.title)}</h2><p>${esc(t.about)}</p><h2>Tipps und Strategie</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2>Häufige Fragen</h2><dl>${t.faq.map(f => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></section>`; };
+const faqLd = g => { const t = TEXTS[g.id]; return t && t.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null; };
 
 const today = new Date().toISOString().slice(0, 10);
 const pages = [];
@@ -50,6 +57,7 @@ for (const g of CATALOG) {
       { '@type': 'ListItem', position: 2, name: 'Spiele', item: SITE + '/games.html' },
       { '@type': 'ListItem', position: 3, name: g.title, item: url }] }
   ];
+  const fl = faqLd(g); if (fl) ld.push(fl);
   const head = `<base href="/">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -76,6 +84,7 @@ for (const g of CATALOG) {
   <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
   <h2>So spielst du ${esc(g.title)}</h2>
   <ol>${(HOW_ID[g.id] || HOW[g.cat]).map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  ${textOf(g)}
   <h2>Ähnliche Spiele</h2>
   <ul>${sim.map(x => `<li><a href="spiele/${x.id}.html">${esc(x.title)}</a> – ${esc(x.desc)}</li>`).join('')}</ul>
 </article></main>`;
