@@ -3,9 +3,9 @@
   "about": "Tetris entstand 1984 in Moskau: Der Informatiker Alexei Paschitnow entwarf es als Denkspiel, angeregt durch Pentomino-Puzzles mit Holzstücken. Aus fünf Quadraten pro Teil wurden vier, und so entstanden die sieben Tetrominos, die jeder kennt: I, O, T, S, Z, J und L. Ihren weltweiten Durchbruch hatte die Idee 1989 mit der Game-Boy-Fassung. Das Prinzip ist bis heute dasselbe. Teile fallen von oben, du drehst und verschiebst sie, und jede vollständig gefüllte Zeile verschwindet. Die Teile fallen mit der Zeit schneller, und wer die Reihen nicht schnell genug räumt, stößt oben an. Genau diese Mischung aus einfachen Regeln und wachsendem Tempo hält das Spiel seit Jahrzehnten frisch.",
   "tips": [
    "Halte die Oberfläche möglichst flach. Löcher unter bereits gelegten Teilen sind der häufigste Grund fürs Scheitern.",
-   "Lass an einer Seite eine Spalte frei und fülle sie bevorzugt mit dem langen I-Teil. Vier Zeilen auf einmal bringen deutlich mehr Punkte als vier einzelne.",
-   "Schau auf die Vorschau des nächsten Teils und plane einen Zug voraus.",
-   "Bleib bei hohem Tempo ruhig. Ein sauber gelegtes Teil ist besser als ein hastiges."
+   "Die Teile kommen im „Sieben-Beutel“-Prinzip: Alle sieben Formen erscheinen einmal, bevor eine sich wiederholt. Lange Wartezeiten auf den I-Stein gibt es also nicht.",
+   "Lass an einer Seite eine Spalte frei und fülle sie bevorzugt mit dem langen I-Teil. Vier Zeilen auf einmal bringen 800 Punkte mal Level.",
+   "Nutze die Vorschau des nächsten Teils und plane einen Zug voraus, die Leertaste lässt Teile sofort fallen."
   ],
   "faq": [
    {
@@ -14,11 +14,11 @@
    },
    {
     "q": "Was bringt die meisten Punkte?",
-    "a": "Vier Zeilen gleichzeitig zu räumen."
+    "a": "Vier Zeilen gleichzeitig: 800 Punkte mal Level."
    },
    {
-    "q": "Kann ich Tetris am Handy spielen?",
-    "a": "Ja, im Browser mit Fingersteuerung oder am PC mit der Tastatur, ohne Download."
+    "q": "Wie steigt der Level?",
+    "a": "Alle zehn geräumten Zeilen, und die Teile fallen schneller."
    }
   ]
  },
@@ -37,11 +37,11 @@
    },
    {
     "q": "Wie steuere ich die Schlange?",
-    "a": "Per Wischen, Tippen oder mit den Pfeiltasten."
+    "a": "Per Wischen oder mit den Pfeiltasten und WASD."
    },
    {
-    "q": "Gibt es ein Ende?",
-    "a": "Nur, wenn das ganze Feld gefüllt ist. Meist endet die Runde vorher durch einen Zusammenstoß."
+    "q": "Wird die Schlange schneller?",
+    "a": "Ja, mit jedem gefressenen Apfel ein Stück, bis zu einem Höchsttempo."
    }
   ]
  },
@@ -55,16 +55,16 @@
   ],
   "faq": [
    {
-    "q": "Woher kommt der Name?",
-    "a": "Gemeint ist das Durchbrechen („breakout“) der Steinwand."
+    "q": "Wie viele Leben habe ich?",
+    "a": "Drei."
+   },
+   {
+    "q": "Gibt es mehrere Level?",
+    "a": "Ja, nach jedem geräumten Feld folgt ein neues Level mit schnellerem Ball."
    },
    {
     "q": "Wie lenke ich den Ball?",
     "a": "Über die Stelle des Schlägers, an der er auftrifft."
-   },
-   {
-    "q": "Wann gewinne ich?",
-    "a": "Sobald alle Steine zerstört sind."
    }
   ]
  },
@@ -79,15 +79,11 @@
   "faq": [
    {
     "q": "Warum ist Flappy so schwer?",
-    "a": "Es gibt keine zweite Chance. Ein Fehler beendet die Runde, und schon kleine Timing-Fehler summieren sich."
-   },
-   {
-    "q": "Wie viele Punkte sind gut?",
-    "a": "Mit 20 bis 30 Röhren bist du bereits sehr sicher unterwegs."
+    "a": "Es gibt keine zweite Chance. Ein Fehler beendet die Runde."
    },
    {
     "q": "Läuft es auch ohne Tastatur?",
-    "a": "Ja, ein Tipp auf den Bildschirm genügt."
+    "a": "Ja, ein Tipp auf den Bildschirm genügt, am PC auch die Leertaste."
    }
   ]
  },
@@ -115,7 +111,7 @@
   ]
  },
  "blocks": {
-  "about": "Block Puzzle kombiniert die Lust am Einsortieren mit etwas Planung. Anders als bei Tetris fallen die Teile nicht von selbst. Du legst sie in Ruhe auf ein festes Raster und räumst damit komplette Zeilen und Spalten ab. Es gibt keinen Zeitdruck, trotzdem endet die Runde, wenn kein Teil mehr passt. Das macht das Spiel zu einem ruhigen Denkspiel für zwischendurch.",
+  "about": "Block Puzzle kombiniert die Lust am Einsortieren mit etwas Planung. Anders als bei Tetris fallen die Teile nicht von selbst. Du legst sie in Ruhe auf ein festes Raster und räumst damit komplette Zeilen und Spalten ab. Es gibt keinen Zeitdruck, trotzdem endet die Runde, wenn kein Teil mehr passt. Das macht das Spiel zu einem ruhigen Denkspiel für zwischendurch. Räumst du in mehreren Zügen hintereinander Zeilen oder Spalten, steigt der Combo-Bonus.",
   "tips": [
    "Schau dir alle angebotenen Teile an, bevor du das erste ablegst.",
    "Halte das Raster möglichst zusammenhängend und lass keine einzelnen Lücken stehen.",
@@ -148,15 +144,15 @@
   "faq": [
    {
     "q": "Wie viele Züge habe ich?",
-    "a": "25 pro Runde."
+    "a": "25 pro Runde, auf einem 8×8-Feld mit sechs Steinsorten."
    },
    {
     "q": "Was ist eine Kette?",
-    "a": "Wenn nachrutschende Steine automatisch neue Dreierreihen bilden."
+    "a": "Wenn nachrutschende Steine automatisch neue Reihen bilden. Jede Kettenstufe erhöht die Punkte."
    },
    {
     "q": "Zählen längere Reihen mehr?",
-    "a": "Ja, größere Kombinationen bringen mehr Punkte."
+    "a": "Ja, ab vier Steinen gibt es zusätzlich Bonus."
    }
   ]
  },
@@ -194,11 +190,11 @@
   "faq": [
    {
     "q": "Ist jedes Rätsel lösbar?",
-    "a": "In der Regel ja, die Felder werden aus einer Lösung heraus erzeugt."
+    "a": "Ja, das Feld entsteht aus einer Folge von Zügen und lässt sich damit wieder zurückdrehen."
    },
    {
-    "q": "Wie viele Züge brauche ich?",
-    "a": "Das variiert, wenige Felder genügen oft."
+    "q": "Wie groß ist das Feld?",
+    "a": "5 mal 5."
    },
    {
     "q": "Warum schalten sich Nachbarn mit um?",
@@ -235,16 +231,12 @@
   ],
   "faq": [
    {
+    "q": "Wie viele Paare gibt es?",
+    "a": "Zwölf Paare, also 24 Karten."
+   },
+   {
     "q": "Was zählt als Zug?",
     "a": "Zwei aufgedeckte Karten."
-   },
-   {
-    "q": "Wie viele Züge sind gut?",
-    "a": "Je weniger, desto besser. Mit Glück und gutem Gedächtnis gelingt es nur wenig über der Zahl der Paare."
-   },
-   {
-    "q": "Trainiert es wirklich das Gedächtnis?",
-    "a": "Es fordert es, zu mehr als Spaß wollen wir hier aber nichts versprechen."
    }
   ]
  },
@@ -259,15 +251,15 @@
   "faq": [
    {
     "q": "Ist der erste Zug sicher?",
-    "a": "Meist ja, der erste Klick liegt in einem freien Bereich."
+    "a": "Ja, der erste Klick trifft nie eine Mine."
+   },
+   {
+    "q": "Welche Stufen gibt es?",
+    "a": "Leicht (7×7, 6 Minen), Mittel (9×9, 10 Minen) und Schwer (12×12, 22 Minen)."
    },
    {
     "q": "Wie markiere ich eine Mine?",
-    "a": "Mit der Flaggenfunktion (langes Tippen oder Rechtsklick)."
-   },
-   {
-    "q": "Muss man raten?",
-    "a": "Selten. Die meisten Situationen sind logisch lösbar."
+    "a": "Mit dem Flaggenmodus, per Rechtsklick oder langem Tippen."
    }
   ]
  },
@@ -286,11 +278,15 @@
    },
    {
     "q": "Kann ich Fehler korrigieren?",
-    "a": "Ja, du kannst eingetragene Ziffern jederzeit ändern."
+    "a": "Ja, und mit der Rückgängig-Funktion machst du Züge zurück."
    },
    {
     "q": "Wie schwer sind die Rätsel?",
-    "a": "Sie reichen vom gemütlichen Einstieg bis zur Knobelaufgabe."
+    "a": "Es gibt drei Stufen: Leicht, Mittel und Schwer."
+   },
+   {
+    "q": "Gibt es Notizen?",
+    "a": "Ja, im Notizmodus trägst du Kandidaten ein."
    }
   ]
  },
@@ -310,10 +306,6 @@
    {
     "q": "Brauche ich Ton?",
     "a": "Es geht auch ohne, mit Ton fällt das Merken aber leichter."
-   },
-   {
-    "q": "Wer hat Simon erfunden?",
-    "a": "Ralph Baer und Howard Morrison, 1978."
    }
   ]
  },
@@ -322,13 +314,21 @@
   "tips": [
    "Kontrolliere früh die Mitte des Bretts mit Bauern und Figuren.",
    "Entwickle Springer und Läufer, bevor du mit der Dame angreifst.",
-   "Bring den König durch die Rochade in Sicherheit.",
+   "Halte deinen König durch Bauern und Figuren geschützt.",
    "Prüfe vor jedem Zug, ob eine deiner Figuren ungeschützt ist und was der Gegner bedroht."
   ],
   "faq": [
    {
-    "q": "Kenne ich die Regeln nicht, kann ich trotzdem spielen?",
-    "a": "Ja, ungültige Züge werden nicht ausgeführt."
+    "q": "Mit welcher Farbe spiele ich?",
+    "a": "Du spielst Weiß und beginnst."
+   },
+   {
+    "q": "Wie stark ist die KI?",
+    "a": "Es gibt drei Stufen: Leicht, Mittel und Schwer."
+   },
+   {
+    "q": "Was passiert bei einer Bauernumwandlung?",
+    "a": "Der Bauer wird immer zur Dame."
    },
    {
     "q": "Wie gewinne ich?",
@@ -347,15 +347,15 @@
   "faq": [
    {
     "q": "Wer beginnt?",
-    "a": "Meist du."
+    "a": "Du beginnst."
+   },
+   {
+    "q": "Wie stark ist die KI?",
+    "a": "Drei Stufen: Leicht, Mittel, Schwer."
    },
    {
     "q": "Gibt es ein Unentschieden?",
     "a": "Ja, wenn das Brett voll ist und niemand eine Viererreihe hat."
-   },
-   {
-    "q": "Kann ich online gegen Freunde spielen?",
-    "a": "Ja, mit „Vier gewinnt online“ in der Mehrspieler-Abteilung."
    }
   ]
  },
@@ -392,8 +392,12 @@
     "a": "Sechs."
    },
    {
-    "q": "Kommt jeden Tag ein neues Wort?",
-    "a": "Das ist im Spiel angegeben."
+    "q": "Gibt es Umlaute?",
+    "a": "Nein, die Wörter bestehen aus den Buchstaben A bis Z."
+   },
+   {
+    "q": "Wie lang sind die Wörter?",
+    "a": "Fünf Buchstaben."
    }
   ]
  },
@@ -408,15 +412,11 @@
   "faq": [
    {
     "q": "Wie viele Fehler darf ich machen?",
-    "a": "Das zeigt die Zeichnung an."
+    "a": "Sechs. Beim siebten falschen Buchstaben ist die Runde verloren."
    },
    {
-    "q": "Zählen Umlaute?",
-    "a": "Ja, sie gehören zu den Buchstaben."
-   },
-   {
-    "q": "Welche Wörter kommen vor?",
-    "a": "Alltägliche deutsche Wörter."
+    "q": "Wie rate ich?",
+    "a": "Mit der eingeblendeten Tastatur oder am PC über die Tasten."
    }
   ]
  },
@@ -429,6 +429,14 @@
    "Rate nie einen Code, der den bisherigen Hinweisen widerspricht."
   ],
   "faq": [
+   {
+    "q": "Wie viele Farben und Stellen gibt es?",
+    "a": "Sechs Farben, der Code hat vier Stellen. Farben können doppelt vorkommen."
+   },
+   {
+    "q": "Wie viele Versuche habe ich?",
+    "a": "Acht."
+   },
    {
     "q": "Was bedeuten die beiden Hinweise?",
     "a": "Richtige Farbe an der richtigen Stelle und richtige Farbe an falscher Stelle."
@@ -449,13 +457,13 @@
     "a": "Nein, gegen fehlerfreies Spiel bleibt nur das Unentschieden."
    },
    {
-    "q": "Gibt es eine Mehrspielervariante?",
-    "a": "Ja, „Tic-Tac-Toe online“ gegen Freunde."
+    "q": "Wie läuft die Runde ab?",
+    "a": "Du spielst eine Serie gegen die KI: Drei Siege beenden sie erfolgreich, eine Niederlage beendet die Serie."
    }
   ]
  },
  "hanoi": {
-  "about": "Der Turm von Hanoi wurde 1883 von dem französischen Mathematiker Édouard Lucas vorgestellt. Drei Stäbe, auf einem liegen Scheiben in absteigender Größe. Du bringst den ganzen Turm auf einen anderen Stab und darfst dabei nur eine Scheibe pro Zug bewegen. Nie darf eine größere Scheibe auf einer kleineren liegen. Mit n Scheiben brauchst du mindestens 2ⁿ − 1 Züge, bei fünf Scheiben also 31. Das macht das Rätsel zu einem Lehrbeispiel für rekursives Denken.",
+  "about": "Der Turm von Hanoi wurde 1883 von dem französischen Mathematiker Édouard Lucas vorgestellt. Drei Stäbe, auf einem liegen Scheiben in absteigender Größe. Du bringst den ganzen Turm auf einen anderen Stab und darfst dabei nur eine Scheibe pro Zug bewegen. Nie darf eine größere Scheibe auf einer kleineren liegen. Mit n Scheiben brauchst du mindestens 2ⁿ − 1 Züge. Hier spielst du mit vier Scheiben, das Minimum liegt also bei 15 Zügen. Das macht das Rätsel zu einem Lehrbeispiel für rekursives Denken.",
   "tips": [
    "Mit einer ungeraden Zahl Scheiben bewegst du die kleinste Scheibe zuerst auf den Zielstab, mit einer geraden auf den dritten Stab.",
    "Die kleinste Scheibe wandert immer in dieselbe Richtung im Kreis. Jeden zweiten Zug bewegst du sie, dazwischen die einzig mögliche andere Scheibe.",
@@ -465,7 +473,7 @@
   "faq": [
    {
     "q": "Wie viele Züge sind das Minimum?",
-    "a": "2ⁿ − 1 bei n Scheiben."
+    "a": "Bei vier Scheiben 15 (2⁴ − 1)."
    },
    {
     "q": "Darf ich mehrere Scheiben zugleich bewegen?",
@@ -486,8 +494,12 @@
   ],
   "faq": [
    {
-    "q": "Was zählt als Treffer?",
-    "a": "Ein Tipp auf einen sichtbaren Maulwurf, bevor er abtaucht."
+    "q": "Wie lange dauert eine Runde?",
+    "a": "30 Sekunden."
+   },
+   {
+    "q": "Wird es schneller?",
+    "a": "Ja, die Maulwürfe tauchen mit steigender Trefferzahl kürzer auf und erscheinen häufiger."
    }
   ]
  },
@@ -500,12 +512,12 @@
   ],
   "faq": [
    {
-    "q": "Was passiert, wenn der Ring ihn erreicht?",
-    "a": "Der Punkt ist verpasst."
+    "q": "Was passiert, wenn der Ring den Punkt erreicht?",
+    "a": "Der Punkt ist verpasst und du verlierst ein Leben. Du hast drei Leben pro Runde."
    },
    {
     "q": "Kann ich mit der Maus spielen?",
-    "a": "Ja, ebenso wie mit dem Finger."
+    "a": "Ja, mit Maus oder Finger."
    }
   ]
  },
@@ -513,13 +525,21 @@
   "about": "Kugeln fallen von oben, du fängst sie auf und weichst Bomben aus. Das Prinzip ist ein Klassiker der frühen Computerspiele und funktioniert auch heute noch: einfach zu verstehen, aber schwer zu meistern, sobald es voll wird.",
   "tips": [
    "Bleib möglichst in der Mitte und bewege dich erst, wenn die Flugbahn klar ist.",
-   "Unterscheide Kugeln und Bomben früh. Ein Blick nach oben spart dir Fehler.",
+   "Unterscheide Kugeln und Bomben früh: Bomben haben einen roten Rand.",
    "Verzichte lieber auf eine entfernte Kugel, als in eine Bombe zu laufen."
   ],
   "faq": [
    {
+    "q": "Was passiert bei einer Bombe?",
+    "a": "Eine gefangene Bombe beendet die Runde sofort."
+   },
+   {
+    "q": "Was kostet eine verpasste Kugel?",
+    "a": "Ein Leben, du hast drei."
+   },
+   {
     "q": "Wie steuere ich?",
-    "a": "Per Wischen oder mit den Pfeiltasten."
+    "a": "Per Wischen oder Tippen auf die Position oder mit den Pfeiltasten."
    }
   ]
  },
@@ -560,7 +580,7 @@
   ]
  },
  "stack": {
-  "about": "Ein Block schwingt hin und her, du lässt ihn im richtigen Moment fallen und setzt ihn exakt auf den vorherigen. Was übersteht, wird abgeschnitten, und der Turm wird schmaler. Ein genaues Auge und ein ruhiger Finger bringen dich hoch hinaus.",
+  "about": "Ein Block schwingt hin und her, du lässt ihn im richtigen Moment fallen und setzt ihn exakt auf den vorherigen. Was übersteht, wird abgeschnitten, und der Turm wird schmaler. Ein genaues Auge und ein ruhiger Finger bringen dich hoch hinaus. Triffst du fast genau, bleibt der Block in voller Breite erhalten, ein sauberer Treffer wird also belohnt.",
   "tips": [
    "Tippe zu einem festen Rhythmus, nicht nach Gefühl.",
    "Ziele auf die Mitte des darunterliegenden Blocks.",
@@ -569,11 +589,15 @@
   "faq": [
    {
     "q": "Was passiert, wenn ich daneben treffe?",
-    "a": "Der überstehende Teil fällt weg."
+    "a": "Der überstehende Teil fällt weg und der Turm wird schmaler."
    },
    {
     "q": "Wann endet das Spiel?",
-    "a": "Wenn der Block gar nicht mehr trifft."
+    "a": "Wenn der Block den Turm gar nicht mehr trifft."
+   },
+   {
+    "q": "Wie lasse ich den Block fallen?",
+    "a": "Mit einem Tipp oder der Leertaste."
    }
   ]
  },
@@ -581,17 +605,22 @@
   "about": "Invasion erinnert an „Space Invaders“, das 1978 von Tomohiro Nishikado entwickelt wurde und den Boom der Spielhallen auslöste. Angreifer rücken Reihe für Reihe vor, und du hältst sie auf, bevor sie unten ankommen. Mit jeder Welle wird der Druck größer.",
   "tips": [
    "Räume zuerst die Außenränder ab, so wird der Marsch der Angreifer langsamer.",
-   "Schieße gezielt statt dauerhaft. Wer Treffer erzielt, bleibt ruhig.",
-   "Nutze Deckung, wenn das Spiel welche bietet."
+   "Das Geschütz feuert automatisch, du konzentrierst dich allein aufs Ausweichen und Positionieren.",
+   "Weiche den roten Schüssen der Angreifer aus, du hast drei Leben.",
+   "Je weniger Angreifer übrig sind, desto schneller bewegen sie sich, bleib deshalb in Bewegung."
   ],
   "faq": [
    {
-    "q": "Wann verliere ich?",
-    "a": "Wenn die Angreifer dich erreichen."
+    "q": "Wie schieße ich?",
+    "a": "Gar nicht: Das Geschütz schießt von allein. Du bewegst es per Finger, Maus oder Pfeiltasten."
    },
    {
-    "q": "Wie schieße ich?",
-    "a": "Mit Tipp oder Leertaste."
+    "q": "Wann verliere ich?",
+    "a": "Wenn dich die Schüsse dreimal treffen oder die Angreifer unten ankommen."
+   },
+   {
+    "q": "Gibt es mehrere Wellen?",
+    "a": "Ja, nach jeder geräumten Welle kommt eine neue, schnellere."
    }
   ]
  },
@@ -605,7 +634,7 @@
   "faq": [
    {
     "q": "Was passiert mit entkommenen Ballons?",
-    "a": "Sie zählen gegen dich."
+    "a": "Jeder entkommene Ballon kostet ein Leben. Du hast drei."
    },
    {
     "q": "Gibt es Bomben?",
@@ -622,8 +651,16 @@
   ],
   "faq": [
    {
+    "q": "Was passiert bei einer Bombe?",
+    "a": "Ein Schnitt durch eine Bombe beendet die Runde sofort."
+   },
+   {
+    "q": "Was passiert, wenn eine Frucht herunterfällt?",
+    "a": "Das kostet ein Leben, du hast drei."
+   },
+   {
     "q": "Kann ich mit der Maus wischen?",
-    "a": "Ja."
+    "a": "Ja, mit gedrückter Maustaste oder dem Finger."
    }
   ]
  },
@@ -668,16 +705,17 @@
   "tips": [
    "Höre auf den Takt, nicht nur auf die Optik.",
    "Tippe leicht und gleichmäßig.",
+   "Triffst du genau, bringt das Extrapunkte, Serien geben zusätzlich Bonus.",
    "Wenn du aus dem Takt gerätst, steig beim nächsten Schlag wieder ein."
   ],
   "faq": [
    {
-    "q": "Brauche ich Ton?",
-    "a": "Mit Ton macht es mehr Spaß, geht aber auch ohne."
+    "q": "Wie viele Spuren gibt es?",
+    "a": "Vier. Am PC spielst du sie mit den Tasten D, F, J und K, am Handy tippst du die Spur an."
    },
    {
     "q": "Was bringt Punkte?",
-    "a": "Genau getroffene Noten."
+    "a": "Getroffene Noten, genaue Treffer und lange Serien."
    }
   ]
  },
@@ -705,11 +743,11 @@
   "faq": [
    {
     "q": "Wie wird gezählt?",
-    "a": "Alle Tipps in den 10 Sekunden."
+    "a": "Jeder Tipp in den 10 Sekunden. Am PC zählt jede Taste, am Handy jeder Tipp auf den Bildschirm."
    },
    {
     "q": "Was ist ein guter Wert?",
-    "a": "Etwa 6 bis 8 Klicks pro Sekunde sind schnell."
+    "a": "Etwa 6 bis 8 Tipper pro Sekunde sind schnell."
    }
   ]
  },
@@ -724,6 +762,10 @@
    {
     "q": "Wie lange dauert eine Runde?",
     "a": "30 Sekunden."
+   },
+   {
+    "q": "Werden die Ziele kleiner?",
+    "a": "Ja, mit jedem Treffer schrumpfen sie ein Stück."
    }
   ]
  },
@@ -737,7 +779,11 @@
   "faq": [
    {
     "q": "Kann ich Pfeiltasten verwenden?",
-    "a": "Ja."
+    "a": "Ja. Alternativ wischst du oder tippst auf die Pfeilfelder."
+   },
+   {
+    "q": "Wie lange dauert eine Runde?",
+    "a": "30 Sekunden."
    }
   ]
  },
@@ -751,11 +797,15 @@
   "faq": [
    {
     "q": "Wann platzt der Ballon?",
-    "a": "Zufällig, das macht den Reiz aus."
+    "a": "Zufällig. Der Zeitpunkt ist bei jedem Ballon anders, das macht den Reiz aus."
    },
    {
     "q": "Kann ich vorher aufhören?",
-    "a": "Ja, dann behältst du die Punkte."
+    "a": "Ja, dann sicherst du deine Pumpstöße. Platzt der Ballon vorher, gehen sie verloren."
+   },
+   {
+    "q": "Wie viele Ballons gibt es?",
+    "a": "Fünf pro Runde."
    }
   ]
  },
@@ -776,14 +826,19 @@
  "lunar": {
   "about": "Die Mondlandung geht auf „Lunar Lander“ zurück, ein Atari-Spiel von 1979. Du bremst mit Schubdüsen, steuerst nach und landest sanft auf dem Pad. Zu schnell oder zu schräg, und die Landung misslingt.",
   "tips": [
-   "Reduziere zuerst die Seitwärtsgeschwindigkeit.",
-   "Nutze den Schub sparsam. Treibstoff ist begrenzt.",
-   "Richte dich kurz vor dem Pad waagerecht aus."
+   "Reduziere zuerst die Seitwärtsgeschwindigkeit und positioniere dich über dem Pad.",
+   "Nutze den Schub sparsam. Treibstoff ist begrenzt, jeder Schub kostet etwas davon.",
+   "Zu schnelles Aufsetzen endet die Runde, bremse rechtzeitig.",
+   "Das Pad wird mit jeder Stufe kleiner, also zielgenau steuern."
   ],
   "faq": [
    {
     "q": "Wann gilt die Landung als sanft?",
-    "a": "Bei geringer Geschwindigkeit und aufrechter Lage."
+    "a": "Bei geringer Sinkgeschwindigkeit und wenn du auf dem Pad aufsetzt."
+   },
+   {
+    "q": "Wie steuere ich?",
+    "a": "Durch Tippen oder Ziehen bestimmst du die Seite, der Schub kommt per Tipp, Leertaste oder Pfeil nach oben."
    },
    {
     "q": "Muss ich auf dem Pad landen?",
@@ -805,12 +860,12 @@
    },
    {
     "q": "Wo bekomme ich die meisten Punkte?",
-    "a": "In den inneren Feldern."
+    "a": "Im Zentrum, dem Bullseye (50 Punkte). Je weiter außen, desto weniger."
    }
   ]
  },
  "stopwatch": {
-  "about": "Du stoppst die Zeit ohne Hinsehen. Das Spiel testet dein Zeitgefühl: Ziel ist es, möglichst nah an eine vorgegebene Dauer zu kommen.",
+  "about": "Du stoppst die Zeit ohne Hinsehen. Eine Zielzeit wird angezeigt, danach läuft die Uhr, und nach anderthalb Sekunden wird die Anzeige verdeckt. Du tippst, sobald du glaubst, dass die Zeit erreicht ist. Das Spiel testet dein Zeitgefühl: Je kleiner die Abweichung, desto mehr Punkte.",
   "tips": [
    "Zähle in Gedanken gleichmäßig mit.",
    "Hör auf deinen inneren Takt statt auf Hinweise.",
@@ -818,12 +873,16 @@
   ],
   "faq": [
    {
-    "q": "Wie wird gewertet?",
-    "a": "Je kleiner die Abweichung, desto besser."
+    "q": "Wie viele Runden gibt es?",
+    "a": "Drei, mit jeweils einer anderen Zielzeit zwischen 3 und 8 Sekunden."
    },
    {
-    "q": "Darf ich zählen?",
-    "a": "Ja, das ist erlaubt."
+    "q": "Darf ich mitzählen?",
+    "a": "Ja, das ist erlaubt und hilft sogar."
+   },
+   {
+    "q": "Wie wird gewertet?",
+    "a": "Je kleiner die Abweichung von der Zielzeit, desto mehr Punkte."
    }
   ]
  },
@@ -836,12 +895,20 @@
   ],
   "faq": [
    {
-    "q": "Warum ist es so schwer?",
-    "a": "Lesen läuft automatisch, du musst es unterdrücken."
+    "q": "Wie lange dauert eine Runde?",
+    "a": "30 Sekunden."
    },
    {
-    "q": "Kann man es trainieren?",
-    "a": "Ja, mit Übung wird es leichter."
+    "q": "Welche Farben gibt es?",
+    "a": "Rot, Gelb, Grün und Blau."
+   },
+   {
+    "q": "Was passiert bei einem Fehler?",
+    "a": "Du verlierst 2 Sekunden Zeit."
+   },
+   {
+    "q": "Warum ist es so schwer?",
+    "a": "Lesen läuft automatisch ab, du musst es unterdrücken."
    }
   ]
  },
@@ -855,7 +922,11 @@
   "faq": [
    {
     "q": "Wie viele Antworten gibt es?",
-    "a": "Vier."
+    "a": "Vier zur Auswahl."
+   },
+   {
+    "q": "Was passiert bei einer falschen Antwort?",
+    "a": "Du verlierst ein Leben, es sind drei."
    }
   ]
  },
@@ -868,12 +939,12 @@
   ],
   "faq": [
    {
-    "q": "Warum wird es schwerer?",
-    "a": "Der Farbunterschied schrumpft."
+    "q": "Wie lange dauert eine Runde?",
+    "a": "30 Sekunden."
    },
    {
-    "q": "Wirkt der Bildschirm?",
-    "a": "Ja, Helligkeit und Kontrast beeinflussen das Ergebnis."
+    "q": "Warum wird es schwerer?",
+    "a": "Der Farbunterschied wird kleiner und das Raster größer."
    }
   ]
  },
@@ -904,12 +975,12 @@
   ],
   "faq": [
    {
-    "q": "Wie lang sehe ich das Muster?",
-    "a": "Nur kurz."
+    "q": "Was passiert bei einem Fehler?",
+    "a": "Die Runde endet, dein Ergebnis ist die erreichte Stufe."
    },
    {
-    "q": "Wird es größer?",
-    "a": "Ja, mit jeder Runde."
+    "q": "Wird es schwerer?",
+    "a": "Ja: Das Feld wird größer und es leuchten mehr Felder auf."
    }
   ]
  },
@@ -921,6 +992,14 @@
    "Schau dir Vokale und Konsonanten getrennt an."
   ],
   "faq": [
+   {
+    "q": "Wie lange dauert eine Runde?",
+    "a": "60 Sekunden."
+   },
+   {
+    "q": "Kann ich ein Wort überspringen?",
+    "a": "Ja, das kostet 5 Sekunden."
+   },
    {
     "q": "Sind es deutsche Wörter?",
     "a": "Ja."
@@ -936,12 +1015,12 @@
   ],
   "faq": [
    {
-    "q": "Muss ich exakt rechnen?",
-    "a": "Nicht immer, oft reicht ein Überschlag."
+    "q": "Wie viele Fehler darf ich machen?",
+    "a": "Zwei. Beim dritten Fehler endet die Runde."
    },
    {
-    "q": "Wird es schwerer?",
-    "a": "Die Rechnungen werden mit der Zeit komplexer."
+    "q": "Muss ich exakt rechnen?",
+    "a": "Nicht immer, oft reicht ein Überschlag."
    }
   ]
  },
@@ -972,12 +1051,12 @@
   ],
   "faq": [
    {
-    "q": "Wie lange sind die Punkte zu sehen?",
-    "a": "Nur kurz."
+    "q": "Wie viele Fehler darf ich machen?",
+    "a": "Zwei, beim dritten endet die Runde."
    },
    {
-    "q": "Warum zählen so schwer fällt?",
-    "a": "Ab etwa fünf Punkten brauchst du Gruppen."
+    "q": "Warum fällt das Zählen so schwer?",
+    "a": "Ab etwa fünf Punkten brauchst du Gruppen statt Einzelzählen."
    }
   ]
  },
@@ -1005,11 +1084,15 @@
   "faq": [
    {
     "q": "Warum sieben Versuche?",
-    "a": "2⁷ = 128, das reicht für Zahlen bis 100."
+    "a": "2⁷ = 128, das reicht für Zahlen von 1 bis 100, wenn du immer die Mitte rätst."
    },
    {
     "q": "Ist es Glück?",
     "a": "Nur beim ersten Tipp."
+   },
+   {
+    "q": "Was ist, wenn ich eine ungültige Zahl eingebe?",
+    "a": "Das kostet einen Versuch."
    }
   ]
  },
@@ -1022,12 +1105,12 @@
   ],
   "faq": [
    {
-    "q": "Wie wird gewertet?",
-    "a": "Je näher, desto besser."
+    "q": "Wie viele Runden gibt es?",
+    "a": "Fünf."
    },
    {
-    "q": "Hilft ein größerer Bildschirm?",
-    "a": "Ja, aber nicht entscheidend."
+    "q": "Wie lange sehe ich die Linie?",
+    "a": "Etwa eine Sekunde, danach tippst du auf die Stelle, an der sie endete."
    }
   ]
  },
@@ -1040,12 +1123,12 @@
   ],
   "faq": [
    {
-    "q": "Was ist RGB?",
-    "a": "Das Mischen von Rot, Grün und Blau."
+    "q": "Wie viele Farben muss ich mischen?",
+    "a": "Fünf."
    },
    {
-    "q": "Wie wird bewertet?",
-    "a": "Je geringer der Unterschied zur Zielfarbe, desto besser."
+    "q": "Wie mische ich?",
+    "a": "Mit drei Schiebereglern für Rot, Grün und Blau (RGB)."
    }
   ]
  },
@@ -1058,8 +1141,16 @@
   ],
   "faq": [
    {
+    "q": "Wie viel Zeit habe ich?",
+    "a": "Du startest mit 45 Sekunden, für jedes gelöste Labyrinth kommen 8 Sekunden dazu."
+   },
+   {
     "q": "Ist jedes Labyrinth lösbar?",
     "a": "Ja, es gibt immer einen Weg."
+   },
+   {
+    "q": "Wie steuere ich?",
+    "a": "Mit Pfeiltasten oder per Wischen."
    }
   ]
  },
@@ -1073,7 +1164,15 @@
   "faq": [
    {
     "q": "Wann habe ich gewonnen?",
-    "a": "Wenn jede Röhre nur eine Farbe enthält."
+    "a": "Wenn jede Röhre nur noch eine Farbe enthält."
+   },
+   {
+    "q": "Wie viele Stufen gibt es?",
+    "a": "Drei."
+   },
+   {
+    "q": "Was passiert, wenn ich feststecke?",
+    "a": "Du kannst die Farben neu mischen. Das kostet 25 Punkte, und ohne mögliche Züge ist es kostenlos."
    }
   ]
  },
@@ -1086,8 +1185,12 @@
   ],
   "faq": [
    {
+    "q": "Gibt es ein Zuglimit?",
+    "a": "Ja, du hast 16 Züge."
+   },
+   {
     "q": "Wo beginne ich?",
-    "a": "In der Ecke oben links."
+    "a": "In der Ecke oben links. Das Feld ist 8 mal 8 groß mit fünf Farben."
    }
   ]
  },
@@ -1101,7 +1204,7 @@
   "faq": [
    {
     "q": "Wie unterscheidet es sich vom normalen Sudoku?",
-    "a": "Es ist kleiner und schneller."
+    "a": "Es ist kleiner und schneller, mit Ziffern von 1 bis 4."
    },
    {
     "q": "Gibt es eine eindeutige Lösung?",
@@ -1119,11 +1222,11 @@
   "faq": [
    {
     "q": "Wie viele Tipps habe ich?",
-    "a": "Einen."
+    "a": "Einen pro Versuch. Triffst du gar nichts, bekommst du einen zweiten Versuch."
    },
    {
-    "q": "Was zählt?",
-    "a": "Die Gesamtzahl der Treffer der Kette."
+    "q": "Wie viele Punkte gibt es?",
+    "a": "Insgesamt 40 bewegliche Punkte, jeder Treffer zählt."
    }
   ]
  },
@@ -1136,37 +1239,54 @@
   ],
   "faq": [
    {
+    "q": "Was passiert mit übrigen Steinen?",
+    "a": "Je weniger Steine übrig bleiben, desto höher der Bonus. Ein leeres Feld bringt den Höchstbonus."
+   },
+   {
     "q": "Wie viele Steine brauche ich für eine Gruppe?",
     "a": "Mindestens zwei."
    }
   ]
  },
  "nim": {
-  "about": "Nim ist ein uraltes Strategiespiel. Zwei Spieler nehmen abwechselnd Stäbe weg, und wer den letzten nimmt, gewinnt. Der Mathematiker Charles Bouton hat 1901 gezeigt, wie sich das Spiel vollständig lösen lässt. Wer die Strategie kennt, gewinnt aus bestimmten Stellungen immer.",
+  "about": "Nim ist ein uraltes Strategiespiel. Hier liegt ein Stapel Stäbe, zwei Spieler nehmen abwechselnd einen bis drei Stäbe weg, und wer den letzten nimmt, gewinnt. Der Mathematiker Charles Bouton hat 1901 gezeigt, wie sich Nim in seinen verschiedenen Formen vollständig lösen lässt. Wer die Strategie kennt, gewinnt aus bestimmten Stellungen immer. Wer drei Runden gewinnt, schlägt die KI.",
   "tips": [
-   "Überlege am Ende, wie viele Stäbe übrig sein müssen, damit der Gegner verliert.",
-   "Spiele die Endphase rückwärts: Welche Stellung zwingt den Gegner zum Verlust?",
-   "Wenn du anfangen darfst, zähle durch, ob die Stellung für dich gewinnbar ist."
+   "Lass dem Gegner immer eine Zahl an Stäben, die ein Vielfaches von 4 ist (4, 8, 12 …). Dann verliert er bei richtigem Spiel.",
+   "Spiele die Endphase rückwärts: Bei 1 bis 3 Stäben gewinnt, wer sie alle nimmt.",
+   "Ergänze mit deinem Zug immer auf 4, was der Gegner genommen hat.",
+   "Die KI macht manchmal Fehler, nutze das aus."
   ],
   "faq": [
    {
-    "q": "Gewinnt man mit dem letzten Stab?",
-    "a": "Ja."
+    "q": "Wer gewinnt?",
+    "a": "Wer den letzten Stab nimmt."
+   },
+   {
+    "q": "Wie viele Stäbe darf ich nehmen?",
+    "a": "Einen bis drei pro Zug."
    },
    {
     "q": "Gibt es eine sichere Strategie?",
-    "a": "Ja, sie beruht auf der binären Darstellung der Stäbe."
+    "a": "Ja: Immer ein Vielfaches von 4 zurücklassen."
    }
   ]
  },
  "higherlower": {
   "about": "Du rätst, ob die nächste Karte höher oder tiefer ist als die aktuelle. Das Spiel verbindet Wahrscheinlichkeit mit einer Prise Glück.",
   "tips": [
-   "Bei einer Mitte-Karte ist beides etwa gleich wahrscheinlich.",
+   "Bei einer Karte aus der Mitte sind beide Richtungen etwa gleich wahrscheinlich.",
    "Bei sehr hohen oder sehr niedrigen Karten ist die Richtung fast klar.",
-   "Merke dir bereits gespielte Karten."
+   "Jede Karte wird unabhängig gezogen, frühere Karten helfen dir nicht."
   ],
   "faq": [
+   {
+    "q": "Was passiert bei gleichem Wert?",
+    "a": "Der Tipp zählt dann als richtig, egal ob du höher oder tiefer gewählt hast."
+   },
+   {
+    "q": "Wann endet die Runde?",
+    "a": "Beim ersten Fehler. Dein Ergebnis ist die Serie richtiger Tipps."
+   },
    {
     "q": "Ist es reines Glück?",
     "a": "Zum Teil, aber Wahrscheinlichkeiten helfen."
@@ -1183,11 +1303,15 @@
   "faq": [
    {
     "q": "Wann verliere ich meine Zug-Punkte?",
-    "a": "Bei der Verlustzahl."
+    "a": "Wenn du eine 1 würfelst. Dann ist der Zug vorbei."
    },
    {
     "q": "Wie viele Punkte brauche ich zum Sieg?",
     "a": "50."
+   },
+   {
+    "q": "Wie spielt die KI?",
+    "a": "Sie hört meist bei etwa 16 Punkten im Zug auf."
    }
   ]
  },
@@ -1200,12 +1324,12 @@
   ],
   "faq": [
    {
-    "q": "Kann man gewinnen?",
-    "a": "Ja, mit Glück."
+    "q": "Wie viele Leben habe ich?",
+    "a": "Drei. Jede Niederlage kostet eins."
    },
    {
-    "q": "Gibt es einen Trick?",
-    "a": "Gegen den Zufall nicht."
+    "q": "Kann man gewinnen?",
+    "a": "Ja, mit Glück, denn der Computer wählt zufällig."
    }
   ]
  },
@@ -1235,11 +1359,11 @@
   "faq": [
    {
     "q": "Wie viele Spieler sind möglich?",
-    "a": "Mit PRO bis zu 6."
+    "a": "Zwei bis vier, mit Pro bis zu sechs."
    },
    {
     "q": "Muss ich Uno rufen?",
-    "a": "Ja, bei der vorletzten Karte."
+    "a": "Ja. Wenn du nur noch eine Karte hast, drück den UNO-Knopf. Vergisst du es, ziehst du zwei Strafkarten."
    }
   ]
  },
@@ -1253,7 +1377,7 @@
   "faq": [
    {
     "q": "Kann ich gegen Freunde spielen?",
-    "a": "Ja, in einem privaten Raum."
+    "a": "Ja, in einem privaten Raum. Es spielen zwei Personen."
    },
    {
     "q": "Und gegen den Computer?",
@@ -1271,11 +1395,11 @@
   "faq": [
    {
     "q": "Wie viele Spieler?",
-    "a": "Mit PRO bis zu 10."
+    "a": "Zwei bis sechs, mit Pro bis zu zehn."
    },
    {
     "q": "Was passiert bei einem Fehlstart?",
-    "a": "Du verlierst die Runde."
+    "a": "Wer zu früh tippt, ist für diese Runde gesperrt."
    }
   ]
  },
@@ -1284,16 +1408,25 @@
   "tips": [
    "Heb dir Buben auf, damit du die Farbe bestimmen kannst.",
    "Spiele Sieben und Acht, wenn es dem Gegner schadet.",
+   "Die Neun wechselt die Richtung, bei zwei Spielern setzt sie wie die Acht aus.",
    "Merke dir, welche Farben der Gegner nicht bedient."
   ],
   "faq": [
    {
     "q": "Was macht die Sieben?",
-    "a": "Der Nächste zieht Karten oder legt selbst eine Sieben."
+    "a": "Der Nächste zieht zwei Karten oder gibt die Pflicht mit einer eigenen Sieben weiter."
+   },
+   {
+    "q": "Was macht die Acht und die Neun?",
+    "a": "Die Acht setzt aus, die Neun wechselt die Richtung."
    },
    {
     "q": "Was macht der Bube?",
-    "a": "Du wünschst dir eine Farbe."
+    "a": "Du legst ihn auf jede Karte und wünschst dir eine Farbe."
+   },
+   {
+    "q": "Wie viele Spieler sind möglich?",
+    "a": "Zwei bis vier, mit Pro bis zu sechs."
    }
   ]
  },
@@ -1312,7 +1445,15 @@
    },
    {
     "q": "Wann gewinne ich?",
-    "a": "Wenn du näher an 21 bist als der Dealer."
+    "a": "Wenn du näher an 21 bist als der Dealer, ohne zu überbieten."
+   },
+   {
+    "q": "Wie spielt der Dealer?",
+    "a": "Er zieht, bis er mindestens 17 hat, und bleibt dann stehen."
+   },
+   {
+    "q": "Wie viele Spieler sind möglich?",
+    "a": "Ein bis fünf, du kannst also auch allein spielen."
    }
   ]
  },
@@ -1326,7 +1467,7 @@
   "faq": [
    {
     "q": "Wie viele Spieler?",
-    "a": "Bis zu vier."
+    "a": "Zwei bis vier."
    },
    {
     "q": "Wie viele Fragen?",
@@ -1398,11 +1539,15 @@
   "faq": [
    {
     "q": "Wie viele Spieler sind möglich?",
-    "a": "Bis zu zwölf."
+    "a": "Zwei bis zwölf. Die Ketten-Modi brauchen mindestens drei, die Rate-Modi zwei."
    },
    {
     "q": "Brauche ich Zeichentalent?",
     "a": "Nein, im Gegenteil."
+   },
+   {
+    "q": "Kann ich gegen Bots spielen?",
+    "a": "Nein, Kritzel-Party läuft nur mit echten Mitspielern."
    }
   ]
  }
