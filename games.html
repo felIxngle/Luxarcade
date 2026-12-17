@@ -48,12 +48,29 @@
   .chip:hover{color:var(--gl)}.chip.on{color:#1a1408;background:linear-gradient(var(--gl),var(--g));border-color:#e9cf7c}
   .empty{grid-column:1/-1;color:var(--mut);padding:50px 0;font-family:var(--serif);font-size:22px;font-style:italic}
   @media(max-width:640px){.prog{grid-template-columns:auto 1fr}.prog .n{display:none}}
+  .pg{margin-top:56px}
+  .search{-webkit-appearance:none;appearance:none}
+  @media(max-width:600px){
+    .pg{margin-top:28px}
+    h1{font-size:42px;margin-bottom:10px}
+    .sub,#catlead{font-size:15px;line-height:1.55;margin-bottom:20px}
+    .prog{grid-template-columns:auto 1fr;gap:16px;padding:16px 18px;margin-bottom:24px}
+    .big{width:56px;height:56px}.big i{width:45px;height:45px;font-size:20px}
+    .prog h2{font-size:22px;margin-bottom:2px}.prog p{font-size:13px;line-height:1.5}
+    .bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-bottom:18px;padding-bottom:0;border-bottom:0}
+    .search{flex:none;height:50px;padding:0 16px 0 46px;font-size:18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 15px 50%/19px;transition:border-color .2s,box-shadow .2s}
+    .search:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+    .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 calc(-1*max(24px,env(safe-area-inset-right))) 0 calc(-1*max(24px,env(safe-area-inset-left)));padding:4px max(24px,env(safe-area-inset-right)) 6px max(24px,env(safe-area-inset-left))}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;min-height:44px;padding:0 16px;border-color:var(--line);font-size:11.5px}
+    .empty{padding:32px 0;font-size:20px}
+  }
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main class="wrap">
-  <p class="eyebrow rv" style="margin-top:56px">Die Kollektion</p>
+  <p class="eyebrow rv pg">Die Kollektion</p>
   <h1 class="rv" style="margin-top:0" id="h1">Alle <i class="gold">Spiele.</i></h1>
   <p class="lead rv" id="catlead" hidden></p>
   <div class="sub rv" id="sub"></div>

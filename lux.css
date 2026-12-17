@@ -35,3 +35,11 @@ html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,htm
 @media (hover:hover){html body .ar-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}html body .ar-x:hover{background:rgba(212,175,55,.12)}html body .ar-row:hover{background:rgba(212,175,55,.1)}}
 html body .ar-btn:active{transform:translateY(2px) scale(.985)}
 @media (prefers-reduced-motion:reduce){html body .ar-modal,html body .ar-card,html body .ar-toast{animation:none}html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:none}html body .ar-btn:hover,html body .ar-btn:active{transform:none}}
+
+/* Einwilligungs-Fenster auf kleinen Bildschirmen: war höher als das Display, die Knöpfe lagen unerreichbar
+   unter dem Bildrand. Jetzt scrollbar, und beide Knöpfe bleiben gleichwertig unten sichtbar. */
+html body .lux-cs{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+html body .lux-cs-row{position:sticky;bottom:-18px;margin:16px -22px -18px;padding:14px 22px 18px;background:linear-gradient(rgba(20,18,14,.7),#14120e 35%);border-radius:0 0 18px 18px}
+@media (max-width:600px){html body .lux-cs-row button{flex:1 1 130px}html body .lux-cs-box{padding:20px 18px 18px}html body .lux-cs-row{margin:16px -18px -18px;padding:14px 18px 18px}html body .lux-cs-box h2{font-size:23px}}
+/* Fenster: Schließen-Knopf mit 44-px-Tippfläche */
+@media (pointer:coarse){html body .ar-x{width:44px;height:44px}}
