@@ -28,6 +28,42 @@ let secKey = '';                                  // Host: zuletzt verteiltes Ge
 let qn = Math.max(1, Math.floor(Date.now() / 1000) - 1.7e9); // Aktionsnummer: steigt auch über Neuladen hinweg (Rejoin)
 const act = a => { if (X) X.act(Object.assign({ q: ++qn }, a)); };
 const nameOf = (v, id) => (v && v.names && v.names[id]) || '?';
+/* Avatare: Initiale auf einer Edelstein-Farbe. Jede Person im Raum bekommt die nächste freie Farbe
+   (nach Reihenfolge der Spielerliste) und behält sie die ganze Partie über; erst ab neun Personen wiederholen sie sich. */
+const GEMS = ['#d4af37', '#e0566a', '#3cc489', '#5b8ee0', '#a982e0', '#52c9d6', '#f5c45a', '#e9a06b'];
+const hashId = id => { let h = 7; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const colOf = new Map();
+function seatColors(ids) {
+  const used = new Set();
+  ids.forEach(id => { if (colOf.has(id)) used.add(colOf.get(id)); });
+  ids.forEach(id => {
+    if (colOf.has(id)) return;
+    let k = 0; while (k < GEMS.length && used.has(k)) k++;
+    if (k >= GEMS.length) k = hashId(id) % GEMS.length;
+    colOf.set(id, k); used.add(k);
+  });
+}
+const gemOf = id => GEMS[colOf.has(id) ? colOf.get(id) : hashId(id) % GEMS.length];
+function avatar(par, id, name, cls) {
+  const a = mk('span', 'kz-av' + (cls ? ' ' + cls : ''), par, (Array.from(String(name || '?').trim())[0] || '?').toUpperCase());
+  a.style.setProperty('--av', gemOf(id)); a.setAttribute('aria-hidden', 'true'); return a;
+}
+/* Strich-Symbole (24er-Raster, Farbe über currentColor) */
+const SVG = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+const ICON = {
+  post: SVG('<path d="M4 4h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19 8h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1v3l-4-3h-3"/>'),
+  knock: SVG('<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 21h11a2 2 0 0 0 2-2V8"/><path d="M6 12.5l3-4 2.2 2.6 1.6-2 2.2 3.4"/>'),
+  blind: SVG('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4 20 20 4"/>'),
+  flip: SVG('<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/><path d="M11 8.5h5M11 12h3.5"/>'),
+  guess: SVG('<path d="M3.5 20.5l4-1 9-9-3-3-9 9z"/><path d="M15 5l3 3"/><path d="M17.6 14.6a2.4 2.4 0 1 1 3.1 2.3c-.6.3-.7.7-.7 1.3"/><path d="M20 21h.01"/>'),
+  combo: SVG('<circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/>'),
+  pen: SVG('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>'),
+  text: SVG('<path d="M5 6h14M5 11h14M5 16h9"/>'),
+  eye: SVG('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.7"/>'),
+  ask: SVG('<path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2.9-1.2 1.7V14"/><path d="M12 18h.01"/><circle cx="12" cy="12" r="10"/>'),
+  crown: SVG('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>')
+};
+const icon = (par, name, cls) => { const s2 = mk('span', 'kz-ico' + (cls ? ' ' + cls : ''), par); s2.innerHTML = ICON[name] || ''; return s2; };
 
 /* ---------- Sende-Warteschlange (Drosselung) ---------- */
 const hiQ = [], loQ = [], sentT = [];
@@ -278,7 +314,10 @@ const TASK_TXT = {
 };
 function workScreen(v, key) {
   const t = E.myTask(v, X.me), el = mk('div', 'kz-work'), card = mk('div', 'kz-card kz-task', el);
-  const h = mk('h2', 'kz-h', card), sub = mk('p', 'kz-sub', card), quote = mk('p', 'kz-quote', card); quote.style.display = 'none';
+  const dots = mk('div', 'kz-dots', card); dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < v.steps; i++) mk('i', i < v.step ? 'done' : i === v.step ? 'on' : '', dots);
+  const hrow = mk('div', 'kz-hrow', card), tic = icon(hrow, 'pen', 'kz-tico');
+  const h = mk('h2', 'kz-h', hrow), sub = mk('p', 'kz-sub', card), quote = mk('p', 'kz-quote', card); quote.style.display = 'none';
   const setBar = bar(card), area = mk('div', 'kz-area', el), foot = mk('div', 'kz-foot', el);
   let pad = null, input = null, pic = null, sent = false, memoEnd = 0, memoLoaded = 0, padWait = 0, timer = 0;
   const kind = t.kind, step = v.step;
@@ -293,6 +332,7 @@ function workScreen(v, key) {
   let txt = TASK_TXT[t.task] || TASK_TXT.draw;
   if (t.task === 'write') txt = v.mode === 'flip' ? TASK_TXT.writeTheme : step === 0 ? TASK_TXT.write0 : TASK_TXT.writeNew;
   h.textContent = txt[0]; sub.textContent = txt[1];
+  tic.innerHTML = ICON[t.task === 'write' ? 'text' : t.task === 'guess' ? 'ask' : t.task === 'memo' ? 'eye' : t.task === 'frame' ? 'flip' : 'pen'];
   if (t.task === 'draw') {
     if (v.mode === 'knock') { const seed = v.seeds[t.c]; h.textContent = seed ? 'Zeichne' : 'Freie Zeichnung'; sub.textContent = seed ? 'Die anderen zeichnen dein Bild nachher aus dem Gedächtnis nach.' : 'Zeichne, was du willst – die anderen zeichnen es nachher aus dem Gedächtnis nach.'; if (seed) { quote.style.display = ''; quote.textContent = '„' + seed + '“'; } }
     else { sub.textContent = v.mode === 'blind' ? 'Blindflug: Du siehst deine Striche nicht – nur deinen Cursor.' : 'Bring den Satz deines Vorgängers aufs Papier.'; quote.style.display = ''; quote.textContent = 'Lade …'; }
@@ -335,7 +375,7 @@ function workScreen(v, key) {
         if (enc !== null && !memoLoaded) { memoLoaded = now; memoEnd = now + E.MEMO; pic.set(enc, false); }
         if (enc === null) want([t.prev]);
         if (pic) { pic.frame(); const left = Math.max(0, memoEnd - now); sub.textContent = memoLoaded ? 'Noch ' + Math.ceil(left / 1000) + ' s ansehen …' : 'Lade das Bild …'; }
-        if (pic && memoLoaded && now >= memoEnd) { pic.el.remove(); pic = null; h.textContent = 'Jetzt nachzeichnen'; sub.textContent = 'Aus dem Gedächtnis – so genau du kannst.'; makePad(null); doneBtn.disabled = false; }
+        if (pic && memoLoaded && now >= memoEnd) { pic.el.remove(); pic = null; tic.innerHTML = ICON.pen; h.textContent = 'Jetzt nachzeichnen'; sub.textContent = 'Aus dem Gedächtnis – so genau du kannst.'; makePad(null); doneBtn.disabled = false; }
       }
     },
     destroy() { clearTimeout(timer); if (curPad === pad) curPad = null; el.remove(); }
@@ -343,7 +383,8 @@ function workScreen(v, key) {
 }
 function waitScreen(v, key, gone) {
   const el = mk('div', 'kz-work'), card = mk('div', 'kz-card kz-center', el);
-  mk('div', 'kz-check', card, gone ? '!' : '✓');
+  if (gone) mk('div', 'kz-check', card, '!');
+  else { const d = mk('div', 'kz-doodle', card); d.innerHTML = '<svg viewBox="0 0 160 70" aria-hidden="true"><path pathLength="1" d="M8 48C26 16 40 60 58 34S88 14 100 38s26 18 34-6 14-10 18 2"/></svg>'; icon(d, 'pen', 'kz-dpen'); }
   mk('h2', 'kz-h', card, gone ? 'Verbindung unterbrochen' : 'Abgegeben');
   const sub = mk('p', 'kz-sub', card, gone ? 'Du wurdest als abwesend markiert. Lade neu, um wieder einzusteigen.' : 'Warte auf die anderen …');
   if (gone) button('Neu verbinden', 'primary', card, () => { location.href = location.pathname + '?g=kritzel&room=' + X.code + (window.Net && Net.local ? '&local' : ''); });
@@ -359,7 +400,7 @@ function waitScreen(v, key, gone) {
       v2.order.forEach((id, i) => {
         const c = E.chainOf(v2, i, v2.step), ks = v2.meta[c], done = (ks[v2.step] && ks[v2.step] !== '-') || v2.sub[id];
         if (done) n++;
-        mk('span', 'kz-chip' + (done ? ' ok' : '') + (v2.gone[id] ? ' gone' : ''), chips, nameOf(v2, id) + (done ? ' ✓' : ''));
+        const ch = mk('span', 'kz-chip' + (done ? ' ok' : '') + (v2.gone[id] ? ' gone' : ''), chips); avatar(ch, id, nameOf(v2, id), 'xs'); mk('span', '', ch, nameOf(v2, id) + (done ? ' ✓' : ''));
       });
       if (!gone) sub.textContent = n + ' von ' + v2.order.length + ' fertig – es geht weiter, sobald alle abgegeben haben.';
     },
@@ -393,7 +434,7 @@ function revealScreen(v, key) {
   const list = mk('div', 'kz-chain', el);
   function addItem(n) {
     const by = E.worker(v, c, n), kd = ks[n], card = mk('div', 'kz-item ' + (kd === 't' ? 'txt' : 'img'), list);
-    const top = mk('div', 'kz-itemhd', card); mk('span', 'kz-by', top, nameOf(v, by) + (kd === 't' ? (n === 0 ? ' schrieb' : ' meinte') : ' zeichnete'));
+    const top = mk('div', 'kz-itemhd', card), who = mk('span', 'kz-who', top); avatar(who, by, nameOf(v, by), 'sm'); mk('span', 'kz-by', who, nameOf(v, by) + (kd === 't' ? (n === 0 ? ' schrieb' : ' meinte') : ' zeichnete'));
     ups.push(likeBtn(top, v, c, n));
     if (kd === 't') { const q = mk('p', 'kz-say', card, '…'); pics.push({ n, q }); }
     else { const p = Pic(card); pics.push({ n, p, anim: true }); }
@@ -462,7 +503,7 @@ function liveScreen(v, key) {
       mk('h2', 'kz-h', box, 'Wähle deinen Begriff');
       if (!sec || sec.ti !== ti || !sec.ch) { mk('p', 'kz-sub', box, 'Lade Begriffe …'); if (!X.isHost) enqueue({ k: 'need', g: curG, ti, sec: 1 }, true); return; }
       const r = mk('div', 'kz-opts', box);
-      sec.ch.forEach((c, i) => { const b = button('', 'opt', r, () => { act({ k: 'pk', i }); box.textContent = ''; mk('p', 'kz-sub', box, 'Los geht’s …'); }); mk('small', '', b, c.l); mk('b', '', b, c.w); });
+      sec.ch.forEach((c, i) => { const b = button('', 'opt', r, () => { act({ k: 'pk', i }); box.textContent = ''; mk('p', 'kz-sub', box, 'Los geht’s …'); }); b.dataset.lv = c.l; mk('small', '', b, c.l); mk('b', '', b, c.w); });
     } else { mk('h2', 'kz-h', box, nameOf(v2, v2.drawer) + ' wählt einen Begriff …'); mk('p', 'kz-sub', box, 'Gleich wird gezeichnet. Tippe deine Tipps unten in den Chat.'); }
   }
   function ending(v2) {
@@ -488,7 +529,12 @@ function liveScreen(v, key) {
       if (ms !== maskSig) {
         maskSig = ms; word.textContent = '';
         if (v2.phase === 'draw' && !mine() && !v2.guessed[X.me]) {
-          for (const ch of Array.from(ms)) { if (ch === ' ') mk('span', 'gap', word); else mk('span', ch === '_' ? 'slot' : 'ch', word, ch === '_' ? '' : ch); }
+          // Wortweise gruppiert: umgebrochen wird nur zwischen Wörtern, nie mitten im Wort
+          for (const t of ms.split(' ').filter(Boolean)) {
+            if (t === '+') { mk('span', 'plus', word, '+'); continue; }
+            const w = mk('span', 'w', word);
+            for (const ch of Array.from(t)) mk('span', ch === '_' ? 'slot' : 'ch', w, ch === '_' ? '' : ch);
+          }
           const n = Array.from(ms).filter(ch => ch !== ' ' && ch !== '+').length; mk('small', '', word, '(' + v2.mask.split(' + ').map(p => p.split(' ').map(w => Array.from(w).length).join(' ')).join(' + ') + ')');
           word.setAttribute('aria-label', 'Gesuchtes Wort mit ' + n + ' Zeichen');
         } else word.textContent = ms;
@@ -510,7 +556,8 @@ function liveScreen(v, key) {
         pSig = ps; players.textContent = ''; mk('div', 'kz-kicker', players, 'Punkte');
         v2.order.slice().sort((a, b) => (v2.score[b] || 0) - (v2.score[a] || 0)).forEach(id => {
           const r = mk('div', 'kz-prow' + (id === X.me ? ' me' : '') + (v2.guessed[id] ? ' ok' : '') + (v2.gone[id] ? ' gone' : ''), players);
-          mk('span', 'kz-pn', r, (id === v2.drawer ? '✎ ' : v2.guessed[id] ? '✓ ' : '') + nameOf(v2, id) + (id === X.me ? ' (du)' : ''));
+          const w = mk('span', 'kz-who', r); avatar(w, id, nameOf(v2, id), 'sm');
+          mk('span', 'kz-pn', w, (id === v2.drawer ? '✎ ' : v2.guessed[id] ? '✓ ' : '') + nameOf(v2, id) + (id === X.me ? ' (du)' : ''));
           mk('b', '', r, String(v2.score[id] || 0));
         });
       }
@@ -540,7 +587,8 @@ function showOver(v, res) {
   mk('h2', 'kz-h big', card, wins.length > 1 ? 'Geteilter Sieg' : wins.length ? (wins[0].id === X.me ? 'Du gewinnst!' : nameOf(v, wins[0].id) + ' gewinnt') : 'Fertig');
   const rank = v.order.map(id => ({ id, s: v.score[id] || 0 })).sort((a, b) => b.s - a.s);
   const pod = mk('div', 'kz-pod', card);
-  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const col = mk('div', 'kz-col p' + (i + 1), pod); mk('span', 'kz-pn', col, nameOf(v, r.id)); mk('b', '', col, r.s + ' P'); mk('i', '', col, String(i + 1)); });
+  const place = r => 1 + rank.filter(o => o.s > r.s).length; // gleiche Punkte = gleicher Platz
+  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const pl = place(r), col = mk('div', 'kz-col p' + (i + 1) + (pl < i + 1 ? ' tie' + pl : ''), pod); if (pl === 1) icon(col, 'crown', 'kz-crown'); avatar(col, r.id, nameOf(v, r.id), 'lg'); mk('span', 'kz-pn', col, nameOf(v, r.id)); mk('b', '', col, r.s + ' P'); mk('i', '', col, String(pl)); });
   const rest = mk('ol', 'kz-rank', card); rest.start = 4;
   rank.slice(3).forEach(r => { const li = mk('li', '', rest); mk('span', '', li, nameOf(v, r.id)); mk('b', '', li, r.s + ' P'); });
   if (v.kind === 'chain') mk('p', 'kz-sub', card, '10 Punkte je Beitrag, 25 Punkte je Herz.');
@@ -548,6 +596,7 @@ function showOver(v, res) {
   if (X.isHost) button('Nochmal spielen', 'primary', bt, () => X.ctl.again());
   else { const b = button('Nochmal spielen', 'primary', bt, () => { X.ctl.rematch(); b.textContent = 'Angefragt – warte auf den Host …'; b.disabled = true; }); }
   button('Zurück zu den Spielen', 'ghost', bt, () => { X.ctl.leave(); location.href = 'games.html'; });
+  if (!RM) { const cf = mk('div', 'kz-confetti', overEl); cf.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 36; k++) { const q = mk('i', '', cf); q.style.left = (Math.random() * 100).toFixed(1) + '%'; q.style.background = GEMS[k % GEMS.length]; q.style.animationDelay = (Math.random() * .6).toFixed(2) + 's'; q.style.animationDuration = (2.2 + Math.random() * 1.6).toFixed(2) + 's'; q.style.setProperty('--x', ((Math.random() - .5) * 160).toFixed(0) + 'px'); q.style.setProperty('--r', ((Math.random() - .5) * 1440).toFixed(0) + 'deg'); } setTimeout(() => cf.remove(), 4600); }
   try { K.fx.celebrate(true, K.W / 2, K.H / 3); } catch (e) {}
   beep(660, 990, .18);
 }
@@ -586,7 +635,7 @@ function frame(x) {
   X = x; ensure();
   const v = viewNow();
   if (!okView(v)) throw new Error('Ungültiger Spielstand');
-  resetFor(v.gid);
+  resetFor(v.gid); seatColors(v.order);
   if (!awake) { awake = true; root.style.display = 'flex'; requestAnimationFrame(() => root.classList.add('on')); }
   pump(); if (v.kind === 'chain') checkPending(v);
   const remain = remainMs(v);
@@ -626,7 +675,9 @@ function ensureLobby() {
   back.setAttribute('aria-label', 'Raum verlassen');
   const title = mk('div', 'kz-hd-t', hdr, 'Kritzel-Party · Lobby');
   const codeBox = mk('div', 'kz-code', hdr);
-  const main = mk('main', 'kz-body', el), grid = mk('div', 'kzl-grid', main);
+  const main = mk('main', 'kz-body', el), heroL = mk('div', 'kzl-hero', main);
+  heroL.innerHTML = '<h1 class="kzl-title">Kritzel-<i>Party</i></h1><svg class="kzl-swash" viewBox="0 0 300 24" aria-hidden="true"><path pathLength="1" d="M6 15C60 4 92 22 150 12s96-2 144 4"/></svg><p class="kz-sub">Zeichnen, raten, lachen. Wählt einen Modus – dann geht’s los.</p>';
+  const grid = mk('div', 'kzl-grid', main);
   const colA = mk('div', 'kzl-col', grid), colB = mk('div', 'kzl-col wide', grid);
   const pc = mk('div', 'kz-card', colA), pTitle = mk('div', 'kz-kicker', pc), plist = mk('div', 'kz-plist2', pc);
   const share = mk('div', 'kz-card', colA); mk('div', 'kz-kicker', share, 'Freunde einladen');
@@ -636,7 +687,7 @@ function ensureLobby() {
   const modes = mk('div', 'kzl-modes', mc);
   const groups = [['Ketten-Modi · alle spielen gleichzeitig', ['post', 'knock', 'blind', 'flip']], ['Live-Raten · einer zeichnet, alle raten', ['guess', 'combo']]];
   const modeBtns = {};
-  groups.forEach(([lab, ids]) => { mk('div', 'kz-label', modes, lab); const r = mk('div', 'kzl-mrow', modes); ids.forEach(id => { const M = E.MODES[id], b = mk('button', 'kzl-mode', r); b.type = 'button'; mk('b', '', b, M.name); mk('span', '', b, M.short); mk('small', '', b, 'ab ' + M.min + ' Spielern'); b.title = M.desc; b.onclick = () => change({ mode: id }); modeBtns[id] = b; }); });
+  groups.forEach(([lab, ids]) => { mk('div', 'kz-label', modes, lab); const r = mk('div', 'kzl-mrow', modes); ids.forEach(id => { const M = E.MODES[id], b = mk('button', 'kzl-mode', r); b.type = 'button'; b.dataset.m = id; icon(b, id, 'kzl-mico'); mk('b', '', b, M.name); mk('span', '', b, M.short); mk('small', '', b, 'ab ' + M.min + ' Spielern'); b.title = M.desc; b.onclick = () => change({ mode: id }); modeBtns[id] = b; }); });
   const mdesc = mk('p', 'kz-sub', mc);
   const sc = mk('div', 'kz-card', colB); mk('div', 'kz-kicker', sc, 'Einstellungen');
   const sTime = seg(sc, 'Rundenzeit', E.TIMES.map(t => ({ v: t, l: t + ' s' })));
@@ -665,7 +716,8 @@ function ensureLobby() {
     codeBox.textContent = lx.code ? 'Raum ' + lx.code : ''; codeBig.textContent = lx.code || '';
     pTitle.textContent = 'Spieler (' + lx.players.length + '/' + lx.max + ')';
     plist.textContent = '';
-    lx.players.forEach(p => { const r = mk('div', 'kz-prow' + (p.id === lx.me ? ' me' : ''), plist); mk('span', 'kz-pn', r, p.name + (p.id === lx.me ? ' (du)' : '')); mk('small', '', r, p.id === lx.hostId ? 'Host' : ''); if (host && p.id !== lx.me) { const k = mk('button', 'kz-x', r, '×'); k.type = 'button'; k.title = p.name + ' entfernen'; k.setAttribute('aria-label', p.name + ' entfernen'); k.onclick = () => lx.kick(p.id); } });
+    seatColors(lx.players.map(p => p.id));
+    lx.players.forEach(p => { const r = mk('div', 'kz-prow' + (p.id === lx.me ? ' me' : ''), plist), w = mk('span', 'kz-who', r); avatar(w, p.id, p.name); mk('span', 'kz-pn', w, p.name + (p.id === lx.me ? ' (du)' : '')); mk('small', p.id === lx.hostId ? 'kz-host' : '', r, p.id === lx.hostId ? 'Host' : ''); if (host && p.id !== lx.me) { const k = mk('button', 'kz-x', r, '×'); k.type = 'button'; k.title = p.name + ' entfernen'; k.setAttribute('aria-label', p.name + ' entfernen'); k.onclick = () => lx.kick(p.id); } });
     for (let i = lx.players.length; i < Math.min(lx.max, Math.max(M.min, 4)); i++) mk('div', 'kz-prow empty', plist, 'frei');
     Object.keys(modeBtns).forEach(id => { modeBtns[id].classList.toggle('on', id === cfg.mode); modeBtns[id].disabled = dis; modeBtns[id].setAttribute('aria-pressed', id === cfg.mode ? 'true' : 'false'); });
     mdesc.textContent = M.desc;
