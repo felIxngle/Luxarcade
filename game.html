@@ -75,9 +75,9 @@ const { $, esc, CATN, card, coin } = LuxSite, I = LuxIcons;
 const LP = window.LuxProgress || { game: () => ({ plays: 0, best: 0, records: 0 }), laurels: () => [false, false, false], daily: () => null };
 const gid = window.LUX_GAME_ID || new URLSearchParams(location.search).get('g');
 const g = CATALOG.find(x => x.id === gid);
-if (!g) location.replace('games.html');
+if (!g) location.replace('/games.html');
 /* Alte Links (game.html?g=…) auf die Seite für Suchmaschinen umleiten */
-else if (!window.LUX_GAME_ID) location.replace('spiele/' + g.id + '.html' + location.hash);
+else if (!window.LUX_GAME_ID) location.replace('/spiele/' + g.id + '.html' + location.hash);
 else {
 const HOW = {
   arcade: ['Tippe auf „Spiel starten“. Im Spiel startest du mit „Spielen“ oder der Eingabetaste.', 'Steuerung mit Finger, Maus oder Pfeiltasten und Leertaste.', 'Jede Runde ist kurz. Schlage deinen Rekord und hole dir die Lorbeeren.'],
@@ -95,7 +95,7 @@ const beat = (() => { const n = parseInt(new URLSearchParams(location.search).ge
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
 const seoKeep = $('#main .seo-text'), seoHtml = seoKeep ? seoKeep.outerHTML : '';
 $('#main').innerHTML = `
-  <div class="crumb rv"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
+  <div class="crumb rv"><a href="/games.html">Spiele</a> · <a href="/kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
     <div class="rv">${coin(I.icon(g.id), 220)}</div>
     <div class="rv" style="--d:.08s">
@@ -124,7 +124,7 @@ else $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar
 let going = false;
 const go = () => { if (going) return; going = true;
   const launch = () => { const L = $('#launch'); L.innerHTML = coin(I.icon(g.id), 200) + `<p>${esc(g.title)}</p>`;
-    requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = g.href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
+    requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = new URL(g.href, location.origin + '/').href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
   /* Lade-Werbung: erst das Interstitial (PRO: kein Interstitial, altes Verhalten).
      carry:true markiert die Zielseite, damit sie kein zweites Mal wirbt. */
   try { if (window.LuxAds && typeof LuxAds.showOnce === 'function') { LuxAds.showOnce({ carry: true }).then(launch, launch); return; } } catch (e) {}
