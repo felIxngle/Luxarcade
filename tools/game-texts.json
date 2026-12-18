@@ -1550,5 +1550,31 @@
     "a": "Nein, Kritzel-Party läuft nur mit echten Mitspielern."
    }
   ]
+ },
+ "meme": {
+  "about": "Meme-Fabrik ist das Partyspiel für alle, die gern einen Spruch drücken. Jede Runde bekommt jeder ein eigenes Bild – eine Katze in der Nachtschicht, ein Frosch auf dem Thron, ein Lachs mit Krone – und schreibt oben und unten einen Spruch drauf. Danach erscheinen alle Memes anonym nacheinander und ihr vergebt ein bis fünf Sterne. Wer die meisten Sterne sammelt, gewinnt. Am Ende könnt ihr eure besten Memes als Bild speichern und teilen.",
+  "tips": [
+   "Kurz schlägt lang: Ein knapper Spruch oben und die Pointe unten wirkt am besten.",
+   "Passe den Spruch ans Bild an – oder bewusst gar nicht, das kann noch lustiger sein.",
+   "Gefällt dir das Bild nicht, würfle ein neues: Zweimal pro Runde geht das."
+  ],
+  "faq": [
+   {
+    "q": "Wie viele Spieler sind möglich?",
+    "a": "Zwei bis sechs, mit Pro bis zehn. Freie Plätze füllen auf Wunsch Bots, die selbst Sprüche schreiben und mitbewerten."
+   },
+   {
+    "q": "Wie bekomme ich Punkte?",
+    "a": "Jeder Stern, den dein Meme bekommt, bringt 10 Punkte. Das Meme der Runde mit dem besten Schnitt bekommt 30 Punkte Bonus. Dein eigenes Meme kannst du nicht bewerten."
+   },
+   {
+    "q": "Kann ich die Memes speichern?",
+    "a": "Ja. Beim Aufdecken, im Zwischenstand und in der Galerie am Ende speicherst oder teilst du jedes Meme als Bild."
+   },
+   {
+    "q": "Woher kommen die Bilder?",
+    "a": "Alle Bildvorlagen sind eigene Szenen von lux.arcade, gezeichnet aus Emojis und Formen – es werden keine fremden Bilder verwendet."
+   }
+  ]
  }
 }

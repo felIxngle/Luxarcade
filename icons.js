@@ -31,6 +31,7 @@ const P = {
   drop: '<path d="M24 6c8 10 12 16 12 22a12 12 0 0 1-24 0c0-6 4-12 12-22z"/>',
   tower: '<path d="M6 40h36M14 36h20M17 30h14M20 24h8M24 8v28"/>',
   dice: '<rect x="8" y="8" width="32" height="32" rx="6"/><circle cx="17" cy="17" r="2.4" fill="currentColor"/><circle cx="24" cy="24" r="2.4" fill="currentColor"/><circle cx="31" cy="31" r="2.4" fill="currentColor"/>',
+  meme: '<rect x="7" y="7" width="34" height="34" rx="4"/><path d="M12 13h24M15 35h18"/><circle cx="19" cy="22" r="1.8" fill="currentColor"/><circle cx="29" cy="22" r="1.8" fill="currentColor"/><path d="M17 27c3 3.5 11 3.5 14 0"/>',
   hand: '<path d="M16 26V12a3 3 0 0 1 6 0v10M22 22V8a3 3 0 0 1 6 0v14M28 22V11a3 3 0 0 1 6 0v17c0 8-5 13-12 13-6 0-9-4-12-10l-3-6c-1-3 3-5 5-2l4 5"/>',
   keys: '<rect x="6" y="14" width="36" height="22" rx="4"/><path d="M12 21h2M18 21h2M24 21h2M30 21h2M36 21h0M14 29h20"/>',
   arrow: '<path d="M24 40V10M12 22 24 10l12 12"/>',
@@ -51,7 +52,7 @@ const MAP = { tetris: 'tetro', snake: 'snake', breakout: 'ball', flap: 'bird', r
   whack: 'hammer', tapdot: 'target', catch: 'hand', dodge: 'bolt', jump: 'arrow', stack: 'tower', pong: 'ball', invaders: 'ufo', balloon: 'balloon', fruit: 'knife', orbit: 'planet', gravity: 'planet', rhythm: 'wave', knife: 'knife', cps: 'hand', aim: 'target', stopwatch: 'clock', maze: 'maze', lunar: 'rocket', darts: 'target',
   stroop: 'palette', mathrush: 'brain', odd: 'dots', schulte: 'grid', memgrid: 'grid', scramble: 'letters', hangman: 'letters', compare: 'brain', quiz: 'quiz', countdots: 'dots',
   tictactoe: 'xo', nim: 'tower', watersort: 'drop', flood: 'drop', hanoi: 'tower', mastermind: 'lock', higherlower: 'cards', pig: 'dice', rps: 'hand', sudoku4: 'grid', typing: 'keys', arrows: 'arrow', chain: 'star', pump: 'balloon', tunnel: 'wave', guess: 'quiz', popstar: 'star', wordle: 'letters', estimate: 'ruler', colormix: 'palette',
-  uno: 'cards', c4net: 'chip', blitz: 'bolt', maumau: 'cards', blackjack: 'cards', quizroyale: 'quiz', sudoku: 'grid', reversi: 'chip', tttnet: 'xo', boxes: 'dots', kritzel: 'pencil', estate: 'crown', arcade: 'bolt', puzzle: 'blocks', denken: 'brain', brett: 'crown', multi: 'people', pro: 'crown' };
+  uno: 'cards', c4net: 'chip', blitz: 'bolt', maumau: 'cards', blackjack: 'cards', quizroyale: 'quiz', sudoku: 'grid', reversi: 'chip', tttnet: 'xo', boxes: 'dots', kritzel: 'pencil', meme: 'meme', estate: 'crown', arcade: 'bolt', puzzle: 'blocks', denken: 'brain', brett: 'crown', multi: 'people', pro: 'crown' };
 const svg = (inner, cls) => `<svg class="${cls || 'lx-ic'}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
 let logoN = 0;
 const logo = () => { const id = 'lxg' + (++logoN); return `<svg class="lx-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3a1"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a24"/></linearGradient></defs><path d="M32 3 61 32 32 61 3 32z" fill="#0b0a09" stroke="url(#${id})" stroke-width="2.4"/><path d="M32 11 53 32 32 53 11 32z" fill="none" stroke="url(#${id})" stroke-width=".8" opacity=".6"/><path d="M24 20h10v2h-3v20h9l2-5h2l-1 7H24v-2h3V22h-3z" fill="url(#${id})"/></svg>`; };

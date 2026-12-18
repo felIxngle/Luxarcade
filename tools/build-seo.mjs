@@ -33,7 +33,8 @@ const HOW = {
 /* Abweichende Anleitung und Texte für Spiele ohne Bots */
 const NOBOTS = new Set(['kritzel']);
 const HOW_ID = {
-  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.']
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.'],
+  meme: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und Code oder Link teilen.', 'Jede Runde bekommst du ein eigenes Bild und schreibst oben und unten einen Spruch drauf – zweimal darfst du ein neues Bild würfeln.', 'Dann bewerten alle jedes Meme anonym mit 1 bis 5 Sternen. Am Ende gibt’s Siegerehrung und eine Galerie zum Speichern.']
 };
 const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
 const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);

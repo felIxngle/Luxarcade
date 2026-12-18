@@ -40,7 +40,10 @@
   }
   /* Lade-Werbung (ads.js): erst das einmalige Interstitial, dann der Mehrspieler-Boot. */
   /* Kritzel-Party lädt seine Dateien nur, wenn es gespielt wird (die anderen Spiele bleiben schlank). */
-  const extra = new URLSearchParams(location.search).get('g') === 'kritzel' ? ['kritzel/words.js', 'kritzel/codec.js', 'kritzel/engine.js', 'kritzel/pad.js', 'kritzel/game.js'] : [];
+  /* Meme-Fabrik ebenso. */
+  const gq = new URLSearchParams(location.search).get('g');
+  const extra = gq === 'kritzel' ? ['kritzel/words.js', 'kritzel/codec.js', 'kritzel/engine.js', 'kritzel/pad.js', 'kritzel/game.js']
+    : gq === 'meme' ? ['meme/engine.js', 'meme/scenes.js', 'meme/game.js'] : [];
   const load = list => list.reduce((p, src) => p.then(() => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.body.appendChild(el); })), Promise.resolve());
   const start = () => {
     if (!window.Kit || !window.MP || typeof MP.boot !== 'function') { fail(); return; }

@@ -115,7 +115,8 @@ const HOW = {
 };
 /* Eigene Anleitung für Spiele, die vom Schema ihrer Kategorie abweichen (Kritzel-Party hat keine Bots) */
 const HOW_ID = {
-  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.']
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.'],
+  meme: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und Code oder Link teilen.', 'Jede Runde bekommst du ein eigenes Bild und schreibst oben und unten einen Spruch drauf – zweimal darfst du ein neues Bild würfeln.', 'Dann bewerten alle jedes Meme anonym mit 1 bis 5 Sternen. Am Ende gibt’s Siegerehrung und eine Galerie zum Speichern.']
 };
 const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
