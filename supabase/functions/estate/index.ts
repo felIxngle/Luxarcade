@@ -29,7 +29,7 @@ const code6 = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) =>
 const isInt = (n: unknown): n is number => Number.isInteger(n);
 
 type Seat = { uid: string | null; name: string; token: string; bot: string | null };
-type Row = { id: string; code: string; host: string; status: string; members: string[]; seats: Seat[]; rounds: number; state: any; ver: number; turn_at: string; updated_at: string };
+type Row = { id: string; code: string; host: string; status: string; members: string[]; seats: Seat[]; rounds: number; edition?: string; state: any; ver: number; turn_at: string; updated_at: string };
 
 /* Was der Browser zu sehen bekommt: keine Nutzer-IDs, dafür "me" und "isHost" */
 function view(g: Row, uid: string) {
@@ -37,7 +37,7 @@ function view(g: Row, uid: string) {
   let state = g.state;
   if (state) state = { ...state, players: state.players.map((p: any) => { const { uid: _u, ...rest } = p; return rest; }) };
   return {
-    id: g.id, code: g.code, status: g.status, ver: g.ver, rounds: g.rounds, isHost: g.host === uid, me,
+    id: g.id, code: g.code, status: g.status, ver: g.ver, rounds: g.rounds, edition: g.edition || "lux", isHost: g.host === uid, me,
     seats: g.seats.map((s, i) => ({ name: s.name, token: s.token, bot: s.bot, me: i === me })),
     state,
   };
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
     if (op === "get") return out({ ok: true, game: view(g, uid) });
 
     /* ----- Warteraum ----- */
-    if (["token", "addbot", "rmbot", "rounds", "start"].includes(op) && g.status !== "lobby") return fail("Das Spiel hat schon begonnen.");
+    if (["token", "addbot", "rmbot", "rounds", "edition", "start"].includes(op) && g.status !== "lobby") return fail("Das Spiel hat schon begonnen.");
     if (op === "token") {
       if (mySeat < 0) return fail("Kein Platz");
       if (!R.TOKEN_IDS.includes(body.token) || g.seats.some((s, i) => i !== mySeat && s.token === body.token)) return fail("Diese Figur ist schon vergeben.");
@@ -167,10 +167,15 @@ Deno.serve(async (req) => {
       const r = [0, 10, 20, 30].includes(body.rounds) ? body.rounds : 20;
       const s = await save(g, { rounds: r }); return s ? out({ ok: true, game: view(s, uid) }) : fail("Bitte noch einmal versuchen.", 409);
     }
+    if (op === "edition") {
+      if (!isHost) return fail("Nur der Gastgeber wählt die Stadt.");
+      const e = R.EDITION_IDS.includes(body.edition) ? body.edition : "lux";
+      const s = await save(g, { edition: e }); return s ? out({ ok: true, game: view(s, uid) }) : fail("Bitte noch einmal versuchen.", 409);
+    }
     if (op === "start") {
       if (!isHost) return fail("Nur der Gastgeber kann starten.");
       if (g.seats.length < 2) return fail("Es braucht mindestens zwei Spieler.");
-      let state = R.newGame(g.seats.map((s) => ({ name: s.name, token: s.token, bot: s.bot })), { rounds: g.rounds || 0 });
+      let state = R.newGame(g.seats.map((s) => ({ name: s.name, token: s.token, bot: s.bot })), { rounds: g.rounds || 0, edition: g.edition || "lux" });
       state.log.push("Das Spiel beginnt. Viel Glück!");
       const events: any[] = [];
       state = runBots(state, events); state.ev = events;

@@ -8,8 +8,10 @@ import * as Online from './online.js';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const B = R.BOARD, fmt = R.fmt;
+const nm = t => R.tname(state, t);            /* Feldname in der gewählten Edition */
+const stn = () => R.edition(state).station[0].toUpperCase();
 const SAVE = 'lux-estate-local', PREF = 'lux-estate-prefs';
-const prefs = Object.assign({ token: 'ecar', bots: ['normal', 'normal', 'normal'], rounds: 20, sound: true, rotate: true, quality: null, fast: false }, safeJSON(localStorage.getItem(PREF)));
+const prefs = Object.assign({ token: 'ecar', bots: ['normal', 'normal', 'normal'], rounds: 20, edition: 'lux', sound: true, rotate: true, quality: null, fast: false }, safeJSON(localStorage.getItem(PREF)));
 function safeJSON(s) { try { const v = JSON.parse(s); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
 const savePrefs = () => { try { localStorage.setItem(PREF, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -85,7 +87,7 @@ function tokImg(id, cls) { return `<img class="${cls || ''}" src="${thumbs[id] |
 
 function menu() {
   stopBot(); Online.leaveChannel(); mode = null; game = null;
-  showGame(false); scene.setPlayers([]); scene.select(-1);
+  showGame(false); scene.setPlayers([]); scene.select(-1); scene.setEdition('lux');
   const saved = safeJSON(localStorage.getItem(SAVE)), canResume = !!(saved.players && saved.phase !== 'over');
   const s = screen(`<div class="le-box le-glass">
     <div class="le-hero"><div class="le-logo"><i>lux</i> estate</div><p>Kaufe Grundstücke, baue Häuser und Hotels und werde zum reichsten Spieler am Tisch.</p></div>
@@ -110,12 +112,16 @@ function menu() {
   }).catch(() => {});
 }
 
+function editionGrid(sel, locked) {
+  return '<div class="le-eds">' + R.EDITION_IDS.map(id => { const e = R.EDITIONS[id]; return `<button class="le-ed${id === sel ? ' on' : ''}" data-ed="${id}" ${locked ? 'disabled' : ''}><b>${esc(e.name)}</b><small>${esc(e.tag)}</small></button>`; }).join('') + '</div>';
+}
 function tokenGrid(sel, taken) {
   return '<div class="le-tokens">' + R.TOKENS.map(t => `<button class="le-tok${t.id === sel ? ' on' : ''}" data-tok="${t.id}" ${taken && taken.includes(t.id) && t.id !== sel ? 'disabled' : ''}>${tokImg(t.id)}<span>${esc(t.name)}</span></button>`).join('') + '</div>';
 }
 function setupBots() {
   const s = screen(`<div class="le-box le-glass wide">
     <h2>Neues Spiel gegen Bots</h2>
+    <h3>Stadt</h3><div id="sEd"></div>
     <h3>Deine Spielfigur</h3><div id="sTok"></div>
     <h3>Mitspieler</h3><div class="le-seats" id="sBots"></div>
     <div class="le-row" style="margin-top:8px"><button class="le-btn alt" id="sAdd">+ Bot hinzufügen</button></div>
@@ -124,6 +130,8 @@ function setupBots() {
     <div class="le-row" style="margin-top:16px"><button class="le-btn alt" id="sBack">Zurück</button><button class="le-btn" id="sGo">Spiel starten</button></div>
   </div>`);
   const draw = () => {
+    s.querySelector('#sEd').innerHTML = editionGrid(prefs.edition);
+    s.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { prefs.edition = b.dataset.ed; savePrefs(); scene.setEdition(prefs.edition); draw(); });
     s.querySelector('#sTok').innerHTML = tokenGrid(prefs.token);
     s.querySelectorAll('[data-tok]').forEach(b => b.onclick = () => { prefs.token = b.dataset.tok; savePrefs(); draw(); });
     const others = R.TOKEN_IDS.filter(t => t !== prefs.token);
@@ -142,7 +150,7 @@ function setupBots() {
     const u = window.Arcade && Arcade.user && Arcade.user();
     const others = R.TOKEN_IDS.filter(t => t !== prefs.token);
     const seats = [{ name: u ? u.name : 'Du', token: prefs.token }].concat(prefs.bots.map((lv, i) => ({ name: BOTNAMES[i] + ' (' + LEVEL_NAMES[lv] + ')', token: others[i], bot: lv })));
-    startLocal(R.newGame(seats, { rounds: prefs.rounds || 0 }), false);
+    startLocal(R.newGame(seats, { rounds: prefs.rounds || 0, edition: prefs.edition }), false);
   };
 }
 const BOTNAMES = ['Anna', 'Luca', 'Max', 'Sofia', 'Noah'];
@@ -281,6 +289,7 @@ function lobby() {
     <h3>Spieler (${seats.length}/6)</h3>
     <div class="le-seats">${seats.map((x, i) => `<div class="le-seat">${tokImg(x.token)}<b>${esc(x.name)}${x.bot ? ' · Bot ' + LEVEL_NAMES[x.bot] : ''}${i === 0 ? ' · Gastgeber' : ''}</b>${host && x.bot ? `<button data-rm="${i}" aria-label="Bot entfernen">✕</button>` : ''}</div>`).join('')}</div>
     ${host ? `<div class="le-row" style="margin-top:8px">${Object.entries(LEVEL_NAMES).map(([k, n]) => `<button class="le-btn alt" data-bot="${k}" ${seats.length >= 6 ? 'disabled' : ''}>+ Bot ${n}</button>`).join('')}</div>` : ''}
+    <h3>Stadt</h3>${editionGrid(g.edition || 'lux', !host)}
     <h3>Deine Figur</h3>${tokenGrid(mine.token, taken)}
     ${host ? `<h3>Spieldauer</h3><div class="le-seg" id="lRounds">${[[10, '10'], [20, '20'], [30, '30'], [0, 'Ohne Limit']].map(([v, l]) => `<button data-v="${v}" class="${(g.rounds ?? 20) === v ? 'on' : ''}">${l}${v ? ' Runden' : ''}</button>`).join('')}</div>` : ''}
     <div class="le-row" style="margin-top:16px"><button class="le-btn alt" id="lLeave">Verlassen</button>${host ? `<button class="le-btn" id="lStart" ${seats.length < 2 ? 'disabled' : ''}>Spiel starten</button>` : '<button class="le-btn" disabled>Warte auf den Gastgeber …</button>'}</div>
@@ -290,6 +299,8 @@ function lobby() {
   s.querySelector('#lCopy').onclick = copyInvite;
   const sh = s.querySelector('#lShare'); if (sh) sh.onclick = () => navigator.share({ title: 'Lux Estate', text: 'Spiel mit mir Lux Estate auf lux.arcade – Raum ' + g.code, url: link }).catch(() => {});
   s.querySelectorAll('[data-tok]').forEach(b => b.onclick = async () => { prefs.token = b.dataset.tok; savePrefs(); const r = await Online.lobby(game, { op: 'token', token: b.dataset.tok }); if (!r.ok) toast(r.err); else receive(r.game); });
+  s.querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'edition', edition: b.dataset.ed }); if (!r.ok) toast(r.err); else { scene.setEdition(r.game.edition); receive(r.game); } });
+  scene.setEdition(g.edition || 'lux');
   s.querySelectorAll('[data-bot]').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'addbot', level: b.dataset.bot }); if (!r.ok) toast(r.err); else receive(r.game); });
   s.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'rmbot', seat: +b.dataset.rm }); if (!r.ok) toast(r.err); else receive(r.game); });
   s.querySelectorAll('#lRounds button').forEach(b => b.onclick = async () => { const r = await Online.lobby(game, { op: 'rounds', rounds: +b.dataset.v }); if (!r.ok) toast(r.err); else receive(r.game); });
@@ -328,7 +339,7 @@ function render() {
   $('feed').scrollTop = 1e6;
   /* Handkarten */
   const mine = B.filter(t => st.own[t.i] === me);
-  $('cards').innerHTML = mine.map(t => `<button class="le-pc${st.mort[t.i] ? ' mort' : ''}" data-t="${t.i}" style="--c:${t.type === 'prop' ? R.COLORS[t.g] : t.type === 'jet' ? '#3a3a40' : '#5a4a20'}"><div class="band">${t.type === 'prop' ? R.GROUP_NAMES[t.g].toUpperCase() : t.type === 'jet' ? 'JET' : 'VERSORGER'}</div><b>${esc(t.name)}</b><div class="lv">${st.lv[t.i] === 5 ? '🏨' : '⌂'.repeat(st.lv[t.i])}</div><div class="pr">${fmt(t.price)}</div></button>`).join('')
+  $('cards').innerHTML = mine.map(t => `<button class="le-pc${st.mort[t.i] ? ' mort' : ''}" data-t="${t.i}" style="--c:${t.type === 'prop' ? R.COLORS[t.g] : t.type === 'jet' ? '#3a3a40' : '#5a4a20'}"><div class="band">${t.type === 'prop' ? R.GROUP_NAMES[t.g].toUpperCase() : t.type === 'jet' ? stn().slice(0, 10) : 'VERSORGER'}</div><b>${esc(nm(t.i))}</b><div class="lv">${st.lv[t.i] === 5 ? '🏨' : '⌂'.repeat(st.lv[t.i])}</div><div class="pr">${fmt(t.price)}</div></button>`).join('')
     + (st.players[me] && st.players[me].free ? `<div class="le-pc free"><div class="band" style="background:#2a2213">KARTE</div><b>Gefängnis-Freikarte${st.players[me].free > 1 ? ' ×' + st.players[me].free : ''}</b><div class="pr">Einmal frei</div></div>` : '');
   $('cards').querySelectorAll('[data-t]').forEach(b => b.onclick = () => openTile(+b.dataset.t));
   /* Hauptknopf */
@@ -346,8 +357,8 @@ function phaseText(st, p) {
   if (st.trade) return 'prüft ein Handelsangebot';
   switch (st.phase) {
     case 'roll': return pl.jail ? 'sitzt im Gefängnis' : (st.dbl ? 'darf nach einem Pasch nochmal würfeln' : 'würfelt');
-    case 'buy': return 'überlegt, ' + B[pl.pos].name + ' zu kaufen';
-    case 'auction': return 'Versteigerung: ' + B[st.auction.t].name + (st.auction.lead >= 0 ? ' · ' + fmt(st.auction.bid) : '');
+    case 'buy': return 'überlegt, ' + nm(pl.pos) + ' zu kaufen';
+    case 'auction': return 'Versteigerung: ' + nm(st.auction.t) + (st.auction.lead >= 0 ? ' · ' + fmt(st.auction.bid) : '');
     case 'debt': return 'muss ' + fmt(st.debt.amount) + ' aufbringen';
     case 'end': return 'beendet den Zug';
   }
@@ -364,7 +375,7 @@ function mainButton() {
     switch (st.phase) {
       case 'roll': label = st.players[me].jail ? 'Auf Pasch würfeln' : 'Würfeln'; sub = st.dbl ? 'Pasch! Noch einmal' : st.players[me].jail ? `Versuch ${st.players[me].jail} von 3` : 'Du bist am Zug'; break;
       case 'end': label = 'Zug beenden'; sub = 'Vorher bauen oder handeln?'; pulse = false; break;
-      case 'buy': label = 'Kaufen?'; sub = B[st.players[me].pos].name; break;
+      case 'buy': label = 'Kaufen?'; sub = nm(st.players[me].pos); break;
       case 'auction': label = 'Bieten'; sub = 'Versteigerung läuft'; break;
       case 'debt': label = 'Schulden'; sub = fmt(st.debt.amount) + ' offen'; break;
     }
@@ -390,10 +401,10 @@ function deed(t, st) {
   const b = B[t], col = b.type === 'prop' ? R.COLORS[b.g] : b.type === 'jet' ? '#34343a' : '#6b5426';
   let rows = '';
   if (b.type === 'prop') rows = ['Miete unbebaut', 'Mit ganzer Farbgruppe', '1 Haus', '2 Häuser', '3 Häuser', '4 Häuser', 'Hotel'].map((l, k) => { const v = k === 0 ? b.rents[0] : k === 1 ? b.rents[0] * 2 : b.rents[k - 1]; const now = st && st.own[t] >= 0 && (k >= 2 ? st.lv[t] === k - 1 : st.lv[t] === 0 && (k === 1) === R.ownsAll(st, st.own[t], b.g)); return `<tr class="${now ? 'now' : ''}"><td>${l}</td><td>${fmt(v)}</td></tr>`; }).join('') + `<tr><td>Haus / Hotel bauen</td><td>${fmt(b.house)}</td></tr>`;
-  else if (b.type === 'jet') rows = [1, 2, 3, 4].map(n => `<tr><td>${n} Jet-Terminal${n > 1 ? 's' : ''}</td><td>${fmt(250 * Math.pow(2, n - 1))}</td></tr>`).join('');
+  else if (b.type === 'jet') rows = [1, 2, 3, 4].map(n => `<tr><td>${n} ${R.edition(st).station[n > 1 ? 1 : 0]}</td><td>${fmt(250 * Math.pow(2, n - 1))}</td></tr>`).join('');
   else if (b.type === 'util') rows = '<tr><td>Ein Versorger</td><td>40 × Augenzahl</td></tr><tr><td>Beide Versorger</td><td>100 × Augenzahl</td></tr>';
   if (R.BUYABLE(t)) rows += `<tr><td>Hypothek</td><td>${fmt(R.mortValue(t))}</td></tr>`;
-  return `<div class="le-deed" style="--c:${col}"><div class="hd"><small>${b.type === 'prop' ? R.GROUP_NAMES[b.g].toUpperCase() : b.type === 'jet' ? 'JET-TERMINAL' : b.type === 'util' ? 'VERSORGER' : ''}</small><b>${esc(b.name)}</b></div>${rows ? '<table>' + rows + '</table>' : ''}</div>`;
+  return `<div class="le-deed" style="--c:${col}"><div class="hd"><small>${b.type === 'prop' ? R.GROUP_NAMES[b.g].toUpperCase() : b.type === 'jet' ? stn() : b.type === 'util' ? 'VERSORGER' : ''}</small><b>${esc(nm(t))}</b></div>${rows ? '<table>' + rows + '</table>' : ''}</div>`;
 }
 function openTile(t) { selTile = t; scene.select(t); sheet('tile'); }
 function sheet(kind, refresh) {
@@ -407,7 +418,7 @@ function sheet(kind, refresh) {
   switch (kind) {
     case 'buy': {
       const t = st.players[me].pos, b = B[t];
-      h = `<h2><small>DU BIST GELANDET AUF</small>${esc(b.name)}</h2>${deed(t, st)}<div class="le-kv"><span>Preis</span><span>${fmt(b.price)}</span><span>Dein Guthaben</span><span>${fmt(st.players[me].cash)}</span></div>
+      h = `<h2><small>DU BIST GELANDET AUF</small>${esc(nm(t))}</h2>${deed(t, st)}<div class="le-kv"><span>Preis</span><span>${fmt(b.price)}</span><span>Dein Guthaben</span><span>${fmt(st.players[me].cash)}</span></div>
         <div class="stack"><button class="le-btn" data-a="buy" ${has('buy') ? '' : 'disabled'}>Kaufen für ${fmt(b.price)}</button><button class="le-btn alt" data-a="decline">Nicht kaufen – versteigern</button>
         ${!has('buy') ? '<p class="le-hint">Nicht genug Geld. Du kannst über deine Karten Hypotheken aufnehmen oder Häuser verkaufen.</p>' : ''}</div>`;
       break;
@@ -416,7 +427,7 @@ function sheet(kind, refresh) {
       const au = st.auction; if (!au) return closeSheet();
       const lead = au.lead >= 0 ? st.players[au.lead].name : 'noch niemand', cash = st.players[me].cash, mine = R.actor(st) === me;
       const steps = [10, 50, 100, 500].map(d => au.bid + d).filter(v => v <= cash);
-      h = `<h2><small>VERSTEIGERUNG</small>${esc(B[au.t].name)}</h2>${deed(au.t, st)}<div class="le-bid">${au.lead >= 0 ? fmt(au.bid) : '–'}<small>Höchstgebot: ${esc(lead)} · Listenpreis ${fmt(B[au.t].price)}</small></div>
+      h = `<h2><small>VERSTEIGERUNG</small>${esc(nm(au.t))}</h2>${deed(au.t, st)}<div class="le-bid">${au.lead >= 0 ? fmt(au.bid) : '–'}<small>Höchstgebot: ${esc(lead)} · Listenpreis ${fmt(B[au.t].price)}</small></div>
         ${mine ? `<div class="le-row" style="margin-top:14px">${steps.map(v => `<button class="le-btn alt" data-bid="${v}">${fmt(v)}</button>`).join('')}</div>
         <div class="le-row" style="margin-top:8px"><input class="le-input" id="bidIn" type="number" inputmode="numeric" min="${au.bid + 10}" max="${cash}" step="10" placeholder="Eigenes Gebot"><button class="le-btn" id="bidGo">Bieten</button></div>
         <div class="stack"><button class="le-btn alt" data-a="pass">Passen</button></div>` : `<p class="le-hint">${esc(st.players[R.actor(st)].name)} ist mit Bieten dran …</p>`}`;
@@ -426,14 +437,14 @@ function sheet(kind, refresh) {
       const d = st.debt; if (!d) return closeSheet();
       h = `<h2><small>ZAHLUNG FÄLLIG</small>${fmt(d.amount)}</h2><p>an ${d.to === -1 || d.to === 'all' ? 'die Bank' : esc(st.players[d.to].name)}. Du hast ${fmt(st.players[me].cash)}. Nimm Hypotheken auf oder verkaufe Gebäude über deine Karten unten.</p>
         <div class="le-kv"><span>Höchstens verfügbar</span><span>${fmt(R.liquid(st, me))}</span></div>
-        <div class="stack">${L.filter(v => v.a === 'mortgage' || v.a === 'sell').slice(0, 8).map(v => `<button class="le-btn alt" data-a="${v.a}" data-t="${v.t}">${v.a === 'mortgage' ? 'Hypothek' : 'Gebäude verkaufen'}: ${esc(B[v.t].name)} <small>+${fmt(v.a === 'mortgage' ? R.mortValue(v.t) : B[v.t].house / 2)}</small></button>`).join('')}
+        <div class="stack">${L.filter(v => v.a === 'mortgage' || v.a === 'sell').slice(0, 8).map(v => `<button class="le-btn alt" data-a="${v.a}" data-t="${v.t}">${v.a === 'mortgage' ? 'Hypothek' : 'Gebäude verkaufen'}: ${esc(nm(v.t))} <small>+${fmt(v.a === 'mortgage' ? R.mortValue(v.t) : B[v.t].house / 2)}</small></button>`).join('')}
         <button class="le-btn" data-a="paydebt" ${has('paydebt') ? '' : 'disabled'}>Bezahlen</button><button class="le-btn red" data-a="bankrupt">Bankrott erklären</button></div>`;
       break;
     }
     case 'offer': {
       const tr = st.trade; if (!tr) return closeSheet();
       const from = st.players[tr.from], mine = tr.to === me;
-      const li = (ts, cash) => (ts.map(t => `<div class="le-chk"><i style="--c:${B[t].type === 'prop' ? R.COLORS[B[t].g] : '#555'}"></i>${esc(B[t].name)}<span>${fmt(B[t].price)}</span></div>`).join('') + (cash ? `<div class="le-chk"><i style="--c:var(--gold)"></i>Geld<span>${fmt(cash)}</span></div>` : '')) || '<p class="le-hint">nichts</p>';
+      const li = (ts, cash) => (ts.map(t => `<div class="le-chk"><i style="--c:${B[t].type === 'prop' ? R.COLORS[B[t].g] : '#555'}"></i>${esc(nm(t))}<span>${fmt(B[t].price)}</span></div>`).join('') + (cash ? `<div class="le-chk"><i style="--c:var(--gold)"></i>Geld<span>${fmt(cash)}</span></div>` : '')) || '<p class="le-hint">nichts</p>';
       h = `<h2><small>HANDELSANGEBOT</small>${mine ? esc(from.name) + ' bietet dir' : 'Angebot an ' + esc(st.players[tr.to].name)}</h2>
         <h3 class="le-lbl">${mine ? 'DU BEKOMMST' : 'ER/SIE BEKOMMT'}</h3><div class="le-list">${li(tr.give, tr.cashGive)}</div>
         <h3 class="le-lbl">${mine ? 'DU GIBST' : 'DAFÜR'}</h3><div class="le-list">${li(tr.get, tr.cashGet)}</div>
@@ -450,7 +461,7 @@ function sheet(kind, refresh) {
       if (has('mortgage', t)) acts.push(`<button class="le-btn alt" data-a="mortgage" data-t="${t}">Hypothek aufnehmen <small>+${fmt(R.mortValue(t))}</small></button>`);
       if (has('unmortgage', t)) acts.push(`<button class="le-btn alt" data-a="unmortgage" data-t="${t}">Hypothek ablösen <small>${fmt(R.unmortCost(t))}</small></button>`);
       const why = o === me && b.type === 'prop' && !acts.length && myDecision() ? (!R.ownsAll(st, me, b.g) ? 'Zum Bauen brauchst du alle Felder der Farbgruppe.' : st.lv[t] >= 5 ? 'Hier steht schon ein Hotel.' : 'Baue gleichmäßig und halte genug Geld bereit.') : o === me && !myDecision() ? 'Bauen und Hypotheken gehen in deinem Zug.' : '';
-      h = `${x}<h2><small>FELD ${t}</small>${esc(b.name)}</h2>${R.BUYABLE(t) ? deed(t, st) : ''}${info}<div class="stack">${acts.join('')}${why ? `<p class="le-hint">${why}</p>` : ''}</div>`;
+      h = `${x}<h2><small>FELD ${t}</small>${esc(nm(t))}</h2>${R.BUYABLE(t) ? deed(t, st) : ''}${info}<div class="stack">${acts.join('')}${why ? `<p class="le-hint">${why}</p>` : ''}</div>`;
       break;
     }
     case 'trade': {
@@ -459,7 +470,7 @@ function sheet(kind, refresh) {
       if (!myDecision() || !L.some(v => v.a === 'offer') || !others.length) { h = `${x}<h2>Handel</h2><p>Handeln kannst du in deinem Zug, bevor oder nachdem du gewürfelt hast.</p>`; break; }
       const to = S.dataset.to !== undefined && others.includes(+S.dataset.to) ? +S.dataset.to : others[0];
       const ok = (t, o) => st.own[t] === o && !(B[t].type === 'prop' && R.GROUPS[B[t].g].some(y => st.lv[y] > 0));
-      const list = (o, name) => B.filter(t => R.BUYABLE(t.i) && ok(t.i, o)).map(t => `<label class="le-chk"><input type="checkbox" name="${name}" value="${t.i}"><i style="--c:${t.type === 'prop' ? R.COLORS[t.g] : '#555'}"></i>${esc(t.name)}<span>${fmt(t.price)}${st.mort[t.i] ? ' · H' : ''}</span></label>`).join('') || '<p class="le-hint">keine handelbaren Felder</p>';
+      const list = (o, name) => B.filter(t => R.BUYABLE(t.i) && ok(t.i, o)).map(t => `<label class="le-chk"><input type="checkbox" name="${name}" value="${t.i}"><i style="--c:${t.type === 'prop' ? R.COLORS[t.g] : '#555'}"></i>${esc(nm(t.i))}<span>${fmt(t.price)}${st.mort[t.i] ? ' · H' : ''}</span></label>`).join('') || '<p class="le-hint">keine handelbaren Felder</p>';
       h = `${x}<h2><small>HANDEL ANBIETEN</small>Mit wem?</h2><div class="le-seg" id="trTo">${others.map(i => `<button data-to="${i}" class="${i === to ? 'on' : ''}">${esc(st.players[i].name.split(' ')[0])}</button>`).join('')}</div>
         <h3 class="le-lbl gap">DU GIBST</h3><div class="le-list">${list(me, 'give')}</div><input class="le-input" id="trCG" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[me].cash)})" style="margin-top:6px">
         <h3 class="le-lbl gap">DU BEKOMMST</h3><div class="le-list">${list(to, 'get')}</div><input class="le-input" id="trCR" type="number" inputmode="numeric" min="0" step="50" placeholder="+ Geld (max. ${fmt(st.players[to].cash)})" style="margin-top:6px">
@@ -539,8 +550,8 @@ const TILE_HELP = {
   tax: 'Hier wird eine Abgabe an die Bank fällig.'
 };
 const RULES = `<p>Alle starten mit ${fmt(R.START_CASH)} auf dem Startfeld. Wer an der Reihe ist, würfelt mit zwei Würfeln und zieht entsprechend viele Felder im Uhrzeigersinn.</p>
-<h3>Grundstücke</h3><p>Landest du auf einem freien Grundstück, Jet-Terminal oder Versorger, darfst du es zum Listenpreis kaufen. Willst du nicht, wird es sofort versteigert – alle dürfen mitbieten, auch du.</p>
-<h3>Miete</h3><p>Wer auf einem fremden Feld landet, zahlt Miete. Gehört dir eine ganze Farbgruppe, verdoppelt sich die Miete auf unbebauten Feldern. Jet-Terminals werden mit jedem weiteren Terminal teurer, Versorger kosten ein Vielfaches der Augenzahl.</p>
+<h3>Grundstücke</h3><p>Landest du auf einem freien Grundstück, Bahnhof, Flughafen (bzw. Jet-Terminal) oder Versorger, darfst du es zum Listenpreis kaufen. Willst du nicht, wird es sofort versteigert – alle dürfen mitbieten, auch du.</p>
+<h3>Miete</h3><p>Wer auf einem fremden Feld landet, zahlt Miete. Gehört dir eine ganze Farbgruppe, verdoppelt sich die Miete auf unbebauten Feldern. Verkehrsfelder werden mit jedem weiteren teurer, Versorger kosten ein Vielfaches der Augenzahl.</p>
 <h3>Häuser und Hotels</h3><p>Mit einer kompletten Farbgruppe kannst du in deinem Zug Häuser bauen – gleichmäßig verteilt, bis zu vier pro Feld, danach ein Hotel. Gebäude erhöhen die Miete stark. Verkaufen bringt die Hälfte der Baukosten zurück.</p>
 <h3>Hypotheken</h3><p>Unbebaute Felder kannst du mit einer Hypothek belasten und bekommst den halben Kaufpreis. Solange die Hypothek läuft, gibt es dort keine Miete. Ablösen kostet 10 % Zinsen.</p>
 <h3>Pasch und Gefängnis</h3><p>Ein Pasch erlaubt einen weiteren Wurf. Wer dreimal hintereinander einen Pasch würfelt, auf „Ab ins Gefängnis“ landet oder eine entsprechende Karte zieht, muss ins Gefängnis. Heraus kommst du mit einem Pasch, mit ${fmt(R.JAIL_FINE)} oder mit einer Freikarte.</p>
