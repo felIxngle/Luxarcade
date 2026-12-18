@@ -8,7 +8,12 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://luxarcade.de';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
+/* Unterseiten (/spiele/, /kategorie/): alle festen Links und Dateien mit absolutem Pfad schreiben.
+   <base href="/"> allein reicht nicht – Fremd-Skripte (Google-Werbung) und Safari lösen relative Links
+   teils gegen die Seitenadresse auf (→ /kategorie/spiele/estate.html → 404). Skript-Blöcke bleiben unberührt. */
+const absolutize = html => html.split(/(<script\b[\s\S]*?<\/script>)/i).map((part, i) => i % 2 ? part.replace(/^<script\b[^>]*>/i, t => t.replace(/\bsrc="(?![a-z][a-z0-9+.-]*:|\/)([^"]*)"/i, 'src="/$1"'))
+  : part.replace(/\b(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#|\?|\$\{)([^"]*)"/gi, (m, a, u) => `${a}="/${u.replace(/^\.\//, '')}"`)).join('');
+const write = (f, s) => { if (/^(spiele|kategorie)\//.test(f) && f.endsWith('.html')) s = absolutize(s); fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 
 const ctx = { window: {}, document: { addEventListener() {} }, addEventListener() {} }; vm.runInNewContext(read('catalog.js') + ';this.CATALOG = CATALOG;', ctx);
 const CATALOG = ctx.CATALOG;
