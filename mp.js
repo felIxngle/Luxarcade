@@ -104,7 +104,25 @@ const okHand = h => Array.isArray(h) && h.length <= 150 && h.every(c => typeof c
 const okDrawn = v => v === null || (typeof v === 'string' && v.length >= 1 && v.length <= 4);
 function bump() { if (!st) return; st.seq = (st.seq || 0) + 1; sendState(); checkOver(); }
 function lobbyMsg() { const m = { t: 'lobby', host: me.id, max: maxP(), players: pub(players) }; if (roomCfg !== null) m.cfg = roomCfg; send(m); }
-function setCfg(c) { if (!isHost || !G || typeof G.okCfg !== 'function' || !G.okCfg(c)) return false; roomCfg = c; if (net) lobbyMsg(); return true; }
+/* Spielmodi (G.modes = [{ id, name, desc }]): Auswahl im Menü und in der Lobby, cfg = { mode }. Spiele ohne eigene Lobby bekommen das generisch. */
+const modeKey = () => 'mp-mode-' + G.id;
+const okMode = c => !!(G && Array.isArray(G.modes) && c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length === 1 && typeof c.mode === 'string' && G.modes.some(m => m.id === c.mode));
+const savedMode = () => { let id = ''; try { id = localStorage.getItem(modeKey()) || ''; } catch (e) {} return G.modes.some(m => m.id === id) ? id : G.modes[0].id; };
+const modeOf = () => { const c = roomCfg && roomCfg.mode ? roomCfg.mode : savedMode(); return G.modes.find(m => m.id === c) || G.modes[0]; };
+function stepMode(d) { const L = G.modes, i = L.indexOf(modeOf()), m = L[(i + d + L.length) % L.length]; try { localStorage.setItem(modeKey(), m.id); } catch (e) {} if (isHost && K.scene === 'lobby') setCfg({ mode: m.id }); }
+/* Wählzeile: ‹ Name › mit Beschreibung darunter (Beschreibung bricht in höchstens zwei Zeilen um). Rückgabe: belegte Höhe */
+function drawModes(y, edit, compact) {
+  const W = K.W, m = modeOf(), bw = Math.min(330, W - 40);
+  T('SPIELMODUS', W / 2, y, 11, '#b8995a', 'center', '600');
+  M.R(W / 2 - bw / 2, y + 10, bw, 46, 14, 'rgba(212,175,55,.08)'); M.O(W / 2 - bw / 2, y + 10, bw, 46, 14, 'rgba(212,175,55,.35)', 1);
+  T(m.name, W / 2, y + 40, 19, '#f6e3a1', 'center', '600');
+  if (edit) { btn('‹', W / 2 - bw / 2 + 26, y + 33, 40, 36, () => stepMode(-1), { size: 22, r: 10 }); btn('›', W / 2 + bw / 2 - 26, y + 33, 40, 36, () => stepMode(1), { size: 22, r: 10 }); }
+  if (compact) return 66;
+  ctx.font = '500 13px ' + SANS_T; const words = String(m.desc || '').split(' '), lines = ['']; for (const w of words) { const t = (lines[lines.length - 1] ? lines[lines.length - 1] + ' ' : '') + w; if (ctx.measureText(t).width > bw && lines[lines.length - 1]) { if (lines.length === 2) break; lines.push(w); } else lines[lines.length - 1] = t; }
+  lines.forEach((l, i) => T(l, W / 2, y + 76 + i * 17, 13, '#9a917f', 'center', '500'));
+  return 66 + lines.length * 17 + 8;
+}
+function setCfg(c) { if (!isHost || !G || !(typeof G.okCfg === 'function' ? G.okCfg(c) : okMode(c))) return false; roomCfg = c; if (net) lobbyMsg(); return true; }
 function awardWinners(winners) {
   if (scored) return; scored = true;
   const mine = (winners || []).find(w => w && w.id === me.id);
@@ -129,7 +147,7 @@ function doAct(pid, a) { if (!st || over) return false; if (G.apply(st, pid, a, 
 const act = a => { if (over) return; if (isHost) doAct(me.id, a); else { pendingAct = { a, seq: st ? st.seq : -1, at: now(), tries: 0 }; send({ t: 'act', id: me.id, a }); } };
 function startGame() { st = G.init(pub(players), roomCfg); ui = {}; over = null; scored = false; botT = 0; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; roundStart = performance.now(); hostGoneAt = 0; rematchAsked = false; K.go('play'); st.seq = 0; send({ t: 'start', players: pub(players), s: publicState(st) }); sendHands(); checkOver(); }
 function hostRoom(online) {
-  isHost = true; hostId = me.id; roomMax = 0; roomMax = maxP(); roomCfg = typeof G.defCfg === 'function' ? G.defCfg() : null; players = [{ id: me.id, name: myName(), bot: false, seen: now() }]; msg = '';
+  isHost = true; hostId = me.id; roomMax = 0; roomMax = maxP(); roomCfg = typeof G.defCfg === 'function' ? G.defCfg() : G.modes ? { mode: savedMode() } : null; players = [{ id: me.id, name: myName(), bot: false, seen: now() }]; msg = '';
   if (online) { code = newCode(); openNet(); K.go('lobby'); }
   else { code = ''; while (players.length < maxP()) addBot(); startGame(); }
 }
@@ -196,7 +214,7 @@ function onMsg(m) {
     if (m._s <= lastHostSeq) return; lastHostSeq = m._s;
     if (m.t === 'reject' && m.id === me.id && okId(m.from) && (!hostId || m.from === hostId)) { msg = String(m.why || 'Beitritt abgelehnt').slice(0, 60); leave(true); }
     else if (m.t === 'hand' && m.from === hostId && m.to === me.id && Number.isInteger(m.seq) && okHand(m.hand) && okDrawn(m.drawn === undefined ? null : m.drawn)) { myHand = m.hand.slice(); myHandSeq = m.seq; myDrawn = m.drawn === undefined ? null : m.drawn; myDrawnSeq = m.seq; if (st && st.seq === m.seq) { st = mergeHand(st); } }
-    else if (m.t === 'lobby') { if (!okId(m.host) || m.from !== m.host || !okPlayers(m.players) || (hostId && m.host !== hostId)) return; hostId = m.host; roomMax = Math.max(2, Math.min(12, (m.max | 0) || G.max)); players = m.players; lastRecv = t; if (m.cfg !== undefined && typeof G.okCfg === 'function' && G.okCfg(m.cfg)) roomCfg = m.cfg; if (players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby')) { if (K.scene === 'wait') K.go('lobby'); } }
+    else if (m.t === 'lobby') { if (!okId(m.host) || m.from !== m.host || !okPlayers(m.players) || (hostId && m.host !== hostId)) return; hostId = m.host; roomMax = Math.max(2, Math.min(12, (m.max | 0) || G.max)); players = m.players; lastRecv = t; if (m.cfg !== undefined && (typeof G.okCfg === 'function' ? G.okCfg(m.cfg) : okMode(m.cfg))) roomCfg = m.cfg; if (players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby')) { if (K.scene === 'wait') K.go('lobby'); } }
     else if (m.t === 'start' && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id) && (K.scene === 'wait' || K.scene === 'lobby' || !st || over)) { /* `|| over`: Rematch nach Spielende wurde früher verworfen (Soft-Lock), weil die Szene noch 'play' war */ players = m.players; st = mergeHand(m.s); ui = {}; over = null; scored = false; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; lastRecv = t; hostGoneAt = 0; rematchAsked = false; K.go('play'); checkOver(); }
     else if (m.t === 'state' && (K.scene === 'play' || K.scene === 'wait' || K.scene === 'lobby') && m.from === hostId && okPlayers(m.players) && okState(m.s) && m.players.some(p => p.id === me.id)) { if (st && Number.isInteger(m.s.seq) && Number.isInteger(st.seq) && m.s.seq < st.seq) return; /* veralteten Stand (Replay) verwerfen */ st = mergeHand(m.s); players = m.players; lastRecv = t; hostGoneAt = 0; if (pendingAct && st.seq > pendingAct.seq) pendingAct = null; if (K.scene !== 'play') { ui = {}; over = null; scored = false; K.go('play'); } checkOver(); }
     else if (m.t === 'over' && m.from === hostId && okResult(m.res)) { /* Host-autoritative Punkte (siehe checkOver): nur diese werten Clients für Arcade.finish aus */ const winners = Array.isArray(m.res.winners) ? m.res.winners : (m.res.winner ? [{ id: m.res.winner, pts: m.res.pts || 0 }] : []); if (!over) over = Object.assign({ at: now() + 600, startedAt: roundStart }, m.res); else { over.winner = m.res.winner; over.winners = winners; over.pts = m.res.pts || 0; over.lines = m.res.lines || []; } awardWinners(winners); }
@@ -208,7 +226,7 @@ function onMsg(m) {
 function toLobby() { if (!isHost || !net) return; st = null; over = null; pendingAct = null; myHand = null; myHandSeq = -1; myDrawn = null; myDrawnSeq = -1; send({ t: 'back' }); lobbyMsg(); K.go('lobby'); }
 /* Steuerung für Spiele mit eigenem Ergebnis-Fenster (G.ownOver): dieselben Aktionen wie drawOver, die Host-Logik bleibt hier */
 const CTL = { again: () => { if (isHost && over) { if (G.rematchLobby && net) toLobby(); else startGame(); } else if (!isHost && over) CTL.rematch(); }, rematch: () => { if (!isHost && net && over && !rematchAsked) { rematchAsked = true; send({ t: 'rematch', id: me.id }); } }, lobby: toLobby, leave: () => leave() };
-const X = () => ({ W: K.W, H: K.H, s: st, me: me.id, players, nm: nameOf, act, hot: MP.hot, ui, now: now(), isHost, over: !!over, res: over, net: !!net, ctl: CTL, gx, bump: isHost ? bump : null, hostId: isHost ? me.id : hostId, code, cfg: roomCfg });
+const X = () => ({ mode: G.modes ? modeOf().id : null, W: K.W, H: K.H, s: st, me: me.id, players, nm: nameOf, act, hot: MP.hot, ui, now: now(), isHost, over: !!over, res: over, net: !!net, ctl: CTL, gx, bump: isHost ? bump : null, hostId: isHost ? me.id : hostId, code, cfg: roomCfg });
 /* Lobby-Kontext für Spiele mit eigener Lobby (G.ownLobby) */
 const roomLink = () => location.origin + location.pathname + '?g=' + G.id + '&room=' + code + (Net.local ? '&local' : '');
 const LX = () => ({ isHost, code, me: me.id, hostId: isHost ? me.id : hostId, players: pub(players), max: maxP(), min: G.min, cfg: roomCfg, msg, local: Net.local, link: roomLink(),
@@ -227,6 +245,7 @@ const SERIF_T = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,seri
 function drawHome() {
   const W = K.W, dy = title(130, G.title.toUpperCase(), G.desc); T(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ' · Pro-Räume bis ' + G.proMax : '') + (G.noBots ? ' · online mit Freunden' : ' · Bots füllen leere Plätze'), W / 2, 192 + dy, dy ? 13 : 14, '#7d7464', 'center', '500');
   const bw = Math.min(300, W - 80); let y = 260;
+  if (G.modes) { roomCfg = null; y = 226 + dy; y += drawModes(y, true) + 30; }
   if (!G.noBots) { btn('Gegen Bots spielen', W / 2, y, bw, 56, () => hostRoom(false), { primary: true, size: 18 }); y += 68; }
   btn('Raum erstellen', W / 2, y, bw, G.noBots ? 56 : 52, () => hostRoom(true), { size: 18, primary: !!G.noBots }); y += G.noBots ? 68 : 64;
   btn('Raum beitreten', W / 2, y, bw, 52, () => { inp = ''; msg = ''; K.go('join'); }, { size: 18 }); y += 66;
@@ -250,10 +269,10 @@ function drawWait() {
 function drawLobby() {
   if (G.ownLobby && typeof G.lobby === 'function') { try { G.lobby(LX()); } catch (e) { console.warn(e); } return; }
   const W = K.W; title(110, 'Raum ' + code, isHost ? 'Andere öffnen diese Seite und geben den Code ein' : 'Warte auf den Host …');
-  const mx = maxP(), rh = mx > 6 ? 40 : 54, bh = mx > 6 ? 34 : 44;
-  players.forEach((p, i) => { const y = 200 + i * rh; M.R(W / 2 - 150, y, 300, bh, 12, 'rgba(212,175,55,.07)'); T(p.name + (p.id === me.id ? ' (du)' : ''), W / 2 - 134, y + bh * .64, 17, '#f4ecd8', 'left', '600'); T(p.id === hostId || (isHost && p.id === me.id) ? 'Host' : p.bot ? 'Bot' : '', W / 2 + 134, y + bh * .64, 13, '#9a917f', 'right', '600'); });
-  for (let i = players.length; i < mx; i++) M.O(W / 2 - 150, 200 + i * rh, 300, bh, 12, 'rgba(255,255,255,.12)', 1);
-  let y = 200 + mx * rh + 26;
+  const mx = maxP(), rh = mx > 6 ? 40 : G.modes ? (mx > 4 ? 44 : 48) : 54, bh = mx > 6 ? 34 : G.modes ? (mx > 4 ? 36 : 40) : 44, y0 = G.modes ? 176 + drawModes(176, isHost, true) : 200;
+  players.forEach((p, i) => { const y = y0 + i * rh; M.R(W / 2 - 150, y, 300, bh, 12, 'rgba(212,175,55,.07)'); T(p.name + (p.id === me.id ? ' (du)' : ''), W / 2 - 134, y + bh * .64, 17, '#f4ecd8', 'left', '600'); T(p.id === hostId || (isHost && p.id === me.id) ? 'Host' : p.bot ? 'Bot' : '', W / 2 + 134, y + bh * .64, 13, '#9a917f', 'right', '600'); });
+  for (let i = players.length; i < mx; i++) M.O(W / 2 - 150, y0 + i * rh, 300, bh, 12, 'rgba(255,255,255,.12)', 1);
+  let y = y0 + mx * rh + 26;
   if (isHost) {
     btn('Spiel starten', W / 2, y, 240, 54, () => { if (players.length >= G.min) startGame(); }, { primary: players.length >= G.min, size: 18 }); y += 64;
     btn('Bot hinzufügen', W / 2 - 62, y, 118, 44, () => { if (players.length < mx) { addBot(); lobbyMsg(); } }, { size: 14 });
@@ -311,7 +330,7 @@ function frame(t) {
     if (isHost) hostTick(dt); else if (net && t - lastRecv > 10000) { if (st && K.scene === 'play') { hostGoneAt = hostGoneAt || t; if (t - hostGoneAt > 30000) { msg = 'Der Host hat das Spiel verlassen'; leave(true); return; } } else { msg = 'Verbindung zum Host verloren'; leave(true); return; } }
     else if (lastRecv && t - lastRecv < 5000) hostGoneAt = 0;
     else if (!isHost && net && pendingAct && t - pendingAct.at > 1000) { if (pendingAct.tries >= 5) pendingAct = null; else { pendingAct.tries++; pendingAct.at = t; send({ t: 'act', id: me.id, a: pendingAct.a }); } }
-    if (st) { try { G.draw(X(), dt); } catch (e) { console.warn(e); msg = 'Ungültige Daten empfangen'; leave(true); return; } T(G.title + (code ? ' · ' + code : ''), K.W / 2, 40, 16, '#9a917f', 'center', '600'); if (over && !G.ownOver) drawOver(); else if (hostGoneAt && !over) drawHostGone(); }
+    if (st) { try { G.draw(X(), dt); } catch (e) { console.warn(e); msg = 'Ungültige Daten empfangen'; leave(true); return; } T(G.title + (G.modes && modeOf() !== G.modes[0] ? ' · ' + modeOf().name : '') + (code ? ' · ' + code : ''), K.W / 2, 40, 16, '#9a917f', 'center', '600'); if (over && !G.ownOver) drawOver(); else if (hostGoneAt && !over) drawHostGone(); }
   }
   if (G.sleep && !(K.scene === 'play' && st)) G.sleep();
   if (G.lobbyOff && K.scene !== 'lobby') G.lobbyOff(); // Spiele mit eigener DOM-Ebene blenden sie außerhalb des Spiels aus
