@@ -40,8 +40,13 @@ function header() {
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  f.innerHTML = `${brand()}<div class="flinks"><nav class="fmain" aria-label="Entdecken"><p class="fh">Entdecken</p><a href="games.html">Spiele</a><a href="pro.html">Pro</a><a href="erfolge.html">Erfolge</a><a href="faq.html">FAQ</a><a href="#" id="fbd">Bestenlisten</a><a href="#" id="finst" hidden>App installieren</a></nav><nav class="flegal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="agb.html">AGB</a><a href="widerruf.html">Widerruf</a><a href="datenschutz.html">Datenschutz</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></nav></div><nav class="fcat" aria-label="Kategorien"><p class="fh">Salons</p>${Object.keys(CATN).map(k => `<a href="kategorie/${k}.html">${CATN[k]}</a>`).join('')}</nav><span class="ftag">Werbefrei mit Pro · Keine Tracker</span>`;
-  $('#fbd').onclick = e => { e.preventDefault(); if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); };
+  /* Kompakt: oben Marke + Hauptnavigation, unten Impressum/Datenschutz direkt (gesetzlich „unmittelbar erreichbar“), der Rest gebündelt unter „Rechtliches“ */
+  f.innerHTML = `<div class="frow"><div class="fid">${brand()}<span class="ftag">Die feine Spielesammlung</span></div>
+    <nav class="fmain" aria-label="Entdecken"><a href="games.html">Spiele</a><a href="erfolge.html">Erfolge</a><a href="pro.html">Pro</a><a href="faq.html">FAQ</a><a href="#" id="finst" hidden>App installieren</a></nav></div>
+    <div class="frow fbot"><span>© ${new Date().getFullYear()} lux.arcade · Werbefrei mit Pro · Keine Tracker</span>
+    <nav class="flegal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a>
+    <details class="fmore"><summary>Rechtliches</summary><div class="fpop"><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a><a href="#" id="fcs">Cookie- &amp; Werbe-Einstellungen</a></div></details></nav></div>`;
+  { const d = f.querySelector('.fmore'); document.addEventListener('pointerdown', e => { if (d.open && !d.contains(e.target)) d.open = false; }); document.addEventListener('keydown', e => { if (e.key === 'Escape') d.open = false; }); }
   $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
   /* App installieren: Android/Chrome über das Installations-Angebot des Browsers, iPhone/iPad mit kurzer Anleitung */
   const inst = $('#finst'), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -78,7 +83,7 @@ function dust(n = 18) {
   document.body.prepend(d);
 }
 const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
-const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="/spiele/${encodeURIComponent(g.id)}.html"><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
+const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="/spiele/${encodeURIComponent(g.id)}.html"><span class="shot"><img src="/previews/${encodeURIComponent(g.id)}.jpg" alt="" loading="lazy" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('none');this.remove()"></span><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
 const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
 window.LuxSite = { $, esc, CATN, card, coin, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
 const bootSite = () => { header(); footer(); dust(); tilt(); reveal(); };

@@ -54,7 +54,8 @@ K.stxt = (t, x, y, size, col = '#f4ecd8', al = 'center', w = '400') => { ctx.fon
 K.shade = (hex, f) => { const k = hex + f; if (sc[k]) return sc[k]; const n = parseInt(hex.slice(1), 16), c = v => Math.round(clamp(f > 1 ? v + (255 - v) * (f - 1) : v * f, 0, 255)); return sc[k] = `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
 
 K.accent = '#ffffff';
-K.bg = (c0, c1, c2, accent) => { K.accent = accent || '#fff'; ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, K.W, K.H); };
+/* Hintergrund: Lux3D-Raum (Spotlicht, Paneele, Vignette – gecacht), sonst schlichtes Onyx */
+K.bg = (c0, c1, c2, accent) => { K.accent = accent || '#fff'; if (window.Lux3D && ctx === K.ctx && !ctx.canvas.__off) { try { window.Lux3D.room(); return; } catch (e) {} } ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, K.W, K.H); };
 /* Buttons: Zustand pro Position (Hover, Druck-Puls, Halten); Treffer-Objekte werden wiederverwendet. */
 const bst = new Map(), bpool = []; let bn = 0;
 const bstate = (x, y, w, h) => { const k = (Math.round(x) * 7919 + Math.round(y) * 104729 + Math.round(w)) | 0; let s = bst.get(k); if (!s) { if (bst.size > 300) bst.clear(); s = { h: 0, p: -1e9, hold: 0 }; bst.set(k, s); } return s; };
