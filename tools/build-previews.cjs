@@ -29,10 +29,7 @@ const OUT = path.join(ROOT, 'previews'); fs.mkdirSync(OUT, { recursive: true });
         const hit2 = await p.evaluate(() => { const K = window.Kit; if (!K || K.scene !== 'menu' || !K.buttons.length) return null; const s = K.scale / (devicePixelRatio || 1); const bt = K.buttons.filter(x => x.w >= 150).sort((a, c) => a.y - c.y)[0]; return bt ? { x: (bt.x + bt.w / 2) * s, y: (bt.y + bt.h / 2) * s } : null; });
         if (hit2) await p.mouse.click(hit2.x, hit2.y); }
       else { const btn = await p.$('button.p, .btn.p, [data-play]'); if (btn) { await btn.click().catch(() => {}); } }
-      await p.waitForTimeout(2600);
-      /* ein paar Eingaben, damit etwas passiert */
-      for (const [x, y] of [[640, 420], [560, 380], [720, 460]]) { await p.mouse.click(x, y).catch(() => {}); await p.waitForTimeout(260); }
-      await p.waitForTimeout(700);
+      await p.waitForTimeout(3800); /* kein Zusatz-Input: so läuft noch jedes Spiel, statt sofort zu enden */
       const buf = await p.screenshot({ type: 'png' });
       const p2 = await ctx.newPage(); await p2.setViewportSize({ width: 640, height: 400 });
       await p2.setContent(`<html><body style="margin:0;background:#000"><img id="i" style="width:640px;height:400px;object-fit:cover" src="data:image/png;base64,${buf.toString('base64')}"></body></html>`);
