@@ -1364,6 +1364,10 @@
    {
     "q": "Muss ich Uno rufen?",
     "a": "Ja. Wenn du nur noch eine Karte hast, drück den UNO-Knopf. Vergisst du es, ziehst du zwei Strafkarten."
+   },
+   {
+    "q": "Welche Spielmodi gibt es?",
+    "a": "Sechs: Klassisch, Hell & Dunkel mit doppelseitigen Karten und Wende-Karte, Stapeln (+2 und +4 weitergeben), Ziehen bis es passt, Sieben-Null (Hände tauschen) und Party, das die Hausregeln kombiniert. Den Modus wählst du vor dem Spiel oder als Host in der Lobby."
    }
   ]
  },

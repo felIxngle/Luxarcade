@@ -5,44 +5,88 @@
 (() => {
 'use strict';
 const K = Kit, M = Mini;
-const NAME = { R: 'Rot', Y: 'Gelb', G: 'Grün', B: 'Blau' };
-// ---------- Regeln (unverändert) ----------
+const NAME = { R: 'Rot', Y: 'Gelb', G: 'Grün', B: 'Blau', P: 'Pink', T: 'Türkis', O: 'Orange', L: 'Lila' };
+const PAL = ['RYGB', 'PTOL']; // Farben der hellen und der dunklen Seite (gleiche Reihenfolge: Rot↔Pink, Gelb↔Türkis, Grün↔Orange, Blau↔Lila)
+/* Spielmodi. Hell & Dunkel: jede Karte hat zwei Seiten (Code = 2 Zeichen hell + 2 Zeichen dunkel), Wende-Karten drehen alle Karten um.
+   Hell:   R/Y/G/B 1-9, E = +1, S = Aussetzen, V = Richtungswechsel, F = Wende; X W = Farbwahl, X 2 = Farbwahl +2.
+   Dunkel: P/T/O/L 1-9, P = +5, A = Alle aussetzen, V = Richtungswechsel, F = Wende; X K = Farbwahl, X C = Farbwahl: ziehen bis zur Farbe. */
+const MODES = [
+  { id: 'classic', name: 'Klassisch', desc: 'Die bekannten Regeln mit 108 Karten.' },
+  { id: 'flip', name: 'Hell & Dunkel', desc: 'Doppelseitige Karten: Wende dreht alles auf die dunkle Seite mit +5 und Alle aussetzen.' },
+  { id: 'stack', name: 'Stapeln', desc: '+2 und +4 weitergeben: Wer nicht kontert, zieht alles zusammen.' },
+  { id: 'till', name: 'Ziehen bis es passt', desc: 'Wer zieht, zieht so lange, bis eine Karte passt.' },
+  { id: 'swap', name: 'Sieben-Null', desc: 'Eine 7 tauscht mit der kleinsten Hand, eine 0 reicht alle Hände weiter.' },
+  { id: 'party', name: 'Party', desc: 'Stapeln, Ziehen bis es passt und Sieben-Null zusammen.' }
+];
+const RULES = { classic: {}, flip: { flip: 1 }, stack: { stack: 1 }, till: { till: 1 }, swap: { swap: 1 }, party: { stack: 1, till: 1, swap: 1 } };
+const rules = s => RULES[s.mode] || RULES.classic;
+// ---------- Regeln ----------
 const mkDeck = () => { const d = []; for (const c of 'RYGB') { d.push(c + '0'); for (const v of '123456789SVD') d.push(c + v, c + v); } for (let i = 0; i < 4; i++) d.push('XW', 'X4'); return M.shuffle(d); };
-const val = c => c[0] === 'X' ? 50 : /\d/.test(c[1]) ? +c[1] : 20;
-const ok = (s, c) => c[0] === 'X' || c[0] === s.color || (s.top[0] !== 'X' && c[1] === s.top[1]);
-const sym = c => c[0] === 'X' ? (c[1] === 'W' ? '★' : '+4') : ({ S: '⊘', V: '⇄', D: '+2' }[c[1]] || c[1]);
+const mkFlip = () => { const L = [], Dk = []; for (const c of 'RYGB') for (const v of '123456789ESVF') L.push(c + v, c + v); for (const c of 'PTOL') for (const v of '123456789PAVF') Dk.push(c + v, c + v); for (let i = 0; i < 4; i++) { L.push('XW', 'X2'); Dk.push('XK', 'XC'); } M.shuffle(Dk); return M.shuffle(L.map((l, i) => l + Dk[i])); }; // 112 Karten, Seiten zufällig gepaart
+const face = (side, c) => c.length === 4 ? (side ? c.slice(2) : c.slice(0, 2)) : c;
+const fc = (s, c) => face(s.side, c);
+const isW = f => f[0] === 'X';
+const PEN = { D: 2, E: 1, P: 5 }; // Ziehkarten mit Farbe; Farbwahl: X4 = 4, X2 = 2
+const penOf = f => isW(f) ? (f[1] === '4' ? 4 : f[1] === '2' ? 2 : 0) : PEN[f[1]] || 0;
+const val = (side, c) => { const f = face(side, c); if (isW(f)) return f[1] === 'W' ? (c.length === 4 ? 40 : 50) : f[1] === 'K' ? 40 : f[1] === 'C' ? 60 : 50; if (/\d/.test(f[1])) return +f[1]; return { E: 10, P: 20, A: 30 }[f[1]] || 20; };
+/* Stapeln: auf +2 passt +2 oder +4, auf +4 nur +4 */
+const stackOk = (t, f) => t[1] === 'D' && !isW(t) ? f === 'X4' || (!isW(f) && f[1] === 'D') : f === 'X4';
+function ok(s, c) { const f = fc(s, c), t = fc(s, s.top); if (s.stack) return stackOk(t, f); return isW(f) || f[0] === s.color || (!isW(t) && f[1] === t[1]); }
+const sym = f => isW(f) ? ({ W: '★', K: '★', '4': '+4', '2': '+2', C: '★+' }[f[1]]) : ({ S: '⊘', V: '⇄', D: '+2', E: '+1', P: '+5', A: '⊘⊘', F: 'Wende' }[f[1]] || f[1]);
 function draw1(s) { if (!s.deck.length) { if (!s.disc || s.disc.length <= 1) return null; const t = s.disc.pop(); s.deck = M.shuffle(s.disc); s.disc = [t]; } return s.deck.length ? s.deck.pop() : null; }
 const nxt = (s, k = 1) => (s.cur + s.dir * k + s.order.length * 4) % s.order.length;
 function give(s, pid, n) { for (let i = 0; i < n; i++) { const c = draw1(s); if (c) s.hands[pid].push(c); } }
 const V = makeView();
-MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2, max: 4, proMax: 6, ownOver: true,
-  init(pl) {
-    const s = { deck: mkDeck(), disc: [], hands: {}, order: pl.map(p => p.id), cur: 0, dir: 1, color: 'R', top: '', drew: false, drawn: null, unoPending: null, winner: null, log: '' };
+MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2, max: 4, proMax: 6, ownOver: true, modes: MODES,
+  init(pl, cfg) {
+    const mode = cfg && RULES[cfg.mode] ? cfg.mode : 'classic', R = RULES[mode];
+    const s = { mode, side: 0, stack: 0, sw: null, deck: R.flip ? mkFlip() : mkDeck(), disc: [], hands: {}, order: pl.map(p => p.id), cur: 0, dir: 1, color: 'R', top: '', drew: false, drawn: null, unoPending: null, winner: null, log: '' };
     s.order.forEach(id => { s.hands[id] = []; give(s, id, 7); });
-    let c; do { c = s.deck.pop(); if (c[0] === 'X') s.deck.unshift(c); } while (c[0] === 'X'); s.disc.push(c); s.top = c; s.color = c[0];
-    if (c[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (c[1] === 'V') { if (pl.length > 2) s.dir = -1; else s.cur = 1 % pl.length; /* zu zweit wirkt Richtungswechsel wie Aussetzen */ } else if (c[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
+    // Startkarte: keine Farbwahl; bei Hell & Dunkel nur eine Zahl
+    let c; for (let k = 0; k < 400; k++) { c = s.deck.pop(); const f = face(0, c); if (!isW(f) && (!R.flip || /\d/.test(f[1]))) break; s.deck.unshift(c); }
+    const f = face(0, c); s.disc.push(c); s.top = c; s.color = f[0];
+    if (f[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (f[1] === 'V') { if (pl.length > 2) s.dir = -1; else s.cur = 1 % pl.length; /* zu zweit wirkt Richtungswechsel wie Aussetzen */ } else if (f[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
     return s;
   },
   turn: s => s.winner ? null : s.order[s.cur],
   apply(s, pid, a, pl) {
-    if (s.winner) return false; const h = s.hands[pid], nm = (pl.find(p => p.id === pid) || {}).name;
+    if (s.winner) return false; const h = s.hands[pid], nm = (pl.find(p => p.id === pid) || {}).name, R = rules(s);
     if (!a || typeof a !== 'object') return false;
     if (a.k === 'uno') { if (s.unoPending !== pid) return false; s.unoPending = null; s.log = nm + ' ruft UNO!'; return true; }
     if (s.order[s.cur] !== pid || !h) return false;
     const pendUno = s.unoPending;
     const penalize = () => { if (pendUno && pendUno !== pid) { s.unoPending = null; give(s, pendUno, 2); s.log = (s.log ? s.log + ' · ' : '') + 'UNO vergessen: +2'; } };
-    if (a.k === 'draw') { if (s.drew) return false; const c = draw1(s); if (!c) { s.drew = true; s.drawn = null; s.log = nm + ' zieht (Stapel leer)'; penalize(); return true; } h.push(c); if (ok(s, c)) { s.drew = true; s.drawn = c; s.log = nm + ' zieht'; } else { s.drew = false; s.drawn = null; s.cur = nxt(s); s.log = nm + ' zieht und passt'; } penalize(); return true; }
+    s.sw = null;
+    if (a.k === 'draw') {
+      if (s.drew) return false;
+      if (s.stack) { const n = s.stack; s.stack = 0; give(s, pid, n); s.cur = nxt(s); s.log = nm + ' zieht ' + n; penalize(); return true; }
+      let c = null, n = 0; for (;;) { c = draw1(s); if (!c) break; h.push(c); n++; if (ok(s, c) || !R.till || n >= 40) break; }
+      const lb = nm + (n > 1 ? ' zieht ' + n : ' zieht');
+      if (!c && !n) { s.drew = true; s.drawn = null; s.log = nm + ' zieht (Stapel leer)'; }
+      else if (c && ok(s, c)) { s.drew = true; s.drawn = c; s.log = lb; }
+      else { s.drew = false; s.drawn = null; s.cur = nxt(s); s.log = lb + ' und passt'; }
+      penalize(); return true;
+    }
     if (a.k === 'pass') { if (!s.drew) return false; s.drew = false; s.drawn = null; s.cur = nxt(s); penalize(); return true; }
-    if (a.k !== 'play') return false; const i = h.indexOf(a.c); if (i < 0 || !ok(s, a.c)) return false;
+    if (a.k !== 'play' || typeof a.c !== 'string') return false; const i = h.indexOf(a.c); if (i < 0 || !ok(s, a.c)) return false;
     if (s.drew && a.c !== s.drawn) return false;
-    if (a.c[0] === 'X' && !(typeof a.col === 'string' && /^[RYGB]$/.test(a.col))) return false;
-    h.splice(i, 1); s.disc.push(a.c); s.top = a.c; s.color = a.c[0] === 'X' ? a.col : a.c[0]; s.drew = false; s.drawn = null; s.log = nm + ': ' + sym(a.c) + (a.c[0] === 'X' ? ' ' + NAME[a.col] : '');
-    if (!h.length) { penalize(); s.winner = pid; s.unoPending = null; return true; }
+    const f = fc(s, a.c), pal = PAL[s.side];
+    if (isW(f) && !(typeof a.col === 'string' && a.col.length === 1 && pal.includes(a.col))) return false;
+    h.splice(i, 1); s.disc.push(a.c); s.top = a.c; s.color = isW(f) ? a.col : f[0]; s.drew = false; s.drawn = null; s.log = nm + ': ' + sym(f) + (isW(f) ? ' ' + NAME[a.col] : '');
+    if (!h.length) { penalize(); s.winner = pid; s.unoPending = null; s.stack = 0; return true; }
     penalize();
-    if (h.length === 1) { const q = (pl || []).find(p => p.id === pid); if (q && q.bot) s.log += ' · UNO!'; else s.unoPending = pid; }
-    const v = a.c[1], n = s.order.length;
-    if (a.c[0] === 'X' && v === '4') { give(s, s.order[nxt(s)], 4); s.cur = nxt(s, 2); }
-    else if (v === 'D') { give(s, s.order[nxt(s)], 2); s.cur = nxt(s, 2); }
+    const v = f[1], n = s.order.length, pen = penOf(f);
+    // Sieben-Null: Hände tauschen bzw. weiterreichen
+    let swapped = false;
+    if (R.swap && !isW(f) && v === '7') { let t = null; for (let k = 1; k < n; k++) { const id = s.order[nxt(s, k)]; if (!t || s.hands[id].length < s.hands[t].length) t = id; } if (t) { const x = s.hands[pid]; s.hands[pid] = s.hands[t]; s.hands[t] = x; s.sw = [pid, t]; s.log += ' · tauscht mit ' + ((pl.find(p => p.id === t) || {}).name || '?'); swapped = true; } }
+    else if (R.swap && !isW(f) && v === '0') { const old = s.order.map(id => s.hands[id]); s.order.forEach((id, k) => { s.hands[s.order[(k + s.dir + n) % n]] = old[k]; }); s.sw = ['*']; s.log += ' · alle Hände weiter'; swapped = true; }
+    if (swapped) s.unoPending = null; // nach dem Tausch muss niemand UNO rufen
+    else if (h.length === 1) { const q = (pl || []).find(p => p.id === pid); if (q && q.bot) s.log += ' · UNO!'; else s.unoPending = pid; }
+    if (R.stack && (f === 'X4' || (!isW(f) && v === 'D'))) { s.stack += pen; s.cur = nxt(s); return true; }
+    if (v === 'F' && !isW(f)) { s.side ^= 1; const nf = fc(s, s.top); s.color = isW(nf) ? PAL[s.side][PAL[s.side ^ 1].indexOf(s.color)] || PAL[s.side][0] : nf[0]; s.log += ' · alles wendet'; s.cur = nxt(s); return true; }
+    if (f === 'XC') { const tg = s.order[nxt(s)]; let k = 0; for (; k < 40; k++) { const c = draw1(s); if (!c) break; s.hands[tg].push(c); if (fc(s, c)[0] === s.color) { k++; break; } } s.log += ' · +' + k; s.cur = nxt(s, 2); return true; }
+    if (pen) { give(s, s.order[nxt(s)], pen); s.cur = nxt(s, 2); }
+    else if (!isW(f) && v === 'A') { /* Alle aussetzen: dieselbe Person ist gleich noch einmal dran */ }
     else if (v === 'S' || (v === 'V' && n === 2)) s.cur = nxt(s, 2);
     else { if (v === 'V') s.dir *= -1; s.cur = nxt(s); }
     return true;
@@ -50,28 +94,32 @@ MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2,
   bot(s, pid) {
     if (s.unoPending === pid) return { k: 'uno' };
     const h = s.hands[pid], pl = h.filter(c => ok(s, c) && (!s.drew || c === s.drawn)); if (!pl.length) return { k: s.drew ? 'pass' : 'draw' };
-    const nw = pl.filter(c => c[0] !== 'X'), c = nw.length ? M.pick(nw) : pl[0], cnt = { R: 0, Y: 0, G: 0, B: 0 }; h.forEach(x => { if (cnt[x[0]] !== undefined) cnt[x[0]]++; });
-    return { k: 'play', c, col: Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0] };
+    const nw = pl.filter(c => !isW(fc(s, c))), c = nw.length ? M.pick(nw) : pl[0], pal = PAL[s.side], cnt = {}; for (const k of pal) cnt[k] = 0; h.forEach(x => { const f = fc(s, x); if (cnt[f[0]] !== undefined) cnt[f[0]]++; });
+    return { k: 'play', c, col: pal.split('').sort((x, y) => cnt[y] - cnt[x])[0] };
   },
-  result(s) { if (!s.winner) return null; const pts = 50 + Object.entries(s.hands || {}).reduce((a, [id, h]) => a + (id === s.winner || !Array.isArray(h) ? 0 : h.reduce((x, c) => x + (typeof c === 'string' ? val(c) : 0), 0)), 0); return { winner: s.winner, pts, lines: ['Punkte: ' + pts] }; },
+  result(s) { if (!s.winner) return null; const pts = 50 + Object.entries(s.hands || {}).reduce((a, [id, h]) => a + (id === s.winner || !Array.isArray(h) ? 0 : h.reduce((x, c) => x + (typeof c === 'string' ? val(s.side, c) : 0), 0)), 0); return { winner: s.winner, pts: Math.min(10000, pts), lines: ['Punkte: ' + pts] }; },
   draw: (x, dt) => V.frame(x, dt), sleep: () => V.sleep(), key: (x, e) => V.key(x, e) });
 
 // ---------- 3D-Darstellung (DOM über dem Canvas) ----------
 function makeView() {
-const OKC = /^(?:[RYGB][0-9SVD]|X[W4])$/;
+const FACE = /^(?:[RYGB][0-9SVDEF]|[PTOL][1-9PAVF]|X[W42KC])$/;
+const okc = c => typeof c === 'string' && (c.length === 2 ? FACE.test(c) : c.length === 4 && FACE.test(c.slice(0, 2)) && FACE.test(c.slice(2)));
+let vside = 0; // gerade gezeigte Seite (0 hell, 1 dunkel); wechselt erst, wenn die Wende-Karte gelandet ist
+const F = c => c && c.length === 4 ? (vside ? c.slice(2) : c.slice(0, 2)) : c;
+const FAt = (side, c) => c && c.length === 4 ? (side ? c.slice(2) : c.slice(0, 2)) : c;
 const SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif';
 const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const JW = { R: '#b8283f', Y: '#d99a2b', G: '#1e8c5a', B: '#2a5db0' };
+const JW = { R: '#b8283f', Y: '#d99a2b', G: '#1e8c5a', B: '#2a5db0', P: '#b02a78', T: '#178c8c', O: '#d0661c', L: '#5f3a9e' };
 const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
-const sortKey = c => 'RYGBX'.indexOf(c[0]) * 16 + '0123456789SVDW4'.indexOf(c[1]);
-const okSn = (sn, c) => c[0] === 'X' || c[0] === sn.color || (sn.top[0] !== 'X' && c[1] === sn.top[1]);
+const sortKey = c => { const f = F(c); return 'RYGBPTOLX'.indexOf(f[0]) * 24 + '0123456789EPDSAVFW2K4C'.indexOf(f[1]); };
+const okSn = (sn, c) => { const f = F(c), t = F(sn.top); if (sn.stack) return t[1] === 'D' && t[0] !== 'X' ? f === 'X4' || (f[0] !== 'X' && f[1] === 'D') : f === 'X4'; return f[0] === 'X' || f[0] === sn.color || (t[0] !== 'X' && f[1] === t[1]); };
 const RMQ = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 let RM = !!(RMQ && RMQ.matches);
 if (RMQ) { const f = e => { RM = e.matches; }; if (RMQ.addEventListener) RMQ.addEventListener('change', f); else if (RMQ.addListener) RMQ.addListener(f); }
 const D = ms => RM ? 0 : ms;
 const SND = {
   card: () => K.beep(1500, 420, .05, 'triangle', .03), draw: () => K.beep(520, 880, .05, 'sine', .025), deal: () => K.beep(1200, 700, .02, 'triangle', .014),
-  no: () => K.beep(260, 190, .1, 'sine', .035), hit: () => K.beep(700, 300, .14, 'triangle', .03),
+  no: () => K.beep(260, 190, .1, 'sine', .035), flip: () => { K.beep(330, 990, .22, 'sine', .04); K.beep(990, 440, .3, 'triangle', .03, .18); }, hit: () => K.beep(700, 300, .14, 'triangle', .03),
   uno: () => { K.beep(784, 1046, .16, 'sine', .045); K.beep(1046, 1568, .32, 'sine', .04, .12); },
   win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => K.beep(f, f * 1.003, .4, 'sine', .04, i * .1))
 };
@@ -80,6 +128,9 @@ const SVG = {
   S: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="33" fill="none" stroke="currentColor" stroke-width="12"/><path d="M28 72 72 28" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>',
   V: '<svg viewBox="0 0 100 100"><g transform="rotate(-38 50 50)" fill="currentColor"><path d="M14 33h50v-15l24 23-24 23v-15h-50z"/><path d="M86 67h-50v15l-24-23 24-23v15h50z" opacity=".92"/></g></svg>',
   W: '<svg viewBox="0 0 100 100"><path d="M50 3C54 38 62 46 97 50 62 54 54 62 50 97 46 62 38 54 3 50 38 46 46 38 50 3Z" fill="currentColor"/></svg>',
+  A: '<svg viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="9"><circle cx="36" cy="50" r="24"/><circle cx="64" cy="50" r="24"/></g><path d="M20 66 52 34M48 66 80 34" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>',
+  F: '<svg viewBox="0 0 100 100"><path d="M50 10a40 40 0 0 1 0 80z" fill="currentColor"/><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="8"/></svg>',
+  C: '<svg viewBox="0 0 100 100"><path d="M42 13C45 40 51 46 78 50 51 54 45 60 42 87 39 60 33 54 6 50 33 46 39 40 42 13Z" fill="currentColor"/><path d="M80 10v26M67 23h26" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>',
   RING: '<svg viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="currentColor" stroke-width=".6" stroke-dasharray="1.2 2.8"/><g fill="currentColor"><path d="M4 -46 -2.6 -49.8 -2.6 -42.2Z"/><path d="M4 -46 -2.6 -49.8 -2.6 -42.2Z" transform="rotate(120)"/><path d="M4 -46 -2.6 -49.8 -2.6 -42.2Z" transform="rotate(240)"/></g></svg>'
 };
 const CSS = `
@@ -89,6 +140,10 @@ const CSS = `
 .u3 *,.u3t *{box-sizing:border-box}
 .u3 button,.u3t button{font-family:inherit;-webkit-appearance:none;appearance:none;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .u3-tb{position:absolute;left:0;top:0;z-index:1;transform-origin:50% 50%;border-style:solid;border-color:transparent;background:radial-gradient(ellipse at 50% 42%,rgba(70,128,94,.2),rgba(0,0,0,0) 62%) padding-box,url("${NOISE}") padding-box,radial-gradient(ellipse at 50% 45%,#15231a 0%,#0f1712 52%,#080d0a 100%) padding-box,linear-gradient(125deg,#f6e3a1 0%,#d4af37 18%,#8f6f20 40%,#f2dc95 58%,#b8932e 76%,#6f561a 100%) border-box;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 5px rgba(246,227,161,.06),inset 0 1.5vmin 6vmin rgba(0,0,0,.6),0 .8vmin 0 #4a3812,0 1.3vmin 0 #1d1508,0 4vmin 9vmin rgba(0,0,0,.7)}
+.u3.dk .u3-tb{background:radial-gradient(ellipse at 50% 42%,rgba(120,80,170,.22),rgba(0,0,0,0) 62%) padding-box,url("${NOISE}") padding-box,radial-gradient(ellipse at 50% 45%,#1c1626 0%,#130f1b 52%,#0a080e 100%) padding-box,linear-gradient(125deg,#f6e3a1 0%,#d4af37 18%,#8f6f20 40%,#f2dc95 58%,#b8932e 76%,#6f561a 100%) border-box}
+.u3-side{position:absolute;z-index:350;transform:translateX(-50%);padding:.25em .8em;border-radius:1em;font:600 var(--lf)/1.2 ${SANS};letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;color:#d4af37;background:rgba(11,10,9,.7);border:1px solid rgba(212,175,55,.3);display:none}
+.u3-side.on{display:block}
+.u3.dk .u3-side{color:#d9c2ff;border-color:rgba(180,140,240,.45)}
 .u3-tb::before{content:"";position:absolute;left:7%;right:7%;top:9%;bottom:9%;border-radius:inherit;border:1px solid rgba(212,175,55,.14)}
 .u3-tb::after{content:"lux";position:absolute;left:0;right:0;bottom:11%;text-align:center;font:italic 400 var(--lg)/1 ${SERIF};color:rgba(212,175,55,.075);letter-spacing:.04em}
 .u3-glow{position:absolute;left:0;top:0;z-index:2;border-radius:50%;background:radial-gradient(circle,var(--gc) 0%,rgba(0,0,0,0) 66%);opacity:.5;transform-origin:50% 50%}
@@ -107,9 +162,11 @@ const CSS = `
 .uc.dim>.f::after{background-color:rgba(9,8,6,.56)}
 .uc.ok>.f{box-shadow:0 .05em 0 #f1e9d6,0 .11em 0 #a3957a,0 0 0 .07em #f6e3a1,0 0 .9em .1em rgba(212,175,55,.55),0 .4em .9em rgba(0,0,0,.4)}
 .cR{--l:#e0566a;--m:#b8283f;--d:#7a1526}.cY{--l:#f5c45a;--m:#d99a2b;--d:#9a6a14}.cG{--l:#3cc489;--m:#1e8c5a;--d:#0f5a39}.cB{--l:#5b8ee0;--m:#2a5db0;--d:#163a75}
+.cP{--l:#e05aa6;--m:#b02a78;--d:#6e164a}.cT{--l:#40c2bd;--m:#178c8c;--d:#0b5555}.cO{--l:#f2954d;--m:#d0661c;--d:#8a3e0c}.cL{--l:#9a72d6;--m:#5f3a9e;--d:#371f63}
 .cX{--l:#4a463f;--m:#1e1b15;--d:#0b0a09}.cN{--l:#4a463f;--m:#2b2925;--d:#151412}
 .uc .ov{position:absolute;left:50%;top:50%;width:4.1em;height:6.1em;margin:-3.05em 0 0 -2.05em;border-radius:50%;transform:rotate(28deg);background:radial-gradient(ellipse at 40% 30%,#fffef9 0%,#f4ecd8 46%,#d6c8a6 100%);box-shadow:inset 0 0 0 .06em rgba(156,122,36,.85),inset 0 -.22em .5em rgba(110,86,40,.22),0 0 0 .07em rgba(246,227,161,.35),0 .08em .25em rgba(0,0,0,.3)}
 .cX .ov{background:conic-gradient(from -1deg,#b8283f 0 24%,#d4af37 0 26%,#d99a2b 0 49%,#d4af37 0 51%,#1e8c5a 0 74%,#d4af37 0 76%,#2a5db0 0 99%,#d4af37 0);box-shadow:inset 0 0 0 .07em #d4af37,inset 0 0 .9em rgba(0,0,0,.38),0 0 0 .06em rgba(0,0,0,.5)}
+.cX.xd .ov{background:conic-gradient(from -1deg,#b02a78 0 24%,#d4af37 0 26%,#178c8c 0 49%,#d4af37 0 51%,#d0661c 0 74%,#d4af37 0 76%,#5f3a9e 0 99%,#d4af37 0)}
 .uc .v{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:400 3.6em/1 ${SERIF};color:var(--d);text-shadow:0 .025em 0 rgba(255,255,255,.8),0 -.01em 0 rgba(0,0,0,.25);letter-spacing:-.03em;padding-bottom:.04em}
 .uc .v.sm{font-size:2.7em}
 .uc .v svg{width:.7em;height:.7em;filter:drop-shadow(0 .02em 0 rgba(255,255,255,.7))}
@@ -263,6 +320,7 @@ function ensure() {
   E.dkl = mk('div', 'u3-dkl', root); E.dkl.textContent = 'Ziehen';
   E.me = mk('div', 'u3-me', root); E.hz = mk('div', 'u3-hz', root);
   E.hud = mk('div', 'u3-hud', root); E.st = mk('div', 'u3-st', E.hud); E.lg = mk('div', 'u3-lg', E.hud);
+  E.side = mk('div', 'u3-side', root);
   E.chip = mk('div', 'u3-chip', root); mk('i', '', E.chip); E.chipT = mk('span', '', E.chip);
   E.pass = mk('button', 'u3-btn', root); E.pass.type = 'button'; E.pass.textContent = 'Passen';
   E.uno = mk('button', 'u3-btn', root); E.uno.type = 'button'; E.uno.textContent = 'UNO!'; E.uno.setAttribute('aria-label', 'UNO rufen');
@@ -279,17 +337,29 @@ function cardEl(c) {
   const el = mk('div', 'uc', root); mk('div', 'f', el); mk('div', 'b u3-bk', el); el._c = undefined; setFace(el, c); return el;
 }
 function symInto(e, c, big) {
-  const v = c[1];
-  if (c === 'XW') e.appendChild(icon('W'));
-  else if (v === 'S' || v === 'V') e.appendChild(icon(v));
-  else { const p4 = c === 'X4', sp = mk('span', '', e); sp.textContent = p4 ? '+4' : v === 'D' ? '+2' : v; if (v === '6' || v === '9') e.classList.add('ul'); if (big && (v === 'D' || p4)) e.classList.add('sm', p4 ? 'p4' : 'p2'); }
+  const v = c[1], w = c[0] === 'X';
+  if (w && (v === 'W' || v === 'K')) e.appendChild(icon('W'));
+  else if (w && v === 'C') e.appendChild(icon('C'));
+  else if (!w && (v === 'S' || v === 'V' || v === 'A' || v === 'F')) e.appendChild(icon(v));
+  else { const pl = w ? '+' + v : { D: '+2', E: '+1', P: '+5' }[v], sp = mk('span', '', e); sp.textContent = pl || v; if (v === '6' || v === '9') e.classList.add('ul'); if (big && pl) e.classList.add('sm', w ? 'p4' : 'p2'); }
 }
 function setFace(el, c) {
-  if (el._c === c) return; el._c = c; const f = el.firstChild; f.textContent = '';
-  if (!c || !OKC.test(c)) { f.className = 'f cN'; f.style.visibility = c ? '' : 'hidden'; return; }
-  f.style.visibility = ''; f.className = 'f c' + c[0];
-  mk('i', 'ov', f); symInto(mk('b', 'v', f), c, true); symInto(mk('b', 'i t', f), c, false); symInto(mk('b', 'i u', f), c, false);
-  el.setAttribute('data-c', c);
+  const fa = c && okc(c) ? F(c) : null; if (el._c === c && el._f === fa) return; el._c = c; el._f = fa; const f = el.firstChild; f.textContent = '';
+  if (!fa) { f.className = 'f cN'; f.style.visibility = c ? '' : 'hidden'; return; }
+  f.style.visibility = ''; f.className = 'f c' + fa[0] + (fa[0] === 'X' && (fa[1] === 'K' || fa[1] === 'C') ? ' xd' : '');
+  mk('i', 'ov', f); symInto(mk('b', 'v', f), fa, true); symInto(mk('b', 'i t', f), fa, false); symInto(mk('b', 'i u', f), fa, false);
+  el.setAttribute('data-c', fa);
+}
+/* Wende: jede sichtbare Karte dreht sich um die eigene Achse und zeigt danach die andere Seite */
+function flipFace(el, delay) {
+  later(delay, () => { const f = el.firstChild; if (!el.isConnected) return; if (RM || !f.animate) { setFace(el, el._c); return; }
+    const a = f.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(90deg)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = () => { setFace(el, el._c); try { a.cancel(); } catch (e) {} f.animate([{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 230, easing: 'cubic-bezier(.2,.8,.3,1)' }); }; });
+}
+function setSide(sd, anim) {
+  if (vside === sd) return; vside = sd; root.classList.toggle('dk', !!sd);
+  const all = pile.map(p => p.el).concat(hand.map(e => e.el));
+  all.forEach((el, i) => { if (anim) flipFace(el, D(i * 22)); else setFace(el, el._c); });
 }
 
 // ---- Layout ----
@@ -333,6 +403,7 @@ function layout() {
   L.passY = L.stY + Math.round(clamp(cw * .25, 18, 30) * 1.15 + clamp(cw * .14, 11, 15) * 1.7 + 12);
   E.pass.style.left = Math.round(w / 2) + 'px'; E.pass.style.top = L.passY + 'px';
   E.uno.style.left = Math.round(w / 2) + 'px'; E.uno.style.top = L.passY + 'px';
+  E.side.style.left = Math.round(L.deckX) + 'px'; E.side.style.top = Math.round(proj(L.deckX, pileY - ph * Math.cos(tt * DEG) / 2, gz)[1] - clamp(cw * .14, 11, 15) * 2.4) + 'px';
   seatSlots();
   return true;
 }
@@ -481,7 +552,7 @@ function tryPlay(k) {
   const e = hand.find(x => x.k === k); if (!e) return;
   if (!canAct()) { if (vis && !myTurn()) shake(e); else layHand(D(200)); return; }
   if (!playable(e)) { shake(e); layHand(D(200)); return; }
-  if (e.c[0] === 'X') { openWheel(e); return; }
+  if (F(e.c)[0] === 'X') { openWheel(e); return; }
   pend = { k: e.k, t: performance.now() }; hov = null; layHand(D(160)); X.act({ k: 'play', c: e.c });
 }
 function doDraw() { if (!canAct() || vis.drew || pendDraw) return; pendDraw = performance.now(); const p = deckPose(6); go(E.dtop, p, D(140)); X.act({ k: 'draw' }); }
@@ -492,13 +563,17 @@ function buildWheel() {
   const w = E.wh = mk('div', 'u3-wh', tl); w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Farbe wählen');
   const bd = mk('div', 'bd', w); bd.addEventListener('pointerdown', e => { e.preventDefault(); closeWheel(); });
   const rg = E.rg = mk('div', 'rg', w); E.seg = {};
-  ['R', 'Y', 'G', 'B'].forEach((c, i) => { const b = mk('button', 'sg q' + i + ' c' + c, rg); b.type = 'button'; b.setAttribute('aria-label', NAME[c]); mk('span', '', b).textContent = NAME[c]; E.seg[c] = b;
+  E.segs = [0, 1, 2, 3].map(i => { const b = mk('button', 'sg q' + i, rg); b.type = 'button'; b._sp = mk('span', '', b);
     b.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') b.classList.add('hv'); }); b.addEventListener('pointerleave', () => b.classList.remove('hv'));
-    b.addEventListener('pointerdown', ev => { ev.preventDefault(); b.classList.add('hv'); }); b.addEventListener('click', () => chooseColor(c)); });
+    b.addEventListener('pointerdown', ev => { ev.preventDefault(); b.classList.add('hv'); }); b.addEventListener('click', () => chooseColor(b._c)); return b; });
+  setWheel();
   const hub = mk('div', 'hub', rg); mk('b', '', hub).textContent = 'Farbe'; mk('i', '', hub).textContent = 'wählen';
   hub.addEventListener('pointerdown', e => e.preventDefault());
 }
+const wheelPal = () => (vside ? 'PTOL' : 'RYGB').split('');
+function setWheel() { E.seg = {}; wheelPal().forEach((c, i) => { const b = E.segs[i]; b._c = c; b.className = 'sg q' + i + ' c' + c; b.setAttribute('aria-label', NAME[c]); b._sp.textContent = NAME[c]; E.seg[c] = b; }); }
 function openWheel(e) {
+  setWheel();
   pick = e; hov = null; wSel = -1; layHand(D(200));
   const wd = Math.round(clamp(Math.min(L.w * .74, L.h * .42), 220, 400)); E.wh.style.setProperty('--wd', wd + 'px'); E.rg.style.top = Math.round(clamp(L.h * .42, wd / 2 + 20, L.h - wd / 2 - L.ch * .5)) + 'px';
   Object.values(E.seg).forEach(b => b.classList.remove('hv'));
@@ -510,7 +585,7 @@ function chooseColor(c) {
   if (!canAct() || !hand.includes(e)) { layHand(D(200)); return; }
   pend = { k: e.k, t: performance.now() }; layHand(D(120)); X.act({ k: 'play', c: e.c, col: c });
 }
-const COLV = c => c === 'R' || c === 'Y' || c === 'G' || c === 'B';
+const COLV = c => typeof c === 'string' && c.length === 1 && wheelPal().includes(c);
 
 // ---- Ergebnis-Fenster ----
 function buildOver() {
@@ -569,14 +644,19 @@ function layer(cls, x, y, size) { const el = mk('div', cls, tl); temps.add(el); 
 function seatXY(id) { if (id === me) return { x: L.w / 2, y: L.apexY - L.ch * .75, by: L.apexY - L.ch * .95 }; const s = seatOf(id); return s ? { x: s.x, y: s.y, by: s.y + L.bh * .62 + L.fs * 2.6 + 14 } : { x: L.w / 2, y: L.pileY, by: L.pileY }; }
 const bY = (id, by, big) => id === me ? by : by + clamp(L.cw * .7, 44, 96) * big * .5 - L.fs * .7 - 4; // Schriftzug beginnt unter dem Namensschild
 function landFx(P, N) {
-  const c = N.top, v = c[1], n = N.order.length, nx = P.order[(P.cur + P.dir + n * 4) % n];
-  setGlow(N.color, true);
+  const c = FAt(P.side, N.top), w = c[0] === 'X', v = c[1], n = N.order.length, nx = P.order[(P.cur + P.dir + n * 4) % n];
   const sx = L.discX, sy = L.pileY;
-  if (c[0] === 'X') ripple(JW[N.color], sx, sy, L.pw * 1.4);
-  if (v === 'S' || (v === 'V' && n === 2)) { const p = seatXY(nx); iconFx('S', p.x, p.y, L.cw * .9); later(D(120), () => banner('Aussetzen', p.x, bY(nx, p.by, .42), '', .42)); SND.hit(); }
-  if (v === 'V') { iconFx('V', L.w / 2, sy, L.cw * 1.15, true); E.ring.classList.toggle('ccw', N.dir < 0); if (n > 2) banner('Richtungswechsel', L.w / 2, sy - L.ph * .95, '', .36); SND.hit(); }
-  if (v === 'D' || c === 'X4') { const p = seatXY(nx); banner(v === 'D' ? '+2' : '+4', p.x, bY(nx, p.by, .8), nx === me ? 'Du ziehst' : '', .8); SND.hit(); }
-  N.order.forEach((id, i) => { if (N.cnt[i] === 1 && cntOf(P, id) >= 2 && !N.winner) unoFx(id); });
+  if (N.side !== P.side) { setSide(N.side, true); banner(N.side ? 'Dunkle Seite' : 'Helle Seite', L.w / 2, sy - L.ph * .95, 'Alles wendet', .42, 1600); SND.flip(); }
+  setGlow(N.color, true);
+  if (w) ripple(JW[N.color], sx, sy, L.pw * 1.4);
+  const pen = w ? (v === '4' ? 4 : v === '2' ? 2 : 0) : { D: 2, E: 1, P: 5 }[v] || 0;
+  if (!w && (v === 'S' || (v === 'V' && n === 2))) { const p = seatXY(nx); iconFx('S', p.x, p.y, L.cw * .9); later(D(120), () => banner('Aussetzen', p.x, bY(nx, p.by, .42), '', .42)); SND.hit(); }
+  if (!w && v === 'A') { iconFx('A', L.w / 2, sy, L.cw * 1.15); banner('Alle aussetzen', L.w / 2, sy - L.ph * .95, P.order[P.cur] === me ? 'Du bist nochmal dran' : '', .4); SND.hit(); }
+  if (!w && v === 'V') { iconFx('V', L.w / 2, sy, L.cw * 1.15, true); E.ring.classList.toggle('ccw', N.dir < 0); if (n > 2) banner('Richtungswechsel', L.w / 2, sy - L.ph * .95, '', .36); SND.hit(); }
+  if (pen) { const p = seatXY(nx), stk = N.stack > 0; banner('+' + (stk ? N.stack : pen), p.x, bY(nx, p.by, .8), nx === me ? (stk ? 'Kontern oder ziehen' : 'Du ziehst') : '', .8); SND.hit(); }
+  if (w && v === 'C') { const p = seatXY(nx); banner('Bis ' + NAME[N.color], p.x, bY(nx, p.by, .5), nx === me ? 'Du ziehst' : 'zieht', .5); SND.hit(); }
+  if (N.sw) { banner(N.sw[0] === '*' ? 'Hände weiter' : 'Hände getauscht', L.w / 2, sy - L.ph * .95, '', .4); SND.hit(); }
+  N.order.forEach((id, i) => { if (N.cnt[i] === 1 && cntOf(P, id) >= 2 && !N.winner && !N.sw) unoFx(id); });
 }
 function unoFx(id) {
   const p = seatXY(id), big = id === me, y = bY(id, p.by, .72), r = big ? L.cw * 2.6 : L.cw * 1.5;
@@ -601,16 +681,18 @@ function snap(s, myId) {
   const order = Array.isArray(s.order) ? s.order.filter(v => typeof v === 'string' && v.length <= 40).slice(0, 12) : [];
   const H = s.hands && typeof s.hands === 'object' ? s.hands : null, hOf = id => H && Object.prototype.hasOwnProperty.call(H, id) && (Array.isArray(H[id]) || typeof H[id] === 'number') ? H[id] : null;
   const cnt = order.map(id => { const h = hOf(id); return Array.isArray(h) ? Math.min(h.length, 150) : (typeof h === 'number' ? Math.min(h, 150) : 0); });
-  const mh = hOf(myId), mine = Array.isArray(mh) ? mh.filter(c => typeof c === 'string' && OKC.test(c)).slice(0, 150) : [];
-  const disc = Array.isArray(s.disc) ? s.disc : [], top = typeof s.top === 'string' && OKC.test(s.top) ? s.top : '', n = order.length;
+  const mh = hOf(myId), mine = Array.isArray(mh) ? mh.filter(okc).slice(0, 150) : [];
+  const disc = Array.isArray(s.disc) ? s.disc : [], top = okc(s.top) ? s.top : '', n = order.length, side = s.side === 1 ? 1 : 0, mode = MODES.some(m => m.id === s.mode) ? s.mode : 'classic';
   const o = { seq: Number.isFinite(+s.seq) ? +s.seq : 0, order, cnt, mine, top, cur: n ? (((s.cur | 0) % n) + n) % n : 0, dir: s.dir === -1 ? -1 : 1, drew: s.drew === true,
-    color: typeof s.color === 'string' && /^[RYGB]$/.test(s.color) ? s.color : top && top[0] !== 'X' ? top[0] : 'R',
+    mode, side, stack: Number.isInteger(s.stack) && s.stack > 0 ? Math.min(s.stack, 99) : 0,
+    sw: Array.isArray(s.sw) && s.sw.length <= 2 && s.sw.every(v => v === '*' || order.includes(v)) ? s.sw.slice() : null,
+    color: typeof s.color === 'string' && s.color.length === 1 && PAL[side].includes(s.color) ? s.color : top && FAt(side, top)[0] !== 'X' ? FAt(side, top)[0] : PAL[side][0],
     winner: typeof s.winner === 'string' && order.includes(s.winner) ? s.winner : null, discLen: Math.min(disc.length, 999),
-    dl: disc.slice(-7).filter(c => typeof c === 'string' && OKC.test(c)), deckLen: Math.min(Array.isArray(s.deck) && s.deck.length ? s.deck.length : (Number.isFinite(+s.deckN) ? Math.max(0, +s.deckN) : 0), 999), log: typeof s.log === 'string' ? s.log.slice(0, 80) : '',
-    drawn: typeof s.drawn === 'string' && OKC.test(s.drawn) ? s.drawn : null, unoPending: typeof s.unoPending === 'string' && order.includes(s.unoPending) ? s.unoPending : null };
+    dl: disc.slice(-7).filter(okc), deckLen: Math.min(Array.isArray(s.deck) && s.deck.length ? s.deck.length : (Number.isFinite(+s.deckN) ? Math.max(0, +s.deckN) : 0), 999), log: typeof s.log === 'string' ? s.log.slice(0, 80) : '',
+    drawn: okc(s.drawn) ? s.drawn : null, unoPending: typeof s.unoPending === 'string' && order.includes(s.unoPending) ? s.unoPending : null };
   // Plausibel nur, wenn alle 108 Karten verteilt sind und jede Spieler-ID einmal vorkommt (gefälschte Stände werden nicht gezeigt)
-  o.ok = n >= 2 && !!top && new Set(order).size === n && (!Array.isArray(mh) || mine.length === mh.length) && o.cnt.reduce((a, b) => a + b, 0) + o.deckLen + o.discLen === 108;
-  o.sig = [o.seq, o.cur, o.dir, o.color, o.top, o.discLen, o.deckLen, o.drew ? 1 : 0, o.winner || '', o.cnt.join(','), o.mine.join(''), o.order.join(','), o.log, o.drawn || '', o.unoPending || ''].join('|');
+  o.ok = n >= 2 && !!top && new Set(order).size === n && (!Array.isArray(mh) || mine.length === mh.length) && o.cnt.reduce((a, b) => a + b, 0) + o.deckLen + o.discLen === (mode === 'flip' ? 112 : 108) && (mode === 'flip') === (top.length === 4);
+  o.sig = [o.mode, o.side, o.stack, o.sw ? o.sw.join(',') : '', o.seq, o.cur, o.dir, o.color, o.top, o.discLen, o.deckLen, o.drew ? 1 : 0, o.winner || '', o.cnt.join(','), o.mine.join(''), o.order.join(','), o.log, o.drawn || '', o.unoPending || ''].join('|');
   return o;
 }
 const cntOf = (sn, id) => { const i = sn.order.indexOf(id); return i < 0 ? 0 : sn.cnt[i]; };
@@ -626,14 +708,14 @@ function clearAll() {
 function newEntryEl(e) { e.el = cardEl(e.c); return e; }
 function prep(N) { const no = oppOf(N).length; if (no !== nOpp) { nOpp = no; } layout(); }
 function sync(N) {
-  clearAll(); prep(N); buildSeats(N, true);
+  clearAll(); prep(N); setSide(N.side, false); buildSeats(N, true);
   hand = N.mine.map(c => newEntryEl({ k: ++keyN, c })); sortHand(); vis = N;
   N.dl.slice(-6).forEach((c, k) => { const el = cardEl(c), e = { c, el, rz: rnd(-22, 22), ox: rnd(-.05, .05) * L.cw, oy: rnd(-.04, .04) * L.ch }; pile.push(e); place(el, pilePose(k, e.rz, e.ox, e.oy)); });
   pileZ(); deckN = N.deckLen; updDeck(); setGlow(N.color, true); E.ring.classList.toggle('ccw', N.dir < 0); layHand(0);
   hand.forEach(e => place(e.el, handPose(e.i, modeOf(e)))); blockUntil = performance.now();
 }
 function deal(N) {
-  clearAll(); prep(N); buildSeats(N, false); dealing = true; vis = Object.assign({}, N, { cur: -1 });
+  clearAll(); prep(N); setSide(N.side, false); buildSeats(N, false); dealing = true; vis = Object.assign({}, N, { cur: -1 });
   const g = gen, t0 = performance.now(), total = N.cnt.reduce((a, b) => a + b, 0);
   hand = N.mine.map(c => newEntryEl({ k: ++keyN, c })); sortHand(); fanCalc(hand.length); hand.forEach((e, i) => { e.i = i; e.el.style.zIndex = handZ(i); e.fly = true; place(e.el, deckPose(2)); });
   deckN = N.deckLen + total + 1; updDeck(); setGlow(N.color, false); E.ring.classList.toggle('ccw', N.dir < 0);
@@ -665,7 +747,11 @@ function step(P, N) {
   if (N.seq !== P.seq + 1) { sync(N); return; }
   prep(N);
   const t0 = performance.now(), n = N.order.length, actor = P.order[P.cur], played = !!N.top && (N.top !== P.top || N.discLen === P.discLen + 1);
-  const pen = played && (N.top[1] === 'D' || N.top === 'X4'), d = diffHand(N.mine);
+  const pf = played ? FAt(P.side, N.top) : '', sw = played && N.sw ? N.sw : null;
+  const pen = played && (sw || (!N.stack && (/^(?:[^X][DEP]|X[42C])$/.test(pf)))), d = diffHand(N.mine);
+  /* Sieben-Null: meine Karten gehen zu wem, neue kommen von wem (statt vom Stapel) */
+  let swTo = null, swFrom = null;
+  if (sw) { if (sw[0] === '*') { const i = N.order.indexOf(me); if (i >= 0) { swTo = N.order[(i + N.dir + n) % n]; swFrom = N.order[(i - N.dir + n) % n]; } } else if (sw.includes(me)) swTo = swFrom = sw[0] === me ? sw[1] : sw[0]; }
   let tLand = 0, tEnd = 0;
   if (N.deckLen > P.deckLen + 1) { // neu gemischt
     const keep = pile.slice(-1); pile.slice(0, -1).forEach(p => { temps.add(p.el); go(p.el, deckPose(), D(420), { done: () => drop(p.el) }); }); pile = keep; pileZ();
@@ -676,13 +762,14 @@ function step(P, N) {
     if (actor === me) { let i = d.gone.findIndex(e => pend && e.k === pend.k && e.c === N.top); if (i < 0) i = d.gone.findIndex(e => e.c === N.top); if (i >= 0) { const e = d.gone.splice(i, 1)[0]; el = e.el; from = e.el._p || handPose(e.i || 0, 3); mine = true; } }
     if (!el) { el = cardEl(N.top); from = seatPose(actor); const s = seatOf(actor); if (s) setSeatN(s, cntOf(N, actor)); }
     tLand = D(mine ? 540 : 620); toPile(el, N.top, from, tLand, 0, !mine); SND.card();
-    later(tLand, () => landFx(P, N)); tEnd = tLand + D(pen ? 60 : 160);
+    later(tLand, () => landFx(P, N)); tEnd = tLand + D(pen ? 60 : 160) + (N.side !== P.side ? D(600) : 0);
     if (N.winner) { later(tLand + D(150), () => celebrate(N.winner)); celebEnd = t0 + tLand + D(1700); }
   }
-  d.gone.forEach(e => { temps.add(e.el); e.el.style.zIndex = 440; go(e.el, deckPose(), D(380), { done: () => drop(e.el) }); });
+  d.gone.forEach(e => { temps.add(e.el); e.el.style.zIndex = 440; if (swTo) later(tLand + D(120), () => go(e.el, seatPose(swTo), D(520), { done: () => drop(e.el) })); else go(e.el, deckPose(), D(380), { done: () => drop(e.el) }); });
+  if (sw) later(tLand + D(160), () => N.order.forEach(id => { const s = seatOf(id); if (s) setSeatN(s, cntOf(N, id)); }));
   const delay0 = pen ? tLand + D(120) : 0, stg = D(130), fl = D(470);
   N.order.forEach((id, i) => {
-    if (id === me) return; const s = seatOf(id); if (!s) return; const before = cntOf(P, id) - (played && id === actor ? 1 : 0), delta = N.cnt[i] - before;
+    if (id === me || sw) return; const s = seatOf(id); if (!s) return; const before = cntOf(P, id) - (played && id === actor ? 1 : 0), delta = N.cnt[i] - before;
     if (delta <= 0) { if (delta < 0 || s.n !== N.cnt[i]) setSeatN(s, N.cnt[i]); return; }
     for (let j = 0; j < Math.min(delta, 8); j++) {
       const el = cardEl(null); temps.add(el); el.style.zIndex = 440; const from = deckPose(1), to = seatPose(id), dl = (id === actor ? 0 : delay0) + j * stg;
@@ -693,11 +780,11 @@ function step(P, N) {
     later((id === actor ? 0 : delay0) + delta * stg + fl + 30, () => setSeatN(s, N.cnt[i]));
   });
   hand = d.keep.concat(d.add.map(newEntryEl)); sortHand(); fanCalc(hand.length);
-  const myDelay = pen && actor !== me ? delay0 : 0;
+  const myDelay = pen && (actor !== me || sw) ? delay0 : 0;
   d.add.forEach((e, j) => {
-    e.i = hand.indexOf(e); ensureVisible(e); e.fly = true; const from = deckPose(1); place(e.el, from); e.el.style.zIndex = 445;
-    const dl = myDelay + j * stg; tEnd = Math.max(tEnd, dl + fl + D(60));
-    later(dl, () => { SND.draw(); fanCalc(hand.length); const to = handPose(hand.indexOf(e), 0), fr = deckPose(1);
+    e.i = hand.indexOf(e); ensureVisible(e); e.fly = true; const src = () => swFrom ? Object.assign(seatPose(swFrom), { ry: 0 }) : deckPose(1); place(e.el, src()); e.el.style.zIndex = 445; if (swFrom) e.el.style.visibility = 'hidden';
+    const dl = myDelay + (swFrom ? D(140) + j * D(40) : j * stg); tEnd = Math.max(tEnd, dl + fl + D(60));
+    later(dl, () => { SND.draw(); e.el.style.visibility = ''; fanCalc(hand.length); const to = handPose(hand.indexOf(e), 0), fr = src();
       const mid = P3((fr.x + to.x) / 2, (fr.y + to.y) / 2 - L.ch * .3, Math.max(fr.z, to.z) + L.ch * .9, (fr.rx + to.rx) / 2, to.rz * .5, 180, 1.06);
       go(e.el, to, fl, { from: fr, mid: [{ p: mid, o: .5 }], done: () => { e.fly = false; layHand(D(160)); } }); });
   });
@@ -705,7 +792,7 @@ function step(P, N) {
   if (pend && !d.gone.length && !played) pend = null;
   if (played && actor === me) pend = null;
   deckN = N.deckLen; later(Math.max(0, delay0 - 1), updDeck);
-  const turnAt = played ? tLand : (d.add.length ? myDelay + fl * .6 : 0);
+  const turnAt = played ? (sw ? tLand + D(300) : tLand) : (d.add.length ? myDelay + fl * .6 : 0);
   later(turnAt, () => { vis = N; pendDraw = 0; layHand(D(260)); });
   if (!(turnAt > 0)) vis = N;
   layHand(D(320));
@@ -716,8 +803,8 @@ function step(P, N) {
 function hud() {
   const s = vis; if (!s) return; const mt = myTurn(), anyOk = mt && hand.some(e => playable(e)), cur = s.order[s.cur];
   const stT = s.winner || dealing ? '' : mt ? 'Du bist dran' : cur ? String(X.nm(cur) || '?').slice(0, 18) + ' ist dran' : '';
-  const lgT = mt ? (s.drew ? 'Spiele die gezogene Karte oder passe' : anyOk ? '' : 'Keine passende Karte – ziehe vom Stapel') : s.log;
-  const wild = s.top && s.top[0] === 'X' && !dealing, key = stT + '|' + lgT + '|' + mt + '|' + (wild ? s.color : '') + '|' + s.drew + '|' + cur + '|' + canAct() + '|' + (s.unoPending || '');
+  const lgT = mt ? (s.stack ? (anyOk ? 'Lege nach oder ziehe ' + s.stack + ' Karten' : 'Ziehe ' + s.stack + ' Karten') : s.drew ? 'Spiele die gezogene Karte oder passe' : anyOk ? '' : 'Keine passende Karte – ziehe vom Stapel') : s.log;
+  const wild = s.top && F(s.top)[0] === 'X' && !dealing, key = vside + '|' + s.mode + '|' + stT + '|' + lgT + '|' + mt + '|' + (wild ? s.color : '') + '|' + s.drew + '|' + cur + '|' + canAct() + '|' + (s.unoPending || '');
   if (key === lastHud) return; lastHud = key;
   E.st.textContent = stT; E.st.classList.toggle('me', mt); E.lg.textContent = lgT || '';
   E.me.classList.toggle('on', mt);
@@ -726,6 +813,7 @@ function hud() {
   const dkOn = mt && !s.drew; E.dk.classList.toggle('on', dkOn); E.dk.classList.toggle('glow', dkOn && !anyOk); E.dkl.classList.toggle('on', dkOn && !anyOk);
   if (wild) { E.chipT.textContent = 'Farbe: ' + NAME[s.color]; const pr = proj(L.discX + L.pw * .55, L.pileY - L.ph * .5, 0); E.chip.style.left = Math.round(Math.min(L.w - 120, pr[0] + 6)) + 'px'; E.chip.style.top = Math.round(pr[1] - 10) + 'px'; }
   E.chip.classList.toggle('on', !!wild);
+  E.side.textContent = vside ? 'Dunkle Seite' : 'Helle Seite'; E.side.classList.toggle('on', s.mode === 'flip' && !dealing);
   seats.forEach(st2 => st2.el.classList.toggle('on', cur === st2.id && !s.winner && !dealing));
   layHand(D(220));
 }
@@ -752,12 +840,12 @@ function relayout() {
   if (pick) openWheel(pick);
 }
 function sleep() {
-  if (!awake) return; awake = false; clearAll(); shown = null; vis = null; q = []; lastSig = ''; overKey = null; nOpp = 0; L = null;
+  if (!awake) return; awake = false; clearAll(); vside = 0; root.classList.remove('dk'); shown = null; vis = null; q = []; lastSig = ''; overKey = null; nOpp = 0; L = null;
   root.classList.remove('on'); root.style.display = tl.style.display = 'none'; lastHud = ''; snapS = null;
 }
 function key(x, e) {
   if (!awake) return; const k = e.key;
-  if (pick) { const order = ['R', 'Y', 'G', 'B'];
+  if (pick) { const order = wheelPal();
     if (k === 'Escape') closeWheel(); else if (/^[1-4]$/.test(k)) chooseColor(order[+k - 1]);
     else if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowUp') { wSel = (wSel + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : 3)) % 4; E.seg[order[wSel]].focus(); }
     else if ((k === 'Enter' || k === ' ') && wSel >= 0) chooseColor(order[wSel]);
@@ -776,7 +864,7 @@ function probe() {
   const s = vis || shown;
   return { active: true, busy: dealing || q.length > 0 || performance.now() < blockUntil || !!pend || !!pendDraw || vis !== shown, my: myTurn(), can: canAct(), drew: !!(s && s.drew), pick: !!pick, n: hand.length, scroll: !!fan.scroll, phi, maxPhi: fan.maxPhi,
     hand: hand.map((e, i) => Object.assign({ c: e.c, ok: playable(e), vis: !hiddenAt(i), ang: rawAng(i) }, tap(i))), deck: E.dk.classList.contains('on') ? c(E.dk) : null, pass: E.pass.classList.contains('on') ? c(E.pass) : null,
-    wheel: pick && E.wh.classList.contains('vis') ? ['R', 'Y', 'G', 'B'].map(k => Object.assign({ c: k }, c(E.seg[k]))) : null,
+    wheel: pick && E.wh.classList.contains('vis') ? wheelPal().map(k => Object.assign({ c: k }, c(E.seg[k]))) : null,
     over: overBuilt ? [...E.ovb.querySelectorAll('button')].map(b => Object.assign({ t: b.textContent }, c(b))) : null,
     seats: [...seats.values()].map(st2 => ({ id: st2.id, n: st2.n, on: st2.el.classList.contains('on'), x: st2.x, y: st2.y })), top: s && s.top, color: s && s.color, pile: pile.length, deckN };
 }
