@@ -43,3 +43,11 @@ html body .lux-cs-row{position:sticky;bottom:-18px;margin:16px -22px -18px;paddi
 @media (max-width:600px){html body .lux-cs-row button{flex:1 1 130px}html body .lux-cs-box{padding:20px 18px 18px}html body .lux-cs-row{margin:16px -18px -18px;padding:14px 18px 18px}html body .lux-cs-box h2{font-size:23px}}
 /* Fenster: Schließen-Knopf mit 44-px-Tippfläche */
 @media (pointer:coarse){html body .ar-x{width:44px;height:44px}}
+
+/* ---- Seitenübergänge: weiches Überblenden zwischen allen Seiten (View Transitions, Chrome/Edge/Safari 18+; sonst normaler Wechsel) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:lux-vt-out .28s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:lux-vt-in .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lux-vt-out{to{opacity:0;transform:scale(.985);filter:blur(2px)}}
+@keyframes lux-vt-in{from{opacity:0;transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

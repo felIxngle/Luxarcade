@@ -24,17 +24,22 @@
 <body>
 <canvas id="c"></canvas>
 <script src="kit.js"></script>
+<script src="lux3d.js"></script>
 <script>
 (() => {
-const K = Kit, ctx = K.ctx, N = 18;
-let snake, dir, queue, apple, appleT, score, best = 0, over, overAt, last, speed, sw, submitted, eaten, won = false;
+const K = Kit, ctx = K.ctx, N = 18, L3 = window.Lux3D;
+let snake, prev, dir, queue, apple, appleT, score, best = 0, over, overAt, last, speed, sw, submitted, eaten, won = false;
 const floaters = [];
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('snake-best')); } catch (e) {}
+const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
+const RM = () => !!(K.fx && K.fx.reduced);
+const GEMS = ['#c62f48', '#2f6fd0', '#1f9a62', '#8b5bd6', '#e09a2b', '#22a9b8'];
+let appleCol = GEMS[0];
 
-function placeApple() { const free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y }); if (!free.length) { won = true; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); finish(); return; } apple = free[K.rnd(free.length)]; appleT = performance.now(); }
+function placeApple() { const free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y }); if (!free.length) { won = true; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); finish(); return; } apple = free[K.rnd(free.length)]; appleT = performance.now(); appleCol = GEMS[eaten % GEMS.length]; }
 function newGame() {
-  window.__luxRec = false; snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; dir = { x: 1, y: 0 }; queue = []; score = 0; over = false; won = false; speed = 140; eaten = 0; submitted = false; floaters.length = 0;
+  window.__luxRec = false; snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; prev = snake.map(s => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; score = 0; over = false; won = false; speed = 140; eaten = 0; submitted = false; floaters.length = 0;
   placeApple(); K.audio(); K.go('play'); last = performance.now() + 700; K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
 function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('snake-best', best); } catch (e) {} } if (score > 0) Arcade.finish('snake', score); }
@@ -46,42 +51,110 @@ function tick(now) {
   if (queue.length) dir = queue.shift();
   const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y }, eat = h.x === apple.x && h.y === apple.y;
   const body = eat ? snake : snake.slice(0, -1);
-  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(s => s.x === h.x && s.y === h.y)) { over = true; overAt = now; K.beep(300, 60, .9, 'sawtooth', .08); finish(); return; }
+  if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(s => s.x === h.x && s.y === h.y)) { over = true; overAt = now; prev = snake.map(s => ({ ...s })); K.beep(300, 60, .9, 'sawtooth', .08); finish(); return; }
+  prev = snake.map(s => ({ ...s }));
   snake.unshift(h);
-  if (eat) { score += 10; eaten++; speed = Math.max(62, speed - 3); floaters.push({ x: h.x, y: h.y, t0: now }); K.beep(600 + Math.min(500, eaten * 20), 900 + Math.min(600, eaten * 25), .12, 'triangle', .07); placeApple(); }
+  if (eat) { score += 10; eaten++; speed = Math.max(62, speed - 3); floaters.push({ x: h.x, y: h.y, t0: now });
+    const gm = geo(); K.fx.burst(gm.bx + (h.x + .5) * gm.c, gm.by + (h.y + .5) * gm.c, { n: 12, speed: 140, life: 600, size: .7, gravity: 120 });
+    K.beep(600 + Math.min(500, eaten * 20), 900 + Math.min(600, eaten * 25), .12, 'triangle', .07); placeApple(); }
   else snake.pop();
 }
-function geo() { const { W, H } = K, s = Math.floor(Math.min(W - 32, H - 200)), c = s / N; return { s, c, bx: (W - s) / 2, by: Math.max(110, (H - s) / 2 + 20) }; }
+/* Spielfeld = Innenfläche des Filztisches */
+function geo() {
+  const { W, H } = K, s0 = Math.floor(Math.min(W - (K.land ? 28 : 16), H - (K.land ? 110 : 330))), rim = Math.max(8, Math.min(18, s0 * .028)), s = Math.floor((s0 - 2 * rim) / N) * N, c = s / N;
+  const by = K.land ? Math.round((H - s) / 2 + 22) : 124;
+  return { s, c, rim, bx: Math.round((W - s) / 2), by };
+}
+/* Sprite-Cache */
+const SPR = new Map();
+function mk(key, w, h, draw) { const sc = K.scale || 1, k = key + '|' + Math.round(w * 10) + '@' + sc.toFixed(2); let cv = SPR.get(k); if (cv) return cv; if (SPR.size > 60) SPR.clear();
+  cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil(w * sc); cv.height = Math.ceil(h * sc); const g = cv.getContext('2d'); g.scale(sc, sc); raw(() => draw(g, w, h)); SPR.set(k, cv); return cv; }
+const sh = (c, f, a) => L3.shade(c, f, a);
+/* Perle (oder Goldkugel) mit Glanz, Reflex und Kontaktschatten – als Sprite */
+function pearl(r, col) { const P = r * 1.6; return mk('pearl' + col, P * 2, P * 2, g => { const x = P, y = P;
+  const sd = g.createRadialGradient(x + r * .2, y + r * .85, 0, x + r * .2, y + r * .85, r * 1.05); sd.addColorStop(0, 'rgba(0,0,0,.55)'); sd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sd; g.beginPath(); g.ellipse(x + r * .2, y + r * .85, r * 1.05, r * .45, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); gr.addColorStop(0, sh(col, 1.7)); gr.addColorStop(.4, sh(col, 1.05)); gr.addColorStop(.85, sh(col, .62)); gr.addColorStop(1, sh(col, .42));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  if (col === '#efe6d2') { const ir = g.createLinearGradient(x - r, y, x + r, y + r); ir.addColorStop(0, 'rgba(255,190,210,.18)'); ir.addColorStop(.5, 'rgba(180,220,255,.12)'); ir.addColorStop(1, 'rgba(255,230,170,.15)'); g.fillStyle = ir; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const b = g.createRadialGradient(x, y + r * .85, 0, x, y + r * .85, r * .7); b.addColorStop(0, sh(col, 1.25, .4)); b.addColorStop(1, sh(col, 1.2, 0)); g.fillStyle = b; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  const s = g.createRadialGradient(x - r * .36, y - r * .42, 0, x - r * .36, y - r * .42, r * .42); s.addColorStop(0, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.beginPath(); g.arc(x - r * .36, y - r * .42, r * .42, 0, 7); g.fill(); }); }
+function drawPearl(x, y, r, col) { const P = r * 1.6, img = pearl(r, col); ctx.drawImage(img, x - P, y - P, P * 2, P * 2); }
+/* Filztisch mit feinem Karomuster (gecacht) */
+function felt(g0) { return mk('felt', g0.s, g0.s, (g, w) => { const c = w / N;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2) { g.fillStyle = 'rgba(255,255,255,.022)'; g.fillRect(x * c, y * c, c, c); }
+  g.strokeStyle = 'rgba(246,227,161,.045)'; g.lineWidth = 1; for (let i = 1; i < N; i++) { g.beginPath(); g.moveTo(i * c, 0); g.lineTo(i * c, w); g.moveTo(0, i * c); g.lineTo(w, i * c); g.stroke(); } }); }
+const lerp = (a, b, t) => a + (b - a) * t;
 function game(now) {
   const { W, H } = K, g = geo(), since = now - K.t0;
   if (!over && now >= last && now - last >= speed) { last = now; tick(now); }
-  K.txt('PUNKTE', 22, 30, 11, '#9a917f', 'left', '700'); K.txt(String(score), 22, 66, 36, '#f4ecd8', 'left');
-  K.txt('REKORD', W - 22, 30, 11, '#9a917f', 'right', '700'); K.txt('👑 ' + Math.max(best, score), W - 22, 60, 24, '#f6e3a1', 'right');
-  K.circle('⌂', W / 2, 34, () => { if (!over && score) finish(); K.go('menu'); });
-  ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.shadowColor = 'rgba(212,175,55,.3)'; ctx.shadowBlur = 28; ctx.fillStyle = '#100e0a'; K.rr(g.bx - 8, g.by - 8, g.s + 16, g.s + 16, 18); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { ctx.fillStyle = (x + y) % 2 ? '#0f1712' : '#141f18'; ctx.fillRect(g.bx + x * g.c, g.by + y * g.c, g.c, g.c); }
-  // Apfel
-  const ap = 1 + Math.sin(now / 160) * .06, pop = Math.min(1, (now - appleT) / 250), ax = g.bx + (apple.x + .5) * g.c, ay = g.by + (apple.y + .5) * g.c;
-  ctx.save(); ctx.translate(ax, ay); ctx.scale(ap * pop, ap * pop); ctx.shadowColor = 'rgba(184,40,63,.7)'; ctx.shadowBlur = 14;
-  const rg = ctx.createRadialGradient(-g.c * .12, -g.c * .12, 1, 0, 0, g.c * .42); rg.addColorStop(0, '#e0566a'); rg.addColorStop(1, '#b8283f'); ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, g.c * .38, 0, 7); ctx.fill();
-  ctx.shadowBlur = 0; ctx.fillStyle = '#1e8c5a'; ctx.beginPath(); ctx.ellipse(g.c * .1, -g.c * .36, g.c * .14, g.c * .07, -.6, 0, 7); ctx.fill(); ctx.restore();
-  // Schlange
-  for (let i = snake.length - 1; i >= 0; i--) {
-    const s = snake[i], t = i / Math.max(1, snake.length - 1), x = g.bx + s.x * g.c, y = g.by + s.y * g.c, m = g.c * .06;
-    ctx.fillStyle = i === 0 ? '#3cc489' : `hsl(${152 - t * 12},42%,${42 - t * 14}%)`; K.rr(x + m, y + m, g.c - 2 * m, g.c - 2 * m, g.c * .3); ctx.fill();
-    if (i === 0) { const ex = dir.x, ey = dir.y, px = -ey, py = ex; ctx.fillStyle = '#052e16';
-      for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(x + g.c / 2 + ex * g.c * .16 + px * sd * g.c * .2, y + g.c / 2 + ey * g.c * .16 + py * sd * g.c * .2, g.c * .09, 0, 7); ctx.fill(); } }
+  const t = over || now < last ? 1 : RM() ? 1 : Math.min(1, (now - last) / speed);
+  /* Tisch */
+  const ap = K.ease(since / 450);
+  if (L3) L3.stage({ mat: 'felt', x: g.bx - g.rim, y: g.by - g.rim, w: g.s + 2 * g.rim, h: g.s + 2 * g.rim, r: 26 }); else K.bg();
+  ctx.drawImage(felt(g), g.bx, g.by, g.s, g.s);
+  /* Anzeigen */
+  const pw = Math.min(150, (W - 100) / 2 - 10);
+  if (K.land && g.bx > 200) {
+    const lx = g.bx - g.rim - 24 - 160; L3.plate(lx, g.by, 160, 92); K.txt('PUNKTE', lx + 80, g.by + 22, 10, '#b8995a', 'center', '700'); L3.text(String(score), lx + 80, g.by + 56, 34);
+    L3.plate(lx, g.by + 106, 160, 66); K.txt('REKORD', lx + 80, g.by + 128, 10, '#b8995a', 'center', '700'); L3.text(String(Math.max(best, score)), lx + 80, g.by + 152, 22);
+    L3.plate(lx, g.by + 186, 160, 66); K.txt('LÄNGE', lx + 80, g.by + 208, 10, '#b8995a', 'center', '700'); L3.text(String(snake.length), lx + 80, g.by + 232, 22);
+    const rx = g.bx + g.s + g.rim + 24; K.txt('Wischen oder', rx, g.by + 20, 12, '#8a826f', 'left', '600'); K.txt('Pfeiltasten', rx, g.by + 38, 12, '#8a826f', 'left', '600');
+    K.circle('⌂', 34, 34, () => { if (!over && score) finish(); K.go('menu'); });
+  } else {
+    L3.plate(14, 14, pw, 80); K.txt('PUNKTE', 14 + pw / 2, 34, 10, '#b8995a', 'center', '700'); L3.text(String(score), 14 + pw / 2, 64, 30);
+    L3.plate(W - 14 - pw, 14, pw, 80); K.txt('REKORD', W - 14 - pw / 2, 34, 10, '#b8995a', 'center', '700'); L3.text(String(Math.max(best, score)), W - 14 - pw / 2, 64, 26);
+    K.circle('⌂', W / 2, 44, () => { if (!over && score) finish(); K.go('menu'); });
+    pad(W / 2, Math.min(H - 140, g.by + g.s + g.rim + 120), now);
   }
-  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 700; if (t >= 1) { floaters.splice(i, 1); continue; }
-    ctx.save(); ctx.globalAlpha = 1 - t; K.txt('+10', g.bx + (f.x + .5) * g.c, g.by + f.y * g.c - t * 24, 20, '#f6e3a1'); ctx.restore(); }
-  if (now < last && !over) K.txt('Los!', W / 2, g.by + g.s / 2, 40, 'rgba(255,255,255,.85)');
-  K.txt('Wischen oder Pfeiltasten', W / 2, g.by + g.s + 38, 13, '#9a917f', 'center', '600');
+  /* Juwel-Apfel */
+  const pop = K.ease((now - appleT) / 300), bob = RM() ? 0 : Math.sin(now / 260) * g.c * .07, ax = g.bx + (apple.x + .5) * g.c, ay = g.by + (apple.y + .5) * g.c;
+  if (pop > 0 && !won) { L3.shadow(ax, ay + g.c * .38, g.c * .32 * pop, g.c * .1, .5); L3.gem(ax, ay - g.c * .06 + bob, g.c * .44 * pop, appleCol, { cut: eaten % 3 === 2 ? 'heart' : eaten % 3 === 1 ? 'diamond' : 'round', shadow: false, glow: .28 }); }
+  /* Schlange: Goldkette + Perlen, flüssig interpoliert */
+  ctx.save(); ctx.globalAlpha = ap;
+  const pts = snake.map((s, i) => { const p = prev[i] || prev[prev.length - 1] || s; return { x: g.bx + (lerp(p.x, s.x, t) + .5) * g.c, y: g.by + (lerp(p.y, s.y, t) + .5) * g.c }; });
+  raw(() => { ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = g.c * .2; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x + 2, p.y + g.c * .2) : ctx.moveTo(p.x + 2, p.y + g.c * .2)); ctx.stroke();
+    ctx.strokeStyle = '#8a6a22'; ctx.lineWidth = g.c * .17; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
+    ctx.strokeStyle = '#f0d27a'; ctx.lineWidth = g.c * .07; ctx.setLineDash([g.c * .18, g.c * .12]); ctx.stroke(); ctx.setLineDash([]); });
+  const fl = over && !won ? Math.max(0, 1 - (now - overAt) / 500) : 0;
+  for (let i = pts.length - 1; i >= 1; i--) { const k = i / Math.max(1, pts.length - 1), r = g.c * (.47 - k * .11); drawPearl(pts[i].x, pts[i].y, r, i % 5 === 0 ? '#d4af37' : '#efe6d2'); }
+  /* Kopf: Goldkugel mit Rubin-Augen */
+  const hp = pts[0], hr = g.c * .54, ex = dir.x, ey = dir.y, px = -ey, py = ex;
+  drawPearl(hp.x, hp.y, hr, '#d4af37');
+  for (const sd of [-1, 1]) { const x = hp.x + ex * hr * .35 + px * sd * hr * .42, y = hp.y + ey * hr * .35 + py * sd * hr * .42 - hr * .05; L3.gem(x, y, hr * .2, '#c62f48', { cut: 'round', shadow: false, sparkle: false }); }
+  if (fl > 0) { ctx.globalAlpha = fl * .6; L3.glow(hp.x, hp.y, g.c * 2, '#c62f48', .6); }
+  ctx.restore();
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], tt = (now - f.t0) / 800; if (tt >= 1) { floaters.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = 1 - tt; L3.text('+10', g.bx + (f.x + .5) * g.c, g.by + f.y * g.c - tt * 30, 22, '#f6e3a1', { weight: 700 }); ctx.restore(); }
+  if (now < last && !over) { const k = (last - now) / 700; ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); L3.text('Los!', W / 2, g.by + g.s / 2 - 40, 48 + (1 - k) * 10); ctx.restore(); }
   if (over) K.over(now, { at: overAt, title: won ? 'Geschafft!' : 'Game Over', big: score, accent: '#1e8c5a', again: newGame, game: 'snake', time: (now - K.t0) / 1000, lines: [won ? 'Brett voll – perfekt gespielt!' : (window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best), `${eaten} Äpfel · Länge ${snake.length}`] });
+}
+/* Steuerkreuz für Touch (Hochformat): vier goldgefasste Onyx-Knöpfe */
+function pad(cx, cy, now) {
+  const d = 62, r = 30, dirs = [[0, -1, '▲'], [-1, 0, '◀'], [1, 0, '▶'], [0, 1, '▼']];
+  L3.shadow(cx, cy + d + 30, d * 1.4, 14, .35);
+  for (const [dx, dy, lab] of dirs) { const x = cx + dx * d, y = cy + dy * d, st = K.btnFx(x, y, r * 2, r * 2), on = dir && dir.x === dx && dir.y === dy;
+    ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
+    raw(() => { const b = ctx.createLinearGradient(0, -r, 0, r); b.addColorStop(0, '#f6e3a1'); b.addColorStop(.5, '#b08a2e'); b.addColorStop(1, '#6e5218'); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(0, 5, r + 2, 0, 7); ctx.fill(); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 7); ctx.fill();
+      const f = ctx.createRadialGradient(-r * .3, -r * .4, 0, 0, 0, r); f.addColorStop(0, on ? '#2c4a3a' : '#34302a'); f.addColorStop(1, on ? '#0e2018' : '#0f0d0b'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, 7); ctx.fill(); });
+    raw(() => { ctx.rotate(Math.atan2(dy, dx)); ctx.fillStyle = on ? '#f6e3a1' : '#cbb57a'; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-7, -10); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); }); ctx.restore();
+    K.addBtn(x - r, y - r, r * 2, r * 2, () => { if (!over) steer({ x: dx, y: dy }); }, st); }
+  K.txt('oder auf dem Brett wischen', cx, cy + d + 52, 11, '#8a826f', 'center', '600');
+}
+/* Menü-Deko: Perlenkette, die sich um einen Rubin schlängelt */
+function deco(now) {
+  const { W, H } = K, a = K.ease((now - K.t0 - 300) / 700); if (a <= 0 || !L3) return; const t = RM() ? 0 : now / 1000;
+  const chain = (cx, cy, R0, n, ph, gem) => { ctx.save(); ctx.globalAlpha = a; L3.shadow(cx, cy + R0 * .7, R0 * 1.2, R0 * .25, .45);
+    const P = []; for (let i = 0; i < n; i++) { const an = ph + t * .8 - i * .32; P.push({ x: cx + Math.cos(an) * R0, y: cy + Math.sin(an) * R0 * .45 }); }
+    P.forEach((p, i) => { p.i = i; }); P.slice().sort((u, v) => u.y - v.y).forEach(p => { const i = p.i; if (p.y < cy) drawPearl(p.x, p.y, i ? R0 * (.2 - i / n * .07) : R0 * .25, i ? (i % 5 === 0 ? '#d4af37' : '#efe6d2') : '#d4af37'); });
+    L3.gem(cx, cy, R0 * .32, gem, { cut: 'round', glow: .25, shadow: false });
+    P.slice().sort((u, v) => u.y - v.y).forEach(p => { const i = p.i; if (p.y >= cy) drawPearl(p.x, p.y, i ? R0 * (.2 - i / n * .07) : R0 * .25, i ? (i % 5 === 0 ? '#d4af37' : '#efe6d2') : '#d4af37'); }); ctx.restore(); };
+  if (K.land) { chain(W * .15, H * .52, Math.min(80, W * .08), 14, 0, '#c62f48'); chain(W * .85, H * .52, Math.min(80, W * .08), 14, 3, '#1f9a62'); }
+  else chain(W / 2, H - Math.min(140, H * .16), Math.min(110, W * .28), 16, 0, '#c62f48');
 }
 K.run(now => {
   K.bg('', '', '', '#1e8c5a');
-  if (K.scene === 'menu') K.menu(now, { rows: ['SNAKE'], pal: ['#1e8c5a', '#3cc489', '#f5c45a', '#d99a2b', '#b8283f'], sub: 'Friss Äpfel · wachse · stoß nirgends an', play: newGame, game: 'snake', best: () => best });
+  if (K.scene === 'menu') { deco(now); K.menu(now, { rows: ['SNAKE'], pal: ['#1e8c5a', '#3cc489', '#f5c45a', '#d99a2b', '#b8283f'], sub: 'Friss Juwelen · wachse · stoß nirgends an', play: newGame, game: 'snake', best: () => best }); }
   else game(now);
 }, {
   down(m) { sw = { x: m.x, y: m.y }; },
