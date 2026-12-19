@@ -24,6 +24,20 @@ if (!(document.currentScript && document.currentScript.dataset.head === 'static'
 /* App-Installation und Offline-Nutzung */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__luxInstall = e; dispatchEvent(new Event('lux-installable')); });
+/* Relative Links absolut machen. Die Seiten unter /spiele/ und die 404-Seite nutzen <base href="/">.
+   Fremd-Skripte (z. B. Google-Vignetten nach „Werbung erlauben“) und manche Safari-Versionen lösen
+   relative Links aber gegen die Seitenadresse auf → /spiele/spiele/x.html → 404. Mit absoluten Pfaden
+   ist das egal. Läuft vor jedem Tippen/Klicken (Capture-Phase) und für alles, was gerendert wird. */
+(function () {
+  const REL = /^(?![a-z][a-z0-9+.-]*:|\/|#|\?)/i;
+  const fixA = a => { try { const h = a.getAttribute('href'); if (h && REL.test(h)) { const u = new URL(a.href); if (u.origin === location.origin) a.setAttribute('href', u.pathname + u.search + u.hash); } } catch (e) {} };
+  const fixAll = root => { try { (root.querySelectorAll ? root : document).querySelectorAll('a[href]').forEach(fixA); } catch (e) {} };
+  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(t => addEventListener(t, e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a) fixA(a); }, { capture: true, passive: true }));
+  document.addEventListener('DOMContentLoaded', () => {
+    fixAll(document);
+    try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches('a[href]')) fixA(n); fixAll(n); } }))).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  });
+})();
 
 } catch (e) { console.error('config.js', e); }
 /* ---- depth.js ---- */
@@ -329,8 +343,11 @@ try {
 (() => {
 'use strict';
 const KEY = 'lux-progress';
-const IDS = 'tetris snake breakout flap reaction blocks match3 g2048 lights slide memory mines sudoku simon chess connect4 whack tapdot catch dodge jump stack pong invaders balloon fruit orbit gravity rhythm knife cps aim stopwatch maze lunar darts stroop mathrush odd schulte memgrid scramble hangman compare quiz countdots tictactoe nim watersort flood hanoi mastermind higherlower pig rps sudoku4 typing arrows chain pump tunnel guess popstar wordle estimate colormix uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes estate'.split(' ');
-const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes'.split(' ');
+const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 lights slide memory mines sudoku simon chess connect4 whack tapdot catch dodge jump stack pong invaders balloon fruit orbit gravity rhythm knife cps aim stopwatch maze lunar darts stroop mathrush odd schulte memgrid scramble hangman compare quiz countdots tictactoe nim watersort flood hanoi mastermind higherlower pig rps sudoku4 typing arrows chain pump tunnel guess popstar wordle estimate colormix uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes estate'.split(' ');
+// Kritzel-Party braucht mindestens drei Menschen und ist deshalb nicht Teil der Tagesspiel-Auswahl (die Reihenfolge der Tagesspiele bleibt so auch unverändert).
+// Meme-Fabrik kam später dazu und bleibt ebenfalls außerhalb der Tagesspiel-Auswahl (sonst verschöbe sich die Reihenfolge).
+const IDS = DAILY_IDS.concat(['kritzel', 'meme']);
+const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme'.split(' ');
 const RANKS = [[0, 'Novize'], [120, 'Bronze'], [360, 'Silber'], [800, 'Gold'], [1600, 'Platin'], [3200, 'Diamant'], [6400, 'Legende']];
 // Sicherheit: localStorage ist änderbar (Konsole, Fremdskripte) und wird teils per innerHTML angezeigt. Darum nur Zahlen und sichere Spiel-IDs übernehmen.
 const num = (v, max = 1e9) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
@@ -395,7 +412,7 @@ function record(game, score) {
   const before = laurels(g).filter(Boolean).length;
   g.plays++; g.last = Date.now(); let gain = 10; const isRecord = score > g.best;
   if (isRecord) { g.records++; gain += 15; g.best = score; }
-  const dly = daily(IDS);
+  const dly = daily(DAILY_IDS);
   if (dly === game && g.daily !== day()) { g.daily = day(); gain += 40; }
   const laurelsWon = laurels(g).filter(Boolean).length - before;
   gain += laurelsWon * 30;
@@ -438,7 +455,7 @@ function celebrate(r) {
     const close = () => o.remove(); o.onclick = close; setTimeout(close, 4200); document.body.appendChild(o);
   } catch (e) {}
 }
-window.LuxProgress = { load, rank, laurels, record, lastReward: null, daily: () => daily(IDS), RANKS, game: id => load().games[id] || { plays: 0, best: 0, records: 0 }, today: day,
+window.LuxProgress = { load, rank, laurels, record, lastReward: null, daily: () => daily(DAILY_IDS), RANKS, game: id => load().games[id] || { plays: 0, best: 0, records: 0 }, today: day,
   quests, achievements, streak: () => { const s = load().streak; return { n: s.last === day() || s.last === yesterday() ? s.n : 0, best: s.best, today: s.last === day() }; }, stats: () => stats(load()), celebrate };
 // Jeden Score, den ein Spiel über Arcade.finish meldet, auch für den Fortschritt zählen
 let A;

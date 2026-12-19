@@ -8,7 +8,12 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const SITE = 'https://luxarcade.de';
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
+/* Unterseiten (/spiele/, /kategorie/): alle festen Links und Dateien mit absolutem Pfad schreiben.
+   <base href="/"> allein reicht nicht – Fremd-Skripte (Google-Werbung) und Safari lösen relative Links
+   teils gegen die Seitenadresse auf (→ /kategorie/spiele/estate.html → 404). Skript-Blöcke bleiben unberührt. */
+const absolutize = html => html.split(/(<script\b[\s\S]*?<\/script>)/i).map((part, i) => i % 2 ? part.replace(/^<script\b[^>]*>/i, t => t.replace(/\bsrc="(?![a-z][a-z0-9+.-]*:|\/)([^"]*)"/i, 'src="/$1"'))
+  : part.replace(/\b(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#|\?|\$\{)([^"]*)"/gi, (m, a, u) => `${a}="/${u.replace(/^\.\//, '')}"`)).join('');
+const write = (f, s) => { if (/^(spiele|kategorie)\//.test(f) && f.endsWith('.html')) s = absolutize(s); fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 
 const ctx = { window: {}, document: { addEventListener() {} }, addEventListener() {} }; vm.runInNewContext(read('catalog.js') + ';this.CATALOG = CATALOG;', ctx);
 const CATALOG = ctx.CATALOG;
@@ -25,11 +30,24 @@ const HOW = {
   multi: ['„Gegen Bots spielen“ startet sofort. Für Freunde: Raum erstellen und den Code teilen.', 'Freunde öffnen das Spiel und geben den Code ein, oder öffnen deinen Link.', 'Freie Plätze füllen Bots, so kannst du jederzeit loslegen.']
 };
 
+/* Abweichende Anleitung und Texte für Spiele ohne Bots */
+const NOBOTS = new Set(['kritzel']);
+const HOW_ID = {
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.'],
+  meme: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und Code oder Link teilen.', 'Jede Runde bekommst du ein eigenes Bild und schreibst oben und unten einen Spruch drauf – zweimal darfst du ein neues Bild würfeln.', 'Dann bewerten alle jedes Meme anonym mit 1 bis 5 Sternen. Am Ende gibt’s Siegerehrung und eine Galerie zum Speichern.']
+};
 const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
-const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
+const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
+const TEXTS = JSON.parse(read('tools/game-texts.json'));
 const tpl = read('game.html');
 if (!tpl.includes('<title>Spiel – lux.arcade</title>') || !tpl.includes('<main class="wrap" id="main"></main>')) throw new Error('game.html hat sich verändert – Generator anpassen');
+
+
+// Eigener Fließtext je Spiel (tools/game-texts.json): Hintergrund, Tipps, häufige Fragen. game.html übernimmt diesen Block beim Rendern.
+const textOf = g => { const t = TEXTS[g.id]; if (!t) return '';
+  return `<section class="seo-text"><h2>Über ${esc(g.title)}</h2><p>${esc(t.about)}</p><h2>Tipps und Strategie</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2>Häufige Fragen</h2><dl>${t.faq.map(f => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></section>`; };
+const faqLd = g => { const t = TEXTS[g.id]; return t && t.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null; };
 
 const today = new Date().toISOString().slice(0, 10);
 const pages = [];
@@ -38,13 +56,14 @@ for (const g of CATALOG) {
   const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 6);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, image: img, inLanguage: 'de', genre: GENRE[g.cat], gamePlatform: ['Webbrowser', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'Alle', isAccessibleForFree: true,
-      playMode: g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
+      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Spiele', item: SITE + '/games.html' },
       { '@type': 'ListItem', position: 3, name: g.title, item: url }] }
   ];
+  const fl = faqLd(g); if (fl) ld.push(fl);
   const head = `<base href="/">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -67,10 +86,11 @@ for (const g of CATALOG) {
   const body = `<main class="wrap" id="main"><article class="seo">
   <p class="crumb"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${esc(CATN[g.cat])}</a></p>
   <h1>${esc(g.title)}</h1>
-  <p class="desc">${esc(g.desc)} ${g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
+  <p class="desc">${esc(g.desc)} ${NOBOTS.has(g.id) ? 'Spiele online mit bis zu zwölf Freunden – im Browser auf Handy, Tablet und PC.' : g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
   <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
   <h2>So spielst du ${esc(g.title)}</h2>
-  <ol>${HOW[g.cat].map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  <ol>${(HOW_ID[g.id] || HOW[g.cat]).map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+  ${textOf(g)}
   <h2>Ähnliche Spiele</h2>
   <ul>${sim.map(x => `<li><a href="spiele/${x.id}.html">${esc(x.title)}</a> – ${esc(x.desc)}</li>`).join('')}</ul>
 </article></main>`;
