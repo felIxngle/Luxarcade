@@ -1149,11 +1149,11 @@ function layout(n) {
   if (L && L.w === w && L.h === h && L.n === n) return false;
   const port = h > w * 1.08, top = Math.round(66 * Math.min(1, w / 640) + 6);
   const bh = Math.round(clamp(h * .062, 46, 56)), barY = h - bh - Math.round(clamp(h * .025, 12, 26)), hudH = Math.round(clamp(h * .07, 44, 62));
-  const yBot = barY - hudH - 6, yTop = top + (port ? 30 : 34), tt = port ? 34 : 40, P = Math.round(Math.max(w, h) * 1.25), ox = w / 2, oy = Math.round(h * .42);
+  const yBot = barY - hudH - 6, yTop = top + (port ? 10 : 34), tt = port ? 26 : 40, P = Math.round(Math.max(w, h) * 1.25), ox = w / 2, oy = Math.round(h * .42);
   const TW = Math.round(port ? w * 1.02 : Math.min(w * .94, (yBot - yTop) * 2.45));
   const t = tt * DEG; let TH = (yBot - yTop) * 1.5;
   for (let k = 0; k < 30; k++) { const y3 = yBot - TH * Math.cos(t), z3 = -TH * Math.sin(t), sy = oy + (y3 - oy) * P / (P - z3); TH *= 1 + (sy - yTop) / Math.max(40, yBot - yTop) * .6; TH = clamp(TH, 80, 4000); }
-  TH = Math.round(Math.min(TH, TW * (port ? 1.45 : .62)));
+  TH = Math.round(Math.min(TH, TW * (port ? 1.75 : .62)));
   const cw = Math.round(clamp(Math.min(TW * (port ? .13 : .072), TH * .16), 34, 92)), ch = Math.round(cw * 1.5), rim = Math.round(clamp(TW * .028, 10, 30));
   L = { w, h, n, port, top, bh, barY, hudH, yBot, yTop, tt, P, ox, oy, TW, TH, cw, ch, rim, left: Math.round(w / 2 - TW / 2) };
   const S = root.style, V = (k, v) => { S.setProperty(k, v); tl.style.setProperty(k, v); };
@@ -1179,8 +1179,8 @@ function layout(n) {
   L.dealer = { x: TW / 2, y: TH * (port ? .16 : .26) };
   E.dlab.style.transform = bbT(L.dealer.x + cw * 1.9, L.dealer.y + ch * .1, 0);
   // Setzfelder auf dem Bogen; ich sitze in der Mitte
-  const sl = []; const step = n > 1 ? Math.min(port ? 30 : 30, (port ? 120 : 124) / (n - 1)) : 0;
-  const cx = TW / 2, cy = -TH * (port ? .02 : .12), rx = TW * (port ? .4 : .41), ry = TH * (port ? .8 : .9);
+  const sl = []; const step = n > 1 ? Math.min(port ? 26 : 30, (port ? 104 : 124) / (n - 1)) : 0;
+  const cx = TW / 2, cy = -TH * (port ? .02 : .12), rx = TW * (port ? .39 : .41), ry = TH * (port ? .88 : .9);
   for (let i = 0; i < n; i++) { const a = (90 + (i - (n - 1) / 2) * step) * DEG; sl.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), rot: (a / DEG - 90) }); }
   L.slots = sl;
   root.style.setProperty('--nw', Math.round(clamp(n > 1 ? Math.hypot(sl[1].x - sl[0].x, sl[1].y - sl[0].y) * .9 - 40 : 140, 40, 140)) + 'px');
@@ -1196,7 +1196,7 @@ function seatOrder(order) { // Reihenfolge der Plätze von links nach rechts, ic
 }
 // ---- Plätze ----
 function localToPlane(sp, lx, ly) { const r = sp.rot * DEG; return { x: sp.x + lx * Math.cos(r) - ly * Math.sin(r), y: sp.y + lx * Math.sin(r) + ly * Math.cos(r) }; }
-function cardPose(sp, k, n) { const s = sp.id === me ? 1.18 : 1, sx = L.cw * .36 * s, p = localToPlane(sp, (k - (n - 1) / 2) * sx, -L.cw * 1.35 * s - k * L.ch * .05); return { x: p.x, y: p.y, z: 1 + k * .6, rz: sp.rot + (k - (n - 1) / 2) * 2, ry: 0, s }; }
+function cardPose(sp, k, n) { const s = sp.id === me ? 1.18 : 1, sx = L.cw * .36 * s, p = localToPlane(sp, (k - (n - 1) / 2) * sx, -L.cw * (L.port ? 1.12 : 1.35) * s - k * L.ch * .05); return { x: p.x, y: p.y, z: 1 + k * .6, rz: sp.rot + (k - (n - 1) / 2) * 2, ry: 0, s }; }
 function dealerPose(k, n) { const sx = L.cw * .62; return { x: L.dealer.x + (k - (n - 1) / 2) * sx, y: L.dealer.y, z: 1 + k * .6, rz: 0, ry: 0, s: 1 }; }
 const shoePose = () => ({ x: L.shoe.x, y: L.shoe.y, z: L.ch * .3, rz: -12, ry: 180, s: .9 });
 function buildSpots(N) {
@@ -1315,7 +1315,7 @@ function showResults(N, quiet) {
     if (quiet) return;
     if (r === 'win' || r === 'bj') { // Gewinn: Chips fliegen aus der Ablage zum Platz
       const n = Math.min(8, (r === 'bj' ? 6 : 4) * (N.doubled[id] ? 2 : 1) / (N.doubled[id] ? 2 : 1) * (N.doubled[id] ? 2 : 1));
-      for (let j = 0; j < n; j++) { const el = chipEl(j % 2 ? 1 : 3); temps.add(el); const p = localToPlane(sp, -L.cw * .7 - (j >= 4 ? L.cw * .58 : 0), L.cw * .2), to = chipT(p.x, p.y, 1 + (j % 4) * L.cw * .055), fr = chipT(L.TW / 2 + rnd(-30, 30), L.TH * .05, 4);
+      for (let j = 0; j < n; j++) { const el = chipEl(j % 2 ? 1 : 3); temps.add(el); const p = localToPlane(sp, L.cw * (sp.dbl ? 1.25 : .9) + (j >= 4 ? L.cw * .6 : 0), L.cw * .15), to = chipT(p.x, p.y, 1 + (j % 4) * L.cw * .055), fr = chipT(L.TW / 2 + rnd(-30, 30), L.TH * .05, 4);
         el.style.transform = to; if (!RM && el.animate) el.animate([{ transform: fr, opacity: .3 }, { transform: to, opacity: 1 }], { duration: 520, delay: j * 70, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'backwards' }); later(j * 70, SND.chip); }
     } else if (r === 'lose') { // Verlust: Einsatz wandert in die Ablage
       sp.chips.forEach((el, j) => { const fr = el.style.transform, to = chipT(L.TW / 2 + rnd(-30, 30), L.TH * .05, 4); if (!RM && el.animate) { const a = el.animate([{ transform: fr, opacity: 1 }, { transform: to, opacity: 0 }], { duration: 520, delay: j * 50, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }); a.onfinish = () => { el.style.opacity = 0; }; } else el.style.opacity = 0; });
