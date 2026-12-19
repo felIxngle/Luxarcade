@@ -342,8 +342,10 @@ function game(now) {
 }
 /* Treffer: zuerst Figuren-Silhouetten (vorne zuerst), dann Brettebene */
 function pick(m) { geo(); const hits = [];
-  for (let i = 63; i >= 0; i--) { const q = st.b[i]; if (!q) continue; const p = sqC(i), h = PROF[q.p].h * p.s; if (Math.abs(m.x - p.x) < p.s * .33 && m.y < p.y + p.s * .12 && m.y > p.y - h) hits.push(i); }
-  for (const i of hits) { if (targets.some(t => t.to === i) || st.b[i].c === 'w') return i; }
+  for (let i = 63; i >= 0; i--) { const q = st.b[i]; if (!q) continue; const p = sqC(i), h = PROF[q.p].h * p.s; if (Math.abs(m.x - p.x) < p.s * .33 && m.y < p.y + p.s * .12 && m.y > p.y - h) hits.push({ i, k: (p.y - m.y) / h }); }
+  /* bei Überdeckung gewinnt die Figur, deren Fuß dem Klick am nächsten ist (Kopf der hinteren Figur vor der Krone der vorderen) */
+  hits.sort((a, b) => a.k - b.k);
+  for (const { i } of hits) { if (targets.some(t => t.to === i) || st.b[i].c === 'w') return i; }
   const u = unpr(m.x, m.y), c = Math.floor(u.X + 4), r = Math.floor(u.Y + 4); return r < 0 || c < 0 || r > 7 || c > 7 ? -1 : r * 8 + c; }
 K.run(now => {
   K.bg();

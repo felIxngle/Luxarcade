@@ -147,17 +147,38 @@ function sprites(g) {
 }
 function disc(x, y, rad, p, a = 1, s = 1) { const S = sprites(geo()), img = p === 1 ? S.chip1 : S.chip2, c = geo().c * s; ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(img, x - c / 2, y - c / 2, c, c); ctx.restore(); }
 function stand(g, S, e0) {
-  /* Standfüße links und rechts, Bodenschatten */
+  /* Nussbaum-Sockel mit Goldkante, zwei Goldpfosten, Bodenschatten */
   const x0 = g.bx - S.m, y0 = g.by - S.m, x1 = x0 + S.bw, yb = y0 + S.bh, fh = Math.max(18, g.c * .5), pw = Math.max(10, g.c * .2);
-  if (L3) L3.shadow(g.bx + g.c * C / 2, yb + fh + 4, S.bw * .62, g.c * .35, .7);
+  const px0 = Math.max(6, x0 - g.c * .35), px1 = Math.min(K.W - 6, x1 + g.c * .35), py = yb + fh - 10, ph = Math.max(10, g.c * .22), dep = Math.max(8, g.c * .2);
+  if (L3) L3.shadow(g.bx + g.c * C / 2, py + ph + 6, (px1 - px0) * .6, g.c * .4, .75);
   for (const px of [x0 + S.m * .1, x1 - S.m * .1 - pw]) {
     const lg = ctx.createLinearGradient(px, 0, px + pw, 0); lg.addColorStop(0, '#6e5418'); lg.addColorStop(.35, '#f6e3a1'); lg.addColorStop(.7, '#b8922f'); lg.addColorStop(1, '#5a4214');
-    ctx.fillStyle = lg; ctx.fillRect(px, y0 + S.m, pw, S.bh - S.m + fh - 4);
-    const fw = pw * 3.4, fx0 = px + pw / 2 - fw / 2, fy = yb + fh - 6;
-    const fg = ctx.createLinearGradient(0, fy - 6, 0, fy + 8); fg.addColorStop(0, '#f6e3a1'); fg.addColorStop(.5, '#b8922f'); fg.addColorStop(1, '#4a360f');
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(px + pw / 2, fy, fw / 2, 7, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,245,210,.55)'; ctx.beginPath(); ctx.ellipse(px + pw / 2, fy - 2, fw / 2.6, 2.2, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = lg; ctx.fillRect(px, y0 + S.m, pw, py - y0 - S.m);
   }
+  /* Oberseite des Sockels (perspektivisch) */
+  const tg = ctx.createLinearGradient(0, py - dep, 0, py); tg.addColorStop(0, '#4a2d17'); tg.addColorStop(1, '#7a4e2c');
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.moveTo(px0 + dep * .8, py - dep); ctx.lineTo(px1 - dep * .8, py - dep); ctx.lineTo(px1, py); ctx.lineTo(px0, py); ctx.closePath(); ctx.fill();
+  /* Vorderseite */
+  const fg = ctx.createLinearGradient(0, py, 0, py + ph); fg.addColorStop(0, '#6b4325'); fg.addColorStop(1, '#2a180c');
+  ctx.fillStyle = fg; ctx.fillRect(px0, py, px1 - px0, ph);
+  ctx.globalAlpha *= .2; ctx.strokeStyle = '#1e1008'; ctx.lineWidth = 1; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(px0, py + ph * k / 4); ctx.lineTo(px1, py + ph * k / 4 + 1); ctx.stroke(); } ctx.globalAlpha /= .2;
+  const gk = ctx.createLinearGradient(px0, 0, px1, 0); gk.addColorStop(0, '#8a6a22'); gk.addColorStop(.3, '#fff1c0'); gk.addColorStop(.6, '#d4af37'); gk.addColorStop(1, '#7a5a1c');
+  ctx.fillStyle = gk; ctx.fillRect(px0, py - 1, px1 - px0, 2.5); ctx.fillRect(px0, py + ph - 2, px1 - px0, 2);
+  /* Fußmanschetten der Pfosten */
+  for (const px of [x0 + S.m * .1, x1 - S.m * .1 - pw]) { const cx = px + pw / 2, mg = ctx.createLinearGradient(cx - pw, 0, cx + pw, 0); mg.addColorStop(0, '#6e5418'); mg.addColorStop(.4, '#fff1c0'); mg.addColorStop(1, '#8a6a22');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(cx, py - dep * .45, pw * 1.3, dep * .32, 0, 0, TAU); ctx.fill(); ctx.fillRect(cx - pw * .75, py - dep * .45 - 6, pw * 1.5, 6); }
+  return { py, ph };
+}
+/* Vorrat: Chipstapel neben dem Gestell */
+function stack(x, base, p, n, r, active) {
+  const t = Math.max(2.4, r * .2), col = JC[p];
+  if (L3) L3.shadow(x + 2, base + 2, r * 1.1, r * .3, .6);
+  for (let k = 0; k < n; k++) { const y = base - k * t, side = ctx.createLinearGradient(x - r, 0, x + r, 0); side.addColorStop(0, shd(col, .35)); side.addColorStop(.4, shd(col, .9)); side.addColorStop(1, shd(col, .4));
+    ctx.fillStyle = side; ctx.beginPath(); ctx.ellipse(x, y, r, r * .32, 0, 0, PI); ctx.lineTo(x - r, y - t); ctx.ellipse(x, y - t, r, r * .32, 0, PI, 0, true); ctx.closePath(); ctx.fill();
+    if (k % 2) { ctx.strokeStyle = 'rgba(246,227,161,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(x, y - t / 2, r, r * .32, 0, .15, PI - .15); ctx.stroke(); } }
+  const y = base - n * t, tg = ctx.createRadialGradient(x - r * .3, y - r * .15, 0, x, y, r); tg.addColorStop(0, shd(col, 1.5)); tg.addColorStop(1, shd(col, .7));
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(x, y, r, r * .32, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#e3c063'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, y, r * .68, r * .22, 0, 0, TAU); ctx.stroke();
+  if (active && L3) L3.glow(x, y, r * 1.6, col, .25);
 }
 function game(now) {
   const { W, H } = K, g = geo(), since = now - K.t0, hr = g.c * .4, S = sprites(g);
@@ -165,11 +186,16 @@ function game(now) {
   K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, newGame);
   K.txt('VIER GEWINNT · ' + LV[level], W / 2, 32, 13, P.muted, 'center', '700'); K.txt(status, W / 2, 62, 20, turn === 1 && !over ? P.goldLight : P.ivory);
   /* Spielerkennung: Rubin du, Bernstein KI */
-  const act = over ? 0 : turn, side = K.land && g.bx - S.m > 120, ty = side ? g.by + g.c * R / 2 : 92; [[1, 'Du', side ? g.bx - S.m - 70 : W / 2 - 70], [2, 'KI', side ? g.bx + g.c * C + S.m + 58 : W / 2 + 70]].forEach(([p, n, x]) => { ctx.save(); ctx.globalAlpha = act === p ? 1 : .45; disc(x - 18, ty, 0, p, 1, .42); K.txt(n, x + 4, ty + 1, 14, act === p ? P.goldLight : P.muted, 'left', '700'); ctx.restore(); });
+  const act = over ? 0 : turn, side = K.land && g.bx - S.m > 120, ty = 92; if (!side) [[1, 'Du', side ? g.bx - S.m - 76 : W / 2 - 70], [2, 'KI', side ? g.bx + g.c * C + S.m + 52 : W / 2 + 70]].forEach(([p, n, x]) => { ctx.save(); ctx.globalAlpha = act === p ? 1 : .45; disc(x - 18, ty, 0, p, 1, .42); K.txt(n, x + 4, ty + 1, 14, act === p ? P.goldLight : P.muted, 'left', '700'); ctx.restore(); });
   const e0 = K.ease(since / 450), lift = (1 - e0) * 40;
   raw(() => {
     ctx.save(); ctx.globalAlpha = e0; ctx.translate(0, lift);
-    stand(g, S, e0);
+    const sb = stand(g, S, e0);
+    const left = p => 21 - b.reduce((n, row) => n + row.filter(v => v === p).length, 0) - (anim && anim.p === p ? 1 : 0), side2 = K.land && g.bx - S.m > 120, sr = Math.min(26, g.c * .34);
+    if (side2) { const by2 = sb.py + sb.ph, lx = g.bx - S.m - 62, rx = g.bx + g.c * C + S.m + 62;
+      stack(lx, by2, 1, left(1), sr, turn === 1 && !over); stack(rx, by2, 2, left(2), sr, turn === 2 && !over);
+      K.txt('Du', lx, by2 + 26, 15, turn === 1 && !over ? P.goldLight : P.muted, 'center', '700'); K.txt('KI', rx, by2 + 26, 15, turn === 2 && !over ? P.goldLight : P.muted, 'center', '700'); }
+    else { const yb2 = Math.min(H - 16, sb.py + sb.ph + 130); stack(W / 2 - 110, yb2, 1, left(1), sr, turn === 1 && !over); stack(W / 2 + 110, yb2, 2, left(2), sr, turn === 2 && !over); }
     ctx.drawImage(S.back, g.bx - S.m, g.by - S.m, S.bw, S.bh);
     /* Spaltenlicht unter dem Zeiger */
     const can = !over && turn === 1 && !anim && !thinking && hover >= 0 && rowOf(b, hover) >= 0;
