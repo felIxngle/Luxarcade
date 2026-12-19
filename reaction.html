@@ -27,33 +27,91 @@
 <script src="lux3d.js"></script>
 <script>
 (() => {
-const K = Kit, ctx = K.ctx;
+const K = Kit, ctx = K.ctx, L3 = window.Lux3D;
 
-let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0;
+let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0, stT = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('reaction-best')); } catch (e) {}
+const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
+const RM = () => !!(K.fx && K.fx.reduced);
 function newGame() { rgen++; window.__luxRec = false; round = 0; times = []; over = false; submitted = false; score = 0; msg = ''; K.audio(); K.go('play'); arm(); }
-function arm() { state = 'wait'; waitUntil = performance.now() + 1200 + Math.random() * 2800; }
+function arm() { state = 'wait'; stT = performance.now(); waitUntil = performance.now() + 1200 + Math.random() * 2800; }
 function tap() {
   const now = performance.now();
   if (over) return;
-  if (state === 'wait') { state = 'early'; msg = 'Zu früh'; K.beep(200, 120, .2, 'square', .06); const g0 = rgen; setTimeout(() => { if (g0 === rgen && !over) arm(); }, 900); }
-  else if (state === 'go') { const t = Math.round(now - goAt); times.push(t); msg = t + ' ms'; K.beep(700, 900, .06, 'sine', .06); round++;
+  if (state === 'wait') { state = 'early'; stT = now; msg = 'Zu früh'; K.beep(200, 120, .2, 'square', .06); K.fx.shake(4, 220); const g0 = rgen; setTimeout(() => { if (g0 === rgen && !over) arm(); }, 900); }
+  else if (state === 'go') { const t = Math.round(now - goAt); times.push(t); msg = t + ' ms'; K.beep(700, 900, .06, 'sine', .06); round++; stT = now;
+    const L = lamp(); K.fx.burst(L.x, L.y, { n: 18, speed: 220, life: 700, size: .8, gravity: 120 });
     if (round >= 5) { const avg = times.reduce((a, b) => a + b, 0) / 5; score = Math.max(1, Math.round(1500 - 3 * avg)); over = true; overAt = now + 500; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('reaction-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('reaction', score); } }
     else { state = 'shown'; const g1 = rgen; setTimeout(() => { if (g1 === rgen && !over) arm(); }, 1100); } }
 }
+const lamp = () => { const { W, H } = K, r = Math.min(W * .3, H * (K.land ? .165 : .2), 150); return { x: W / 2, y: K.land ? H * .35 : H * .36, r }; };
+const tcol = t => t < 250 ? '#1f9a62' : t < 350 ? '#d4af37' : t < 500 ? '#e09a2b' : '#c62f48';
+const sh = (c, f, a) => L3.shade(c, f, a);
+/* Signal-Lampe: Goldfassung mit Juwelennieten, Glaskuppel, Lichtkegel */
+function drawLamp(now, L, col, inten, label) {
+  const { x, y, r } = L, t = now / 1000;
+  /* Ständer */
+  raw(() => { const sg = ctx.createLinearGradient(x - r * .12, 0, x + r * .12, 0); sg.addColorStop(0, '#6e5218'); sg.addColorStop(.4, '#f6e3a1'); sg.addColorStop(1, '#7a5a1c'); ctx.fillStyle = sg; ctx.fillRect(x - r * .1, y + r * .9, r * .2, r * .55); });
+  L3.shadow(x, y + r * 1.62, r * .9, r * .14, .6);
+  raw(() => { const bg = ctx.createLinearGradient(0, y + r * 1.4, 0, y + r * 1.62); bg.addColorStop(0, '#f6e3a1'); bg.addColorStop(.5, '#b08a2e'); bg.addColorStop(1, '#4a3510'); ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(x, y + r * 1.5, r * .62, r * .12, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,246,210,.5)'; ctx.beginPath(); ctx.ellipse(x, y + r * 1.46, r * .5, r * .06, 0, Math.PI, 7); ctx.fill(); });
+  /* Lichtschein in den Raum */
+  if (inten > .05) { L3.glow(x, y, r * (2.4 + inten * 1.6), col, .25 * inten); L3.glow(x, y, r * 1.5, col, .35 * inten); }
+  if (inten > .6 && !RM()) raw(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(t * .25);
+    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); const g = ctx.createLinearGradient(0, 0, r * 3.2, 0); g.addColorStop(0, sh(col, 1.4, .22 * inten)); g.addColorStop(1, sh(col, 1.4, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * .9, -r * .08); ctx.lineTo(r * 3.2, -r * .22); ctx.lineTo(r * 3.2, r * .22); ctx.lineTo(r * .9, r * .08); ctx.fill(); } ctx.restore(); });
+  /* Fassung */
+  raw(() => {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.fillStyle = '#3a2a0c'; ctx.beginPath(); ctx.arc(x, y + 6, r * 1.14, 0, 7); ctx.fill(); ctx.restore();
+    const bz = ctx.createLinearGradient(x - r, y - r, x + r, y + r); bz.addColorStop(0, '#fff3c4'); bz.addColorStop(.3, '#d4af37'); bz.addColorStop(.6, '#7a5a1c'); bz.addColorStop(.85, '#d8b45c'); bz.addColorStop(1, '#5a4214');
+    ctx.fillStyle = bz; ctx.beginPath(); ctx.arc(x, y, r * 1.14, 0, 7); ctx.fill();
+    const in2 = ctx.createLinearGradient(x + r, y + r, x - r, y - r); in2.addColorStop(0, '#fff3c4'); in2.addColorStop(.4, '#c9a24a'); in2.addColorStop(1, '#5a4214'); ctx.fillStyle = in2; ctx.beginPath(); ctx.arc(x, y, r * 1.02, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,246,210,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 1.135, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#0b0908'; ctx.beginPath(); ctx.arc(x, y, r * .95, 0, 7); ctx.fill();
+    /* Glaskuppel */
+    const off = sh(col, .22), on = col, gl = ctx.createRadialGradient(x - r * .25, y - r * .3, r * .05, x, y, r * .95);
+    gl.addColorStop(0, inten > .5 ? '#ffffff' : sh(col, .9 + inten)); gl.addColorStop(.25, sh(on, .45 + inten * 1.1)); gl.addColorStop(.8, sh(on, .2 + inten * .65)); gl.addColorStop(1, off);
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * .93, 0, 7); ctx.fill();
+    /* Fresnel-Linsenringe */
+    ctx.strokeStyle = `rgba(255,255,255,${.06 + inten * .08})`; ctx.lineWidth = 1; for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.arc(x, y, r * .93 * k / 6, 0, 7); ctx.stroke(); }
+    const hl = ctx.createRadialGradient(x - r * .35, y - r * .45, 0, x - r * .35, y - r * .45, r * .55); hl.addColorStop(0, 'rgba(255,255,255,.55)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hl; ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .42, r * .5, r * .3, -.5, 0, 7); ctx.fill();
+  });
+  /* Juwelennieten */
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; L3.gem(x + Math.cos(a) * r * 1.075, y + Math.sin(a) * r * 1.075, Math.max(3, r * .045), i % 3 ? '#efe6d2' : '#c62f48', { shadow: false, sparkle: false }); }
+  if (label) { ctx.save(); ctx.globalAlpha = .95; L3.text(label, x, y + 4, Math.min(56, r * .42), '#fff', { weight: 600, gold: inten < .5 }); ctx.restore(); }
+}
 function game(now) {
-  const { W, H } = K;
-  if (state === 'wait' && now >= waitUntil) { state = 'go'; goAt = now; K.beep(900, 900, .08, 'sine', .06); }
-  if (state === 'go') { ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 0, W, H); }
-  const light = state === 'go';
-  K.txt(state === 'go' ? 'JETZT' : state === 'wait' ? 'Warte …' : msg, W / 2, H / 2, 56, light ? '#0b0a09' : '#f4ecd8', 'center', '700');
-  K.txt('Runde ' + Math.min(5, round + (over ? 0 : 1)) + ' / 5', W / 2, H / 2 + 54, 15, light ? 'rgba(11,10,9,.65)' : '#9a917f', 'center', '500');
-  times.forEach((t, i) => K.txt(t + ' ms', W / 2, H / 2 + 100 + i * 22, 14, light ? 'rgba(11,10,9,.65)' : '#9a917f', 'center', '500'));
+  const { W, H } = K, L = lamp();
+  if (state === 'wait' && now >= waitUntil) { state = 'go'; goAt = now; stT = now; K.beep(900, 900, .08, 'sine', .06); }
+  const age = (now - stT) / 1000;
+  let col = '#c62f48', inten = .25 + (RM() ? 0 : .12 * Math.sin(now / 280)), label = '', head = '', sub = '';
+  if (state === 'go') { col = '#1f9a62'; inten = 1; label = 'JETZT'; head = 'Tippen!'; }
+  else if (state === 'wait') { head = 'Warte …'; sub = 'Erst tippen, wenn die Lampe grün wird'; }
+  else if (state === 'early') { col = '#e09a2b'; inten = RM() ? .6 : .4 + .4 * Math.abs(Math.sin(now / 60)) * Math.max(0, 1 - age); label = '!'; head = 'Zu früh'; sub = 'Gleich nochmal'; }
+  else if (state === 'shown') { const tt = times[times.length - 1]; col = tcol(tt); inten = .9 - Math.min(.5, age * .5); label = msg; head = tt < 250 ? 'Blitzschnell!' : tt < 350 ? 'Sehr gut' : tt < 500 ? 'Gut' : 'Etwas langsam'; }
+  if (state === 'go') raw(() => { const g = ctx.createRadialGradient(L.x, L.y, L.r, L.x, L.y, Math.max(W, H)); g.addColorStop(0, 'rgba(60,200,130,.28)'); g.addColorStop(1, 'rgba(20,80,50,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
+  drawLamp(now, L, col, inten, label);
+  /* Schild mit Status */
+  const ty = L.y + L.r * 1.62 + 56;
+  if (head) L3.text(head, W / 2, ty, 40, '#f6e3a1', { weight: 400, gold: state !== 'go', flat: state === 'go' });
+  if (sub) K.txt(sub, W / 2, ty + 34, 14, '#9a917f', 'center', '600');
+  /* Runden-Juwelen */
+  const n = 5, sp = Math.min(64, (W - 60) / 5), px0 = W / 2 - sp * 2, py = Math.min(H - 60, ty + 90);
+  K.txt('Runde ' + Math.min(5, round + (over ? 0 : 1)) + ' / 5', W / 2, py - 32, 12, '#b8995a', 'center', '700');
+  for (let i = 0; i < n; i++) { const x = px0 + i * sp, t = times[i], cur = i === round && !over;
+    if (t != null) { L3.gem(x, py, 13, tcol(t), { cut: 'round', glow: .15 }); K.txt(t + '', x, py + 34, 13, '#efe6d2', 'center', '700'); }
+    else { L3.hole(x, py + 2, 12, 8); if (cur) { ctx.save(); ctx.globalAlpha = .5 + .5 * Math.sin(now / 200); raw(() => { ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, py + 2, 16, 11, 0, 0, 7); ctx.stroke(); }); ctx.restore(); } } }
   if (!over) K.circle('⌂', 34, 34, () => K.go('menu'));
+  if (K.land) { L3.plate(24, 70, 150, 64); K.txt('REKORD', 99, 92, 10, '#b8995a', 'center', '700'); L3.text(String(best), 99, 116, 22); }
   if (over && now > overAt) K.over(now, { at: overAt, title: 'Fertig', big: score, accent: '#d4af37', again: newGame, game: 'reaction', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, 'Ø ' + Math.round(times.reduce((a, b) => a + b, 0) / 5) + ' ms'] });
 }
-K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['REAKTION'], pal: [], sub: '5 Runden · so schnell wie möglich tippen', play: newGame, game: 'reaction', best: () => best }); else game(now); },
+function deco(now) {
+  const { W, H } = K, a = K.ease((now - K.t0 - 300) / 700); if (a <= 0) return; const cyc = RM() ? 0 : (now / 1000) % 3, on = cyc > 2;
+  ctx.save(); ctx.globalAlpha = a;
+  if (K.land) { drawLamp(now, { x: W * .16, y: H * .45, r: Math.min(80, W * .08) }, '#c62f48', on ? .2 : .5, ''); drawLamp(now, { x: W * .84, y: H * .45, r: Math.min(80, W * .08) }, '#1f9a62', on ? 1 : .2, ''); }
+  else drawLamp(now, { x: W / 2, y: H - Math.min(200, H * .23), r: 56 }, on ? '#1f9a62' : '#c62f48', on ? 1 : .35, '');
+  ctx.restore();
+}
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') { deco(now); K.menu(now, { rows: ['REAKTION'], pal: [], sub: '5 Runden · tippen, sobald die Lampe grün leuchtet', play: newGame, game: 'reaction', best: () => best }); } else game(now); },
   { down() { if (!over) tap(); }, key(e) { if (e.code === 'Space') { e.preventDefault(); if (K.scene === 'play' && !over) tap(); else if (K.scene === 'menu' || over) newGame(); } else if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
 
 })();

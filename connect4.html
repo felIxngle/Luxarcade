@@ -87,7 +87,7 @@ function fin() { if (submitted) return; submitted = true; if (score > 0) { if (s
 const L3 = window.Lux3D, TAU = PI * 2, raw = f => window.__luxRaw ? window.__luxRaw(f) : f();
 const JC = { 1: '#c62f48', 2: '#e09a2b' };
 const shd = (c, f, a) => L3 ? L3.shade(c, f, a) : c;
-function geo() { const { W, H } = K, c = Math.floor(Math.min((W - 40) / C, (H - (K.land ? 250 : 300)) / R, 88)), bh = c * R; return { c, bx: (W - c * C) / 2, by: Math.max(K.land ? 128 : 160, (H - bh) / 2 - (K.land ? 0 : 10)) }; }
+function geo() { const { W, H } = K, c = Math.floor(Math.min((W - 40) / C, (H - (K.land ? 275 : 300)) / R, 88)), bh = c * R; return { c, bx: (W - c * C) / 2, by: Math.max(K.land ? 146 : 160, (H - bh) / 2 - (K.land ? 0 : 10)) }; }
 const off = (w, h, f) => { const S = K.scale || 1, cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil(w * S); cv.height = Math.ceil(h * S); const g = cv.getContext('2d'); g.scale(S, S); raw(() => f(g)); return cv; };
 let SPR = {}, sprKey = '';
 function sprites(g) {
@@ -165,7 +165,7 @@ function game(now) {
   K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', W - 34, 34, newGame);
   K.txt('VIER GEWINNT · ' + LV[level], W / 2, 32, 13, P.muted, 'center', '700'); K.txt(status, W / 2, 62, 20, turn === 1 && !over ? P.goldLight : P.ivory);
   /* Spielerkennung: Rubin du, Bernstein KI */
-  const ty = 92, act = over ? 0 : turn; [[1, 'Du', W / 2 - 70], [2, 'KI', W / 2 + 70]].forEach(([p, n, x]) => { ctx.save(); ctx.globalAlpha = act === p ? 1 : .45; disc(x - 18, ty, 0, p, 1, .42); K.txt(n, x + 4, ty + 1, 14, act === p ? P.goldLight : P.muted, 'left', '700'); ctx.restore(); });
+  const act = over ? 0 : turn, side = K.land && g.bx - S.m > 120, ty = side ? g.by + g.c * R / 2 : 92; [[1, 'Du', side ? g.bx - S.m - 70 : W / 2 - 70], [2, 'KI', side ? g.bx + g.c * C + S.m + 58 : W / 2 + 70]].forEach(([p, n, x]) => { ctx.save(); ctx.globalAlpha = act === p ? 1 : .45; disc(x - 18, ty, 0, p, 1, .42); K.txt(n, x + 4, ty + 1, 14, act === p ? P.goldLight : P.muted, 'left', '700'); ctx.restore(); });
   const e0 = K.ease(since / 450), lift = (1 - e0) * 40;
   raw(() => {
     ctx.save(); ctx.globalAlpha = e0; ctx.translate(0, lift);

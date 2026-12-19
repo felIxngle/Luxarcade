@@ -97,30 +97,44 @@ function rrc(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + 
 const SPR = new Map();
 function spr(ci, s) {
   const z = Math.ceil(s * K.scale), key = ci + '|' + z; let c = SPR.get(key); if (c) return c; if (SPR.size > 40) SPR.clear();
-  c = document.createElement('canvas'); c.width = c.height = z; c.__off = 1; const g = c.getContext('2d'), [d, m, l] = PAL[ci], u = z, r = u * .2;
-  const f = () => { let gr = g.createLinearGradient(0, 0, u * .4, u); gr.addColorStop(0, l); gr.addColorStop(.5, m); gr.addColorStop(1, d); g.fillStyle = gr; rrc(g, u * .045, u * .045, u * .91, u * .91, r); g.fill();
-    const b = u * .15; gr = g.createLinearGradient(0, u, u * .3, b); gr.addColorStop(0, m); gr.addColorStop(1, d); g.fillStyle = gr; rrc(g, b, b, u - 2 * b, u - 2 * b, r * .55); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(1, u * .02); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.34)'; rrc(g, u * .2, u * .17, u * .6, u * .13, u * .06); g.fill(); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(u * .25, u * .26, u * .035, 0, 7); g.fill(); };
+  c = document.createElement('canvas'); c.width = c.height = z; c.__off = 1; const g = c.getContext('2d'), [d, m, l] = PAL[ci], u = z, r = u * .22, mg = u * .05, dp = u * .12, tw = u - 2 * mg, th = u - 2 * mg - dp;
+  /* polierter Edelstein-Cabochon: Unterkante (Extrusion), gewölbte Oberseite, weicher Glanz */
+  const f = () => {
+    g.fillStyle = 'rgba(0,0,0,.4)'; rrc(g, mg + u * .02, mg + dp + u * .03, tw, th, r); g.fill();
+    let gr = g.createLinearGradient(0, mg + th - r, 0, mg + th + dp); gr.addColorStop(0, d); gr.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = d; rrc(g, mg, mg + dp, tw, th, r); g.fill(); g.fillStyle = gr; g.globalAlpha = .55; rrc(g, mg, mg + dp, tw, th, r); g.fill(); g.globalAlpha = 1;
+    gr = g.createRadialGradient(mg + tw * .35, mg + th * .3, u * .04, mg + tw * .5, mg + th * .5, tw * .78); gr.addColorStop(0, l); gr.addColorStop(.45, m); gr.addColorStop(1, d); g.fillStyle = gr; rrc(g, mg, mg, tw, th, r); g.fill();
+    gr = g.createLinearGradient(0, mg + th * .55, 0, mg + th); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,.16)'); g.fillStyle = gr; rrc(g, mg + tw * .12, mg + th * .55, tw * .76, th * .4, r * .7); g.fill();
+    g.save(); g.translate(mg + tw * .36, mg + th * .26); g.rotate(-.35); gr = g.createRadialGradient(0, 0, 0, 0, 0, tw * .32); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(.5, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(0, 0, tw * .32, th * .15, 0, 0, 7); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, u * .02); rrc(g, mg + .5, mg + .5, tw - 1, th - 1, r); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(mg + tw * .26, mg + th * .22, u * .03, 0, 7); g.fill(); };
   window.__luxRaw ? window.__luxRaw(f) : f(); SPR.set(key, c); return c;
+}
+/* Brett: Filzmulden, im Nussholz eingelassen (gecacht) */
+let BGC = null;
+function boardBg() {
+  const z = Math.ceil(8 * CELL * K.scale), key = z + '|' + CELL; if (BGC && BGC.key === key) return BGC.c;
+  const c = document.createElement('canvas'); c.width = c.height = z; c.__off = 1; const g = c.getContext('2d'), u = z / 8;
+  const f = () => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const px = x * u, py = y * u, m = u * .06;
+    const gr = g.createLinearGradient(0, py, 0, py + u); gr.addColorStop(0, '#0b2418'); gr.addColorStop(1, ((x >> 1) + (y >> 1)) % 2 ? '#174a33' : '#1b5a3e'); g.fillStyle = gr; rrc(g, px + m, py + m, u - 2 * m, u - 2 * m, u * .18); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = u * .05; rrc(g, px + m + u * .02, py + m + u * .02, u - 2 * m - u * .04, u - 2 * m - u * .04, u * .16); g.stroke();
+    g.strokeStyle = 'rgba(246,227,161,.16)'; g.lineWidth = Math.max(1, u * .015); g.beginPath(); g.moveTo(px + m + u * .1, py + u - m); g.lineTo(px + u - m - u * .1, py + u - m); g.stroke(); } };
+  window.__luxRaw ? window.__luxRaw(f) : f(); BGC = { key, c }; return c;
 }
 function block(x, y, s, ci, a = 1, sc = 1) { ctx.save(); ctx.globalAlpha *= a; if (sc !== 1) { ctx.translate(x + s / 2, y + s / 2); ctx.scale(sc, sc); ctx.translate(-s / 2, -s / 2); ctx.drawImage(spr(ci, s), 0, 0, s, s); } else ctx.drawImage(spr(ci, s), x, y, s, s); ctx.restore(); }
 function target() { if (!drag) return null; const sh = pieces[drag.i].sh, px = drag.x - sh[0].length * CELL / 2, py = drag.y - sh.length * CELL / 2, gx = Math.round((px - BX) / CELL), gy = Math.round((py - BY) / CELL); return { gx, gy, ok: canPlace(sh, gx, gy), px, py }; }
 function game(now) {
   geo(); const { W, H } = K, since = now - startT, hd = K.ease(since / 500), dt = K.dt || .016;
+  if (window.Lux3D) { const pd = K.land ? 12 : 6, rim = Math.max(8, Math.min(18, (N * CELL + 2 * pd + 30) * .028)); Lux3D.stage({ mat: 'walnut', x: BX - pd - rim, y: BY - pd - rim, w: N * CELL + 2 * (pd + rim), h: N * CELL + 2 * (pd + rim), r: 22 }); }
   ctx.globalAlpha = hd;
   K.txt('PUNKTE', 22, 30, 11, P.muted, 'left', '700'); K.txt(String(K.fx.count('bs', score, 450)), 22, 66, 36, P.ivory, 'left');
   K.txt('REKORD', W - 22, 30, 11, P.muted, 'right', '700'); K.txt(String(best), W - 22, 60, 24, P.goldLight, 'right');
   if (!over && !paused) { K.circle('☰', W / 2 - 24, 36, () => { paused = true; }); K.circle(K.muted ? '×' : '♪', W / 2 + 24, 36, K.toggleSound); }
   ctx.globalAlpha = 1;
   if (combo > 1) { ctx.save(); ctx.translate(W / 2, 90); const p = 1 + Math.sin(now / 120) * .05; ctx.scale(p, p); K.txt('Combo ×' + combo, 0, 0, 16, P.bernsteinLight); ctx.restore(); }
-  const bs = K.ease(since / 600), bw = N * CELL + 16;
-  ctx.save(); ctx.globalAlpha = bs; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 8; ctx.fillStyle = '#100e0a'; K.rr(BX - 8, BY - 8, bw, bw, 18); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.globalAlpha = bs; ctx.strokeStyle = 'rgba(212,175,55,.55)'; ctx.lineWidth = 1.5; K.rr(BX - 8, BY - 8, bw, bw, 18); ctx.stroke(); ctx.restore();
+  const bs = K.ease(since / 600);
   const tg = target(); let hl = { rows: [], cols: [] }; if (tg && tg.ok) hl = linesAfter(pieces[drag.i].sh, tg.gx, tg.gy);
   const pa = .22 + .12 * Math.sin(now / 130);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = K.ease((since - 80 - (x + y) * 38) / 320); if (e <= 0) continue;
-    ctx.save(); ctx.globalAlpha = e; ctx.translate(BX + (x + .5) * CELL, BY + (y + .5) * CELL); ctx.scale(e, e); ctx.fillStyle = ((x >> 1) + (y >> 1)) % 2 ? 'rgba(212,175,55,.05)' : 'rgba(212,175,55,.09)'; K.rr(-CELL / 2 + 1.5, -CELL / 2 + 1.5, CELL - 3, CELL - 3, 8); ctx.fill(); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = bs; ctx.drawImage(boardBg(), BX, BY, N * CELL, N * CELL); ctx.restore();
   ctx.save(); K.rr(BX - 4, BY - 4, N * CELL + 8, N * CELL + 8, 14); ctx.clip();
   if (hl.rows.length || hl.cols.length) { ctx.fillStyle = `rgba(246,227,161,${pa})`; hl.rows.forEach(y => { K.rr(BX, BY + y * CELL + 1, N * CELL, CELL - 2, 8); ctx.fill(); }); hl.cols.forEach(x => { K.rr(BX + x * CELL + 1, BY, CELL - 2, N * CELL, 8); ctx.fill(); }); }
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (grid[y][x] === null) continue; const t0 = popT[x + ',' + y], t = t0 ? (now - t0) / 420 : 1;
@@ -139,7 +153,7 @@ function game(now) {
     ctx.fill(); ctx.globalAlpha = 1; }
   ctx.restore();
   // Ablage
-  ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 500); ctx.fillStyle = 'rgba(212,175,55,.05)'; K.rr(trayBox.x, trayBox.y, trayBox.w, trayBox.h, 20); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.25)'; ctx.lineWidth = 1.2; K.rr(trayBox.x, trayBox.y, trayBox.w, trayBox.h, 20); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 500); if (window.Lux3D) Lux3D.plate(trayBox.x, trayBox.y, trayBox.w, trayBox.h, { r: 20, fill: 'rgba(92,22,38,.95)', fill2: 'rgba(36,7,14,.97)' }); ctx.restore();
   pieces.forEach((p, i) => {
     if (p.used || (drag && drag.i === i)) return; const { x: cx, y: cy } = slotC[i], ap = K.ease((now - p.born) / 380); if (ap <= 0) return;
     const bob = Math.sin(now / 600 + i * 2) * 1.8, w = p.sh[0].length * TS, h = p.sh.length * TS, fits = fitsAnywhere(p.sh);
@@ -150,7 +164,8 @@ function game(now) {
     for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) block(g2.px + x * CELL, g2.py + y * CELL, CELL, p.ci, .97, 1.05); }
   for (let i = shards.length - 1; i >= 0; i--) { const q = shards[i]; q.life -= dt * 1.8; if (q.life <= 0) { shards.splice(i, 1); continue; } q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
     ctx.save(); ctx.globalAlpha = Math.min(1, q.life * 1.5); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.col; ctx.beginPath(); ctx.moveTo(0, -q.r * 1.6); ctx.lineTo(q.r, q.r); ctx.lineTo(-q.r, q.r * .6); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  K.txt('Teile ziehen · Reihen und Spalten füllen', 20, H - 10, 11, P.muted, 'left', '600'); K.txt('M Ton · R Neu · Esc Pause', W - 20, H - 10, 11, P.muted, 'right', '600');
+  if (K.land) { K.txt('Teile ziehen · Reihen und Spalten füllen', 20, H - 10, 11, P.muted, 'left', '600'); K.txt('M Ton · R Neu · Esc Pause', W - 20, H - 10, 11, P.muted, 'right', '600'); }
+  else K.txt('Teile ziehen · Reihen und Spalten füllen', W / 2, Math.min(H - 6, trayBox.y + trayBox.h + 18), 11, P.muted, 'center', '600');
   if (over && now > overAt) K.over(now, { at: overAt, title: 'Game Over', big: score, again: restart, game: 'blocks', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best, `${lines} Linien · ${moves} Züge · Combo ×${maxCombo}`] });
   else if (paused) { ctx.fillStyle = 'rgba(8,8,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#14120f'; K.rr(W / 2 - 160, H / 2 - 200, 320, 400, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke(); K.stxt('Pause', W / 2, H / 2 - 136, 34, P.ivory);
     const y0 = H / 2 - 70; K.button('Weiter', W / 2, y0, 240, 52, () => { paused = false; }, { primary: true, size: 18 }); K.button('Neustart', W / 2, y0 + 62, 240, 48, restart, { size: 16 }); K.button(K.muted ? 'Ton: Aus' : 'Ton: An', W / 2, y0 + 118, 240, 48, K.toggleSound, { size: 16 }); K.button('Hauptmenü', W / 2, y0 + 174, 240, 48, goMenu, { size: 16 }); }
@@ -161,8 +176,16 @@ function help(now) {
   L.forEach((l, i) => K.txt(l, W / 2 - cw / 2 + 28, H / 2 - 92 + i * 27, 15, i === 6 ? P.muted : P.ivory, 'left', '600')); ctx.restore();
   K.button('Verstanden', W / 2, H / 2 + 156, 200, 50, () => K.go('menu'), { primary: true, a: t, size: 18 });
 }
+function deco(now) {
+  const { W, H } = K, a = K.ease((now - K.t0 - 300) / 700); if (a <= 0) return; const t = K.fx.reduced ? 0 : now / 1000;
+  const grp = (cx, cy, sh, ci, s, ph) => { const w = sh[0].length * s, h = sh.length * s, b = Math.sin(t * 1.2 + ph) * 6; if (window.Lux3D) Lux3D.shadow(cx, cy + h / 2 + 22, w * .55, 7, .4 * a);
+    for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) block(cx - w / 2 + x * s, cy - h / 2 + y * s + b, s, ci, a); };
+  if (K.land) { const s = Math.min(40, W * .035); grp(W * .15, H * .38, [[1, 1], [1, 1]], 0, s, 0); grp(W * .17, H * .68, [[1, 1, 1], [0, 1, 0]], 3, s, 1.3); grp(W * .85, H * .4, [[1, 0], [1, 0], [1, 1]], 2, s, 2); grp(W * .83, H * .7, [[1, 1, 1]], 4, s, .6); }
+  else { const s = 28, y = H - Math.min(140, H * .16); grp(W * .2, y, [[1, 1], [1, 0]], 1, s, 0); grp(W * .5, y + 10, [[1, 1, 1]], 5, s, 1.2); grp(W * .8, y, [[0, 1], [1, 1]], 3, s, 2.2); }
+}
 K.run(now => {
   K.bg();
+  if (K.scene === 'menu') deco(now);
   if (K.scene === 'menu') K.menu(now, { rows: ['BLOCK', 'PUZZLE'], sub: 'Deluxe', play: startGame, game: 'blocks', best: () => best, extra: [{ label: () => 'Anleitung', fn: () => K.go('help') }] });
   else if (K.scene === 'help') help(now); else game(now);
 }, {
