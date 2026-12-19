@@ -1,49 +1,12 @@
-/* Mau-Mau und Blackjack (Mehrspieler, Host rechnet). Canvas-Darstellung im Lux-Stil:
-   abgerundete Karten, Onyx/Elfenbein/Gold, Serifen-Ränge. Deutsche UI. */
+/* Mau-Mau und Blackjack (Mehrspieler, Host rechnet). Darstellung: eigene CSS-3D-Ebenen über dem Canvas
+   (Mau-Mau: ovaler Filztisch wie Uno; Blackjack: halbrunder Casino-Tisch mit Chips und Dealer-Bereich).
+   Elfenbein-Karten mit Juwelenfarben und Gold, Serifen-Ränge. Deutsche UI. */
 (() => {
 'use strict';
-const K = Kit, M = Mini, { T } = M, ctx = K.ctx;
-const SERIF = 'Didot,"Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif';
-const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const K = Kit, M = Mini;
 const isObj = a => !!a && typeof a === 'object' && !Array.isArray(a);
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const COL = { R: '#b8283f', Y: '#d99a2b', G: '#1e8c5a', B: '#2a5db0' };
-const COLL = { R: '#e0566a', Y: '#f5c45a', G: '#3cc489', B: '#5b8ee0' };
-const COLD = { R: '#7a1526', Y: '#9a6a14', G: '#0f5a39', B: '#163a75' };
-const SUIT = { R: '♥', Y: '♦', G: '♣', B: '♠' };
 const SUITNAME = { R: 'Herz', Y: 'Karo', G: 'Kreuz', B: 'Pik' };
-const NAME = { R: 'Rot', Y: 'Gelb', G: 'Grün', B: 'Blau' };
-function cardFace(x, y, w, h, c, opt) {
-  opt = opt || {};
-  ctx.save();
-  ctx.beginPath(); K.rr(x, y, w, h, Math.min(10, w * .12)); ctx.closePath();
-  if (c === null) {
-    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#27231c'); g.addColorStop(1, '#0b0a09'); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(212,175,55,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.strokeStyle = 'rgba(212,175,55,.35)'; ctx.beginPath(); K.rr(x + w * .09, y + h * .06, w * .82, h * .88, 6); ctx.stroke();
-    ctx.fillStyle = '#d4af37'; ctx.font = 'italic 400 ' + Math.round(w * .26) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('lux', x + w / 2, y + h / 2);
-  } else {
-    const col = c[0], suitCol = COL[col], light = COLL[col], dark = COLD[col];
-    const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, light); g.addColorStop(.45, suitCol); g.addColorStop(1, dark); ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(246,227,161,.55)'; ctx.lineWidth = 1; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.ellipse(x + w * .3, y + h * .22, w * .34, h * .16, -.5, 0, 7); ctx.fill();
-    const rank = c.slice(1);
-    ctx.fillStyle = '#fbf6ea'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '400 ' + Math.round(h * .34) + 'px ' + SERIF; ctx.fillText(rank, x + w / 2, y + h * .42);
-    ctx.font = Math.round(h * .2) + 'px ' + SERIF; ctx.fillText(SUIT[col], x + w / 2, y + h * .74);
-    ctx.font = '600 ' + Math.round(h * .13) + 'px ' + SANS; ctx.textAlign = 'left'; ctx.fillText(rank, x + w * .08, y + h * .11);
-    ctx.textAlign = 'right'; ctx.fillText(rank, x + w * .92, y + h * .89);
-    if (opt.dim) { ctx.fillStyle = 'rgba(9,8,6,.55)'; ctx.beginPath(); K.rr(x, y, w, h, Math.min(10, w * .12)); ctx.fill(); }
-    if (opt.ok) { ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 2.5; ctx.shadowColor = 'rgba(212,175,55,.8)'; ctx.shadowBlur = 14; ctx.beginPath(); K.rr(x, y, w, h, Math.min(10, w * .12)); ctx.stroke(); ctx.shadowBlur = 0; }
-  }
-  ctx.restore();
-}
-function backMini(x, y, w, h, n) {
-  for (let i = 0; i < Math.min(n, 5); i++) cardFace(x + i * w * .28, y, w, h, null);
-}
-const handCount = (s, id) => { const h = s.hands && s.hands[id]; return Array.isArray(h) ? h.length : (typeof h === 'number' ? h : 0); };
-const myHandArr = (s, me) => { const h = s.hands && s.hands[me]; return Array.isArray(h) ? h : []; };
-const deckLen = s => Array.isArray(s.deck) ? s.deck.length : (Number.isFinite(+s.deckN) ? +s.deckN : 0);
 
 /* ================= Mau-Mau ================= */
 const MM_RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
@@ -403,7 +366,7 @@ function layout() {
   E.hz.style.top = Math.round(apexY - ch * .5 - ch * .42) + 'px';
   E.me.style.top = Math.round(apexY - ch * .9) + 'px';
   const pb = proj(L.discX, pileY + ph * Math.cos(tt * DEG) / 2, gz + ph / 2 * Math.sin(tt * DEG))[1];
-  L.stY = Math.round(pb + Math.max(14, ch * (port ? .3 : .16))); E.hud.style.top = L.stY + 'px';
+  L.stY = Math.round(pb + Math.max(14, ch * (port ? .3 : .24))); E.hud.style.top = L.stY + 'px';
   L.passY = L.stY + Math.round(clamp(cw * .25, 18, 30) * 1.15 + clamp(cw * .14, 11, 15) * 1.7 + 12);
   E.pass.style.left = Math.round(w / 2) + 'px'; E.pass.style.top = L.passY + 'px';
   const rf = Math.round(clamp(cw * .1, 9, 12)); V('--rf', rf + 'px'); E.rule.style.top = Math.round(apexY - ch * .92 - rf * 2.6) + 'px'; L.ruleClash = L.passY + 50 > apexY - ch * .92 - rf * 2.6;
@@ -888,17 +851,6 @@ function bjResults(s) {
   s.winner = s.order.find(id => s.results[id] === 'win' || s.results[id] === 'bj') || null;
   s.log = dBust ? 'Dealer überkauft – alle Stehenden gewinnen' : 'Dealer hat ' + dTot;
 }
-function bjCardFace(x, y, w, h, c) {
-  ctx.save(); ctx.beginPath(); K.rr(x, y, w, h, Math.min(9, w * .12)); ctx.closePath();
-  const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#fbf6ea'); g.addColorStop(1, '#d6c8a6'); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,55,.6)'; ctx.lineWidth = 1; ctx.stroke();
-  const red = c[0] === 'H' || c[0] === 'D', col = red ? '#b8283f' : '#1e1b15', rank = c.slice(1);
-  ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '400 ' + Math.round(h * .3) + 'px ' + SERIF; ctx.fillText(rank, x + w / 2, y + h * .38);
-  ctx.font = Math.round(h * .22) + 'px ' + SERIF; ctx.fillText(BJ_SYM[c[0]], x + w / 2, y + h * .7);
-  ctx.font = '600 ' + Math.round(h * .12) + 'px ' + SANS; ctx.textAlign = 'left'; ctx.fillText(rank, x + w * .08, y + h * .1);
-  ctx.restore();
-}
 const BJ_RES = { win: 'Gewonnen', lose: 'Verloren', push: 'Unentschieden', bj: 'Blackjack!' };
 const BJV = makeBJView();
 MP.add({ id: 'blackjack', title: 'Blackjack', desc: 'Gegen den Dealer: 21 erreichen, ohne zu überbieten.', min: 1, max: 5, proMax: 5, ownOver: true,
@@ -918,7 +870,7 @@ MP.add({ id: 'blackjack', title: 'Blackjack', desc: 'Gegen den Dealer: 21 erreic
     s.order.forEach(id => { s.hands[id] = [s.deck.pop(), s.deck.pop()]; if (bjIsBJ(s.hands[id])) s.stood[id] = true; });
     (pl || []).forEach(p => { if (p && p.id) s.names[p.id] = String(p.name || 'Spieler').slice(0, 14); });
     s.dealer.hand = [s.deck.pop(), s.deck.pop()];
-    bjAdvance(s); if (s.phase === 'play' && s.cur >= s.order.length) { s.phase = 'dealer'; s.nextDealerAt = performance.now() + 900; }
+    s.cur = -1; bjAdvance(s); /* bjAdvance zählt erst hoch: ab -1 starten, sonst wird der erste Spieler übersprungen */ if (s.phase === 'play' && s.cur >= s.order.length) { s.phase = 'dealer'; s.nextDealerAt = performance.now() + 900; }
     return s;
   },
   turn: s => !okBJ(s) || s.phase !== 'play' ? null : s.order[s.cur],
@@ -1065,6 +1017,7 @@ const CSS = `
 .b3-bar button.pri{border:0;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45)}
 .b3-bar button:active{transform:translateY(2px)}
 .b3-bar button.hide{display:none}
+@media (hover:none){.b3-bar button small{display:none}}
 .b3-bar button small{display:block;margin-top:.25em;font-size:.62em;letter-spacing:.14em;opacity:.6;text-transform:uppercase}
 .b3-ov{position:absolute;left:0;top:0;width:100%;height:100%;z-index:900;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(11,10,9,.45),rgba(5,4,3,.84));opacity:0;transition:opacity .45s}
 .b3-ov.on{display:flex}.b3-ov.vis{opacity:1}
