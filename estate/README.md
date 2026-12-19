@@ -25,7 +25,7 @@
 
 ## Städte-Editionen
 
-`rules.js` enthält `EDITIONS` (Lux Classic, Erfurt, Berlin, München, Hamburg, Wien, New York, Madrid, Rom). Die Edition ändert nur Namen (22 Straßen, 4 Verkehrsfelder, 2 Versorger, Kartentexte über Platzhalter `{24}` / `{next}`), nicht Preise oder Regeln. Gespeichert in `state.ed`; Brett-Beschriftung zeichnet `scene.setEdition`. Neue Stadt = ein Eintrag in `EDITIONS` (der Test prüft Vollständigkeit). Online: Gastgeber wählt im Warteraum, Spalte `estate_games.edition` (`supabase/005_estate_edition.sql` vor dem Deployen der Function ausführen).
+`rules.js` enthält `EDITIONS` (Lux Classic, Erfurt, Berlin, München, Hamburg, Wien, New York, Madrid, Rom, Köln, Paris, London). Die Edition ändert nur Namen (22 Straßen, 4 Verkehrsfelder, 2 Versorger, Kartentexte über Platzhalter `{24}` / `{next}`), nicht Preise oder Regeln. Gespeichert in `state.ed`; Brett-Beschriftung zeichnet `scene.setEdition`. Neue Stadt = ein Eintrag in `EDITIONS` (der Test prüft Vollständigkeit). Online: Gastgeber wählt im Warteraum, Spalte `estate_games.edition` (`supabase/005_estate_edition.sql` vor dem Deployen der Function ausführen).
 
 ## Tests
 
