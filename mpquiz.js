@@ -120,6 +120,7 @@ function makeQView() {
 const DEG = Math.PI / 180, rnd = (a, b) => a + Math.random() * (b - a), f1 = v => (Math.round(v * 10) / 10).toString();
 const D = ms => RM ? 0 : ms;
 const CSS = `
+body.hostgone .q3,body.hostgone .q3t{opacity:0!important;visibility:hidden}
 .q3,.q3t{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;font-family:${SANS};color:#f4ecd8;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .q3{z-index:4;opacity:0;transition:opacity .5s}.q3.on{opacity:1}.q3t{z-index:6}
 .q3 *,.q3t *{box-sizing:border-box}

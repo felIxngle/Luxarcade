@@ -1132,7 +1132,7 @@ function layout(n) {
   L.dealer = { x: TW / 2, y: TH * (port ? .16 : .26) };
   E.dlab.style.transform = bbT(L.dealer.x + cw * 1.9, L.dealer.y + ch * .1, 0);
   // Setzfelder auf dem Bogen; ich sitze in der Mitte
-  const sl = []; const step = n > 1 ? Math.min(port ? 26 : 30, (port ? 104 : 124) / (n - 1)) : 0;
+  const sl = []; const step = n > 1 ? Math.min(port ? 34 : 30, (port ? 136 : 124) / (n - 1)) : 0;
   const cx = TW / 2, cy = -TH * (port ? .02 : .12), rx = TW * (port ? .39 : .41), ry = TH * (port ? .88 : .9);
   for (let i = 0; i < n; i++) { const a = (90 + (i - (n - 1) / 2) * step) * DEG; sl.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a), rot: (a / DEG - 90) }); }
   L.slots = sl;
