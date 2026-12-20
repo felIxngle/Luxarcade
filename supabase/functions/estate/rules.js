@@ -42,21 +42,97 @@ BOARD.forEach((t, i) => { t.i = i; });
 export const GROUPS = COLORS.map((_, g) => BOARD.filter(t => t.g === g && t.type === 'prop').map(t => t.i));
 export const BUYABLE = t => !!BOARD[t] && (BOARD[t].type === 'prop' || BOARD[t].type === 'jet' || BOARD[t].type === 'util');
 
+/* ---------- Editionen ----------
+   Gleiche Regeln, Preise und Felder – nur andere Namen. s.ed merkt sich die Edition im Spielstand,
+   damit Verlauf, Karten und Brett online wie offline dieselben Namen zeigen.
+   streets: 22 Straßen in Brettreihenfolge (billig → teuer), stations: 4 Verkehrsfelder, utils: 2 Versorger. */
+const ED = {
+  lux: { name: 'Lux Classic', city: 'Lux Estate', tag: 'Das Original', flag: '◆', station: ['Jet-Terminal', 'Jet-Terminals', 'zum nächsten Jet-Terminal'] },
+  erfurt: { name: 'Erfurt', city: 'Erfurt', tag: 'Thüringens Landeshauptstadt', flag: 'DE', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Herrenberg', 'Moskauer Platz', 'Magdeburger Allee', 'Nordhäuser Straße', 'Leipziger Straße', 'Juri-Gagarin-Ring', 'Bahnhofstraße', 'Löberstraße',
+      'Michaelisstraße', 'Marktstraße', 'Wenigemarkt', 'Anger', 'Schlösserstraße', 'Fischmarkt', 'Gotthardtstraße', 'Allerheiligenstraße', 'Brühler Garten',
+      'Egapark', 'Petersberg', 'Domplatz', 'Domstufen', 'Krämerbrücke'],
+    stations: ['Hauptbahnhof', 'Bahnhof Erfurt-Nord', 'Flughafen Erfurt-Weimar', 'Stadtbahn Anger'], utils: ['Elektrizitätswerk', 'Wasserwerk'] },
+  berlin: { name: 'Berlin', city: 'Berlin', tag: 'Hauptstadt', flag: 'DE', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Hermannstraße', 'Sonnenallee', 'Karl-Marx-Straße', 'Turmstraße', 'Müllerstraße', 'Schönhauser Allee', 'Kastanienallee', 'Oranienstraße',
+      'Bergmannstraße', 'Simon-Dach-Straße', 'Torstraße', 'Friedrichstraße', 'Potsdamer Platz', 'Alexanderplatz', 'Hackescher Markt', 'Gendarmenmarkt', 'Museumsinsel',
+      'Tauentzienstraße', 'Grunewald', 'Kurfürstendamm', 'Pariser Platz', 'Unter den Linden'],
+    stations: ['Hauptbahnhof', 'Ostbahnhof', 'Flughafen BER', 'Südkreuz'], utils: ['Elektrizitätswerk', 'Wasserwerk'] },
+  muenchen: { name: 'München', city: 'München', tag: 'Weltstadt mit Herz', flag: 'DE', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Hasenbergl', 'Neuperlach', 'Landsberger Straße', 'Dachauer Straße', 'Schleißheimer Straße', 'Lindwurmstraße', 'Sendlinger Straße', 'Leopoldstraße',
+      'Gärtnerplatz', 'Viktualienmarkt', 'Odeonsplatz', 'Ludwigstraße', 'Englischer Garten', 'Prinzregentenstraße', 'Kaufingerstraße', 'Neuhauser Straße', 'Theatinerstraße',
+      'Nymphenburg', 'Bogenhausen', 'Herzogpark', 'Marienplatz', 'Maximilianstraße'],
+    stations: ['Hauptbahnhof', 'Ostbahnhof', 'Flughafen MUC', 'Bahnhof Pasing'], utils: ['Isarkraftwerk', 'Wasserwerk'] },
+  hamburg: { name: 'Hamburg', city: 'Hamburg', tag: 'Tor zur Welt', flag: 'DE', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Veddel', 'Wilhelmsburg', 'Wandsbeker Chaussee', 'Steindamm', 'Reeperbahn', 'Schulterblatt', 'Ottenser Hauptstraße', 'Landungsbrücken',
+      'Speicherstadt', 'HafenCity', 'Fischmarkt', 'Spitalerstraße', 'Mönckebergstraße', 'Rathausmarkt', 'Große Bleichen', 'Neuer Wall', 'Jungfernstieg',
+      'Eppendorfer Baum', 'Harvestehude', 'Blankenese', 'Ballindamm', 'Elbchaussee'],
+    stations: ['Hauptbahnhof', 'Dammtor', 'Flughafen HAM', 'Bahnhof Altona'], utils: ['Elektrizitätswerk', 'Wasserwerk'] },
+  wien: { name: 'Wien', city: 'Wien', tag: 'Österreich', flag: 'AT', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Favoritenstraße', 'Simmeringer Hauptstraße', 'Ottakringer Straße', 'Thaliastraße', 'Meidlinger Hauptstraße', 'Neubaugasse', 'Naschmarkt', 'Mariahilfer Straße',
+      'Praterstraße', 'Prater', 'Landstraßer Hauptstraße', 'Josefstädter Straße', 'Wiedner Hauptstraße', 'Schottenring', 'Döbling', 'Hietzing', 'Grinzing',
+      'Kärntner Straße', 'Graben', 'Kohlmarkt', 'Ringstraße', 'Stephansplatz'],
+    stations: ['Hauptbahnhof', 'Westbahnhof', 'Flughafen Schwechat', 'Praterstern'], utils: ['Elektrizitätswerk', 'Wasserwerk'] },
+  newyork: { name: 'New York', city: 'New York', tag: 'USA', flag: 'US', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Fordham Road', 'Grand Concourse', 'Flatbush Avenue', 'Atlantic Avenue', 'Bedford Avenue', 'Canal Street', 'Bowery', 'Delancey Street',
+      'Broadway', '42nd Street', 'Times Square', 'Battery Park', 'Brooklyn Bridge', 'Wall Street', 'Greenwich Village', 'SoHo', 'Tribeca',
+      'Central Park West', 'Madison Avenue', 'Park Avenue', 'Billionaires’ Row', 'Fifth Avenue'],
+    stations: ['Grand Central', 'Penn Station', 'JFK Airport', 'LaGuardia Airport'], utils: ['Power Plant', 'Water Works'] },
+  madrid: { name: 'Madrid', city: 'Madrid', tag: 'España', flag: 'ES', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Puente de Vallecas', 'Lavapiés', 'Calle de Embajadores', 'Calle de Toledo', 'La Latina', 'Malasaña', 'Chueca', 'Calle de Fuencarral',
+      'Calle Mayor', 'Plaza Mayor', 'Puerta del Sol', 'Plaza de España', 'Calle de Alcalá', 'Gran Vía', 'Retiro', 'Plaza de Cibeles', 'Paseo del Prado',
+      'Calle de Velázquez', 'Paseo de la Castellana', 'Calle de Serrano', 'La Moraleja', 'Calle de Ortega y Gasset'],
+    stations: ['Atocha', 'Chamartín', 'Aeropuerto Barajas', 'Príncipe Pío'], utils: ['Central Eléctrica', 'Canal de Agua'] },
+  koeln: { name: 'Köln', city: 'Köln', tag: 'Rheinmetropole', flag: 'DE', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Chorweiler', 'Kalk', 'Mülheimer Freiheit', 'Neusser Straße', 'Venloer Straße', 'Ehrenstraße', 'Zülpicher Straße', 'Aachener Straße',
+      'Severinstraße', 'Südstadt', 'Belgisches Viertel', 'Friesenplatz', 'Rheinauhafen', 'Heumarkt', 'Alter Markt', 'Rheinpark', 'Dom-Roncalliplatz',
+      'Hohenzollernbrücke', 'Hohe Straße', 'Schildergasse', 'Marienburg', 'Hohenzollernring'],
+    stations: ['Hauptbahnhof', 'Messe/Deutz', 'Flughafen Köln/Bonn', 'Bahnhof Süd'], utils: ['Rheinenergie', 'Wasserwerk'] },
+  paris: { name: 'Paris', city: 'Paris', tag: 'France', flag: 'FR', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Belleville', 'Rue de Ménilmontant', 'Rue Oberkampf', 'Canal Saint-Martin', 'Montmartre', 'Pigalle', 'Rue Mouffetard', 'Quartier Latin',
+      'Rue de Rivoli', 'Le Marais', 'Place des Vosges', 'Jardin du Luxembourg', 'Place de la Concorde', 'Louvre', 'Pont Alexandre III', 'Champ-de-Mars',
+      'Tour Eiffel', 'Trocadéro', 'Place Vendôme', 'Rue du Faubourg Saint-Honoré', 'Avenue Montaigne', 'Champs-Élysées'],
+    stations: ['Gare du Nord', 'Gare de Lyon', 'Aéroport Charles-de-Gaulle', 'Gare Montparnasse'], utils: ['Centrale Électrique', 'Château d’Eau'] },
+  london: { name: 'London', city: 'London', tag: 'United Kingdom', flag: 'GB', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Old Kent Road', 'Whitechapel Road', 'Brick Lane', 'Camden Market', 'Portobello Road', 'Angel Islington', 'Borough Market', 'Tate Modern',
+      'Tower Bridge', 'Shoreditch', 'Covent Garden', 'Trafalgar Square', 'Leicester Square', 'Piccadilly', 'Oxford Street', 'Regent Street', 'Bond Street',
+      'Whitehall', 'Westminster', 'Buckingham Palace', 'Kensington Palace Gardens', 'Mayfair'],
+    stations: ['King’s Cross', 'Paddington', 'Heathrow Airport', 'Liverpool Street'], utils: ['Battersea Power', 'Thames Water'] },
+  rom: { name: 'Rom', city: 'Roma', tag: 'Italia', flag: 'IT', station: ['Station', 'Stationen', 'zur nächsten Station'],
+    streets: ['Via Casilina', 'Pigneto', 'San Lorenzo', 'Testaccio', 'Via Tiburtina', 'Monti', 'Campo de’ Fiori', 'Trastevere',
+      'Pantheon', 'Piazza Navona', 'Fontana di Trevi', 'Circo Massimo', 'Fori Imperiali', 'Colosseo', 'Via del Corso', 'Piazza di Spagna', 'Via Veneto',
+      'Parioli', 'Aventino', 'Villa Borghese', 'Via Appia Antica', 'Via Condotti'],
+    stations: ['Roma Termini', 'Roma Tiburtina', 'Aeroporto Fiumicino', 'Roma Ostiense'], utils: ['Centrale Elettrica', 'Acquedotto'] }
+};
+const PROP_T = BOARD.filter(t => t.type === 'prop').map(t => t.i), JET_T = BOARD.filter(t => t.type === 'jet').map(t => t.i), UTIL_T = BOARD.filter(t => t.type === 'util').map(t => t.i);
+Object.values(ED).forEach(e => {
+  e.names = BOARD.map(t => t.name);
+  if (e.streets) PROP_T.forEach((t, k) => { e.names[t] = e.streets[k]; });
+  if (e.stations) JET_T.forEach((t, k) => { e.names[t] = e.stations[k]; });
+  if (e.utils) UTIL_T.forEach((t, k) => { e.names[t] = e.utils[k]; });
+});
+export const EDITIONS = ED;
+export const EDITION_IDS = Object.keys(ED);
+export const edition = s => ED[s && s.ed] || ED.lux;
+export const tname = (s, t) => edition(s).names[t];
+/* Platzhalter in Kartentexten: {24} = Name von Feld 24, {next} = „zum nächsten …“ Verkehrsfeld */
+export const cardText = (s, txt) => String(txt).replace(/\{(\d+|next)\}/g, (m, k) => k === 'next' ? edition(s).station[2] : tname(s, +k));
+
 /* Karten: k = Art, v = Wert */
 export const FORTUNE = [
   { text: 'Privatjet gechartert: Rücke vor bis Start.', k: 'goto', v: 0 },
-  { text: 'Premiere am Grand Boulevard: Rücke dorthin vor.', k: 'goto', v: 24 },
-  { text: 'Weinprobe: Rücke vor bis zur Weinbergstraße.', k: 'goto', v: 11 },
-  { text: 'Penthouse-Besichtigung: Rücke vor bis zum Penthouse-Ring.', k: 'goto', v: 39 },
-  { text: 'Fahr zum nächsten Jet-Terminal. Gehört es jemandem, zahlst du die doppelte Gebühr.', k: 'nearjet' },
+  { text: 'Premierenabend: Rücke vor zum Feld „{24}“.', k: 'goto', v: 24 },
+  { text: 'Einladung zum Dinner: Rücke vor zum Feld „{11}“.', k: 'goto', v: 11 },
+  { text: 'Penthouse-Besichtigung: Rücke vor zum Feld „{39}“.', k: 'goto', v: 39 },
+  { text: 'Fahr {next}. Gehört das Feld jemandem, zahlst du die doppelte Gebühr.', k: 'nearjet' },
   { text: 'Fahr zum nächsten Versorger. Gehört er jemandem, zahlst du das Zehnfache deines Wurfs.', k: 'nearutil' },
   { text: 'Deine Aktien zahlen Dividende: +500.', k: 'cash', v: 500 },
   { text: 'Freikarte: Du kommst einmal kostenlos aus dem Gefängnis.', k: 'free' },
   { text: 'Falsch abgebogen: Gehe 3 Felder zurück.', k: 'back', v: 3 },
   { text: 'Steuerprüfung! Gehe direkt ins Gefängnis, ohne über Start zu ziehen.', k: 'jail' },
   { text: 'Renovierung: Zahle 250 pro Haus und 1.000 pro Hotel.', k: 'repair', v: [250, 1000] },
-  { text: 'Zu schnell auf der Seepromenade: −150.', k: 'cash', v: -150 },
-  { text: 'Flug ab Jet-Terminal Nord. Ziehst du über Start, bekommst du 2.000.', k: 'goto', v: 5 },
+  { text: 'Zu schnell unterwegs auf „{16}“: −150.', k: 'cash', v: -150 },
+  { text: 'Reise ab „{5}“: Rücke dorthin vor. Ziehst du über Start, bekommst du 2.000.', k: 'goto', v: 5 },
   { text: 'Du wirst Vorsitz im Golfclub: Zahle jedem Mitspieler 500.', k: 'payeach', v: 500 },
   { text: 'Dein Baukredit ist abbezahlt: +1.500.', k: 'cash', v: 1500 }
 ];
@@ -92,9 +168,10 @@ export function newGame(seats, opts) {
     name: String(s.name || 'Spieler ' + (i + 1)).slice(0, 24), token: TOKEN_IDS.includes(s.token) ? s.token : TOKEN_IDS[i],
     color: PLAYER_COLORS[i], cash: START_CASH, pos: 0, jail: 0, free: 0, out: false, bot: s.bot || null, uid: s.uid || null, afk: 0
   }));
+  const ed = EDITIONS[opts.edition] ? opts.edition : 'lux';
   const rounds = isInt(opts.rounds) && opts.rounds >= 5 && opts.rounds <= 60 ? opts.rounds : 0;
   return {
-    v: 1, players, own: Array(40).fill(-1), lv: Array(40).fill(0), mort: Array(40).fill(0),
+    v: 1, ed, players, own: Array(40).fill(-1), lv: Array(40).fill(0), mort: Array(40).fill(0),
     cur: 0, phase: 'roll', dice: [0, 0], dbl: 0, round: 1, maxRounds: rounds, turns: 0,
     auction: null, debt: null, trade: null, card: null, after: null, last: null, util: 0,
     log: [], ev: [], seq: 0, winner: -1, tradeCool: Array(n).fill(-9), at: 0
@@ -234,7 +311,7 @@ function step(s, p, a, r) {
       if (s.phase !== 'buy') return 'Nichts zu kaufen';
       const b = BOARD[me.pos];
       if (me.cash < b.price) return 'Nicht genug Geld';
-      pay(s, p, -1, b.price); s.own[me.pos] = p; log(s, `${name(s, p)} kauft ${b.name} für ${fmt(b.price)}.`); ev(s, { k: 'buy', p, t: me.pos });
+      pay(s, p, -1, b.price); s.own[me.pos] = p; log(s, `${name(s, p)} kauft ${tname(s, me.pos)} für ${fmt(b.price)}.`); ev(s, { k: 'buy', p, t: me.pos });
       return finishLanding(s, p);
     }
     case 'decline': {
@@ -242,7 +319,7 @@ function step(s, p, a, r) {
       const act = alive(s).filter(i => s.players[i].cash > 0);
       const order = [];
       for (let k = 1; k <= s.players.length; k++) { const i = (p + k) % s.players.length; if (act.includes(i)) order.push(i); }
-      log(s, `${BOARD[me.pos].name} wird versteigert.`);
+      log(s, `${tname(s, me.pos)} wird versteigert.`);
       if (!order.length) return finishLanding(s, p);
       s.auction = { t: me.pos, bid: 0, lead: -1, act: order, i: 0, after: s.after };
       s.phase = 'auction'; ev(s, { k: 'auction', t: me.pos });
@@ -267,23 +344,23 @@ function step(s, p, a, r) {
       if (s.phase !== 'roll' && s.phase !== 'end') return 'Jetzt nicht bauen';
       if (!canBuild(s, p, t)) return 'Hier kannst du nicht bauen';
       pay(s, p, -1, BOARD[t].house); s.lv[t]++;
-      log(s, `${name(s, p)} baut ${s.lv[t] === 5 ? 'ein Hotel' : 'ein Haus'} auf ${BOARD[t].name}.`); ev(s, { k: 'build', p, t, lv: s.lv[t] });
+      log(s, `${name(s, p)} baut ${s.lv[t] === 5 ? 'ein Hotel' : 'ein Haus'} auf ${tname(s, t)}.`); ev(s, { k: 'build', p, t, lv: s.lv[t] });
       return null;
     case 'sell':
       if (!['roll', 'end', 'debt', 'buy'].includes(s.phase)) return 'Jetzt nicht';
       if (!canSellHouse(s, p, t)) return 'Hier kannst du nichts verkaufen';
       s.lv[t]--; me.cash += Math.floor(BOARD[t].house / 2);
-      log(s, `${name(s, p)} verkauft ein Gebäude auf ${BOARD[t].name}.`); ev(s, { k: 'build', p, t, lv: s.lv[t], sold: true }); ev(s, { k: 'pay', from: -1, to: p, v: Math.floor(BOARD[t].house / 2) });
+      log(s, `${name(s, p)} verkauft ein Gebäude auf ${tname(s, t)}.`); ev(s, { k: 'build', p, t, lv: s.lv[t], sold: true }); ev(s, { k: 'pay', from: -1, to: p, v: Math.floor(BOARD[t].house / 2) });
       return null;
     case 'mortgage':
       if (!['roll', 'end', 'debt', 'buy'].includes(s.phase)) return 'Jetzt nicht';
       if (!canMortgage(s, p, t)) return 'Keine Hypothek möglich';
-      s.mort[t] = 1; me.cash += mortValue(t); log(s, `${name(s, p)} nimmt eine Hypothek auf ${BOARD[t].name}.`); ev(s, { k: 'mort', p, t, on: 1 }); ev(s, { k: 'pay', from: -1, to: p, v: mortValue(t) });
+      s.mort[t] = 1; me.cash += mortValue(t); log(s, `${name(s, p)} nimmt eine Hypothek auf ${tname(s, t)}.`); ev(s, { k: 'mort', p, t, on: 1 }); ev(s, { k: 'pay', from: -1, to: p, v: mortValue(t) });
       return null;
     case 'unmortgage':
       if (s.phase !== 'roll' && s.phase !== 'end') return 'Jetzt nicht';
       if (!canUnmortgage(s, p, t)) return 'Nicht möglich';
-      pay(s, p, -1, unmortCost(t)); s.mort[t] = 0; log(s, `${name(s, p)} löst die Hypothek auf ${BOARD[t].name} ab.`); ev(s, { k: 'mort', p, t, on: 0 });
+      pay(s, p, -1, unmortCost(t)); s.mort[t] = 0; log(s, `${name(s, p)} löst die Hypothek auf ${tname(s, t)} ab.`); ev(s, { k: 'mort', p, t, on: 0 });
       return null;
     case 'end': {
       if (s.phase !== 'end') return 'Zug noch nicht fertig';
@@ -344,8 +421,8 @@ function checkAuction(s) {
   const done = au.act.length === 0 || (au.act.length === 1 && au.lead === au.act[0]);
   if (!done) return null;
   s.auction = null;
-  if (au.lead >= 0) { pay(s, au.lead, -1, au.bid); s.own[au.t] = au.lead; log(s, `${name(s, au.lead)} ersteigert ${BOARD[au.t].name} für ${fmt(au.bid)}.`); ev(s, { k: 'buy', p: au.lead, t: au.t, auction: true }); }
-  else log(s, `Niemand bietet auf ${BOARD[au.t].name}.`);
+  if (au.lead >= 0) { pay(s, au.lead, -1, au.bid); s.own[au.t] = au.lead; log(s, `${name(s, au.lead)} ersteigert ${tname(s, au.t)} für ${fmt(au.bid)}.`); ev(s, { k: 'buy', p: au.lead, t: au.t, auction: true }); }
+  else log(s, `Niemand bietet auf ${tname(s, au.t)}.`);
   s.after = au.after;
   return finishLanding(s, s.cur);
 }
@@ -407,7 +484,7 @@ function land(s, p, mult) {
       log(s, `${name(s, p)} zahlt ${fmt(rent)} Miete an ${name(s, o)}.`);
       return chargeTag(s, p, rent, o, 'land');
     }
-    case 'tax': log(s, `${name(s, p)} zahlt ${b.name}: ${fmt(b.amount)}.`); return chargeTag(s, p, b.amount, -1, 'land');
+    case 'tax': log(s, `${name(s, p)} zahlt ${tname(s, me.pos)}: ${fmt(b.amount)}.`); return chargeTag(s, p, b.amount, -1, 'land');
     case 'gotojail': log(s, `${name(s, p)} muss ins Gefängnis.`); toJail(s, p); s.after = 'end'; return finishLanding(s, p);
     case 'fortune': case 'vault': return drawCard(s, p, b.type);
     default: return finishLanding(s, p);
@@ -426,8 +503,9 @@ function chargeTag(s, p, amount, to, tag) {
 function drawCard(s, p, deck) {
   const list = deck === 'fortune' ? FORTUNE : VAULT;
   const c = list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
-  s.card = { deck, text: c.text }; ev(s, { k: 'card', p, deck, text: c.text });
-  log(s, `${name(s, p)}: ${c.text}`);
+  const text = cardText(s, c.text);
+  s.card = { deck, text }; ev(s, { k: 'card', p, deck, text });
+  log(s, `${name(s, p)}: ${text}`);
   const me = s.players[p];
   switch (c.k) {
     case 'goto': moveTo(s, p, c.v, true); return land(s, p);
