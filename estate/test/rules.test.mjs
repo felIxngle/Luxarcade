@@ -167,3 +167,24 @@ test('Aufgeben eines Nicht-aktiven Spielers', () => {
   const r = R.resign(s, 2); assert.ok(r.ok); s = r.state;
   assert.ok(s.players[2].out); assert.equal(s.own[1], -1); assert.equal(s.cur, 0);
 });
+
+test('Editionen: alle Städte vollständig, eindeutige Straßennamen, Kartentexte ohne Platzhalter', () => {
+  assert.ok(R.EDITION_IDS.length >= 8);
+  for (const id of R.EDITION_IDS) {
+    const s = R.newGame(seats(2), { edition: id });
+    assert.equal(s.ed, id);
+    const props = R.BOARD.filter(t => t.type === 'prop').map(t => R.tname(s, t.i));
+    assert.equal(props.length, 22); assert.equal(new Set(props).size, 22, id + ': doppelte Straße');
+    R.BOARD.forEach(t => assert.ok(R.tname(s, t.i), id + ' Feld ' + t.i));
+    [...R.FORTUNE, ...R.VAULT].forEach(c => assert.ok(!/[{}]/.test(R.cardText(s, c.text)), id + ': ' + c.text));
+  }
+  assert.equal(R.newGame(seats(2), { edition: 'gibtsnicht' }).ed, 'lux');
+});
+
+test('Edition ändert nur Namen: Preise und Mieten bleiben gleich, Verlauf nutzt Stadtnamen', () => {
+  let s = R.newGame(seats(2), { edition: 'muenchen' });
+  s = R.act(s, 0, { a: 'roll' }, fixed([die(1), die(2)])).state;
+  s = R.act(s, 0, { a: 'buy' }).state;
+  assert.ok(s.log.some(l => l.includes(R.tname(s, 3))), 'Straßenname im Verlauf');
+  assert.equal(s.own[3], 0); assert.equal(s.players[0].cash, R.START_CASH - 700);
+});

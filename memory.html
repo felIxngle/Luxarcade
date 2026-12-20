@@ -91,7 +91,7 @@ function emblem(g, kind, r) {
   g.beginPath();
   switch (kind) {
     case 'crown': g.moveTo(-r, r * .55); g.lineTo(-r * 1.05, -r * .45); g.lineTo(-r * .5, r * .05); g.lineTo(0, -r * .75); g.lineTo(r * .5, r * .05); g.lineTo(r * 1.05, -r * .45); g.lineTo(r, r * .55); g.closePath(); g.rect(-r, r * .65, r * 2, r * .28); break;
-    case 'moon': g.arc(0, 0, r, PI * .25, PI * 1.75, false); g.arc(r * .42, -r * .1, r * .78, PI * 1.62, PI * .38, true); g.closePath(); break;
+    case 'moon': { const cx = r * .45, q = Math.hypot(r * .7071 - cx, r * .7071), a0 = Math.atan2(-r * .7071, r * .7071 - cx); g.arc(0, 0, r, PI * .25, PI * 1.75, false); g.arc(cx, 0, q, a0, -a0, true); g.closePath(); break; }
     case 'star': for (let i = 0; i < 10; i++) { const a = PI / 5 * i - PI / 2, q = i % 2 ? r * .45 : r * 1.05; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); break;
     case 'spade': g.moveTo(0, -r); g.bezierCurveTo(r * .4, -r * .45, r * 1.05, -r * .1, r * .95, r * .3); g.bezierCurveTo(r * .85, r * .75, r * .25, r * .75, r * .08, r * .35); g.lineTo(r * .3, r); g.lineTo(-r * .3, r); g.lineTo(-r * .08, r * .35); g.bezierCurveTo(-r * .25, r * .75, -r * .85, r * .75, -r * .95, r * .3); g.bezierCurveTo(-r * 1.05, -r * .1, -r * .4, -r * .45, 0, -r); g.closePath(); break;
     case 'club': g.arc(0, -r * .45, r * .42, 0, TAU); g.moveTo(-r * .1, r * .1); g.arc(-r * .5, r * .15, r * .42, 0, TAU); g.moveTo(r * .92, r * .15); g.arc(r * .5, r * .15, r * .42, 0, TAU); g.moveTo(r * .12, r * .1); g.lineTo(r * .32, r); g.lineTo(-r * .32, r); g.lineTo(-r * .12, r * .1); g.closePath(); break;

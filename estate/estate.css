@@ -178,6 +178,29 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 .le-toast{position:fixed;left:50%;top:calc(96px + var(--sa-t));transform:translateX(-50%);z-index:40;padding:11px 18px;border-radius:14px;background:#14120f;border:1px solid var(--gold);color:var(--txt);box-shadow:0 10px 30px rgba(0,0,0,.6);max-width:88vw;text-align:center;animation:le-fade .2s}
 
+/* Städte-Auswahl */
+.le-eds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.le-ed{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,#25211a,#0e0d0b);transition:.2s;min-width:0}
+.le-ed b{font:400 16px/1.15 var(--serif);color:var(--txt);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-ed small{font-size:10.5px;color:var(--mut);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-ed:hover:not(:disabled){border-color:var(--line)}
+.le-ed.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(214,173,85,.28);background:radial-gradient(circle at 30% 20%,#3a2f17,#120f0a)}
+.le-ed.on b{color:var(--champ)}
+.le-ed:disabled:not(.on){opacity:.35;cursor:not-allowed}
+
+/* Design-Feinschliff */
+.le-main b,.le-main small{white-space:nowrap}
+.le-main>div,.le-main small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.le-box{max-height:calc(100dvh - 48px);overflow:auto;scrollbar-width:thin}
+.le-sheet{overscroll-behavior:contain}
+.le-btn:focus-visible,.le-ic:focus-visible,.le-ed:focus-visible,.le-tok:focus-visible,.le-seg button:focus-visible,.le-main:focus-visible{outline:2px solid var(--champ);outline-offset:2px}
+.le-seg button{transition:.2s}.le-seg button:hover:not(.on){border-color:var(--line);color:var(--txt)}
+.le-players{min-width:0;mask-image:linear-gradient(90deg,transparent,#000 14px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px)}
+.le-panel{background:linear-gradient(rgba(24,22,17,.7),rgba(12,11,9,.78));border:1px solid var(--line2)}
+.le-side{background:linear-gradient(rgba(24,22,17,.6),rgba(12,11,9,.7));border:1px solid var(--line2)}
+@media (max-width:1500px){.le-brand{display:none}}
+@media (max-width:760px){.le-eds{grid-template-columns:repeat(2,1fr)}}
+
 /* Tablet */
 @media (max-width:1180px){.le-panel{width:290px}.le-hand{right:calc(340px + var(--sa-r))}.le-main{min-width:280px;height:86px}.le-brand{display:none}}
 
