@@ -81,19 +81,37 @@ const S = [
   { n: 'Eiskalt', bg: ['#a9d8ff', '#3a6ea8'], d: [['snow']], e: [['🥶', .5, .5, .38]],
     c: [['Wenn die Heizung', 'aus ist, weil Spartipp'], ['Ich im Büro', 'Klimaanlage auf 16 °C'], ['Kalt', 'aber gelassen']] },
   { n: 'Partystimmung', bg: ['#2a0f3a', '#0f051a'], d: [['confetti'], ['rays', .5, .5, 'rgba(255,120,220,.15)']], e: [['🥳', .5, .5, .38]],
-    c: [['Wenn das Wochenende', 'endlich da ist'], ['Ich nach dem', 'letzten Prüfungstag'], ['Freitag', '17:00 Uhr']] }
+    c: [['Wenn das Wochenende', 'endlich da ist'], ['Ich nach dem', 'letzten Prüfungstag'], ['Freitag', '17:00 Uhr']] },
+  /* ---- Klassische Meme-Formate (eigene Grafik, mehrere Textfelder). L: Layout, lab/ph: Feldnamen und Beispiele, slots: Anzahl Felder, c: Bot-Sprüche (ein Eintrag je Feld) ---- */
+  { n: 'Das will ich / das nicht', L: 'drake', lab: ['Nein, danke', 'Ja, bitte'], ph: ['z. B. Früh aufstehen', 'z. B. Wecker auf später stellen'], bg: ['#f4efe3', '#f4efe3'], e: [],
+    c: [['Hausaufgaben machen', 'Abschreiben im Bus'], ['Sparplan anlegen', 'Neues Handy kaufen'], ['Sport um 7 Uhr', 'Sport morgen'], ['Eine Mail schreiben', 'Eine Sprachnachricht von 4 Minuten']] },
+  { n: 'Gehirn in vier Stufen', L: 'brain', slots: 4, lab: ['Stufe 1', 'Stufe 2', 'Stufe 3', 'Stufe 4'], ph: ['z. B. Wecker stellen', 'z. B. Zwei Wecker stellen', 'z. B. Fünf Wecker stellen', 'z. B. Gar nicht schlafen'], bg: ['#222', '#222'], e: [],
+    c: [['Aufgaben aufschreiben', 'Aufgaben sortieren', 'Aufgaben delegieren', 'Aufgaben vergessen'], ['Früh ins Bett', 'Handy weglegen', 'Noch eine Folge', 'Sonnenaufgang gesehen'], ['Kaffee trinken', 'Zwei Kaffee', 'Kaffee-Abo', 'Kaffee im Blut']] },
+  { n: 'Zwei Knöpfe', L: 'buttons', slots: 3, lab: ['Linker Knopf', 'Rechter Knopf', 'Unten (optional)'], ph: ['z. B. Ausschlafen', 'z. B. Pünktlich sein', 'z. B. Ich, jeden Morgen'], bg: ['#cfd8dc', '#90a4ae'], e: [],
+    c: [['Pizza heute', 'Diät morgen', 'Ich um 20 Uhr'], ['Lernen', 'Serie schauen', 'Prüfungszeit'], ['Antworten', 'Auf gelesen lassen', 'Ich mit Nachrichten']] },
+  { n: 'Abgelenkt am Straßenrand', L: 'distract', slots: 3, lab: ['Das Neue (rechts)', 'Du (Mitte)', 'Das Alte (links)'], ph: ['z. B. Neues Projekt', 'z. B. Ich', 'z. B. Das alte Projekt'], bg: ['#bfe3f5', '#6aa7c9'], e: [],
+    c: [['Neue Serie', 'Ich', 'Mein Schlaf'], ['Last-Minute Urlaub', 'Mein Konto', 'Sparplan'], ['Neuer Kollege', 'Der Chef', 'Alter Kollege']] },
+  { n: 'Schild-Debatte', L: 'sign', lab: ['Text auf dem Schild', 'Unten (optional)'], ph: ['z. B. Montag ist okay', 'z. B. Beweise mir das Gegenteil'], bg: ['#d9ead3', '#8dbb82'], e: [],
+    c: [['Ananas gehört auf Pizza', 'Diskutiert mit mir'], ['Pause machen ist Arbeit', 'Überzeugt mich vom Gegenteil'], ['Kaffee ist ein Grundnahrungsmittel', 'Widerlegt mich']] },
+  { n: 'Alles ist gut', bg: ['#ffcf8a', '#c4431d'], d: [['rays', .5, .6, 'rgba(255,230,120,.25)']], e: [['🔥', .18, .62, .22], ['🔥', .8, .58, .26], ['🔥', .5, .8, .2], ['🐶', .5, .52, .26], ['☕', .66, .64, .1]],
+    c: [['Mein Plan für das Quartal', 'Alles in Ordnung'], ['Die Deadline brennt', 'Ich: Das passt schon'], ['Server down', 'Es ist alles gut']] }
 ];
 
 /* Allgemeine Bot-Sprüche, falls die Szene keine eigenen (mehr) hat */
 const GENERIC = [['Wenn der Akku', 'bei 1 % ist'], ['Ich', 'jeden Montag'], ['Niemand:', 'Absolut niemand:'], ['Mein Gesicht', 'wenn es Pizza gibt'], ['Wenn das WLAN', 'kurz weg ist'], ['Ich so:', 'na toll'],
   ['Das war', 'ein Plan'], ['Wenn du denkst', 'es ist Freitag'], ['Erwartung', 'Realität'], ['Alles im Griff', 'mehr oder weniger']];
 
-/* Bot-Spruch: meist ein szenenpassender, manchmal ein allgemeiner */
+/* Bot-Spruch: bei Klassikern immer passend zum Format, sonst meist szenenpassend, manchmal allgemein. Rückgabe { a, b[, c, d] } */
 function botCaption(tpl, rnd) {
-  const sc = S[tpl]; const pool = sc && sc.c && rnd() < .8 ? sc.c : GENERIC;
-  const p = pool[Math.floor(rnd() * pool.length)] || GENERIC[0];
-  return { a: p[0], b: p[1] };
+  const sc = S[tpl]; const pool = sc && sc.c && (sc.L || rnd() < .8) ? sc.c : GENERIC;
+  const p = pool[Math.floor(rnd() * pool.length)] || GENERIC[0], o = { a: p[0], b: p[1] };
+  if (p[2]) o.c = p[2]; if (p[3]) o.d = p[3]; return o;
 }
+/* Felder je Vorlage: Anzahl, Beschriftung, Beispieltext */
+const sceneOf = t => S[((t % S.length) + S.length) % S.length];
+const slots = t => sceneOf(t).slots || 2;
+const labels = t => sceneOf(t).lab || ['Oben', 'Unten'];
+const holders = t => sceneOf(t).ph || ['z. B. Wenn der Wecker klingelt', 'z. B. und du hast Urlaub'];
 
 /* ---------- Zeichnen ---------- */
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -140,13 +158,86 @@ function emoji(ctx, ch, x, y, size, rot, flip) {
   ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = size * .08; ctx.shadowOffsetY = size * .04;
   ctx.fillText(ch, 0, 0); ctx.restore();
 }
-function scene(ctx, tpl, W) {
-  const sc = S[((tpl % S.length) + S.length) % S.length], r = prng(tpl * 7919 + 17);
+function scene(ctx, tpl, W, m) {
+  const sc = sceneOf(tpl), r = prng(tpl * 7919 + 17);
+  if (sc.L) { LAYOUT[sc.L](ctx, sc, W, m || {}); return true; }
   const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, sc.bg[0]); g.addColorStop(1, sc.bg[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
   (sc.d || []).forEach(d => { ctx.save(); try { deco(ctx, d, W, r); } catch (e) {} ctx.restore(); });
   sc.e.forEach(e => emoji(ctx, e[0], e[1] * W, e[2] * W, e[3] * W, e[4] || 0, !!e[5]));
   const v = ctx.createRadialGradient(W / 2, W / 2, W * .45, W / 2, W / 2, W * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.32)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, W);
+  return false;
 }
+
+
+/* ---------- Layouts der klassischen Formate ---------- */
+const SANS = '"Avenir Next","Helvetica Neue",Arial,sans-serif';
+/* Text in ein Feld einpassen (mittig, größtmögliche Schrift, die ohne Silbentrennung hineinpasst) */
+function fitText(ctx, text, x, y, w, h, color, font) {
+  text = String(text || ''); if (!text) return;
+  let size = Math.min(h * .5, w * .22), lines = [text];
+  for (; size >= 9; size -= 1) { ctx.font = '800 ' + Math.round(size) + 'px ' + (font || SANS); lines = wrap(ctx, text, w); const wide = Math.max(...text.split(' ').map(t => ctx.measureText(t).width)); if (wide <= w && lines.length * size * 1.15 <= h) break; }
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const lh = size * 1.15, y0 = y + h / 2 - (lines.length - 1) * lh / 2;
+  lines.forEach((l, i) => ctx.fillText(l, x + w / 2, y0 + i * lh));
+}
+const LAYOUT = {
+  /* zwei Felder: oben ablehnen, unten gutheißen */
+  drake(ctx, sc, W, m) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, W);
+    [['#f2d6d1', '😖', '✋', m.a], ['#d5ead0', '😎', '👉', m.b]].forEach((p, r) => {
+      const y = r * W / 2; ctx.fillStyle = p[0]; ctx.fillRect(0, y, W * .38, W / 2);
+      emoji(ctx, p[1], W * .17, y + W * .25, W * .26, r ? 0 : -6); emoji(ctx, p[2], W * .3, y + W * (r ? .3 : .17), W * .12, r ? -20 : 10);
+      fitText(ctx, p[3], W * .41, y + W * .03, W * .56, W * .44, '#111');
+    });
+    ctx.fillStyle = '#111'; ctx.fillRect(W * .38 - 2, 0, 4, W); ctx.fillRect(0, W / 2 - 2, W, 4);
+  },
+  /* vier Felder: Gehirn wird heller und größer */
+  brain(ctx, sc, W, m) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, W);
+    const cols = ['#4a4a55', '#6b7fa8', '#c8a2f0', '#fff1a8'], tx = [m.a, m.b, m.c, m.d];
+    for (let r = 0; r < 4; r++) {
+      const y = r * W / 4; ctx.fillStyle = cols[r]; ctx.fillRect(0, y, W * .34, W / 4);
+      const g = ctx.createRadialGradient(W * .17, y + W / 8, 0, W * .17, y + W / 8, W * (.07 + r * .035)); g.addColorStop(0, ['rgba(255,255,255,0)', 'rgba(150,200,255,.5)', 'rgba(210,150,255,.7)', 'rgba(255,255,200,1)'][r]); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, y, W * .34, W / 4);
+      emoji(ctx, '🧠', W * .17, y + W / 8, W * (.14 + r * .03));
+      fitText(ctx, tx[r], W * .37, y + W * .02, W * .59, W * .21, '#111');
+    }
+    ctx.fillStyle = '#111'; ctx.fillRect(W * .34 - 2, 0, 4, W); for (let r = 1; r < 4; r++) ctx.fillRect(0, r * W / 4 - 2, W, 4);
+  },
+  /* zwei rote Knöpfe, schwitzende Person, optionaler Spruch unten */
+  buttons(ctx, sc, W, m) {
+    const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#d7dee2'); g.addColorStop(1, '#8aa0ab'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = '#6d7f89'; rr(ctx, W * .06, W * .08, W * .88, W * .36, W * .04); ctx.fill();
+    [[.1, m.a], [.54, m.b]].forEach(b => { const x = b[0] * W, y = W * .13, w = W * .36, h = W * .26;
+      ctx.fillStyle = '#7d1218'; rr(ctx, x, y + W * .02, w, h, W * .05); ctx.fill(); ctx.fillStyle = '#e0343f'; rr(ctx, x, y, w, h, W * .05); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, x + w * .06, y + h * .08, w * .88, h * .22, W * .02); ctx.fill();
+      fitText(ctx, b[1], x + w * .08, y + h * .08, w * .84, h * .84, '#fff'); });
+    emoji(ctx, '😰', W * .5, W * .66, W * .3); emoji(ctx, '💦', W * .66, W * .54, W * .1, 15); emoji(ctx, '💦', W * .34, W * .56, W * .08, -15, true);
+    caption(ctx, m.c, W, false);
+  },
+  /* drei Felder: Das Neue (rechts), Du (Mitte), Das Alte (links) */
+  distract(ctx, sc, W, m) {
+    const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#bfe3f5'); g.addColorStop(.6, '#e8f4fb'); g.addColorStop(1, '#bcd0c0'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = '#9fb4a4'; ctx.fillRect(0, W * .82, W, W); ctx.fillStyle = '#8aa090'; ctx.fillRect(0, W * .82, W, W * .015);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { ctx.fillRect(W * (.08 + i * .2), W * .92, W * .1, W * .012); }
+    [['👩', .17, .7, .3, m.c, true], ['🧑', .5, .7, .3, m.b, false], ['💃', .83, .66, .3, m.a, false]].forEach(f => {
+      emoji(ctx, f[0], f[1] * W, f[2] * W, f[3] * W, 0, f[5]);
+      const bx = Math.max(.01, Math.min(.99 - .32, f[1] - .16)) * W; ctx.fillStyle = 'rgba(255,255,255,.95)'; rr(ctx, bx, W * .05, W * .32, W * .26, W * .02); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = W * .004; ctx.stroke();
+      fitText(ctx, f[4], bx + W * .01, W * .06, W * .3, W * .24, '#111');
+    });
+    emoji(ctx, '👀', W * .5, W * .46, W * .1);
+  },
+  /* Schild in der Hand-Pose: oben Text auf dem Schild, optional Spruch unten */
+  sign(ctx, sc, W, m) {
+    const g = ctx.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#d9ead3'); g.addColorStop(1, '#8dbb82'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = '#a3865a'; ctx.fillRect(0, W * .74, W, W); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, W * .74, W, W * .012);
+    ctx.fillStyle = '#f6e7c8'; ctx.beginPath(); ctx.arc(W * .27, W * .56, W * .19, 0, 7); ctx.fill(); emoji(ctx, '🧔', W * .27, W * .56, W * .3); emoji(ctx, '☕', W * .5, W * .76, W * .1);
+    ctx.save(); ctx.translate(W * .68, W * .38); ctx.rotate(-.05);
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(-W * .02, W * .1, W * .04, W * .3);
+    ctx.fillStyle = '#fff'; rr(ctx, -W * .27, -W * .2, W * .54, W * .36, W * .015); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = W * .006; ctx.stroke();
+    fitText(ctx, m.a, -W * .24, -W * .18, W * .48, W * .32, '#111', SANS); ctx.restore();
+    caption(ctx, m.b, W, false);
+  }
+};
 
 /* Umbruch in Zeilen, die in die Breite passen (lange Wörter werden notfalls hart geteilt) */
 function wrap(ctx, text, max) {
@@ -169,14 +260,15 @@ function caption(ctx, text, W, top) {
   lines.forEach((l, i) => { ctx.strokeText(l, W / 2, y0 + i * lh); ctx.fillText(l, W / 2, y0 + i * lh); });
 }
 /* Ganzes Meme auf ein Canvas zeichnen (Canvas wird auf size×size gesetzt). mark: kleines Wasserzeichen unten rechts */
-function render(cv, tpl, a, b, size, mark) {
+function render(cv, tpl, m, size, mark) {
+  m = m || {};
   const W = Math.round(size || 600); if (cv.width !== W) cv.width = W; if (cv.height !== W) cv.height = W;
   const ctx = cv.getContext('2d'); ctx.save(); ctx.clearRect(0, 0, W, W);
-  scene(ctx, tpl, W); caption(ctx, a, W, true); caption(ctx, b, W, false);
+  const own = scene(ctx, tpl, W, m); if (!own) { caption(ctx, m.a, W, true); caption(ctx, m.b, W, false); }
   if (mark) { ctx.font = 'italic 600 ' + Math.round(W * .026) + 'px Georgia,serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(246,227,161,.75)'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; ctx.fillText('lux.arcade', W * .985, W * .995); }
   ctx.restore();
 }
 
-const api = { count: S.length, names: S.map(s => s.n), scenes: S, GENERIC, botCaption, render };
+const api = { count: S.length, names: S.map(s => s.n), scenes: S, GENERIC, botCaption, render, slots, labels, holders };
 if (NODE) module.exports = api; else root.MemeArt = api;
 })(this);

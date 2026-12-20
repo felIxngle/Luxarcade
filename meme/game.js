@@ -26,15 +26,15 @@ function avatar(par, v, id, cls) {
 const stars = n => '★★★★★'.slice(0, Math.max(0, Math.min(5, n))) + '☆☆☆☆☆'.slice(0, 5 - Math.max(0, Math.min(5, n)));
 
 /* ---------- Eigene Merker (nur dieser Browser) ---------- */
-let mine = null;        // zuletzt abgegebenes eigenes Meme { gid, round, tpl, a, b } – um es in der Bewertung zu erkennen
-let draft = { k: '', a: '', b: '' };  // Entwurf je Runde (überlebt Neuaufbau des Bildschirms)
+let mine = null;        // zuletzt abgegebenes eigenes Meme { gid, round, tpl, a, b, c, d } – um es in der Bewertung zu erkennen
+let draft = { k: '', a: '', b: '', c: '', d: '' };  // Entwurf je Runde (überlebt Neuaufbau des Bildschirms)
 const myVotes = new Map(); // "gid:round:vi" → Sterne
 let autoKey = '';       // Runde, in der kurz vor Ablauf automatisch abgegeben wurde
 
 /* ---------- Meme speichern / teilen ---------- */
-function saveMeme(tpl, a, b, btn) {
-  const cv = document.createElement('canvas'); A.render(cv, tpl, a, b, 1080, true);
-  const name = 'meme-' + (String(a || b || 'lux').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'lux') + '.png';
+function saveMeme(m, btn) {
+  const cv = document.createElement('canvas'); A.render(cv, m.tpl, m, 1080, true);
+  const name = 'meme-' + (String(m.a || m.b || m.c || m.d || 'lux').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'lux') + '.png';
   cv.toBlob(blob => {
     if (!blob) return;
     try {
@@ -49,7 +49,7 @@ function memeBox(par, cls) {
   const w = mk('div', 'mf-meme' + (cls ? ' ' + cls : ''), par), cv = mk('canvas', '', w);
   cv.setAttribute('role', 'img');
   let sig = '';
-  return { el: w, cv, set(tpl, a, b) { const s = tpl + '|' + a + '|' + b; if (s === sig) return; sig = s; A.render(cv, tpl, a, b, 600, false); cv.setAttribute('aria-label', 'Meme: ' + [a, b].filter(Boolean).join(' – ') + ' (' + (A.names[tpl] || 'Bild') + ')'); } };
+  return { el: w, cv, set(m) { const s = [m.tpl, m.a, m.b, m.c, m.d].join('|'); if (s === sig) return; sig = s; A.render(cv, m.tpl, m, 600, false); cv.setAttribute('aria-label', 'Meme: ' + [m.a, m.b, m.c, m.d].filter(Boolean).join(' – ') + ' (' + (A.names[m.tpl] || 'Bild') + ')'); } };
 }
 
 /* ---------- Grundgerüst ---------- */
@@ -96,56 +96,59 @@ function setChips(el, v, ids, okFn) {
 }
 
 /* ---------- Bildschirm: Schreiben ---------- */
+const FK = E.FIELDS;
+const capOf = (o, n) => { const r = {}; FK.slice(0, n).forEach(k => { r[k] = (o && o[k]) || ''; }); return r; };
 function writeScreen(v, key) {
-  const el = mk('div', 'mf-screen mf-write'), dk = v.gid + ':' + v.round;
-  if (draft.k !== dk) draft = { k: dk, a: '', b: '' };
+  const el = mk('div', 'mf-screen mf-write'), dk = v.gid + ':' + v.round, tpl = v.tpl[X.me], n = A.slots(tpl);
+  if (draft.k !== dk) draft = { k: dk, a: '', b: '', c: '', d: '' };
   const done = !!v.done[X.me];
   const left = mk('div', 'mf-col', el), right = mk('div', 'mf-col', el);
   const box = memeBox(left, 'big');
   const card = mk('div', 'mf-card', right);
-  mk('div', 'mf-kicker', card, done ? 'Abgegeben' : 'Dein Bild');
+  mk('div', 'mf-kicker', card, done ? 'Abgegeben' : 'Dein Bild · ' + (A.names[tpl] || ''));
   mk('h2', 'mf-h', card, done ? 'Stark. Jetzt warten die anderen.' : 'Mach ein Meme draus');
-  const sub = mk('p', 'mf-sub', card, done ? 'Bis zum Ende der Zeit kannst du noch ändern.' : 'Schreib oben und/oder unten einen Spruch. Kurz ist meist lustiger.');
-  let inA = null, inB = null, rollBtn = null, goBtn = null;
-  const preview = () => box.set(v.tpl[X.me], inA ? inA.value : (mine && mine.gid === v.gid && mine.round === v.round ? mine.a : draft.a), inB ? inB.value : (mine && mine.gid === v.gid && mine.round === v.round ? mine.b : draft.b));
+  const sub = mk('p', 'mf-sub', card, done ? 'Bis zum Ende der Zeit kannst du noch ändern.' : (n > 2 ? 'Fülle die Felder passend zum Format aus. Kurz ist meist lustiger.' : 'Schreib oben und/oder unten einen Spruch. Kurz ist meist lustiger.'));
+  const inputs = [];
+  let rollBtn = null;
+  const mineNow = mine && mine.gid === v.gid && mine.round === v.round;
+  const values = () => capOf(inputs.length ? Object.fromEntries(inputs.map((i, k) => [FK[k], i.value])) : (mineNow ? mine : draft), n);
+  const preview = () => box.set(Object.assign({ tpl }, values()));
   if (!done) {
-    const field = (label, val, ph) => { const w = mk('label', 'mf-field', card); mk('span', 'mf-label', w, label); const i = mk('input', 'mf-in', w); i.type = 'text'; i.maxLength = E.MAXLEN; i.value = val; i.placeholder = ph; i.autocomplete = 'off'; i.spellcheck = true; i.enterKeyHint = 'next'; const n = mk('small', 'mf-count', w); const cnt = () => { n.textContent = i.value.length + '/' + E.MAXLEN; }; cnt(); i.addEventListener('input', () => { cnt(); draft.a = inA.value; draft.b = inB ? inB.value : draft.b; preview(); }); return i; };
-    inA = field('Oben', draft.a, 'z. B. Wenn der Wecker klingelt');
-    inB = field('Unten', draft.b, 'z. B. und du hast Urlaub');
-    inA.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inB.focus(); } });
-    inB.enterKeyHint = 'done';
-    inB.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    const field = (k, label, val, ph) => { const w = mk('label', 'mf-field', card); mk('span', 'mf-label', w, label); const i = mk('input', 'mf-in', w); i.type = 'text'; i.maxLength = E.MAXLEN; i.value = val; i.placeholder = ph; i.autocomplete = 'off'; i.spellcheck = true; i.enterKeyHint = 'next'; const cn = mk('small', 'mf-count', w); const cnt = () => { cn.textContent = i.value.length + '/' + E.MAXLEN; }; cnt(); i.addEventListener('input', () => { cnt(); inputs.forEach((x, q) => { draft[FK[q]] = x.value; }); preview(); }); return i; };
+    const labs = A.labels(tpl), phs = A.holders(tpl);
+    for (let k = 0; k < n; k++) inputs.push(field(FK[k], labs[k], draft[FK[k]] || '', phs[k] || ''));
+    inputs.forEach((i, k) => { const last = k === n - 1; i.enterKeyHint = last ? 'done' : 'next'; i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (last) submit(); else inputs[k + 1].focus(); } }); });
     const row = mk('div', 'mf-row', card);
     rollBtn = button('', 'ghost', row, () => { if ((v.rolls[X.me] || 0) < E.ROLLS) { act({ k: 'roll' }); beep(520, 700, .08); } });
-    goBtn = button('Fertig', 'primary', row, () => submit());
+    button('Fertig', 'primary', row, () => submit());
     const ideas = mk('div', 'mf-ideas', card); mk('span', 'mf-label', ideas, 'Ideen gefällig?');
-    const idea = button('Spruch würfeln', 'small ghost', ideas, () => { const c = A.botCaption(v.tpl[X.me], Math.random); inA.value = c.a; inB.value = c.b; inA.dispatchEvent(new Event('input')); });
+    const idea = button('Spruch würfeln', 'small ghost', ideas, () => { const c = A.botCaption(tpl, Math.random); inputs.forEach((i, k) => { i.value = c[FK[k]] || ''; }); inputs[0].dispatchEvent(new Event('input')); });
     idea.title = 'Füllt einen Beispiel-Spruch ein – gern abändern';
-    setTimeout(() => { try { if (matchMedia('(pointer:fine)').matches) inA.focus({ preventScroll: true }); } catch (e) {} }, 60);
+    setTimeout(() => { try { if (matchMedia('(pointer:fine)').matches) inputs[0].focus({ preventScroll: true }); } catch (e) {} }, 60);
   } else {
     mk('div', 'mf-label', card, 'Wer ist fertig?');
   }
   const ch = chips(card);
   let editBtn = null;
-  if (done) { const row = mk('div', 'mf-row', card); editBtn = button('Ändern', 'ghost', row, () => { if (mine) { draft = { k: dk, a: mine.a, b: mine.b }; } act({ k: 'edit' }); }); }
+  if (done) { const row = mk('div', 'mf-row', card); editBtn = button('Ändern', 'ghost', row, () => { if (mine) { draft = Object.assign({ k: dk, a: '', b: '', c: '', d: '' }, capOf(mine, 4)); } act({ k: 'edit' }); }); }
   const tb = bar(card);
   function submit() {
-    const a = E.clean(inA.value), b = E.clean(inB.value);
-    if (!a && !b) { toast('Schreib mindestens einen Spruch'); inA.focus(); return; }
-    mine = { gid: v.gid, round: v.round, tpl: v.tpl[X.me], a, b }; draft = { k: dk, a, b };
-    act({ k: 'cap', a, b }); beep(660, 990, .12);
+    const c = capOf(Object.fromEntries(inputs.map((i, k) => [FK[k], E.clean(i.value)])), n);
+    if (!FK.some(k => c[k])) { toast('Schreib mindestens einen Spruch'); inputs[0].focus(); return; }
+    mine = Object.assign({ gid: v.gid, round: v.round, tpl }, c); draft = Object.assign({ k: dk, a: '', b: '', c: '', d: '' }, c);
+    act(Object.assign({ k: 'cap' }, c)); beep(660, 990, .12);
   }
   preview();
   return {
     key, el,
     update(v2, remain) {
       v = v2;
-      if (rollBtn) { const n = E.ROLLS - (v.rolls[X.me] || 0); rollBtn.textContent = n > 0 ? 'Neues Bild (' + n + ')' : 'Kein neues Bild mehr'; rollBtn.disabled = n <= 0; }
+      if (rollBtn) { const r = E.ROLLS - (v.rolls[X.me] || 0); rollBtn.textContent = r > 0 ? 'Neues Bild (' + r + ')' : 'Kein neues Bild mehr'; rollBtn.disabled = r <= 0; }
       preview();
       setChips(ch, v, v.order, id => !!v.done[id]);
       setBar(tb, remain / (v.cfg.time * 1000), remain <= 10000);
       /* Kurz vor Ablauf automatisch abgeben, wenn schon etwas dasteht */
-      if (!done && remain < 1200 && autoKey !== dk && inA && (E.clean(inA.value) || E.clean(inB.value))) { autoKey = dk; submit(); }
+      if (!done && remain < 1200 && autoKey !== dk && inputs.length && inputs.some(i => E.clean(i.value))) { autoKey = dk; submit(); }
       if (editBtn) editBtn.disabled = remain < 1500;
       sub.textContent = done ? (v.order.filter(id => !v.done[id]).length ? 'Bis zum Ende der Zeit kannst du noch ändern.' : 'Alle sind fertig – gleich geht’s los!') : sub.textContent;
     },
@@ -156,11 +159,11 @@ function writeScreen(v, key) {
 /* ---------- Bildschirm: Bewerten / Aufdecken ---------- */
 function rateScreen(v, key) {
   const el = mk('div', 'mf-screen mf-rate'), c = v.cur;
-  const own = !!(mine && mine.gid === v.gid && mine.round === v.round && mine.tpl === c.tpl && v.phase === 'rate');
+  const own = !!(mine && mine.gid === v.gid && mine.round === v.round && mine.tpl === c.tpl && mine.a === c.a && mine.b === c.b && (mine.c || '') === (c.c || '') && (mine.d || '') === (c.d || '') && v.phase === 'rate');
   const vk = v.gid + ':' + v.round + ':' + v.vi;
   const left = mk('div', 'mf-col', el), right = mk('div', 'mf-col', el);
   const box = memeBox(left, 'big' + (v.phase === 'reveal' ? ' reveal' : ''));
-  box.set(c.tpl, c.a, c.b);
+  box.set(c);
   const card = mk('div', 'mf-card', right);
   mk('div', 'mf-kicker', card, 'Meme ' + (v.vi + 1) + ' von ' + v.vn);
   let starRow = null, info = null, tb = null, ch = null;
@@ -186,7 +189,7 @@ function rateScreen(v, key) {
     mk('p', 'mf-sub', sc, c.n ? 'Ø ' + avg.toFixed(1).replace('.', ',') + ' Sterne von ' + c.n + (c.n === 1 ? ' Stimme' : ' Stimmen') : 'Keine Stimmen');
     mk('div', 'mf-pts', sc, '+' + (c.pts || 0) + ' Punkte');
     const row = mk('div', 'mf-row', card);
-    button('Meme speichern', 'ghost small', row, b => saveMeme(c.tpl, c.a, c.b, b));
+    button('Meme speichern', 'ghost small', row, b => saveMeme(c, b));
     if (c.by === X.me) beep(780, 1170, .15); else beep(620, 820, .08);
   }
   function paint(hover) {
@@ -215,9 +218,9 @@ function boardScreen(v, key) {
   const bc = mk('div', 'mf-card mf-best', left);
   mk('div', 'mf-kicker', bc, 'Meme der Runde');
   if (v.best) {
-    const box = memeBox(bc); box.set(v.best.tpl, v.best.a, v.best.b);
+    const box = memeBox(bc); box.set(v.best);
     const by = mk('p', 'mf-sub', bc); mk('b', '', by, nameOf(v, v.best.by) + (v.best.by === X.me ? ' (du)' : '')); by.appendChild(document.createTextNode(' · ' + stars(Math.round(v.best.sum / Math.max(1, v.best.n))) + ' · +' + E.BEST_PTS + ' Bonus'));
-    const row = mk('div', 'mf-row', bc); button('Meme speichern', 'ghost small', row, b => saveMeme(v.best.tpl, v.best.a, v.best.b, b));
+    const row = mk('div', 'mf-row', bc); button('Meme speichern', 'ghost small', row, b => saveMeme(v.best, b));
   } else mk('p', 'mf-sub', bc, 'Diesmal hat niemand Sterne bekommen.');
   const card = mk('div', 'mf-card', right);
   mk('div', 'mf-kicker', card, v.round >= v.rounds ? 'Endstand' : 'Zwischenstand nach Runde ' + v.round);
@@ -248,9 +251,9 @@ function showOver(v, res) {
     mk('div', 'mf-kicker gal', card, 'Galerie · ' + hist.length + ' Memes');
     const gal = mk('div', 'mf-gal', card);
     hist.slice().sort((a, b) => (b.n ? b.sum / b.n : 0) - (a.n ? a.sum / a.n : 0)).forEach(h => {
-      const it = mk('figure', 'mf-gi' + (h.best ? ' best' : ''), gal), box = memeBox(it); box.set(h.tpl, h.a, h.b);
+      const it = mk('figure', 'mf-gi' + (h.best ? ' best' : ''), gal), box = memeBox(it); box.set(h);
       const cap = mk('figcaption', '', it); mk('b', '', cap, nameOf(v, h.by)); mk('span', '', cap, (h.n ? stars(Math.round(h.sum / h.n)) : 'ohne Stimmen') + (h.best ? ' · Meme der Runde' : ''));
-      const sv = button('↓', 'icon', it, b => saveMeme(h.tpl, h.a, h.b, b)); sv.title = 'Meme speichern'; sv.setAttribute('aria-label', 'Meme speichern');
+      const sv = button('↓', 'icon', it, b => saveMeme(h, b)); sv.title = 'Meme speichern'; sv.setAttribute('aria-label', 'Meme speichern');
     });
   }
   mk('p', 'mf-sub small', card, E.STAR_PTS + ' Punkte je Stern, ' + E.BEST_PTS + ' Bonus für das Meme der Runde.');
@@ -265,7 +268,7 @@ function showOver(v, res) {
 
 /* ---------- Prüfung des öffentlichen Stands (Clients: unvertrauenswürdig) ---------- */
 const okTpl = t => Number.isInteger(t) && t >= 0 && t < A.count;
-const okMeme = m => isObj(m) && okTpl(m.tpl) && okStr(m.a, E.MAXLEN) && okStr(m.b, E.MAXLEN);
+const okMeme = m => isObj(m) && okTpl(m.tpl) && okStr(m.a, E.MAXLEN) && okStr(m.b, E.MAXLEN) && (m.c === undefined || okStr(m.c, E.MAXLEN)) && (m.d === undefined || okStr(m.d, E.MAXLEN));
 function okView(v) {
   if (!isObj(v) || typeof v.gid !== 'string' || !Array.isArray(v.order) || v.order.length < 1 || v.order.length > 12 || !v.order.every(okId)) return false;
   if (!isObj(v.names) || !isObj(v.score) || !isObj(v.cfg) || !E.okCfg(v.cfg) || !Number.isInteger(v.round) || !Number.isInteger(v.rounds) || typeof v.phase !== 'string') return false;
@@ -284,7 +287,7 @@ function viewNow() {
   return viewCache;
 }
 function screenKey(v) {
-  if (v.phase === 'write') return 'w|' + v.gid + '|' + v.round + '|' + (v.done[X.me] ? 'done' : 'edit');
+  if (v.phase === 'write') return 'w|' + v.gid + '|' + v.round + '|' + (v.done[X.me] ? 'done' : 'edit') + '|' + v.tpl[X.me];
   if (v.phase === 'rate' || v.phase === 'reveal') return v.phase + '|' + v.gid + '|' + v.round + '|' + v.vi;
   if (v.phase === 'board') return 'b|' + v.gid + '|' + v.round;
   return 'x|' + v.gid;
@@ -326,7 +329,7 @@ MP.add({
   id: 'meme', title: 'Meme-Fabrik', desc: 'Bild bekommen, Spruch drauf, Sterne verteilen.', min: 2, max: 6, proMax: 10,
   ownOver: true,
   defCfg: () => E.defCfg(), okCfg: E.okCfg,
-  okAct: a => isObj(a) && Object.keys(a).length <= 5 && typeof a.k === 'string' && a.k.length <= 5 && Object.values(a).every(v => v === null || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= E.MAXLEN + 4)),
+  okAct: a => isObj(a) && Object.keys(a).length <= 6 && typeof a.k === 'string' && a.k.length <= 5 && Object.values(a).every(v => v === null || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= E.MAXLEN + 4)),
   init: (pl, cfg) => E.init(pl, cfg, performance.now(), Math.random, A.count),
   public: s => E.publicState(s, performance.now()),
   apply: (s, pid, a) => !!E.act(s, pid, a, performance.now(), Math.random).ok,

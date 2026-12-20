@@ -11,13 +11,14 @@ const start = (n, cfg, seed) => { const r = seeded(seed || 1); return { s: E.ini
 const writeAll = (s, r, now) => s.order.forEach((id, i) => assert.ok(E.act(s, id, { k: 'cap', a: 'Oben ' + i, b: 'Unten ' + i }, now, r).ok));
 
 test('Vorlagen: genug eigene Szenen, jede mit Namen, Emojis und Bot-Sprüchen', () => {
-  assert.ok(A.count >= 30, 'nur ' + A.count);
+  assert.ok(A.count >= 40, 'nur ' + A.count);
   A.scenes.forEach((sc, i) => {
     assert.ok(sc.n && Array.isArray(sc.bg) && sc.bg.length === 2, 'Szene ' + i);
-    assert.ok(sc.e.length >= 1 && sc.e.every(e => typeof e[0] === 'string' && e[1] >= 0 && e[1] <= 1 && e[2] >= 0 && e[2] <= 1), 'Emojis ' + i);
-    assert.ok(sc.c.length >= 2 && sc.c.every(c => c.length === 2 && c.every(t => typeof t === 'string' && t.length <= E.MAXLEN)), 'Bot-Sprüche ' + i);
+    assert.ok(sc.L ? !!sc.lab : sc.e.length >= 1 && sc.e.every(e => typeof e[0] === 'string' && e[1] >= 0 && e[1] <= 1 && e[2] >= 0 && e[2] <= 1), 'Emojis ' + i);
+    assert.ok(sc.c.length >= 2 && sc.c.every(c => c.length === (sc.slots || 2) && c.every(t => typeof t === 'string' && t.length <= E.MAXLEN)), 'Bot-Sprüche ' + i);
+    assert.equal(A.slots(i), sc.slots || 2); assert.equal(A.labels(i).length, A.slots(i)); assert.equal(A.holders(i).length, A.slots(i));
   });
-  const r = seeded(3); for (let i = 0; i < 200; i++) { const c = A.botCaption(i % A.count, r); assert.ok(c.a.length <= E.MAXLEN && c.b.length <= E.MAXLEN); }
+  const r = seeded(3); for (let i = 0; i < 400; i++) { const t = i % A.count, c = A.botCaption(t, r); assert.ok(c.a.length <= E.MAXLEN && c.b.length <= E.MAXLEN); if (A.slots(t) > 2) assert.ok(c.c, 'Feld c fehlt bei Vorlage ' + t); if (A.slots(t) > 3) assert.ok(c.d, 'Feld d fehlt'); }
 });
 
 test('Start: jeder bekommt ein eigenes Bild, Einstellungen werden geprüft', () => {
@@ -146,4 +147,17 @@ test('Rejoin: neue Verbindungs-ID übernimmt Bild, Spruch, Stimmen und Punkte', 
   assert.equal(s.tpl.neu, t); assert.equal(s.score.neu, 40); assert.equal(s.done.neu, true);
   E.act(s, 'p0', { k: 'cap', a: 'a', b: '' }, 0, r); E.act(s, 'p2', { k: 'cap', a: 'b', b: '' }, 0, r);
   assert.ok(s.memes.some(m => m.by === 'neu'));
+});
+
+test('Klassiker mit vier Feldern: c und d werden gesäubert, gespeichert und öffentlich ausgeliefert', () => {
+  const { s, r } = start(3, { rounds: 1, time: 60 });
+  assert.ok(E.act(s, 'p0', { k: 'cap', a: 'eins', b: 'zwei', c: ' drei\n', d: 'v'.repeat(99) }, 0, r).ok);
+  assert.deepEqual(s.caps.p0, { a: 'eins', b: 'zwei', c: 'drei', d: 'v'.repeat(E.MAXLEN) });
+  assert.ok(E.act(s, 'p1', { k: 'cap', a: 'nur a', b: '' }, 0, r).ok); assert.deepEqual(s.caps.p1, { a: 'nur a', b: '' }, 'ohne c/d keine leeren Zusatzfelder');
+  assert.equal(E.act(s, 'p2', { k: 'cap', a: '', b: '', c: '', d: '' }, 0, r).ok, false);
+  assert.ok(E.act(s, 'p2', { k: 'cap', a: '', b: '', c: 'nur c' }, 0, r).ok, 'ein Text in c genügt');
+  const v = E.publicState(s, 0), cur = v.cur;
+  const m = s.memes.find(x => x.by === 'p0');
+  while (s.memes[s.vi] !== m) { s.vi++; }
+  const pub = E.publicState(s, 0).cur; assert.equal(pub.c, 'drei'); assert.equal(pub.d, 'v'.repeat(E.MAXLEN)); assert.ok(!('c' in E.publicState(Object.assign(s, { vi: s.memes.indexOf(s.memes.find(x => x.by === 'p1')) }), 0).cur));
 });

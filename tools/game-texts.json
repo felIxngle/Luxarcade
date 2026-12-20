@@ -1556,7 +1556,7 @@
   ]
  },
  "meme": {
-  "about": "Meme-Fabrik ist das Partyspiel für alle, die gern einen Spruch drücken. Jede Runde bekommt jeder ein eigenes Bild – eine Katze in der Nachtschicht, ein Frosch auf dem Thron, ein Lachs mit Krone – und schreibt oben und unten einen Spruch drauf. Danach erscheinen alle Memes anonym nacheinander und ihr vergebt ein bis fünf Sterne. Wer die meisten Sterne sammelt, gewinnt. Am Ende könnt ihr eure besten Memes als Bild speichern und teilen.",
+  "about": "Meme-Fabrik ist das Partyspiel für alle, die gern einen Spruch drücken. Jede Runde bekommt jeder ein eigenes Bild – eine Katze in der Nachtschicht, ein Frosch auf dem Thron, ein Lachs mit Krone – und schreibt einen Spruch drauf. Dazu gibt es klassische Meme-Formate zum Ausfüllen: zwei Entscheidungen im Vergleich, das Gehirn in vier Stufen, zwei Knöpfe, der abgelenkte Blick und das Schild in der Debatte. Danach erscheinen alle Memes anonym nacheinander und ihr vergebt ein bis fünf Sterne. Wer die meisten Sterne sammelt, gewinnt. Am Ende könnt ihr eure besten Memes als Bild speichern und teilen.",
   "tips": [
    "Kurz schlägt lang: Ein knapper Spruch oben und die Pointe unten wirkt am besten.",
    "Passe den Spruch ans Bild an – oder bewusst gar nicht, das kann noch lustiger sein.",
@@ -1577,7 +1577,7 @@
    },
    {
     "q": "Woher kommen die Bilder?",
-    "a": "Alle Bildvorlagen sind eigene Szenen von lux.arcade, gezeichnet aus Emojis und Formen – es werden keine fremden Bilder verwendet."
+    "a": "Alle Bildvorlagen und Meme-Formate sind eigene Grafiken von lux.arcade, gezeichnet aus Emojis und Formen. Es werden keine fremden Meme-Bilder verwendet."
    }
   ]
  }
