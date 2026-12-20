@@ -23,6 +23,7 @@
 <body>
 <canvas id="c"></canvas>
 <script src="kit.js"></script>
+<script src="lux3d.js"></script>
 <script src="mini.js"></script>
 <script src="net.js"></script>
 <script src="mp.js"></script>
@@ -39,10 +40,17 @@
     document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box"><h1 style="color:#d4af37;font-weight:400;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#9a917f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#1a1408;background:#d4af37;padding:12px 24px;border-radius:23px;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600">Zurück zur Spieleübersicht</a></div>';
   }
   /* Lade-Werbung (ads.js): erst das einmalige Interstitial, dann der Mehrspieler-Boot. */
-  const boot = () => {
+  /* Kritzel-Party lädt seine Dateien nur, wenn es gespielt wird (die anderen Spiele bleiben schlank). */
+  /* Meme-Fabrik ebenso. */
+  const gq = new URLSearchParams(location.search).get('g');
+  const extra = gq === 'kritzel' ? ['kritzel/words.js', 'kritzel/codec.js', 'kritzel/engine.js', 'kritzel/pad.js', 'kritzel/game.js']
+    : gq === 'meme' ? ['meme/engine.js', 'meme/scenes.js', 'meme/game.js'] : [];
+  const load = list => list.reduce((p, src) => p.then(() => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.body.appendChild(el); })), Promise.resolve());
+  const start = () => {
     if (!window.Kit || !window.MP || typeof MP.boot !== 'function') { fail(); return; }
     try { MP.boot(); } catch (e) { console.warn(e); fail(); }
   };
+  const boot = () => { load(extra).then(start, e => { console.warn(e); fail(); }); };
   try { if (window.LuxAds && typeof LuxAds.gate === 'function') { LuxAds.gate().then(boot, boot); return; } } catch (e) {}
   boot();
 })();

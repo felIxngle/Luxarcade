@@ -29,4 +29,7 @@ Auf dem VPS läuft das Docker-Projekt `luxarcade` aus `deploy/hostinger-compose.
 Push auf den Branch → Workflow baut das Image → auf dem VPS `docker compose pull && docker compose up -d` (oder im Docker-Manager „Neu deployen“).
 
 ## Vercel abschalten
-Erst wenn `https://luxarcade.de` sicher läuft: in Vercel das Projekt `arcade-minigames` löschen (Settings → Delete Project). Optional vorher eine Weiterleitung einrichten, damit alte Links nicht ins Leere laufen.
+Erst wenn `https://luxarcade.de` sicher läuft: in Vercel das Projekt `arcade-minigames` löschen (Settings → Delete Project). Die Weiterleitung `arcade-minigames-rust.vercel.app` → `luxarcade.de` steht in `vercel.json` (greift nach dem nächsten Vercel-Deploy). Solange alte Links im Umlauf sind, das Projekt lieber nicht löschen.
+
+## Adressen
+Caddy findet Seiten auch ohne `.html` (`/impressum`, `/spiele/snake`). `/spiele/` und `/kategorie/` leiten auf `/games.html`. Unbekannte Adressen zeigen `404.html` mit Link zur Startseite.

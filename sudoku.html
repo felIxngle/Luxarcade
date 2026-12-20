@@ -36,33 +36,55 @@
   .stats div{text-align:center;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.04);min-width:96px}
   .stats b{display:block;font:400 24px var(--serif);color:var(--gl);font-variant-numeric:tabular-nums}
   .stats span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-  .stage{display:flex;flex-direction:column;align-items:center;gap:18px;padding-bottom:8px}
-  /* Spieltafel: dunkelgrüner Filz, Messingrahmen, Lichtkante */
-  .board-wrap{padding:12px;border-radius:22px;background:linear-gradient(160deg,#8a6d2f,#5c4718 30%,#3a2c0e 70%,#6e5418);box-shadow:inset 0 1px 0 rgba(246,227,161,.55),inset 0 -2px 0 rgba(0,0,0,.5),0 18px 40px rgba(0,0,0,.55);width:min(100%,560px)}
-  .board{position:relative;display:grid;grid-template-columns:repeat(9,1fr);gap:0;background:radial-gradient(ellipse at 50% 30%,#1d4d33,#123524 55%,#0c2a1b);border:2px solid #2a1f0c;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(212,175,55,.35),inset 0 4px 18px rgba(0,0,0,.55);aspect-ratio:1/1;width:100%;touch-action:manipulation}
-  .cell{position:relative;display:grid;place-items:center;background:transparent;border:0;border-right:1px solid rgba(244,236,216,.14);border-bottom:1px solid rgba(244,236,216,.14);padding:0;cursor:pointer;font-family:var(--serif);color:var(--ink);min-width:0;min-height:0;-webkit-tap-highlight-color:transparent}
+  .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding-bottom:8px}
+  .stage::before{content:"";position:absolute;left:50%;top:-60px;width:min(1100px,140vw);height:760px;transform:translateX(-50%);background:radial-gradient(closest-side at 50% 50%,rgba(255,214,140,.12),rgba(212,160,70,.04) 55%,transparent 100%);pointer-events:none;z-index:-1}
+  /* Spieltafel: Nussbaum + Goldrahmen, dunkelgrüner Filz, leicht geneigt wie ein Tisch */
+  .table3d{perspective:1500px;width:min(100%,560px)}
+  .board-wrap{position:relative;padding:14px;border-radius:24px;transform:rotateX(9deg);transform-origin:50% 100%;
+    background:linear-gradient(160deg,#fff1c0 0%,#d4af37 14%,#8a6a22 40%,#e3c063 62%,#7a5a1c 100%);
+    box-shadow:inset 0 1px 0 rgba(255,245,210,.8),inset 0 -2px 0 rgba(0,0,0,.45),0 3px 0 #9c7a24,0 6px 0 #6e5418,0 9px 0 #4a360f,0 12px 0 #2e2108,0 30px 50px rgba(0,0,0,.7),0 60px 80px rgba(0,0,0,.35)}
+  .board-wrap::before{content:"";position:absolute;inset:6px;border-radius:19px;background:linear-gradient(135deg,#5a3720,#3a2312 50%,#6b4325);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 2px 6px rgba(0,0,0,.6)}
+  .board-wrap::after{content:"";position:absolute;inset:6px;border-radius:19px;background:repeating-linear-gradient(92deg,rgba(0,0,0,.12) 0 2px,transparent 2px 7px);pointer-events:none;mix-blend-mode:multiply}
+  .board{position:relative;z-index:1;display:grid;grid-template-columns:repeat(9,1fr);gap:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 45% 25%,#25603f,#164a30 45%,#0d2f1f 80%,#09231a);
+    border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px #2a1f0c,0 0 0 3px rgba(246,227,161,.55),inset 0 6px 22px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.35);aspect-ratio:1/1;width:100%;touch-action:manipulation}
+  .board::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(33.333% - 1.5px),#e3c063 calc(33.333% - 1.5px),#8a6a22 calc(33.333% + 1.5px),transparent calc(33.333% + 1.5px),transparent calc(66.666% - 1.5px),#e3c063 calc(66.666% - 1.5px),#8a6a22 calc(66.666% + 1.5px),transparent calc(66.666% + 1.5px)),linear-gradient(to bottom,transparent calc(33.333% - 1.5px),#f0d78e calc(33.333% - 1.5px),#8a6a22 calc(33.333% + 1.5px),transparent calc(33.333% + 1.5px),transparent calc(66.666% - 1.5px),#f0d78e calc(66.666% - 1.5px),#8a6a22 calc(66.666% + 1.5px),transparent calc(66.666% + 1.5px));filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));z-index:3}
+  .cell{position:relative;display:grid;place-items:center;background:transparent;border:0;border-right:1px solid rgba(246,227,161,.13);border-bottom:1px solid rgba(246,227,161,.13);padding:0;cursor:pointer;font-family:var(--serif);color:var(--ink);min-width:0;min-height:0;-webkit-tap-highlight-color:transparent;transition:background-color .18s}
   .cell:nth-child(9n){border-right:0}
   .cell:nth-child(n+73){border-bottom:0}
-  .cell:nth-child(3n){border-right:1px solid rgba(212,175,55,.55)}
-  .cell:nth-child(9n){border-right:0}
-  .cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:1px solid rgba(212,175,55,.55)}
-  .cell .val{font-size:clamp(18px,5.2vw,30px);line-height:1;z-index:1}
-  .cell.given .val{color:#1a1408}
-  .cell.given::before{content:"";position:absolute;inset:9%;border-radius:18%;background:linear-gradient(160deg,#fbf3da,#e9d9ac 55%,#d3bd82);box-shadow:inset 0 1px 0 #fffbe8,inset 0 -2px 4px rgba(90,60,10,.35),0 2px 5px rgba(0,0,0,.45)}
-  .cell.user .val{color:#f4ecd8;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-  .cell .notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(7px,1.7vw,11px) var(--sans);color:#bcd8c2;pointer-events:none}
+  .cell .val{position:relative;font-size:clamp(18px,5.2vw,30px);line-height:1;z-index:2}
+  /* Vorgaben: Elfenbein-Steine mit Fase und Schlagschatten */
+  .cell.given::before{content:"";position:absolute;inset:8%;border-radius:20%;background:radial-gradient(circle at 30% 22%,#fffdf2,#f4ecd8 40%,#dccba0 85%,#c9b383);box-shadow:inset 0 1px 0 #fffbe8,inset 0 -3px 5px rgba(120,86,30,.35),0 1px 0 #b39a62,0 3px 0 #8a7448,0 5px 8px rgba(0,0,0,.55);z-index:1}
+  .cell.given .val{color:#1a1408;text-shadow:0 1px 0 rgba(255,255,255,.6);transform:translateY(-1px)}
+  /* eigene Ziffern: graviertes Gold auf einem Onyx-Chip */
+  .cell.user::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#3a352d,#17140f 70%);box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.75),inset 0 1px 2px rgba(255,240,200,.25),0 3px 6px rgba(0,0,0,.55);z-index:1}
+  .cell.user .val{background:linear-gradient(180deg,#fff1c0,#e3c063 50%,#9c7a24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7));font-size:clamp(16px,4.6vw,27px)}
+  .cell .notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(7px,1.7vw,11px) var(--sans);color:#e9d79a;opacity:.85;pointer-events:none;z-index:2}
   .cell .notes span{display:grid;place-items:center}
-  .cell.peer{background:rgba(246,227,161,.10)}
-  .cell.same{background:rgba(212,175,55,.28)}
-  .cell.sel{background:rgba(212,175,55,.42);box-shadow:inset 0 0 0 2px var(--gl)}
-  .cell.sel .val{color:#fff8dd}
-  .cell.err{background:rgba(184,40,63,.55)}
-  .cell.err .val{color:#ffd7dc}
-  .cell:focus-visible{outline:2px solid var(--gl);outline-offset:-2px;z-index:2}
-  .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(100%,560px)}
-  .pad button{font:700 clamp(16px,3.4vw,22px) var(--sans);color:var(--ink);background:linear-gradient(#2a261f,#1b1914);border:1px solid var(--line);border-radius:12px;min-height:48px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 3px 0 #070605}
-  .pad button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 1px 0 #070605}
+  .cell.peer{background:rgba(246,227,161,.07)}
+  .cell.same{background:rgba(212,175,55,.22)}
+  .cell.same.user::before,.cell.same.given::before{box-shadow:inset 0 0 0 2px #f6e3a1,0 0 12px rgba(246,227,161,.55),0 3px 6px rgba(0,0,0,.5)}
+  .cell.sel{background:rgba(246,227,161,.24);box-shadow:inset 0 0 0 2px var(--gl),inset 0 0 14px rgba(246,227,161,.45);z-index:2}
+  .cell.err{background:rgba(198,47,72,.55);animation:shake .38s}
+  .cell.err.user::before{box-shadow:inset 0 0 0 2px #ff8fa0,0 0 14px rgba(198,47,72,.8)}
+  .cell.pop .val,.cell.pop::before{animation:pop .34s cubic-bezier(.3,1.6,.5,1)}
+  .cell.done::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.65) 50%,transparent 70%);background-size:250% 100%;animation:sweep .7s ease-out both;animation-delay:var(--d,0ms)}
+  .cell:focus-visible{outline:2px solid var(--gl);outline-offset:-2px;z-index:5}
+  @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  @keyframes sweep{0%{background-position:120% 0;opacity:1}100%{background-position:-60% 0;opacity:0}}
+  /* Zahlenwahl: Elfenbein-Tasten mit Restanzeige */
+  .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:7px;width:min(100%,560px)}
+  .pad button{position:relative;font:400 clamp(20px,4.4vw,28px) var(--serif);color:#1a1408;background:radial-gradient(circle at 30% 20%,#fffdf2,#f4ecd8 45%,#d8c69a);border:0;border-radius:12px;min-height:54px;cursor:pointer;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(120,86,30,.3),0 1px 0 #b39a62,0 4px 0 #7a6440,0 8px 14px rgba(0,0,0,.5);transition:transform .1s,box-shadow .1s,opacity .2s}
+  .pad button:hover{transform:translateY(-1px)}
+  .pad button:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(120,86,30,.3),0 1px 0 #7a6440,0 2px 5px rgba(0,0,0,.5)}
+  .pad button i{position:absolute;right:5px;bottom:3px;font:700 9px var(--sans);font-style:normal;color:#8a6a22}
+  .pad button.full{opacity:.32;filter:grayscale(.5)}
   .pad button:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
+  .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;background:linear-gradient(#fff1c0,#d4af37 60%,#8a6a22);animation:fall linear forwards}
+  @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+  .win .panel{background:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.16),transparent 60%),linear-gradient(160deg,#1b1813,#100f0c 60%);border-color:rgba(212,175,55,.5)}
+  @media(max-width:520px){.board-wrap{transform:rotateX(5deg);padding:10px}.cell.user::before{inset:10%}}
   .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(100%,560px)}
   .actions .btn{flex:1 1 auto;min-width:120px}
   .btn[aria-pressed="true"]{color:#1a1408;background:linear-gradient(var(--gl),var(--g) 55%,#b08d2c);border-color:#e9cf7c}
@@ -74,7 +96,7 @@
   .win p{color:var(--mut);line-height:1.6;margin:0 0 8px}
   .win .score{font:400 52px var(--serif);color:var(--gl);margin:8px 0 18px}
   .win .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  @media(max-width:420px){.stats div{min-width:82px;padding:8px 10px}.pad{gap:4px}.pad button{min-height:44px;border-radius:10px}}
+  @media(max-width:420px){.stats div{min-width:82px;padding:8px 10px}.pad{gap:4px}.pad button{min-height:48px;border-radius:10px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -100,9 +122,9 @@
   </div>
 
   <div class="stage">
-    <div class="board-wrap">
+    <div class="table3d"><div class="board-wrap">
       <div class="board" id="board" role="grid" aria-label="Sudoku-Brett"></div>
-    </div>
+    </div></div>
     <div class="pad" id="pad" aria-label="Zahlenauswahl"></div>
     <div class="actions">
       <button type="button" class="btn sm" id="btn-notes" aria-pressed="false">✎ Notizen <span aria-hidden="true">(N)</span></button>
@@ -188,7 +210,7 @@ for (let i = 0; i < 81; i++) {
 for (let n = 1; n <= 9; n++) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.textContent = n;
+  b.innerHTML = n + '<i></i>';
   b.setAttribute('aria-label', 'Zahl ' + n + ' eingeben');
   b.addEventListener('click', () => enterNumber(n));
   padEl.appendChild(b);
@@ -217,6 +239,8 @@ function render() {
     for (let n = 0; n < 9; n++) noteSpans[n].textContent = (!v && notes.includes(n + 1)) ? (n + 1) : '';
     el.setAttribute('aria-label', 'Zelle ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1) + (v ? ', ' + v : ', leer') + (state.given[i] ? ', vorgegeben' : ''));
   }
+  const cnt = Array(10).fill(0); state.values.forEach(v => { if (v) cnt[v]++; });
+  padEl.querySelectorAll('button').forEach((b, k) => { const left = Math.max(0, 9 - cnt[k + 1]); b.querySelector('i').textContent = left || ''; b.classList.toggle('full', !left); });
   $('#st-fill').textContent = filled + '/81';
   $('#st-err').textContent = state.mistakes;
   $('#st-time').textContent = fmt(state.elapsedMs);
@@ -250,6 +274,8 @@ function enterNumber(n) {
     const k = pn.indexOf(n);
     if (k >= 0) pn.splice(k, 1);
   });
+  const el0 = cells[selected]; el0.classList.remove('pop'); void el0.offsetWidth; el0.classList.add('pop'); setTimeout(() => el0.classList.remove('pop'), 400);
+  if (n === state.solution[selected]) sweepUnits(selected);
   if (n !== state.solution[selected]) {
     state.mistakes++;
     const el = cells[selected];
@@ -258,6 +284,23 @@ function enterNumber(n) {
   }
   render(); persist();
   checkWin();
+}
+
+/* Fertige Zeile/Spalte/Block: goldener Lichtstreif */
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sweepUnits(i) {
+  if (reduced) return;
+  const r = Math.floor(i / 9), c = i % 9, br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+  const units = [Array.from({ length: 9 }, (_, k) => r * 9 + k), Array.from({ length: 9 }, (_, k) => k * 9 + c), Array.from({ length: 9 }, (_, k) => (br + Math.floor(k / 3)) * 9 + bc + k % 3)];
+  units.forEach(u => { if (!u.every(j => state.values[j] === state.solution[j])) return;
+    u.forEach((j, k) => { const el = cells[j]; el.classList.remove('done'); void el.offsetWidth; el.style.setProperty('--d', (k * 40) + 'ms'); el.classList.add('done'); setTimeout(() => el.classList.remove('done'), 1200); }); });
+}
+function confetti() {
+  if (reduced) return;
+  for (let k = 0; k < 46; k++) { const d = document.createElement('div'); d.className = 'confetti'; d.style.left = (Math.random() * 100) + 'vw';
+    d.style.setProperty('--dx', ((Math.random() - .5) * 200) + 'px'); d.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+    d.style.animationDuration = (1.8 + Math.random() * 1.6) + 's'; d.style.animationDelay = (Math.random() * .6) + 's'; d.style.opacity = .6 + Math.random() * .4;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
 }
 
 function erase() {
@@ -283,6 +326,7 @@ function showWin(score, submitScore) {
   $('#win-diff').textContent = 'Schwierigkeit: ' + S.DIFFICULTY[state.difficulty].name;
   $('#win-score').textContent = score.toLocaleString('de-DE');
   $('#win').classList.add('on');
+  if (submitScore) confetti();
   const xpEl = document.querySelector('#win-xp');
   let rw = null;
   if (submitScore && window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);

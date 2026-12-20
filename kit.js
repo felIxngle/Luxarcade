@@ -54,7 +54,8 @@ K.stxt = (t, x, y, size, col = '#f4ecd8', al = 'center', w = '400') => { ctx.fon
 K.shade = (hex, f) => { const k = hex + f; if (sc[k]) return sc[k]; const n = parseInt(hex.slice(1), 16), c = v => Math.round(clamp(f > 1 ? v + (255 - v) * (f - 1) : v * f, 0, 255)); return sc[k] = `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
 
 K.accent = '#ffffff';
-K.bg = (c0, c1, c2, accent) => { K.accent = accent || '#fff'; ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, K.W, K.H); };
+/* Hintergrund: Lux3D-Raum (Spotlicht, Paneele, Vignette – gecacht), sonst schlichtes Onyx */
+K.bg = (c0, c1, c2, accent) => { K.accent = accent || '#fff'; if (window.Lux3D && ctx === K.ctx && !ctx.canvas.__off) { try { window.Lux3D.room(); return; } catch (e) {} } ctx.fillStyle = '#0b0a09'; ctx.fillRect(0, 0, K.W, K.H); };
 /* Buttons: Zustand pro Position (Hover, Druck-Puls, Halten); Treffer-Objekte werden wiederverwendet. */
 const bst = new Map(), bpool = []; let bn = 0;
 const bstate = (x, y, w, h) => { const k = (Math.round(x) * 7919 + Math.round(y) * 104729 + Math.round(w)) | 0; let s = bst.get(k); if (!s) { if (bst.size > 300) bst.clear(); s = { h: 0, p: -1e9, hold: 0 }; bst.set(k, s); } return s; };
@@ -133,12 +134,12 @@ K.over = (now, o) => {
   let big = String(o.big == null ? '' : o.big); if (!fx.reduced && /^\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
   K.stxt(title.length > 16 ? title.slice(0, 18) : title, 0, -136, title.length > 16 ? 26 : 32, '#f4ecd8');
   K.stxt(big, 0, -74, 60, acc && acc !== '#d4af37' ? acc : K.gold(-120, -70));
-  all.forEach((l, i) => K.txt(l, 0, -42 + i * 24, 14, '#9a917f', 'center', '500'));
+  all.forEach((l, i) => K.txt(l, 0, -44 + i * 19, 14, '#9a917f', 'center', '500'));
   { const ph = rec ? ((el - 600) % 4200) / 1000 : (el - 600) / 1000; if (el > 600 && ph > 0 && ph < 1) fx.shine(ctx, -165, -210, 330, 420, 22, ph); } ctx.restore();
   const dy = (1 - t) * 24;
-  K.button('Nochmal spielen', W / 2, H / 2 + 28, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });
-  K.button('Bestenliste', W / 2, H / 2 + 92, 230, 46, () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} }, { a: t, dy, size: 16 });
-  K.button('Zurück zu den Spielen', W / 2, H / 2 + 148, 230, 46, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
+  K.button('Nochmal spielen', W / 2, H / 2 + 76 * sc, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });
+  K.button('Bestenliste', W / 2, H / 2 + 136 * sc, 230, 44, () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} }, { a: t, dy, size: 16 });
+  K.button('Zurück zu den Spielen', W / 2, H / 2 + 184 * sc, 230, 44, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
 };
 
 // Start: draw(now) wird jedes Bild aufgerufen; h = {down,move,up,key}

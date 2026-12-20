@@ -21,3 +21,17 @@ if (!(document.currentScript && document.currentScript.dataset.head === 'static'
 /* App-Installation und Offline-Nutzung */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__luxInstall = e; dispatchEvent(new Event('lux-installable')); });
+/* Relative Links absolut machen. Die Seiten unter /spiele/ und die 404-Seite nutzen <base href="/">.
+   Fremd-Skripte (z. B. Google-Vignetten nach „Werbung erlauben“) und manche Safari-Versionen lösen
+   relative Links aber gegen die Seitenadresse auf → /spiele/spiele/x.html → 404. Mit absoluten Pfaden
+   ist das egal. Läuft vor jedem Tippen/Klicken (Capture-Phase) und für alles, was gerendert wird. */
+(function () {
+  const REL = /^(?![a-z][a-z0-9+.-]*:|\/|#|\?)/i;
+  const fixA = a => { try { const h = a.getAttribute('href'); if (h && REL.test(h)) { const u = new URL(a.href); if (u.origin === location.origin) a.setAttribute('href', u.pathname + u.search + u.hash); } } catch (e) {} };
+  const fixAll = root => { try { (root.querySelectorAll ? root : document).querySelectorAll('a[href]').forEach(fixA); } catch (e) {} };
+  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(t => addEventListener(t, e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a) fixA(a); }, { capture: true, passive: true }));
+  document.addEventListener('DOMContentLoaded', () => {
+    fixAll(document);
+    try { new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) { if (n.matches('a[href]')) fixA(n); fixAll(n); } }))).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+  });
+})();

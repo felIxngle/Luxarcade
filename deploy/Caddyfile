@@ -43,10 +43,26 @@ luxarcade.de {
 
 	# Lichterstadt wurde durch Lux Estate ersetzt – alte Links und Suchtreffer weiterleiten.
 	redir /spiele/lichter.html /spiele/estate.html permanent
+	redir /spiele/lichter /spiele/estate.html permanent
+
+	# Ordner ohne eigene Startseite: auf die Spieleliste statt 404.
+	redir /spiele /games.html
+	redir /spiele/ /games.html
+	redir /kategorie /games.html
+	redir /kategorie/ /games.html
+
+	# Saubere Adressen: /impressum, /spiele/snake usw. finden auch die .html-Datei
+	# (geteilte und getippte Links ohne Endung liefen vorher auf 404).
+	try_files {path} {path}.html {path}/index.html
 
 	file_server
 
+	# Echte 404-Seite mit Navigation statt Klartext. Andere Fehler behalten ihren Statuscode.
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
 	handle_errors {
-		respond "Seite nicht gefunden – https://luxarcade.de" 404
+		respond "{err.status_code} {err.status_text}"
 	}
 }
