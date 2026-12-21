@@ -179,4 +179,3 @@ export function autoMove(s, p) {
   if (has('end')) return { a: 'end' };
   return L[0];
 }
-export { worth };

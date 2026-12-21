@@ -1,7 +1,7 @@
 /* Lux Estate – 3D-Szene: Brett, Felder, Figuren, Würfel, Gebäude, Licht und Animationen (Three.js). */
 import * as THREE from '../vendor/three-lux.js';
 import { OrbitControls, RoomEnvironment, RoundedBoxGeometry } from '../vendor/three-lux.js';
-import { BOARD, COLORS, fmt } from './rules.js';
+import { BOARD, COLORS, fmt, edition } from './rules.js';
 import { buildToken, materials } from './tokens.js';
 
 const S = 20, C = 2.6, W = (S - 2 * C) / 9, H0 = 0.3; /* Brettgröße, Eckfeld, Feldbreite, Oberkante */
@@ -65,7 +65,8 @@ function wrap(g, txt, maxW) {
 }
 
 /* Die gesamte Brettoberfläche in eine Textur zeichnen (ein Draw Call, gestochen scharf) */
-function boardTexture(n) {
+function boardTexture(n, ed) {
+  const E = edition({ ed }), cityName = (E.city || 'Lux Estate').toUpperCase().split('').join(' ');
   const c = canvas(n, n), g = c.getContext('2d'), k = n / S;
   const mb = marble(n, '#0b0b0a', '#c9b48a', 11); g.drawImage(mb, 0, 0);
   /* Mitte: Schimmer und Logo */
@@ -77,8 +78,8 @@ function boardTexture(n) {
   g.rotate(-Math.PI / 4);
   const lg = g.createLinearGradient(-n * 0.2, 0, n * 0.2, 0); lg.addColorStop(0, '#a77d33'); lg.addColorStop(0.5, '#f4d58a'); lg.addColorStop(1, '#a77d33');
   g.fillStyle = lg; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `italic 400 ${n * 0.03}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText('lux', 0, -n * 0.045);
-  g.font = `600 ${n * 0.052}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText('L U X   E S T A T E', 0, n * 0.012);
+  g.font = `italic 400 ${n * 0.03}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText(ed && ed !== 'lux' ? 'lux estate' : 'lux', 0, -n * 0.045);
+  g.font = `600 ${n * 0.052}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText(ed && ed !== 'lux' ? cityName : 'L U X   E S T A T E', 0, n * 0.012);
   g.font = `500 ${n * 0.0115}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = 'rgba(244,213,138,0.75)'; g.fillText('D A S   I M M O B I L I E N S P I E L   V O N   L U X . A R C A D E', 0, n * 0.06);
   g.restore();
   /* Felder */
@@ -105,12 +106,12 @@ function boardTexture(n) {
       const sh = g.createLinearGradient(0, -d / 2, 0, -d / 2 + d * 0.27); sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0.14)'); g.fillStyle = sh; g.fillRect(-w / 2, -d / 2, w, d * 0.27);
       g.fillStyle = 'rgba(150,112,44,0.9)'; g.fillRect(-w / 2, -d / 2 + d * 0.27, w, n * 0.0012);
       g.fillStyle = ink; g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
-      const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
+      const lines = wrap(g, E.names[i].toUpperCase(), w * 0.88);
       lines.forEach((l, j) => g.fillText(l, 0, -d * 0.07 + j * fs * 1.22, w * 0.92));
       g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015'; g.fillText(fmt(t.price), 0, d * 0.37, w * 0.92);
     } else {
       g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
-      const lines = wrap(g, t.name.toUpperCase(), w * 0.88);
+      const lines = wrap(g, E.names[i].toUpperCase(), w * 0.88);
       lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.22, w * 0.92));
       icon(g, t.type, w * 0.5, t.type === 'fortune' ? '#7a4fc0' : t.type === 'vault' ? '#2c6e5a' : t.type === 'tax' ? '#8f1d22' : '#6b5426');
       g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015';
@@ -410,8 +411,15 @@ export function createScene(canvasEl, opts) {
     } catch (e) {}
   }
 
+  /* Edition (Stadt) wechseln: Brettbeschriftung neu zeichnen, nur wenn sie sich ändert */
+  let curEd = 'lux';
+  function setEdition(ed) {
+    ed = ed || 'lux'; if (ed === curEd) return; curEd = ed;
+    const old = topMat.map; topMat.map = tex(boardTexture(n, ed)); topMat.needsUpdate = true; if (old) old.dispose();
+  }
   /* Zustand komplett übernehmen (ohne Animation) */
   function setState(st) {
+    setEdition(st.ed);
     for (let i = 0; i < 40; i++) {
       const o = st.own[i]; const bar = ownerBars[i];
       bar.visible = o >= 0; if (o >= 0) { bar.material.color.set(st.players[o].color); bar.material.emissive.set(st.players[o].color); }
@@ -588,7 +596,7 @@ export function createScene(canvasEl, opts) {
   fit(); requestAnimationFrame(frame);
 
   return {
-    setState, play, setPlayers, intro, resetCamera, select, thumbnails,
+    setState, setEdition, play, setPlayers, intro, resetCamera, select, thumbnails,
     setInsets(o) { insets = Object.assign(insets, o); fit(); },
     setFollow(on) { follow = !!on; if (!follow) return resetCamera(); userMoved = false; const P = players[active]; if (P) focus(P.tile, 0.7); },
     get follow() { return follow; }, get canFollow() { return tall(); },

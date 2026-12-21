@@ -15,7 +15,8 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 const TIMES = [45, 60, 90, 120];
 const ROUNDS = [1, 2, 3, 4, 5];
-const MAXLEN = 60;          // Zeichen je Zeile (oben/unten)
+const MAXLEN = 60;          // Zeichen je Textfeld
+const FIELDS = ['a', 'b', 'c', 'd']; // bis zu vier Textfelder je Vorlage (Klassiker wie Gehirn-Stufen haben vier)
 const ROLLS = 2;            // neue Bilder je Runde
 const RATE_MS = 15000, REVEAL_MS = 4200, BOARD_MS = 8000, GRACE_MS = 1500;
 const STAR_PTS = 10, BEST_PTS = 30;
@@ -24,6 +25,8 @@ const defCfg = () => ({ rounds: 3, time: 90 });
 const okCfg = c => isObj(c) && Object.keys(c).length === 2 && ROUNDS.includes(c.rounds) && TIMES.includes(c.time);
 
 /* Spruch säubern: Steuerzeichen raus, Leerraum zusammenziehen, kürzen. */
+/* Nur die Textfelder eines Memes (a, b immer; c, d wenn vorhanden) */
+const texts = m => { const o = { a: m.a || '', b: m.b || '' }; if (m.c) o.c = m.c; if (m.d) o.d = m.d; return o; };
 const clean = v => String(v == null ? '' : v).replace(/[\u0000-\u001F\u007F\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
 
 function shuffle(a, rnd) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -58,7 +61,7 @@ function startRound(s, now, rnd) {
 }
 
 function toRate(s, now, rnd) {
-  s.memes = shuffle(s.order.filter(id => s.caps[id]).map(id => ({ by: id, tpl: s.tpl[id], a: s.caps[id].a, b: s.caps[id].b, votes: {} })), rnd);
+  s.memes = shuffle(s.order.filter(id => s.caps[id]).map(id => Object.assign({ by: id, tpl: s.tpl[id], votes: {} }, s.caps[id])), rnd);
   s.vi = 0; s.bt = {};
   if (!s.memes.length) return toBoard(s, now);
   s.phase = 'rate'; s.end = now + RATE_MS;
@@ -68,7 +71,7 @@ function toReveal(s, now) {
   const m = s.memes[s.vi], vals = Object.values(m.votes), sum = vals.reduce((a, b) => a + b, 0), pts = sum * STAR_PTS;
   m.sum = sum; m.n = vals.length; m.pts = pts;
   s.score[m.by] = (s.score[m.by] || 0) + pts; s.gain[m.by] = (s.gain[m.by] || 0) + pts;
-  s.hist.push({ r: s.round, by: m.by, tpl: m.tpl, a: m.a, b: m.b, sum, n: m.n, best: false });
+  s.hist.push(Object.assign({ r: s.round, by: m.by, tpl: m.tpl }, texts(m), { sum, n: m.n, best: false }));
   s.phase = 'reveal'; s.end = now + REVEAL_MS; s.bt = {};
 }
 
@@ -102,9 +105,10 @@ function act(s, pid, a, now, rnd) {
   if (s.phase === 'write') {
     if (k === 'cap') {
       if (s.done[pid]) return { ok: false };
-      const top = clean(a.a), bot = clean(a.b);
-      if (!top && !bot) return { ok: false };
-      s.caps[pid] = { a: top, b: bot }; s.done[pid] = true;
+      const f = { a: clean(a.a), b: clean(a.b) };
+      for (const k of FIELDS.slice(2)) { const v = clean(a[k]); if (v) f[k] = v; } // c und d nur, wenn die Vorlage sie nutzt und etwas drinsteht
+      if (!FIELDS.some(k => f[k])) return { ok: false };
+      s.caps[pid] = f; s.done[pid] = true;
       if (!writers(s).length) toRate(s, now, rnd);
       return { ok: true };
     }
@@ -139,7 +143,7 @@ function tick(s, now, bots, rnd, cap) {
       if (now < s.bt[id]) continue;
       delete s.bt[id];
       let r;
-      if (s.phase === 'write') { const c = (cap && cap(s.tpl[id], rnd)) || { a: 'Ich', b: 'auch' }; r = act(s, id, { k: 'cap', a: c.a, b: c.b }, now, rnd); }
+      if (s.phase === 'write') { const c = (cap && cap(s.tpl[id], rnd)) || { a: 'Ich', b: 'auch' }; r = act(s, id, Object.assign({ k: 'cap' }, c), now, rnd); }
       else r = act(s, id, { k: 'vote', i: s.vi, v: 2 + Math.floor(rnd() * 4) }, now, rnd);
       if (r.ok) ch = true;
       if (s.phase === 'done') return true;
@@ -158,7 +162,7 @@ function publicState(s, now) {
   if (s.phase === 'rate' || s.phase === 'reveal') {
     const m = s.memes[s.vi];
     v.vi = s.vi; v.vn = s.memes.length;
-    v.cur = { tpl: m.tpl, a: m.a, b: m.b, voted: Object.keys(m.votes), by: s.phase === 'reveal' ? m.by : null };
+    v.cur = Object.assign({ tpl: m.tpl }, texts(m), { voted: Object.keys(m.votes), by: s.phase === 'reveal' ? m.by : null });
     if (s.phase === 'reveal') { v.cur.sum = m.sum; v.cur.n = m.n; v.cur.pts = m.pts; }
   }
   if (s.phase === 'board') { v.gain = Object.assign({}, s.gain); const b = s.hist.find(h => h.r === s.round && h.best); v.best = b ? Object.assign({}, b) : null; }
@@ -188,6 +192,6 @@ function rejoin(s, oldId, newId) {
   s.hist.forEach(h => { if (h.by === oldId) h.by = newId; });
 }
 
-const api = { TIMES, ROUNDS, MAXLEN, ROLLS, RATE_MS, REVEAL_MS, BOARD_MS, GRACE_MS, STAR_PTS, BEST_PTS, defCfg, okCfg, clean, init, act, tick, publicState, result, ranking, rejoin };
+const api = { FIELDS, TIMES, ROUNDS, MAXLEN, ROLLS, RATE_MS, REVEAL_MS, BOARD_MS, GRACE_MS, STAR_PTS, BEST_PTS, defCfg, okCfg, clean, init, act, tick, publicState, result, ranking, rejoin };
 if (NODE) module.exports = api; else root.MemeEngine = api;
 })(this);

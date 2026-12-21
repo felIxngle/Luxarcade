@@ -330,7 +330,7 @@ function frame(t) {
     if (isHost) hostTick(dt); else if (net && t - lastRecv > 10000) { if (st && K.scene === 'play') { hostGoneAt = hostGoneAt || t; if (t - hostGoneAt > 30000) { msg = 'Der Host hat das Spiel verlassen'; leave(true); return; } } else { msg = 'Verbindung zum Host verloren'; leave(true); return; } }
     else if (lastRecv && t - lastRecv < 5000) hostGoneAt = 0;
     else if (!isHost && net && pendingAct && t - pendingAct.at > 1000) { if (pendingAct.tries >= 5) pendingAct = null; else { pendingAct.tries++; pendingAct.at = t; send({ t: 'act', id: me.id, a: pendingAct.a }); } }
-    if (st) { try { G.draw(X(), dt); } catch (e) { console.warn(e); msg = 'Ungültige Daten empfangen'; leave(true); return; } T(G.title + (G.modes && modeOf() !== G.modes[0] ? ' · ' + modeOf().name : '') + (code ? ' · ' + code : ''), K.W / 2, 40, 16, '#9a917f', 'center', '600'); if (over && !G.ownOver) drawOver(); else if (hostGoneAt && !over) drawHostGone(); }
+    if (st) { try { G.draw(X(), dt); } catch (e) { console.warn(e); msg = 'Ungültige Daten empfangen'; leave(true); return; } T(G.title + (G.modes && modeOf() !== G.modes[0] ? ' · ' + modeOf().name : '') + (code ? ' · ' + code : ''), K.W / 2, 40, 16, '#9a917f', 'center', '600'); if (over && !G.ownOver) drawOver(); else if (hostGoneAt && !over) drawHostGone(); document.body.classList.toggle('hostgone', !!(hostGoneAt && !over)); }
   }
   if (G.sleep && !(K.scene === 'play' && st)) G.sleep();
   if (G.lobbyOff && K.scene !== 'lobby') G.lobbyOff(); // Spiele mit eigener DOM-Ebene blenden sie außerhalb des Spiels aus

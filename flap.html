@@ -60,11 +60,11 @@ function far(h) { const w = 720; return mk('far', w, h, g => { const base = h;
   g.strokeStyle = 'rgba(212,175,55,.18)'; g.lineWidth = 1; g.beginPath(); sil.forEach(([x, f], i) => i ? g.lineTo(x, base - h * (1 - f) * .9) : g.moveTo(x, base - h * (1 - f) * .9)); g.stroke(); }); }
 /* nahe Kolonnade mit Bögen (kachelbar) */
 function near(h) { const w = 480; return mk('near', w, h, g => {
-  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a2218'); gr.addColorStop(1, '#120f0b'); g.fillStyle = gr;
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5a4930'); gr.addColorStop(1, '#2c2418'); g.fillStyle = gr;
   g.fillRect(0, h * .18, w, h * .08);
   for (let x = 0; x < w; x += 80) { g.fillRect(x + 8, h * .26, 18, h * .74); g.fillRect(x + 2, h * .24, 30, 8); g.fillRect(x + 2, h - 10, 30, 10);
     g.beginPath(); g.moveTo(x + 26, h * .26); g.quadraticCurveTo(x + 57, h * .26 - 2, x + 57, h * .5); g.lineTo(x + 57, h * .26); g.fill(); g.beginPath(); g.moveTo(x + 88, h * .26); g.quadraticCurveTo(x + 57, h * .26 - 2, x + 57, h * .5); g.lineTo(x + 57, h * .26); g.fill(); }
-  g.fillStyle = 'rgba(212,175,55,.22)'; g.fillRect(0, h * .18, w, 1.2); for (let x = 0; x < w; x += 80) g.fillRect(x + 8, h * .26, 1, h * .74); }); }
+  g.fillStyle = 'rgba(246,227,161,.5)'; g.fillRect(0, h * .18, w, 1.6); for (let x = 0; x < w; x += 80) { g.fillRect(x + 8, h * .26, 1.4, h * .74); g.fillRect(x + 25, h * .26, 1, h * .74); } }); }
 function tileX(img, off, y, w, h, W) { const x0 = -((off % w) + w) % w; for (let x = x0; x < W; x += w) ctx.drawImage(img, x, y, w, h); }
 function scenery(W, H, ground) {
   ctx.drawImage(sky(W, H), 0, 0, W, H);
