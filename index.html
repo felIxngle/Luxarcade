@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>lux.arcade – 78 kostenlose Online-Spiele im Browser</title>
-<meta name="description" content="78 kostenlose Online-Spiele ohne Download: Snake, Sudoku, Schach, 2048, Lux Estate und Mehrspieler mit Freunden. Im Browser am Handy, Tablet und PC – mit Bestenlisten.">
+<title>lux.arcade – 79 kostenlose Online-Spiele im Browser</title>
+<meta name="description" content="79 kostenlose Online-Spiele ohne Download: Snake, Sudoku, Schach, 2048, Lux Estate und Mehrspieler mit Freunden. Im Browser am Handy, Tablet und PC – mit Bestenlisten.">
 <meta name="theme-color" content="#0b0a09">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://luxarcade.de/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lux.arcade">
 <meta property="og:title" content="lux.arcade – Nur noch eine Runde.">
-<meta property="og:description" content="78 kostenlose Spiele im Browser, jeden Tag ein anderes vorn. Allein, gegen Bots oder mit Freunden. Ohne Download.">
+<meta property="og:description" content="79 kostenlose Spiele im Browser, jeden Tag ein anderes vorn. Allein, gegen Bots oder mit Freunden. Ohne Download.">
 <meta property="og:url" content="https://luxarcade.de/">
 <meta property="og:locale" content="de_DE">
 <meta property="og:image" content="https://luxarcade.de/og/site.jpg">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <meta name="twitter:title" content="lux.arcade – Nur noch eine Runde.">
-<meta name="twitter:description" content="78 kostenlose Spiele im Browser, jeden Tag ein anderes vorn. Allein, gegen Bots oder mit Freunden. Ohne Download.">
+<meta name="twitter:description" content="79 kostenlose Spiele im Browser, jeden Tag ein anderes vorn. Allein, gegen Bots oder mit Freunden. Ohne Download.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"lux.arcade","url":"https://luxarcade.de/","inLanguage":"de","description":"Kostenlose Online-Spiele im Browser: Arcade, Puzzle, Denk-, Brett- und Mehrspieler-Spiele.","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/","logo":"https://luxarcade.de/logo.svg"}}</script>
 <script src="core.js" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -97,6 +97,8 @@
   .pro{display:grid;grid-template-columns:1fr auto;gap:18px 32px;align-items:center;border-top:2px solid var(--ivory);padding-top:26px}
   .pro h2{margin:0 0 6px}.pro p{margin:0;color:var(--muted);max-width:40em}
   @media(max-width:1000px){.az{columns:3}}
+  /* Desktop: genau zwei Zeilen, Schriftgröße richtet sich nach der Spaltenbreite */
+  @media(min-width:821px){.now>div:first-child{container-type:inline-size}.home h1{font-size:min(132px,15cqi)}.home h1 span{display:block;white-space:nowrap}}
   @media(max-width:820px){
     .now{grid-template-columns:1fr;gap:20px;padding-top:8px}
     .home h1{font-size:clamp(50px,15.4vw,92px);margin-bottom:16px}
@@ -115,7 +117,7 @@
 <main class="wrap home">
   <div class="now">
     <div>
-      <h1>Nur noch eine Runde.</h1>
+      <h1><span>Nur noch eine</span> <span>Runde.</span></h1>
       <a class="btn p dice" id="rnd" href="games.html">Würfeln</a>
       <p class="hint">Kein Bock zu wählen? Wir würfeln.</p>
     </div>
@@ -188,9 +190,9 @@
 try {
 const { $, esc, tile, start, page, num } = LuxSite, PR = LuxProgress, by = id => CATALOG.find(g => g.id === id);
 const de = n => Number(n).toLocaleString('de-DE');
-/* Reihen nach Anlass. „2 Minuten“: Zeit oder Versuche sind im Spiel fest begrenzt (10 bis 60 Sekunden, fünf Runden, sechs Pfeile). */
+/* Reihen nach Anlass. „2 Minuten“: Zeit oder Versuche sind im Spiel fest begrenzt (10 bis 120 Sekunden, fünf Runden, sechs Pfeile). */
 const ROWS = [
-  ['2 Minuten', ['reaction', 'aim', 'whack', 'arrows', 'cps', 'stroop', 'odd', 'darts', 'typing', 'scramble']],
+  ['2 Minuten', ['reaction', 'aim', 'whack', 'arrows', 'cps', 'stroop', 'odd', 'darts', 'typing', 'scramble', 'schlund']],
   ['Kopf', ['mines', 'sudoku', 'chess', 'g2048', 'memgrid', 'mastermind', 'nim', 'quiz', 'hanoi']],
   ['Zu zweit und mehr', ['uno', 'kritzel', 'c4net', 'reversi', 'boxes', 'maumau', 'blitz', 'quizroyale', 'estate', 'meme']],
   ['Bis einer patzt', ['snake', 'tetris', 'flap', 'stack', 'tunnel', 'gravity', 'invaders', 'knife', 'breakout']]
