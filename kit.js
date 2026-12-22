@@ -68,12 +68,12 @@ K.hover = (x, y, w, h) => K.ptr.on && K.ptr.x >= x && K.ptr.x <= x + w && K.ptr.
 K.btnFx = (x, y, w, h) => { const st = bstate(x, y, w, h), now = K.frameNow, dt = K.dt || .016, over = K.hover(x - w / 2, y - h / 2, w, h);
   st.h += ((over ? 1 : 0) - st.h) * Math.min(1, dt * 14); st.hold += ((K.ptr.down && over ? 1 : 0) - st.hold) * Math.min(1, dt * 24); const age = now - st.p; st.pulse = age < 260 ? Math.sin(Math.PI * age / 260) : 0;
   st.sc = fx.reduced ? 1 : 1 + .022 * st.h - .05 * st.pulse - .025 * st.hold; return st; };
-const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn()); // ohne 3D-Schattierung aus depth.js zeichnen
+const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn()); // Farben genau so zeichnen, nicht auf die Juwelen-Palette ziehen
 K.button = (label, x, y, w, h, action, o = {}) => {
   const a = o.a === undefined ? 1 : o.a; if (a <= .02) return; const dy = o.dy || 0, st = K.btnFx(x, y + dy, w, h);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y + dy); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  const rad = Math.min(h / 2, 28); RAW(() => { ctx.fillStyle = o.primary ? (st.h > .3 ? '#f3ebdd' : '#d4af37') : (st.h > .3 ? '#3a342a' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); });
-  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f3ebdd'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = a; }
+  const rad = Math.min(h / 2, 28); RAW(() => { ctx.fillStyle = o.primary ? (st.h > .3 ? '#f3ebdd' : '#d4af37') : (st.h > .3 ? '#3a342a' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.moveTo(0, 0); /* zweiter Teilpfad: depth.js lässt die Fläche dann flach */ ctx.fill(); });
+  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f3ebdd'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.moveTo(0, 0); ctx.fill(); ctx.globalAlpha = a; }
   K.txt(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#0b0a09' : '#f3ebdd', 'center', '700'); ctx.restore();
   if (a > .6 && typeof action === 'function') K.addBtn(x - w / 2, y + dy - h / 2, w, h, action, st);
 };
@@ -101,7 +101,10 @@ K.menu = (now, o) => {
   ctx.globalAlpha = fi; K.txt('lux.arcade', W / 2, top - s * .95, 15, '#f3ebdd', 'center', '800');
   rows.forEach((w, r) => { const yy = top + r * s * 1.05 + (1 - fi) * 14; K.stxt(w, W / 2, yy, s, K.gold(yy - s * .8, yy), 'center', '400'); });
   const bottom = top + (rows.length - 1) * s * 1.05; 
-  K.txt(o.sub == null ? '' : String(o.sub), W / 2, bottom + 44, 15, '#b9b0a0', 'center', '500'); ctx.globalAlpha = 1;
+  { /* Untertitel: passt er nicht in die Breite, am Punkt in der Mitte auf zwei Zeilen teilen */
+    const sub = o.sub == null ? '' : String(o.sub); ctx.font = `500 15px ${FONT}`; const fit = ctx.measureText(sub).width <= W - 24, ps = sub.split(' · '), m = Math.ceil(ps.length / 2);
+    const lines = fit || ps.length < 2 ? [sub] : [ps.slice(0, m).join(' · '), ps.slice(m).join(' · ')], lw = Math.max(...lines.map(l => ctx.measureText(l).width)), fs = Math.min(15, 15 * (W - 24) / lw);
+    lines.forEach((l, i) => K.txt(l, W / 2, bottom + (lines.length > 1 ? 34 : 44) + i * 20, fs, '#b9b0a0', 'center', '500')); } ctx.globalAlpha = 1;
   const ready = t - 250, e = i => ease((ready - i * 70) / 400), dy = i => (1 - e(i)) * 20;
   const bw = Math.min(280, W - 80), nBtn = 4 + ((o.extra || []).length), bh0 = K.land ? 44 : 52;
   /* Kompakt-Layout: auf kurzen Querformat-Bildschirmen (Smartphone quer) würden die Buttons sonst unten herauslaufen */

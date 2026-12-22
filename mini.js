@@ -25,7 +25,7 @@ M.grid = n => { const { W, H } = K, s = Math.max(80, Math.min(W - 40, H - 220, 4
 M.cell = (m, g) => { const x = Math.floor((m.x - g.x0) / g.c), y = Math.floor((m.y - g.y0) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
 M.btn = (label, x, y, w, h, fn, o = {}) => {
   const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? Math.min(h / 2, 28) : o.r; ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  const paint = () => { ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); };
+  const paint = () => { ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); if (!o.fill) ctx.moveTo(0, 0); ctx.fill(); };
   if (!o.fill && window.__luxRaw) window.__luxRaw(paint); else paint();
   if (st.h > .02) { ctx.globalAlpha = st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, rad); ctx.stroke(); ctx.globalAlpha = 1; }
   if (st.pulse > .01) { ctx.globalAlpha = st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = 1; }
