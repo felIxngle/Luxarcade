@@ -13,7 +13,7 @@ const games = ctx0.CATALOG.filter(g => !ONLY.length || ONLY.includes(g.id));
 const OUT = path.join(ROOT, 'previews'); fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
-  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('lux-ads-shown', '1'); localStorage.setItem('lux-consent', JSON.stringify({ v: 1, ads: false, t: '2026-01-01' })); localStorage.setItem('bpd-muted', '1'); } catch (e) {} });
   await ctx.route(/supabase\.co|googlesyndication|doubleclick|google/, r => r.abort());

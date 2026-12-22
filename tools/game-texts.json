@@ -1,10 +1,5 @@
 {
  "tetris": {
-  "how": [
-   "Steine fallen, du drehst und schiebst sie. Ist eine Reihe voll, verschwindet sie. Kommt oben nichts mehr rein, ist Schluss.",
-   "Am Handy: ziehen zum Schieben, tippen zum Drehen, schnell nach unten wischen zum Fallenlassen. Am PC: Pfeiltasten und Leertaste.",
-   "Vier Reihen auf einmal bringen 800 Punkte mal Level, eine einzelne nur 100. Eine Spalte frei zu lassen lohnt sich."
-  ],
   "about": "Fallende Steine, die man zu vollen Reihen fügt, gehören seit den 1980er-Jahren zu den bekanntesten Computerspielen. Steinschlag ist unsere eigene Fassung davon: zehn Spalten, zwanzig Reihen, sieben Steinformen. Du drehst und verschiebst, was von oben kommt, und jede vollständig gefüllte Reihe verschwindet. Mit jedem Level fallen die Steine schneller. Die Regeln verstehst du in zehn Sekunden, das Tempo erledigt den Rest.",
   "tips": [
    "Halte die Oberfläche möglichst flach. Löcher unter bereits gelegten Steinen sind der häufigste Grund fürs Scheitern.",
@@ -28,11 +23,6 @@
   ]
  },
  "snake": {
-  "how": [
-   "Friss, was auf dem Feld liegt. Jeder Bissen bringt 10 Punkte, macht dich länger und ein Stück schneller.",
-   "Wische in die Richtung oder nimm Pfeiltasten oder WASD. Wand und eigener Körper beenden die Runde.",
-   "Zieh lange Bahnen am Rand und halte die Mitte frei."
-  ],
   "about": "Die Grundidee ist älter, als viele denken: Schon 1976 erschien das Arcade-Spiel „Blockade“, bei dem zwei Linien einander ausweichen mussten. Weltberühmt wurde Snake 1997 als vorinstalliertes Spiel auf dem Nokia 6110. Seither ist es das Spiel, das fast jeder einmal auf dem Handy gespielt hat. Du steuerst eine Schlange, die bei jedem gefressenen Apfel länger wird. Du darfst weder die Wand noch deinen eigenen Körper berühren. Mit jedem Apfel wird das Feld enger, auch wenn es objektiv gleich groß bleibt, denn dein Schwanz wird zum Hindernis.",
   "tips": [
    "Fahre in der Anfangsphase gerne am Rand entlang, so behältst du die Mitte als Ausweichraum.",
@@ -56,11 +46,6 @@
   ]
  },
  "breakout": {
-  "how": [
-   "Halte den Ball im Spiel und räum alle Steine ab. Du hast drei Leben, danach ist Schluss.",
-   "Finger oder Maus führen den Schläger, am PC auch die Pfeiltasten. Tippen oder Leertaste startet den Ball.",
-   "Obere Reihen bringen mehr Punkte: Schieß dir an der Seite eine Lücke nach oben."
-  ],
   "about": "Breakout erschien 1976 bei Atari und baut auf Pong auf. Statt gegen einen Gegner spielst du allein gegen eine Wand aus Steinen. Mit einem Schläger am unteren Rand lenkst du den Ball nach oben, jeder getroffene Stein verschwindet. Dem Spiel verdanken viele Klassiker ihre Struktur, vom späteren Arkanoid bis zu unzähligen Handyspielen. Der Reiz liegt im Winkel: Wo der Ball auf den Schläger trifft, bestimmt, wohin er fliegt. So wird aus einem simplen Prinzip ein Spiel, in dem Präzision zählt.",
   "tips": [
    "Triff den Ball mit dem Rand des Schlägers, um ihn flacher und schärfer abzulenken, mit der Mitte lenkst du ihn steil nach oben.",
@@ -84,12 +69,7 @@
   ]
  },
  "flap": {
-  "how": [
-   "Tippen heißt flattern, nichts tun heißt fallen. Flieg durch die Lücken zwischen den Säulen, jede bringt 10 Punkte.",
-   "Am PC geht auch die Leertaste. Säule oder Boden beenden die Runde sofort.",
-   "Der erste Tipp startet den Flug. Danach lieber ruhig im Takt als hektisch."
-  ],
-  "about": "Flappy Bird erschien 2013 und wurde 2014 plötzlich zum Phänomen. Der Entwickler Dong Nguyen aus Vietnam nahm es kurz darauf selbst aus den App-Stores, weil ihn der Rummel belastete. Das Spiel selbst ist radikal einfach: Ein Tipp lässt den Vogel flattern, dazwischen fällt er. Du musst durch Lücken zwischen Säulen fliegen. Es gibt keine Level und keine Extras. Den Reiz macht der Rhythmus aus: Wer das Timing gefunden hat, spielt entspannt, wer es verliert, scheitert in Sekunden.",
+  "about": "Flappy Bird erschien 2013 und wurde 2014 plötzlich zum Phänomen. Der Entwickler Dong Nguyen aus Vietnam nahm es kurz darauf selbst aus den App-Stores, weil ihn der Rummel belastete. Das Spiel selbst ist radikal einfach: Ein Tipp lässt den Vogel flattern, dazwischen fällt er. Du musst durch Lücken zwischen Röhren fliegen. Es gibt keine Level und keine Extras. Den Reiz macht der Rhythmus aus: Wer das Timing gefunden hat, spielt entspannt, wer es verliert, scheitert in Sekunden.",
   "tips": [
    "Tippe gleichmäßig und kurz. Gleichmäßiger Takt ist wichtiger als Schnelligkeit.",
    "Schau auf die nächste Lücke, nicht auf den Vogel.",
@@ -108,11 +88,6 @@
   ]
  },
  "reaction": {
-  "how": [
-   "Warte, bis die Lampe grün leuchtet, dann tippe. Fünf Runden, der Durchschnitt zählt.",
-   "Zu früh getippt? Dann wird nur diese Runde neu angesetzt.",
-   "300 Millisekunden im Schnitt ergeben 600 Punkte, jede Millisekunde weniger bringt drei dazu."
-  ],
   "about": "Wie schnell bist du wirklich? Bei dieser Übung warten fünf Runden lang auf ein Signal, auf das du so schnell wie möglich reagierst. Die Reaktionszeit auf einen sichtbaren Reiz liegt bei den meisten Menschen bei etwa 200 bis 300 Millisekunden. Darin steckt die Zeit, die das Auge, das Gehirn und die Hand brauchen. Müdigkeit, Ablenkung und Alter beeinflussen den Wert, und auch Training verändert ihn nur in engen Grenzen. Gerade deshalb eignet sich der Test gut als kleiner Vergleich mit Freunden.",
   "tips": [
    "Konzentriere dich auf eine Stelle und lass den Blick nicht wandern.",
@@ -136,11 +111,6 @@
   ]
  },
  "blocks": {
-  "how": [
-   "Zieh die drei angebotenen Teile auf das 8×8-Feld. Volle Reihen und Spalten verschwinden, drehen geht nicht.",
-   "Es gibt keine Uhr. Die Runde endet, wenn keins der Teile mehr passt.",
-   "Räumst du mehrere Linien mit einem Teil oder in mehreren Zügen nacheinander, gibt es Bonus."
-  ],
   "about": "Block Puzzle kombiniert die Lust am Einsortieren mit etwas Planung. Hier fällt nichts von selbst. Du legst sie in Ruhe auf ein festes Raster und räumst damit komplette Zeilen und Spalten ab. Es gibt keinen Zeitdruck, trotzdem endet die Runde, wenn kein Teil mehr passt. Das macht das Spiel zu einem ruhigen Denkspiel für zwischendurch. Räumst du in mehreren Zügen hintereinander Zeilen oder Spalten, steigt der Combo-Bonus.",
   "tips": [
    "Schau dir alle angebotenen Teile an, bevor du das erste ablegst.",
@@ -164,11 +134,6 @@
   ]
  },
  "match3": {
-  "how": [
-   "Tausche zwei Nachbarn, sodass mindestens drei gleiche Juwelen in einer Reihe liegen. Du hast 25 Züge.",
-   "Vierer und Fünfer bringen Bonus. Rutscht danach von selbst etwas zusammen, zählt jede Stufe der Kette mehr.",
-   "Unten anfangen: Dann fällt oben am meisten nach."
-  ],
   "about": "Match-3-Spiele gehören zu den erfolgreichsten Handyspielen überhaupt. Die Idee reicht bis in die 1990er zurück und wurde durch Spiele wie Bejeweled zum Massenphänomen. Du tauschst zwei benachbarte Steine, sodass mindestens drei gleiche in einer Reihe liegen. Diese verschwinden, neue rutschen nach, und manchmal lösen sich Ketten von allein aus. Hier hast du 25 Züge, um möglichst viele Punkte zu sammeln. Die Begrenzung macht jeden Zug wertvoll.",
   "tips": [
    "Spiele im unteren Bereich des Felds. Dort ausgelöste Ketten können oben Ketten auslösen, die dir zusätzliche Punkte bringen.",
@@ -192,11 +157,6 @@
   ]
  },
  "g2048": {
-  "how": [
-   "Wische in eine Richtung, alle Kacheln rutschen mit. Zwei gleiche verschmelzen zur doppelten Zahl.",
-   "Nach jedem Zug kommt eine neue Kachel. Ziel ist die 2048, danach darfst du weiterspielen.",
-   "Park die größte Zahl in einer Ecke und lass sie dort."
-  ],
   "about": "2048 stammt von dem Italiener Gabriele Cirulli, der es 2014 in wenigen Tagen als Programmierübung schrieb. Es wurde sofort ein Hit und verbreitete sich in zahllosen Abwandlungen. Auf einem Vier-mal-vier-Feld schiebst du alle Zahlenkacheln in eine Richtung. Zwei gleiche Kacheln verschmelzen zu einer mit doppeltem Wert, also 2 und 2 zu 4, 4 und 4 zu 8 und so weiter bis 2048. Nach jedem Zug erscheint eine neue Kachel. Wenn das Feld voll ist und nichts mehr verschmilzt, ist das Spiel vorbei.",
   "tips": [
    "Wähle eine Ecke und halte dort immer die größte Zahl.",
@@ -220,11 +180,6 @@
   ]
  },
  "lights": {
-  "how": [
-   "Ein Tipp schaltet das Feld und seine direkten Nachbarn um. Ziel: alle 25 Felder dunkel.",
-   "Du startest bei 1.000 Punkten. Jeder Zug kostet 20, jede Sekunde 2.",
-   "Kein Feld zweimal antippen, das hebt sich auf."
-  ],
   "about": "„Lights Out“ erschien 1995 als elektronisches Handspiel von Tiger Electronics. Auf einem Raster aus Feldern sind einige beleuchtet. Wenn du ein Feld antippst, schaltet es sich selbst und seine direkten Nachbarn um, eine kleine Kreuzform. Ziel ist es, alle Felder dunkel zu bekommen. Hinter dem einfachen Prinzip steckt echte Mathematik. Das Rätsel lässt sich mit linearer Algebra über dem Körper mit zwei Elementen beschreiben, und jede Lösung lässt sich systematisch finden.",
   "tips": [
    "Tippe kein Feld zweimal an. Zwei Klicks heben sich auf und bringen nichts.",
@@ -248,11 +203,6 @@
   ]
  },
  "slide": {
-  "how": [
-   "Schieb die Zahlen über die Lücke, bis sie von 1 bis 15 geordnet sind.",
-   "Tipp auf eine Kachel in der Reihe oder Spalte der Lücke, dann rutscht alles dazwischen mit. Pfeiltasten gehen auch.",
-   "Weniger Züge und weniger Zeit bringen mehr Punkte. Mach erst die oberste Reihe fertig."
-  ],
   "about": "Das 15er-Puzzle ist eines der ältesten mechanischen Rätsel. Es kam in den 1870er-Jahren in Mode und löste in den USA und Europa eine regelrechte Begeisterung aus. Der Rätselerfinder Sam Loyd wurde damit bekannt. Fünfzehn nummerierte Kacheln liegen auf einem Vier-mal-vier-Feld, ein Platz ist frei. Du schiebst die Kacheln einzeln in die Lücke, bis die Zahlen von 1 bis 15 in der richtigen Reihenfolge stehen. Nicht jede zufällige Anordnung wäre lösbar. Die Rätsel hier sind es immer.",
   "tips": [
    "Löse zuerst die oberste Reihe, dann die zweite. Die untere Hälfte ist am Schluss einfacher.",
@@ -272,11 +222,6 @@
   ]
  },
  "memory": {
-  "how": [
-   "Deck zwei Karten auf. Passen sie, bleiben sie offen. Zwölf Paare sind es insgesamt.",
-   "Du startest bei 2.000 Punkten: Jeder Zug kostet 25, jede Sekunde 8.",
-   "Dreh am Anfang der Reihe nach um, dann weißt du später, wo was lag."
-  ],
   "about": "Memory, auf Englisch Concentration, ist eines der bekanntesten Kartenspiele für Kinder und Erwachsene. Alle Karten liegen verdeckt, du deckst zwei auf. Passen die Bilder zusammen, bleiben sie liegen, sonst drehst du sie wieder um. Ziel ist es, alle Paare mit möglichst wenigen Zügen zu finden. Das Spiel trainiert das Kurzzeitgedächtnis und die visuelle Merkfähigkeit. Hier spielst du allein gegen dich selbst und versuchst, deinen Rekord zu verbessern.",
   "tips": [
    "Decke am Anfang systematisch auf, zum Beispiel Reihe für Reihe, damit du dir Positionen merkst.",
@@ -296,11 +241,6 @@
   ]
  },
  "mines": {
-  "how": [
-   "Die Zahl auf einem Feld sagt, wie viele der acht Nachbarn Minen sind. Deck alles auf, was keine ist.",
-   "Lang drücken oder Rechtsklick setzt eine Flagge. Das erste Feld ist nie eine Mine.",
-   "Drei Stufen: 7×7 mit 6, 9×9 mit 10 und 12×12 mit 22 Minen. Umstellen kannst du im Menü über das Haus-Symbol."
-  ],
   "about": "Minesweeper, auf Deutsch Minensuche, wurde ab Windows 3.1 (1992) weltweit bekannt und gehörte lange zu jedem Windows-PC. Auf einem Feld liegen versteckte Minen. Wenn du ein Feld aufdeckst, zeigt dir die Zahl, wie viele der acht Nachbarfelder Minen enthalten. Aus diesen Zahlen schließt du, wo Minen liegen, und markierst sie mit einer Flagge. Ziel ist es, alle sicheren Felder aufzudecken. Fast alles ist durch Logik lösbar, nur zu Beginn braucht man etwas Glück.",
   "tips": [
    "Zeigt eine „1“ nur noch ein verdecktes Nachbarfeld, ist dort sicher eine Mine.",
@@ -324,11 +264,6 @@
   ]
  },
  "sudoku": {
-  "how": [
-   "Jede Ziffer von 1 bis 9 kommt in jeder Zeile, jeder Spalte und jedem Dreierblock genau einmal vor.",
-   "Zelle antippen, Ziffer wählen. Mit Notizen hältst du Kandidaten fest, Rückgängig nimmt Züge zurück.",
-   "Schwerere Rätsel bringen mehr Grundpunkte, unter zehn Minuten kommt ein Zeitbonus dazu. Fehler werden gezählt, kosten aber keine Punkte."
-  ],
   "about": "Sudoku ist ein Zahlenrätsel, das in Japan seinen Namen erhielt und seit den 2000er-Jahren weltweit in jeder Zeitung steht. Den Vorläufer erfand 1979 der Amerikaner Howard Garns unter dem Namen „Number Place“. Auf einem Neun-mal-neun-Raster trägst du die Ziffern 1 bis 9 ein, sodass jede Ziffer in jeder Zeile, jeder Spalte und jedem der neun Dreier-Blöcke genau einmal vorkommt. Ein gutes Sudoku hat nur eine Lösung und lässt sich ohne Raten allein durch Logik lösen.",
   "tips": [
    "Suche zuerst Ziffern, die in einer Zeile, Spalte oder einem Block nur an einer Stelle möglich sind.",
@@ -356,11 +291,6 @@
   ]
  },
  "simon": {
-  "how": [
-   "Vier Felder leuchten und klingen in einer Reihenfolge. Du tippst sie nach, danach kommt ein Schritt dazu.",
-   "Ein falsches Feld beendet die Runde. Jede geschaffte Folge bringt 10 Punkte.",
-   "Am PC gehen die Tasten 1 bis 4. Mit Ton merkt es sich leichter."
-  ],
   "about": "Simon erschien 1978 als elektronisches Spiel von Milton Bradley, entwickelt von Ralph Baer und Howard Morrison. Vier farbige Felder leuchten nacheinander auf und spielen jeweils einen Ton. Du wiederholst die Folge genau in derselben Reihenfolge. Nach jeder Runde kommt ein Schritt dazu. Die Folge wird länger, und irgendwann reicht dein Gedächtnis nicht mehr. Das Spiel kombiniert Farben, Töne und Rhythmus, und genau diese Verbindung hilft beim Merken.",
   "tips": [
    "Merke dir Folgen in Gruppen, etwa drei plus drei, statt einzeln.",
@@ -380,11 +310,6 @@
   ]
  },
  "chess": {
-  "how": [
-   "Du spielst Weiß und fängst an. Tipp auf eine Figur, dann auf ihr Zielfeld.",
-   "Drei Stufen, die du im Menü über das Haus-Symbol wechselst. Ein Bauer am anderen Ende wird immer zur Dame.",
-   "Ein Matt bringt je nach Stufe ab 500 Punkte und mehr, wenn du schnell bist. Auch ein Remis zählt etwas."
-  ],
   "about": "Schach ist über tausend Jahre alt und geht auf das indische Chaturanga zurück. Es wird seit Jahrhunderten als Strategiespiel zwischen zwei Spielern gespielt. Weiß beginnt, die Spieler ziehen abwechselnd, und das Ziel ist es, den gegnerischen König schachmatt zu setzen, also so anzugreifen, dass er nicht mehr entkommen kann. Hier spielst du gegen den Computer in drei Stufen. So kannst du in deinem Tempo lernen und dich steigern, von der leichten Stufe bis zur anspruchsvollen.",
   "tips": [
    "Kontrolliere früh die Mitte des Bretts mit Bauern und Figuren.",
@@ -412,11 +337,6 @@
   ]
  },
  "connect4": {
-  "how": [
-   "Du wirfst zuerst. Wer vier Steine in einer Reihe hat, waagerecht, senkrecht oder schräg, gewinnt.",
-   "Tipp auf eine Spalte. Am PC: Pfeiltasten zum Zielen, Leertaste zum Werfen.",
-   "Die mittlere Spalte gehört zu den meisten Vierern. Die Stufe stellst du im Menü über das Haus-Symbol um."
-  ],
   "about": "Vier gewinnt kam 1974 von Milton Bradley unter dem Namen „Connect Four“ auf den Markt. Zwei Spieler werfen abwechselnd Spielsteine in ein senkrecht stehendes Gitter mit sieben Spalten und sechs Reihen. Die Steine fallen nach unten. Wer zuerst vier eigene Steine in einer Reihe hat, waagerecht, senkrecht oder diagonal, gewinnt. Das Spiel gilt als mathematisch gelöst: Bei perfektem Spiel gewinnt der Spieler, der anfängt. Gegen die KI wird dir das nicht automatisch helfen, denn sie verteidigt aufmerksam.",
   "tips": [
    "Die mittlere Spalte ist die wichtigste. Steine dort sind an den meisten Vierern beteiligt.",
@@ -440,11 +360,6 @@
   ]
  },
  "pong": {
-  "how": [
-   "Bring den Ball am Gegner oben vorbei, das ist ein Punkt. Lässt du ihn selbst durch, kostet das eins von drei Leben.",
-   "Schieb den Schläger mit Finger, Maus oder Pfeiltasten.",
-   "Mit der Kante getroffen fliegt der Ball schräger weg. Der Gegner wird mit jedem Punkt schneller."
-  ],
   "about": "Pong ist eines der ersten erfolgreichen Videospiele. Atari veröffentlichte es 1972, programmiert von Allan Alcorn. Zwei Schläger spielen einen Ball hin und her, ähnlich wie beim Tischtennis. Wer den Ball verfehlt, gibt dem Gegner einen Punkt. Das Spiel besteht aus kaum mehr als zwei Linien und einem Punkt, und doch hat es das Spielen am Bildschirm für ein Massenpublikum eröffnet. Hier trittst du gegen die KI an.",
   "tips": [
    "Bleib mit dem Schläger nah an der Mitte und folge dem Ball nicht hektisch.",
@@ -464,11 +379,6 @@
   ]
  },
  "wordle": {
-  "how": [
-   "Such ein Wort mit fünf Buchstaben, sechs Versuche. Grün heißt richtiger Platz, Gelb heißt kommt vor, Grau heißt nein.",
-   "Jede Buchstabenfolge ist als Versuch erlaubt, sie muss kein echtes Wort sein.",
-   "Nutz das: Ein zweiter Versuch mit lauter neuen Buchstaben verrät oft am meisten."
-  ],
   "about": "Wortraten folgt dem Prinzip, das Josh Wardle 2021 mit „Wordle“ berühmt machte. Die New York Times übernahm das Spiel 2022. Du suchst ein verstecktes Wort mit fünf Buchstaben und hast nur wenige Versuche. Nach jedem Tipp zeigt dir das Spiel, welche Buchstaben richtig sind, welche im Wort vorkommen, aber an anderer Stelle stehen, und welche gar nicht enthalten sind. Aus diesen Hinweisen grenzt du die Lösung ein.",
   "tips": [
    "Starte mit einem Wort, das viele häufige Buchstaben enthält, etwa E, N, R, S, T, A.",
@@ -492,11 +402,6 @@
   ]
  },
  "hangman": {
-  "how": [
-   "Rate das Wort Buchstabe für Buchstabe. Beim siebten falschen ist Schluss.",
-   "Nach jedem gelösten Wort fängt die Zeichnung von vorn an. Fünf Wörter sind das Ziel, jedes bringt 10 Punkte.",
-   "Fang mit E, N und R an, die stecken in fast allem."
-  ],
   "about": "Galgenraten ist ein klassisches Ratespiel für Papier und Stift. Ein Spieler denkt sich ein Wort aus und zeichnet für jeden Buchstaben einen Strich. Der andere rät Buchstaben. Kommt ein Buchstabe im Wort vor, wird er eingetragen, sonst wächst die Zeichnung des Galgens um einen Strich. Wenn die Figur fertig ist, hast du verloren. Das Spiel schult Wortschatz und Mustererkennung.",
   "tips": [
    "Fang mit den häufigsten Buchstaben des Deutschen an: E, N, I, S, R, A, T.",
@@ -516,11 +421,6 @@
   ]
  },
  "mastermind": {
-  "how": [
-   "Knack den Code aus vier Steinen in acht Versuchen. Sechs Farben, und eine darf mehrfach vorkommen.",
-   "Nach jedem Versuch siehst du, wie viele Farben am richtigen Platz sitzen und wie viele nur vorkommen.",
-   "Je früher du ihn hast, desto besser: 800 Punkte beim ersten Versuch, 100 beim letzten."
-  ],
   "about": "„Mastermind“ wurde 1970 von dem israelischen Postmeister Mordecai Meirowitz erfunden und gehört zu den meistverkauften Denkspielen. Der Computer wählt einen geheimen Farbcode. Du rätst, und nach jedem Versuch bekommst du zwei Hinweise: wie viele Farben an der richtigen Stelle sitzen und wie viele richtig, aber falsch platziert sind. Mit Logik und Systematik grenzt du den Code ein, ohne zu raten.",
   "tips": [
    "Nutze den ersten Tipp, um herauszufinden, welche Farben überhaupt vorkommen.",
@@ -544,11 +444,6 @@
   ]
  },
  "tictactoe": {
-  "how": [
-   "Du setzt zuerst. Drei in einer Reihe gewinnen, eine Niederlage beendet die Serie.",
-   "Ein Sieg bringt 3 Punkte, ein Unentschieden 1. Mit dem dritten Sieg hast du die Serie geschafft.",
-   "Der Gegner patzt ab und zu. Bau zwei Drohungen gleichzeitig auf und warte darauf."
-  ],
   "about": "Tic Tac Toe, auf Deutsch auch „Drei gewinnt“, ist eines der ältesten Spiele und wird schon seit der Antike in ähnlicher Form gespielt. Zwei Spieler setzen abwechselnd ein Kreuz oder einen Kreis auf ein Feld mit drei mal drei Plätzen. Wer zuerst drei in einer Reihe hat, gewinnt. Bei fehlerfreiem Spiel endet jede Partie unentschieden, deshalb lohnt sich der Kampf gegen die KI vor allem, um das eigene Gespür für Drohungen zu schärfen.",
   "tips": [
    "Beginnst du, besetze eine Ecke oder die Mitte.",
@@ -568,11 +463,6 @@
   ]
  },
  "hanoi": {
-  "how": [
-   "Bring alle vier Scheiben auf den rechten Stab. Immer nur eine, und nie eine größere auf eine kleinere.",
-   "Tipp den Stab an, von dem du nimmst, dann den, auf den du legst.",
-   "15 Züge sind das Minimum und bringen 1.000 Punkte. Jeder weitere kostet 40."
-  ],
   "about": "Der Turm von Hanoi wurde 1883 von dem französischen Mathematiker Édouard Lucas vorgestellt. Drei Stäbe, auf einem liegen Scheiben in absteigender Größe. Du bringst den ganzen Turm auf einen anderen Stab und darfst dabei nur eine Scheibe pro Zug bewegen. Nie darf eine größere Scheibe auf einer kleineren liegen. Mit n Scheiben brauchst du mindestens 2ⁿ − 1 Züge. Hier spielst du mit vier Scheiben, das Minimum liegt also bei 15 Zügen. Das macht das Rätsel zu einem Lehrbeispiel für rekursives Denken.",
   "tips": [
    "Mit einer ungeraden Zahl Scheiben bewegst du die kleinste Scheibe zuerst auf den Zielstab, mit einer geraden auf den dritten Stab.",
@@ -596,11 +486,6 @@
   ]
  },
  "whack": {
-  "how": [
-   "30 Sekunden, neun Löcher. Jeder Maulwurf, den du erwischst, ist ein Punkt.",
-   "Mit jedem Treffer tauchen sie öfter auf und sind schneller wieder weg.",
-   "Danebenhauen kostet nichts. Also hau zu."
-  ],
   "about": "„Whack-a-Mole“ kommt vom Jahrmarkt: Maulwürfe tauchen aus Löchern auf und verschwinden schnell wieder, und du schlägst zu, bevor es so weit ist. Online tippst du sie an. Das Spiel testet Reaktion und Aufmerksamkeit, denn du musst mehrere Löcher gleichzeitig im Blick behalten.",
   "tips": [
    "Lass den Blick weich über das ganze Feld wandern, statt auf ein Loch zu starren.",
@@ -619,14 +504,9 @@
   ]
  },
  "tapdot": {
-  "how": [
-   "Tipp den Punkt, bevor sich sein Ring schließt. Verpasst du ihn, ist eins von drei Leben weg.",
-   "Es ist immer nur ein Punkt da, der nächste kommt sofort. Mit jedem Treffer bleibt dir weniger Zeit.",
-   "Danebentippen kostet nichts, Zögern schon."
-  ],
-  "about": "Ein Punkt erscheint, um ihn schrumpft ein Ring. Triff ihn, bevor der Ring ihn erreicht, dann kommt sofort der nächste. Das Spiel schult Auge und Hand, denn mit jedem Treffer bleibt dir etwas weniger Zeit.",
+  "about": "Bei der Punktjagd erscheinen Punkte, um die ein Ring schrumpft. Du musst jeden Punkt treffen, bevor der Ring ihn erreicht. Das Spiel schult Hand-Auge-Koordination und die Fähigkeit, Prioritäten zu setzen, wenn mehrere Ziele gleichzeitig auf dich zukommen.",
   "tips": [
-   "Schau nach jedem Treffer sofort weg: Der nächste Punkt erscheint irgendwo anders.",
+   "Triff zuerst den Punkt, dessen Ring am kleinsten ist.",
    "Verlass dich auf Gefühl für Abstände statt auf Zählen.",
    "Halte den Finger über der Bildschirmmitte, so erreichst du alle Ecken schnell."
   ],
@@ -642,11 +522,6 @@
   ]
  },
  "catch": {
-  "how": [
-   "Fang die Juwelen mit dem Pokal. Zwei dürfen durchrutschen, beim dritten ist Schluss.",
-   "Etwa jedes fünfte Stück ist eine Bombe: Einmal gefangen, und die Runde ist vorbei.",
-   "Ziehen mit Finger oder Maus, am PC auch Pfeiltasten."
-  ],
   "about": "Kugeln fallen von oben, du fängst sie auf und weichst Bomben aus. Das Prinzip ist ein Klassiker der frühen Computerspiele und funktioniert auch heute noch: einfach zu verstehen, aber schwer zu meistern, sobald es voll wird.",
   "tips": [
    "Bleib möglichst in der Mitte und bewege dich erst, wenn die Flugbahn klar ist.",
@@ -669,11 +544,6 @@
   ]
  },
  "dodge": {
-  "how": [
-   "Blöcke fallen, du weichst seitlich aus. Ein Treffer beendet die Runde.",
-   "Finger, Maus oder Pfeiltasten bewegen dich. Jede Sekunde bringt 10 Punkte.",
-   "Es wird stetig dichter und schneller. Kleine Schritte reichen meist."
-  ],
   "about": "Ein Regen aus Blöcken fällt auf dich herab, und du bewegst dich in die Lücken. Ausweichspiele gehören zu den ältesten Arcade-Prinzipien. Hier zählt Überlebenszeit: Je länger du durchhältst, desto höher dein Ergebnis.",
   "tips": [
    "Bleib in Bewegung, aber in kleinen Schritten. Große Sprünge laufen oft in den nächsten Block.",
@@ -692,11 +562,6 @@
   ]
  },
  "jump": {
-  "how": [
-   "Die Kugel rollt von allein. Tipp oder Leertaste lässt sie über die Säulen springen.",
-   "Du kannst nur vom Boden abspringen, ein zweiter Sprung in der Luft geht nicht.",
-   "Gezählt werden Meter. Das Tempo zieht langsam an, spring also immer etwas früher."
-  ],
   "about": "Du springst über Hindernisse, die auf dich zukommen. Es ist ein Rhythmusspiel ohne Musik: Der richtige Moment entscheidet, ob du durchkommst. Das Prinzip ist aus den Endlosläufern bekannt und passt gut für kurze Runden.",
   "tips": [
    "Spring spät statt früh. Ein zu früher Sprung landet im Hindernis.",
@@ -715,11 +580,6 @@
   ]
  },
  "stack": {
-  "how": [
-   "Eine Platte pendelt, dein Tipp lässt sie fallen. Was übersteht, bricht ab, und die nächste ist schmaler.",
-   "Fast genau getroffen gilt als perfekt, dann bleibt die volle Breite.",
-   "Jede Etage ist ein Punkt. Triffst du den Turm gar nicht mehr, ist Schluss."
-  ],
   "about": "Ein Block schwingt hin und her, du lässt ihn im richtigen Moment fallen und setzt ihn exakt auf den vorherigen. Was übersteht, wird abgeschnitten, und der Turm wird schmaler. Ein genaues Auge und ein ruhiger Finger bringen dich hoch hinaus. Triffst du fast genau, bleibt der Block in voller Breite erhalten, ein sauberer Treffer wird also belohnt.",
   "tips": [
    "Tippe zu einem festen Rhythmus, nicht nach Gefühl.",
@@ -742,16 +602,11 @@
   ]
  },
  "invaders": {
-  "how": [
-   "Deine Kanone schießt von selbst, du lenkst sie nur nach links und rechts. Jeder Käfer bringt 10 Punkte.",
-   "Zwei Treffer verträgst du, beim dritten ist Schluss. Kommen die Käfer unten an, ist es sofort vorbei.",
-   "Je weniger übrig sind, desto schneller laufen sie. Nach jeder Welle kommt eine flottere."
-  ],
   "about": "Invasion erinnert an „Space Invaders“, das 1978 von Tomohiro Nishikado entwickelt wurde und den Boom der Spielhallen auslöste. Angreifer rücken Reihe für Reihe vor, und du hältst sie auf, bevor sie unten ankommen. Mit jeder Welle wird der Druck größer.",
   "tips": [
-   "Räum zuerst eine ganze untere Reihe ab. Dann dauert es länger, bis die Käfer unten ankommen.",
+   "Räume zuerst die Außenränder ab, so wird der Marsch der Angreifer langsamer.",
    "Das Geschütz feuert automatisch, du konzentrierst dich allein aufs Ausweichen und Positionieren.",
-   "Weiche den Schüssen der Angreifer aus, du hast drei Leben.",
+   "Weiche den roten Schüssen der Angreifer aus, du hast drei Leben.",
    "Je weniger Angreifer übrig sind, desto schneller bewegen sie sich, bleib deshalb in Bewegung."
   ],
   "faq": [
@@ -770,11 +625,6 @@
   ]
  },
  "balloon": {
-  "how": [
-   "Tipp die Ballons an, bevor sie oben ankommen. Jeder geplatzte ist ein Punkt.",
-   "Zwei dürfen entkommen, beim dritten endet die Runde.",
-   "Die obersten zuerst. Fallen gibt es hier keine."
-  ],
   "about": "Ballons steigen auf, und du platzt sie, bevor sie oben entkommen. Das Spiel ist ein schneller Zeitvertreib für zwischendurch und trainiert die Genauigkeit beim Tippen.",
   "tips": [
    "Beginne mit den Ballons, die dem oberen Rand am nächsten sind.",
@@ -793,11 +643,6 @@
   ]
  },
  "fruit": {
-  "how": [
-   "Wisch durch die Früchte, bevor sie wieder fallen. Jede verpasste kostet eins von drei Leben.",
-   "Bomben nicht berühren: Ein Schnitt beendet die Runde sofort.",
-   "Jede Frucht ist ein Punkt, egal ob einzeln oder in einem langen Strich."
-  ],
   "about": "Das Spielprinzip wurde durch „Fruit Ninja“ (2010) bekannt: Früchte fliegen durch das Bild, du wischst durch sie hindurch, und Bomben meidest du. Hier machst du das direkt im Browser, mit Finger oder Maus.",
   "tips": [
    "Wische lange Striche, die mehrere Früchte auf einmal treffen.",
@@ -820,11 +665,6 @@
   ]
  },
  "orbit": {
-  "how": [
-   "Du kreist auf zwei Bahnen, ein Tipp wechselt zwischen ihnen. Weich den roten Steinen aus.",
-   "Neue Steine kündigen sich knapp eine Sekunde lang an, erst dann sind sie gefährlich.",
-   "Jede überlebte Sekunde bringt 10 Punkte. Am PC gehen Leertaste und Pfeiltasten."
-  ],
   "about": "Du wechselst zwischen Bahnen und weichst Hindernissen aus. Das Spiel lebt vom richtigen Moment: Ein Tipp bringt dich auf die andere Bahn, und wer zu früh oder zu spät wechselt, kollidiert.",
   "tips": [
    "Beobachte den Abstand zum nächsten Hindernis, nicht nur das Hindernis selbst.",
@@ -843,11 +683,6 @@
   ]
  },
  "gravity": {
-  "how": [
-   "Du rollst von allein. Ein Tipp dreht die Schwerkraft, und du wechselst zwischen Boden und Decke.",
-   "Säulen stehen mal unten, mal oben. Eine Berührung beendet die Runde, gezählt werden Meter.",
-   "Dreh früh: Der Weg zur anderen Seite dauert einen Moment."
-  ],
   "about": "Bei „Gravity Runner“-artigen Spielen drehst du die Schwerkraft und läufst auf Boden oder Decke weiter. Das Spiel verlangt vorausschauendes Denken, denn jede Drehung bringt dich in eine andere Spur.",
   "tips": [
    "Plane die nächste Drehung, bevor du sie brauchst.",
@@ -861,19 +696,14 @@
    },
    {
     "q": "Wann endet das Spiel?",
-    "a": "Sobald du ein Hindernis berührst."
+    "a": "Bei einem Hindernis oder dem Fall aus dem Bild."
    }
   ]
  },
  "rhythm": {
-  "how": [
-   "48 Noten laufen auf vier Spuren herunter. Tipp die Spur, wenn die Note auf der Linie ist.",
-   "Am PC spielst du mit D, F, J und K. Jeder Treffer bringt 10 Punkte, ein sehr genauer 5 extra.",
-   "Jeder Treffer in Folge legt noch etwas drauf, bis zu 20 Punkte. Wer ins Leere tippt, verliert die Serie."
-  ],
   "about": "Noten laufen auf eine Linie zu, und du triffst sie im Takt. Rhythmusspiele wie dieses verbinden Hören, Sehen und Reaktion und gehören seit den 1990er-Jahren zu den beliebtesten Genres der Spielhallen.",
   "tips": [
-   "Die Noten kommen im festen Abstand von knapp einer halben Sekunde. Zähl innerlich mit.",
+   "Höre auf den Takt, nicht nur auf die Optik.",
    "Tippe leicht und gleichmäßig.",
    "Triffst du genau, bringt das Extrapunkte, Serien geben zusätzlich Bonus.",
    "Wenn du aus dem Takt gerätst, steig beim nächsten Schlag wieder ein."
@@ -890,11 +720,6 @@
   ]
  },
  "knife": {
-  "how": [
-   "Wirf alle Messer der Stufe in die drehende Scheibe. Triffst du ein steckendes, ist Schluss.",
-   "Tippen oder Leertaste wirft. Jedes Messer ist ein Punkt.",
-   "Ab der nächsten Stufe dreht die Scheibe andersherum, schneller und mit mehr Messern drin."
-  ],
   "about": "Du wirfst Messer auf ein drehendes Ziel, ohne bereits steckende Messer zu treffen. Es ist ein Geduldsspiel: Wer ruhig bleibt und den richtigen Moment abwartet, kommt weiter.",
   "tips": [
    "Beobachte die Drehung, bevor du wirfst.",
@@ -909,11 +734,6 @@
   ]
  },
  "cps": {
-  "how": [
-   "Zehn Sekunden, so viele Tipper wie möglich. Die Uhr läuft erst mit deinem ersten Tipp.",
-   "Am PC zählt jede Taste, aber gedrückt halten bringt nichts.",
-   "Am Ende steht, wie viele Tipper du pro Sekunde schaffst."
-  ],
   "about": "Wie oft kannst du in 10 Sekunden tippen? Der Test misst deine Tippgeschwindigkeit in Klicks pro Sekunde. Er eignet sich zum Vergleich mit Freunden oder um deinen eigenen Rekord zu verbessern.",
   "tips": [
    "Entspanne die Hand, Verkrampfung bremst.",
@@ -932,11 +752,6 @@
   ]
  },
  "aim": {
-  "how": [
-   "30 Sekunden, immer ein Ziel. Jeder Treffer bringt 10 Punkte und das nächste Ziel ist etwas kleiner.",
-   "Danebentippen kostet eine Sekunde.",
-   "Also lieber einen Wimpernschlag später und dafür getroffen."
-  ],
   "about": "In 30 Sekunden triffst du möglichst viele Ziele. Der Test misst Genauigkeit und Geschwindigkeit und wird oft zum Aufwärmen genutzt.",
   "tips": [
    "Bewege die Maus oder den Finger direkt, ohne Umwege.",
@@ -955,11 +770,6 @@
   ]
  },
  "arrows": {
-  "how": [
-   "Wisch in die Richtung, in die der Pfeil zeigt, oder nimm die Pfeiltasten. 30 Sekunden.",
-   "10 Punkte pro Treffer, ein Fehler kostet 2 Sekunden.",
-   "Kurz und deutlich wischen, zu kleine Bewegungen zählen nicht."
-  ],
   "about": "Pfeile erscheinen, und du wischst in die angezeigte Richtung, so schnell es geht. Das Spiel ist ein Test für Reaktion und Richtungsgefühl.",
   "tips": [
    "Lies die Richtung, ohne nachzudenken.",
@@ -969,7 +779,7 @@
   "faq": [
    {
     "q": "Kann ich Pfeiltasten verwenden?",
-    "a": "Ja. Am Handy wischst du in die Richtung."
+    "a": "Ja. Alternativ wischst du oder tippst auf die Pfeilfelder."
    },
    {
     "q": "Wie lange dauert eine Runde?",
@@ -978,11 +788,6 @@
   ]
  },
  "pump": {
-  "how": [
-   "Fünf Ballons. Jeder Pumpstoß zählt 10 Punkte, aber erst, wenn du auf „Sichern“ tippst.",
-   "Platzt der Ballon vorher, ist er für diese Runde wertlos.",
-   "Die ersten drei Stöße halten immer, spätestens beim 21. knallt es."
-  ],
   "about": "Du pumpst einen Ballon auf. Je größer er wird, desto mehr Punkte bringt er, aber er kann platzen. Es ist ein Spiel um Risiko: Wann hörst du auf?",
   "tips": [
    "Lege dir vorher eine Grenze fest.",
@@ -1005,11 +810,6 @@
   ]
  },
  "tunnel": {
-  "how": [
-   "Halt die Kugel zwischen den Wänden. Eine Berührung beendet die Runde, gezählt werden Meter.",
-   "Finger, Maus oder Pfeile links und rechts lenken.",
-   "Der Tunnel wird enger und schneller. Schau nach vorn, nicht auf die Kugel."
-  ],
   "about": "Du steuerst durch einen engen Tunnel, der sich schlängelt. Eine ruhige Hand ist wichtiger als Schnelligkeit.",
   "tips": [
    "Halte kleine Korrekturen bereit.",
@@ -1024,14 +824,9 @@
   ]
  },
  "lunar": {
-  "how": [
-   "Setz die Fähre sanft auf das Pad. Jeder Tipp gibt Schub und lenkt sie zu deinem Finger.",
-   "Am PC: Pfeile links und rechts zum Lenken, Leertaste für Schub. Jeder Schub kostet 9 von 100 Treibstoff.",
-   "Eine Landung bringt 100 Punkte plus den restlichen Treibstoff. Danach wird das Pad kleiner und die Fähre fällt schneller."
-  ],
-  "about": "Die Mondlandung geht auf „Lunar Lander“ zurück, ein Atari-Spiel von 1979. Du bremst mit Schubdüsen, steuerst nach und landest sanft auf dem Pad. Zu schnell oder neben dem Pad, und die Landung misslingt.",
+  "about": "Die Mondlandung geht auf „Lunar Lander“ zurück, ein Atari-Spiel von 1979. Du bremst mit Schubdüsen, steuerst nach und landest sanft auf dem Pad. Zu schnell oder zu schräg, und die Landung misslingt.",
   "tips": [
-   "Bring dich früh über das Pad, dann hast du den Rest des Flugs nur noch mit dem Bremsen zu tun.",
+   "Reduziere zuerst die Seitwärtsgeschwindigkeit und positioniere dich über dem Pad.",
    "Nutze den Schub sparsam. Treibstoff ist begrenzt, jeder Schub kostet etwas davon.",
    "Zu schnelles Aufsetzen endet die Runde, bremse rechtzeitig.",
    "Das Pad wird mit jeder Stufe kleiner, also zielgenau steuern."
@@ -1052,11 +847,6 @@
   ]
  },
  "darts": {
-  "how": [
-   "Das Fadenkreuz wandert von selbst, dein Tipp wirft den Pfeil. Sechs Stück hast du.",
-   "Hier zählt nur der Abstand zur Mitte, nicht die Zahl auf der Scheibe: Mitte 50, am Rand noch 5.",
-   "Schau dir die Bewegung kurz an, sie wiederholt sich ungefähr."
-  ],
   "about": "Sechs Pfeile, ein wackelndes Fadenkreuz. Du wirfst auf die Scheibe und versuchst, hohe Felder zu treffen. Das Wackeln simuliert die Unruhe der Hand.",
   "tips": [
    "Wirf, wenn das Fadenkreuz kurz an der Zielstelle ist.",
@@ -1070,16 +860,11 @@
    },
    {
     "q": "Wo bekomme ich die meisten Punkte?",
-    "a": "Im Zentrum, dem Bullseye (50 Punkte). Je weiter außen, desto weniger, die Zahlen auf der Scheibe spielen keine Rolle."
+    "a": "Im Zentrum, dem Bullseye (50 Punkte). Je weiter außen, desto weniger."
    }
   ]
  },
  "stopwatch": {
-  "how": [
-   "Stopp die Uhr genau bei der angezeigten Zeit, zwischen 3 und 8 Sekunden. Nach anderthalb Sekunden klappt der Deckel zu.",
-   "Drei Runden, höchstens 1.000 Punkte pro Runde.",
-   "Eine halbe Sekunde daneben kostet 200 Punkte. Mitzählen ist erlaubt."
-  ],
   "about": "Du stoppst die Zeit ohne Hinsehen. Eine Zielzeit wird angezeigt, danach läuft die Uhr, und nach anderthalb Sekunden wird die Anzeige verdeckt. Du tippst, sobald du glaubst, dass die Zeit erreicht ist. Das Spiel testet dein Zeitgefühl: Je kleiner die Abweichung, desto mehr Punkte.",
   "tips": [
    "Zähle in Gedanken gleichmäßig mit.",
@@ -1102,11 +887,6 @@
   ]
  },
  "stroop": {
-  "how": [
-   "Welche Farbe hat die Schrift? Nicht, was da steht. 30 Sekunden, vier Knöpfe.",
-   "Richtig bringt 10 Punkte, falsch kostet 2 Sekunden.",
-   "Manchmal passen Wort und Farbe zusammen. Genau das macht unvorsichtig."
-  ],
   "about": "Der Stroop-Effekt wurde 1935 von dem Psychologen John Ridley Stroop beschrieben. Wenn das Wort „ROT“ in blauer Schrift steht, brauchen wir länger, die Farbe zu nennen. Hier nennst du die Farbe, nicht das Wort. Das trainiert Konzentration und die Fähigkeit, Ablenkungen zu unterdrücken.",
   "tips": [
    "Konzentriere dich bewusst auf die Farbe.",
@@ -1133,11 +913,6 @@
   ]
  },
  "mathrush": {
-  "how": [
-   "Plus, Minus, Mal: Wähl aus vier Antworten die richtige. Es gibt keine Uhr, nur drei Leben.",
-   "Jede richtige Antwort bringt 10 Punkte, alle drei Treffer werden die Zahlen größer.",
-   "Falsche Antworten liegen oft nur 1, 2, 3 oder 10 daneben. Prüf die letzte Ziffer."
-  ],
   "about": "Schnelle Rechenaufgaben mit vier Antworten. Du wählst die richtige und bekommst die nächste Aufgabe. Es geht um Tempo und Sicherheit im Kopfrechnen.",
   "tips": [
    "Runde zur Probe auf Zehner, um falsche Antworten auszuschließen.",
@@ -1156,11 +931,6 @@
   ]
  },
  "odd": {
-  "how": [
-   "Ein Feld ist etwas heller als alle anderen. Find es, so oft du in 30 Sekunden kannst.",
-   "Treffer bringen 10 Punkte, ein Fehlgriff kostet 2 Sekunden.",
-   "Erst sind es 4 Felder, später 49, und der Unterschied wird kleiner."
-  ],
   "about": "Ein Feld hat einen leicht anderen Farbton als die übrigen, und du findest es. Mit der Zeit werden die Unterschiede kleiner. Das Spiel testet Farbwahrnehmung und Aufmerksamkeit.",
   "tips": [
    "Schau nicht auf ein einzelnes Feld, sondern auf das Gesamtbild.",
@@ -1179,11 +949,6 @@
   ]
  },
  "schulte": {
-  "how": [
-   "Tipp die Zahlen von 1 bis 16 der Reihe nach. Die Uhr startet mit deinem ersten Tipp.",
-   "Falsche Felder kosten nur Zeit. Jede Sekunde zieht 25 von 1.000 Punkten ab.",
-   "Blick in die Mitte und die nächste Zahl aus dem Augenwinkel suchen."
-  ],
   "about": "Die Schulte-Tabelle ist ein Konzentrationstest, benannt nach dem deutschen Psychologen Walter Schulte. Du tippst die Zahlen von 1 bis 16 der Reihe nach, so schnell du kannst. Der Test trainiert Aufmerksamkeit und das periphere Sehen.",
   "tips": [
    "Fixiere die Mitte und nimm den Rest mit dem Randblick wahr.",
@@ -1202,11 +967,6 @@
   ]
  },
  "memgrid": {
-  "how": [
-   "Ein paar Felder leuchten kurz auf. Danach tippst du genau diese an, die Reihenfolge ist egal.",
-   "Ein falsches Feld beendet die Runde. Jede geschaffte Stufe bringt 10 Punkte.",
-   "Es fängt mit drei Feldern auf 3×3 an und wächst bis 5×5. Merk dir die Form, nicht die Punkte."
-  ],
   "about": "Ein Muster leuchtet kurz auf, du baust es nach. Das Spiel trainiert das räumliche Gedächtnis.",
   "tips": [
    "Merke dir Formen, nicht einzelne Felder.",
@@ -1225,11 +985,6 @@
   ]
  },
  "scramble": {
-  "how": [
-   "Bring die Buchstaben in die richtige Reihenfolge. 60 Sekunden, 10 Punkte pro Wort.",
-   "Tipp auf die Steine oder schreib auf der Tastatur. Ist das letzte Feld voll, wird von selbst geprüft.",
-   "Kommst du nicht drauf, überspring das Wort. Das kostet 5 Sekunden."
-  ],
   "about": "Durcheinandergewirbelte Buchstaben ergeben ein Wort, und du bringst sie in Ordnung. Das Spiel stärkt Wortschatz und Mustererkennung.",
   "tips": [
    "Suche zuerst Vorsilben und Endungen.",
@@ -1252,11 +1007,6 @@
   ]
  },
  "compare": {
-  "how": [
-   "Zwei Rechnungen, welche ergibt mehr? Tipp auf die größere.",
-   "10 Punkte pro Treffer, beim dritten Fehler ist Schluss. Es läuft keine Uhr.",
-   "Überschlagen reicht meistens. Gleichstand kommt nicht vor."
-  ],
   "about": "Zwei Rechnungen, welche ergibt mehr? Das Spiel prüft Überschlagsrechnen und Schnelligkeit.",
   "tips": [
    "Runde auf Zehner, bevor du rechnest.",
@@ -1275,11 +1025,6 @@
   ]
  },
  "quiz": {
-  "how": [
-   "Zehn Fragen Allgemeinwissen, je vier Antworten, 100 Punkte pro richtige.",
-   "Du hast so viel Zeit, wie du willst. Nach jeder Antwort siehst du sofort, was gestimmt hätte.",
-   "Die Fragen werden jedes Mal neu gemischt, wiederholen sich aber irgendwann."
-  ],
   "about": "Zehn Fragen Allgemeinwissen. Du wählst die richtige Antwort und siehst am Ende dein Ergebnis. Es ist ein schneller Test für Wissen aus vielen Bereichen.",
   "tips": [
    "Schließe offensichtlich falsche Antworten zuerst aus.",
@@ -1293,16 +1038,11 @@
    },
    {
     "q": "Kann ich es wiederholen?",
-    "a": "Ja, die zehn Fragen werden jedes Mal neu gezogen."
+    "a": "Ja, mit neuen Fragen."
    }
   ]
  },
  "countdots": {
-  "how": [
-   "Juwelen blitzen gut eine Sekunde auf. Wie viele waren es?",
-   "Vier Antworten zur Wahl, 10 Punkte pro Treffer. Beim dritten Fehler ist Schluss.",
-   "Es fängt mit drei an und alle zwei Treffer kommt eins dazu. Zähl in Grüppchen."
-  ],
   "about": "Punkte blitzen kurz auf, und du sagst, wie viele es waren. Das Spiel trainiert das schnelle Erfassen von Mengen, im Fachbegriff „Subitizing“.",
   "tips": [
    "Fasse Punkte zu Gruppen zusammen.",
@@ -1321,15 +1061,10 @@
   ]
  },
  "typing": {
-  "how": [
-   "45 Sekunden: Tipp das angezeigte Wort Buchstabe für Buchstabe ab. Danach kommt sofort das nächste.",
-   "Jeder richtige Buchstabe bringt 2 Punkte, jeder falsche kostet 2.",
-   "Sauber tippen ist hier schneller als hetzen."
-  ],
   "about": "In 45 Sekunden tippst du so viele Wörter wie möglich. Es misst deine Geschwindigkeit und Genauigkeit am Handy oder an der Tastatur.",
   "tips": [
    "Konzentriere dich auf Genauigkeit, Tempo kommt von selbst.",
-   "Lies das Wort einmal ganz, bevor du lostippst.",
+   "Lies das nächste Wort, während du das aktuelle tippst.",
    "Entspanne die Hände."
   ],
   "faq": [
@@ -1340,11 +1075,6 @@
   ]
  },
  "guess": {
-  "how": [
-   "Such eine Zahl von 1 bis 100. Nach jedem Tipp heißt es höher oder niedriger, sieben Versuche hast du.",
-   "Früh gefunden bringt mehr: 700 Punkte beim ersten Versuch, 100 beim letzten.",
-   "Rate immer die Mitte von dem, was übrig ist. Dann klappt es jedes Mal."
-  ],
   "about": "Du findest eine Zahl in sieben Versuchen. Nach jedem Tipp erfährst du, ob die gesuchte Zahl höher oder niedriger ist. Mit der richtigen Methode, der binären Suche, gelingt es fast immer.",
   "tips": [
    "Rate immer die Mitte des verbleibenden Bereichs.",
@@ -1367,11 +1097,6 @@
   ]
  },
  "estimate": {
-  "how": [
-   "Eine Linie erscheint gut eine Sekunde lang. Danach tippst du dahin, wo sie aufgehört hat.",
-   "Du kannst nachziehen, bis du bestätigst. Fünf Runden, je höchstens 100 Punkte.",
-   "Merk dir die Stelle am Hintergrund, nicht die Länge."
-  ],
   "about": "Wie lang war die Linie? Du schätzt, und das Spiel zeigt dir deine Abweichung. Es trainiert den Blick für Längen und Verhältnisse.",
   "tips": [
    "Vergleiche mit bekannten Größen wie der Bildschirmbreite.",
@@ -1390,11 +1115,6 @@
   ]
  },
  "colormix": {
-  "how": [
-   "Misch mit drei Reglern die Zielfarbe nach: Rot, Grün, Blau. Eine Uhr läuft nicht.",
-   "Fünf Farben, je höchstens 100 Punkte. Je näher du liegst, desto mehr.",
-   "Stell zuerst die Helligkeit ungefähr ein, dann den Farbton."
-  ],
   "about": "Du mischst eine Zielfarbe nach. Das Spiel zeigt, wie Rot-, Grün- und Blauanteile zusammen jede Farbe auf dem Bildschirm ergeben (RGB).",
   "tips": [
    "Beginne mit dem dominanten Kanal.",
@@ -1413,11 +1133,6 @@
   ]
  },
  "maze": {
-  "how": [
-   "Bring die Kugel von links oben nach rechts unten. Du startest mit 45 Sekunden.",
-   "Wischen und weiterziehen oder Pfeiltasten. Jedes geschaffte Labyrinth bringt 100 Punkte und 8 Sekunden.",
-   "Die Labyrinthe wachsen von 7×7 bis 15×15. Vom Ziel aus rückwärts schauen hilft."
-  ],
   "about": "Labyrinthe gehören zu den ältesten Rätseln der Menschheit, schon in der Antike wurden sie gezeichnet und gebaut. Hier findest du den Ausgang, solange die Zeit läuft. Du brauchst Orientierung, Übersicht und einen kühlen Kopf.",
   "tips": [
    "Halte dich an eine Wand und folge ihr, das führt in einfachen Labyrinthen immer zum Ziel.",
@@ -1440,11 +1155,6 @@
   ]
  },
  "watersort": {
-  "how": [
-   "Gieß um, bis jede Röhre nur noch eine Farbe hat. Es geht nur auf die gleiche Farbe oder in eine leere Röhre.",
-   "Drei Stufen mit drei, vier und fünf Farben. Weniger Züge bringen mehr Punkte.",
-   "Steckst du fest, mischst du kostenlos neu. Vorher kostet es 25 Punkte."
-  ],
   "about": "Mehrere Röhren enthalten Schichten verschiedener Farben. Du gießt Flüssigkeit von einer Röhre in die andere, bis jede Röhre nur noch eine Farbe enthält. Das Spiel verlangt Vorausplanung, denn ein falscher Zug kann alles blockieren.",
   "tips": [
    "Gieße nur auf gleiche Farbe oder in leere Röhren.",
@@ -1467,11 +1177,6 @@
   ]
  },
  "flood": {
-  "how": [
-   "Du startest oben links. Wähl eine Farbe, und dein Gebiet schluckt alle Nachbarn dieser Farbe.",
-   "16 Züge hast du, um das ganze 8×8-Feld einfarbig zu machen. Jeder übrige bringt 20 Punkte.",
-   "Nimm die Farbe, die gerade am meisten Rand berührt, nicht die schönste."
-  ],
   "about": "Du fängst in einer Ecke an und flutest das Feld mit immer neuen Farben, bis alles eine Farbe hat. Jede Farbwahl vergrößert das zusammenhängende Gebiet. Es ist ein Knobelspiel um Effizienz.",
   "tips": [
    "Wähle die Farbe, die gleich viele Nachbarfelder verschluckt.",
@@ -1490,11 +1195,6 @@
   ]
  },
  "sudoku4": {
-  "how": [
-   "Jede Zahl von 1 bis 4 kommt in jeder Zeile, jeder Spalte und jedem Viererblock einmal vor.",
-   "Feld antippen, dann die Zahl. Stimmt etwas nicht, wird der Stein rot.",
-   "Du startest bei 600 Punkten, jede Sekunde kostet 4."
-  ],
   "about": "Sudoku auf nur vier mal vier Feldern: Jede Zahl von 1 bis 4 kommt in jeder Zeile, Spalte und im Zwei-mal-zwei-Block genau einmal vor. Es eignet sich zum Einstieg und für kurze Pausen.",
   "tips": [
    "Beginne mit den Zeilen oder Blöcken, in denen am meisten Zahlen stehen.",
@@ -1508,16 +1208,11 @@
    },
    {
     "q": "Gibt es eine eindeutige Lösung?",
-    "a": "Meistens. Gibt es mehrere, zählt jede, die alle Regeln erfüllt."
+    "a": "Ja."
    }
   ]
  },
  "chain": {
-  "how": [
-   "40 Punkte schwirren herum. Ein einziger Tipp zündet eine Explosion, und jeder Punkt, der hineinfliegt, zündet selbst.",
-   "Jeder erwischte Punkt bringt 10 Punkte. Triffst du gar nichts, hast du genau einen zweiten Versuch.",
-   "Warte, bis sich irgendwo ein Haufen bildet."
-  ],
   "about": "Ein einziger Tipp löst eine Kette aus: Explosionen reißen Nachbarn mit. Ziel ist es, mit einem Zug so viele Treffer wie möglich zu erzielen.",
   "tips": [
    "Tippe in dichte Bereiche, damit die Kette weiterläuft.",
@@ -1536,11 +1231,6 @@
   ]
  },
  "popstar": {
-  "how": [
-   "Tipp auf eine Gruppe aus mindestens zwei gleichen Steinen, und sie verschwindet. Der Rest rutscht nach.",
-   "Große Gruppen lohnen sich stark: Zwei Steine bringen 2 Punkte, zehn schon 90.",
-   "Am Ende gibt es bis zu 200 Bonuspunkte, je weniger übrig bleibt."
-  ],
   "about": "Du räumst Gruppen gleicher Farbe ab. Je größer die Gruppe, desto mehr Punkte bringt sie. Es ist ein Spiel um Planung, denn ein vorschneller Zug zerstört oft größere Kombinationen.",
   "tips": [
    "Räume zuerst einzelne Steine am Rand, die dich später blockieren.",
@@ -1559,11 +1249,6 @@
   ]
  },
  "nim": {
-  "how": [
-   "Nehmt abwechselnd einen, zwei oder drei Stäbe. Wer den letzten nimmt, gewinnt, und du fängst an.",
-   "Drei Siege beenden die Runde, die erste Niederlage auch.",
-   "Der Trick: Lass immer 4, 8 oder 12 Stäbe liegen."
-  ],
   "about": "Nim ist ein uraltes Strategiespiel. Hier liegt ein Stapel Stäbe, zwei Spieler nehmen abwechselnd einen bis drei Stäbe weg, und wer den letzten nimmt, gewinnt. Der Mathematiker Charles Bouton hat 1901 gezeigt, wie sich Nim in seinen verschiedenen Formen vollständig lösen lässt. Wer die Strategie kennt, gewinnt aus bestimmten Stellungen immer. Wer drei Runden gewinnt, schlägt die KI.",
   "tips": [
    "Lass dem Gegner immer eine Zahl an Stäben, die ein Vielfaches von 4 ist (4, 8, 12 …). Dann verliert er bei richtigem Spiel.",
@@ -1587,11 +1272,6 @@
   ]
  },
  "higherlower": {
-  "how": [
-   "Ist die nächste Karte höher oder tiefer? Gleich zählt immer als richtig.",
-   "Das Ass ist die niedrigste Karte, der König die höchste. Der erste Fehler beendet die Runde.",
-   "10 Punkte pro Treffer. Bei einer 7 hilft nur Glück."
-  ],
   "about": "Du rätst, ob die nächste Karte höher oder tiefer ist als die aktuelle. Das Spiel verbindet Wahrscheinlichkeit mit einer Prise Glück.",
   "tips": [
    "Bei einer Karte aus der Mitte sind beide Richtungen etwa gleich wahrscheinlich.",
@@ -1614,11 +1294,6 @@
   ]
  },
  "pig": {
-  "how": [
-   "Würfel, so oft du willst, und sammle Augen. Bei einer 1 ist alles aus diesem Zug weg.",
-   "„Behalten“ schreibt die Punkte gut, dann ist der Gegner dran. Wer zuerst 50 hat, gewinnt.",
-   "Der Gegner hört ab 16 Punkten auf."
-  ],
   "about": "„Pig“ ist ein bekanntes Würfelspiel. Du würfelst und sammelst Punkte in deinem Zug, aber bei einer bestimmten Zahl verlierst du sie. Du kannst jederzeit aufhören und die Punkte sichern. Ziel ist es, zuerst 50 Punkte zu erreichen.",
   "tips": [
    "Eine bewährte Faustregel: Hör bei etwa 20 Punkten im Zug auf.",
@@ -1641,11 +1316,6 @@
   ]
  },
  "rps": {
-  "how": [
-   "Schere schlägt Papier, Papier schlägt Stein, Stein schlägt Schere. Tipp deine Karte an.",
-   "Jeder Sieg bringt 10 Punkte, jede Niederlage kostet eins von drei Leben. Unentschieden ändert nichts.",
-   "Der Gegner wählt rein zufällig. Ein Muster gibt es nicht."
-  ],
   "about": "Der Klassiker: Schere schneidet Papier, Papier wickelt Stein, Stein schleift Schere. Gegen den Zufall gibt es keine sichere Strategie, nur Statistik.",
   "tips": [
    "Wechsle deine Wahl unregelmäßig.",
@@ -1664,11 +1334,6 @@
   ]
  },
  "estate": {
-  "how": [
-   "Würfeln, Straßen kaufen, Miete kassieren. Mit Häusern und Hotels wird es für die anderen teurer.",
-   "Zwei bis sechs Plätze, online mit Freunden oder gegen Bots in drei Stärken. Du wählst 10, 20 oder 30 Runden oder bis zum Bankrott.",
-   "Beim Rundenlimit gewinnt, wer dann das größte Vermögen hat."
-  ],
   "about": "Lux Estate ist das 3D-Immobilienspiel von lux.arcade: kaufen, bauen, handeln. Du spielst online mit Freunden oder gegen Bots. Wie bei Brettspielen dieser Art geht es darum, Grundstücke zu erwerben, Gebäude zu errichten und andere Spieler zu überbieten.",
   "tips": [
    "Kaufe früh, solange Grundstücke günstig sind.",
@@ -1684,11 +1349,6 @@
   ]
  },
  "uno": {
-  "how": [
-   "Leg eine Karte, die in Farbe oder Zeichen passt. Geht nichts, ziehst du eine. Wer zuerst keine mehr hat, gewinnt.",
-   "Bei deiner vorletzten Karte auf „Letzte Karte!“ tippen. Vergisst du es, ziehst du zwei.",
-   "Zwei bis vier Leute, mit Pro sechs, freie Plätze spielen Bots. Sechs Regelvarianten, von klassisch bis Party."
-  ],
   "about": "Letzte Karte ist ein Ablegespiel aus der großen Familie von Mau-Mau: Du legst, was in Farbe oder Zeichen passt, und wer zuerst alle Karten los ist, gewinnt. Dazwischen sorgen Aussetzen, Richtungswechsel, Ziehkarten und Farbwahl für schlechte Laune bei den anderen. Unser Blatt hat vier Farben mit eigener Form: Rubin ist die Raute, Messing das Sechseck, Tanne das Quadrat, Tinte der Kreis. So lassen sich die Karten auch ohne Farbsehen unterscheiden.",
   "tips": [
    "Spiele Aktionskarten gezielt, nicht gleich.",
@@ -1712,11 +1372,6 @@
   ]
  },
  "c4net": {
-  "how": [
-   "Zu zweit: Werft abwechselnd Steine ein, vier in einer Reihe gewinnen.",
-   "Mach einen Raum auf und schick den Code weiter, oder spiel sofort gegen einen Bot.",
-   "Je weniger Steine du brauchst, desto mehr Punkte gibt der Sieg."
-  ],
   "about": "Das bekannte Strategiespiel jetzt online: Du spielst zu zweit gegen einen Freund oder gegen einen Bot. Regeln und Tipps findest du auf der Seite zu „Vier gewinnt“.",
   "tips": [
    "Spiele in die Mitte.",
@@ -1735,11 +1390,6 @@
   ]
  },
  "blitz": {
-  "how": [
-   "Alle starren auf denselben Kreis. Wird er grün, gewinnt der schnellste Tipp die Runde.",
-   "Wer zu früh tippt, ist für diese Runde raus. Nach fünf Runden wird gezählt.",
-   "Zwei bis sechs Leute, mit Pro bis zehn. Bots brauchen mindestens eine Viertelsekunde."
-  ],
   "about": "Ein Kreis wechselt die Farbe, und wer zuerst tippt, wenn er grün wird, gewinnt die Runde. Das Duell ist ein reiner Reaktionstest zwischen Menschen.",
   "tips": [
    "Tippe nicht auf Verdacht, ein Fehlstart kostet die Runde.",
@@ -1758,11 +1408,6 @@
   ]
  },
  "maumau": {
-  "how": [
-   "Leg Farbe auf Farbe oder Wert auf Wert. Wer zuerst keine Karten mehr hat, gewinnt.",
-   "Sieben: zwei ziehen oder mit einer Sieben weitergeben. Acht: aussetzen. Neun: Richtungswechsel. Bube: passt immer, du wünschst dir eine Farbe.",
-   "Zwei bis vier Leute, mit Pro sechs. Freie Plätze spielen Bots."
-  ],
   "about": "Mau-Mau ist ein beliebtes deutsches Kartenspiel. Du legst Karten gleicher Farbe oder gleichen Werts. Besondere Karten sind Sieben, Acht, Neun und Bube. Wer zuerst keine Karten mehr hat, gewinnt.",
   "tips": [
    "Heb dir Buben auf, damit du die Farbe bestimmen kannst.",
@@ -1790,11 +1435,6 @@
   ]
  },
  "blackjack": {
-  "how": [
-   "Komm näher an 21 als der Dealer, ohne darüber zu gehen. Bildkarten zählen 10, das Ass 1 oder 11.",
-   "Ziehen, stehen oder mit den ersten zwei Karten verdoppeln: Dann gibt es genau eine Karte und doppelte Punkte bei Sieg.",
-   "Der Dealer zieht bis 17. Es geht nur um Punkte, nicht um Geld."
-  ],
   "about": "Bei Blackjack spielst du gegen den Dealer. Ziel ist es, 21 zu erreichen oder näher an 21 zu sein, ohne zu überbieten. Asse zählen 1 oder 11, Bildkarten 10. Das Spiel kombiniert Glück mit Wahrscheinlichkeitsrechnung.",
   "tips": [
    "Bleibe bei 17 oder mehr stehen.",
@@ -1822,12 +1462,7 @@
   ]
  },
  "quizroyale": {
-  "how": [
-   "Zehn Fragen, alle antworten gleichzeitig. 20 Sekunden pro Frage, 100 Punkte pro richtige Antwort.",
-   "Schnelligkeit bringt nichts extra. Haben alle geantwortet, geht es sofort weiter.",
-   "Zwei bis vier Leute. Bots raten blind, gegen die solltest du gewinnen."
-  ],
-  "about": "Zehn Fragen, bis zu vier Spieler, eine Bühne. Jede richtige Antwort bringt 100 Punkte, egal wie schnell. Es ist ein Wissensduell für Freunde.",
+  "about": "Zehn Fragen, bis zu vier Spieler, eine Bühne. Wer richtig und schnell antwortet, bekommt mehr Punkte. Es ist ein Wissensduell für Freunde.",
   "tips": [
    "Lies die Frage ganz und antworte dann zügig.",
    "Streiche offensichtlich falsche Antworten.",
@@ -1845,11 +1480,6 @@
   ]
  },
  "reversi": {
-  "how": [
-   "Setz so, dass du gegnerische Steine zwischen deinen einklemmst. Die gehören dann dir.",
-   "Kannst du nirgends setzen, setzt du aus. Geht für beide nichts mehr, gewinnt, wer mehr Steine hat.",
-   "Ecken kann dir niemand mehr nehmen. Das Feld schräg davor schenkt sie oft dem Gegner."
-  ],
   "about": "Reversi entstand im 19. Jahrhundert in England. Die moderne Variante heißt Othello. Du legst Steine so, dass gegnerische Steine eingeschlossen und umgedreht werden. Wer am Ende die meisten Steine hat, gewinnt. Das Spiel gibt es online oder gegen einen Bot.",
   "tips": [
    "Ecken sind sehr wertvoll, denn sie können nie umgedreht werden.",
@@ -1868,11 +1498,6 @@
   ]
  },
  "tttnet": {
-  "how": [
-   "Drei in einer Reihe, und wer zuerst zwei Runden gewinnt, hat das Duell.",
-   "Nach jeder Runde fängt der andere an. Unentschieden zählen für niemanden.",
-   "Raum aufmachen und Code schicken, oder sofort gegen einen Bot."
-  ],
   "about": "Drei in einer Reihe, online gegen einen Mitspieler. Wer zuerst zwei Runden gewinnt, siegt. Regeln und Tipps stehen bei „Tic Tac Toe“.",
   "tips": [
    "Mitte oder Ecke besetzen.",
@@ -1891,11 +1516,6 @@
   ]
  },
  "boxes": {
-  "how": [
-   "Zieht abwechselnd einen Strich zwischen zwei Punkten. Wer ein Kästchen schließt, bekommt es und ist gleich noch mal dran.",
-   "16 Kästchen gibt es. Wer am Ende mehr hat, gewinnt.",
-   "Zieh nie den dritten Strich an einem Kästchen, solange es anders geht."
-  ],
   "about": "Käsekästchen, auf Englisch „Dots and Boxes“, wurde im 19. Jahrhundert vom französischen Mathematiker Édouard Lucas beschrieben. Du ziehst abwechselnd Striche zwischen Punkten. Wer ein Kästchen schließt, bekommt es und darf nochmal ziehen. Ziel ist es, die meisten Kästchen zu besitzen.",
   "tips": [
    "Vermeide, das dritte Seitenstück eines Kästchens zu ziehen, der Gegner schließt es sonst.",
@@ -1914,11 +1534,6 @@
   ]
  },
  "kritzel": {
-  "how": [
-   "Mach einen Raum auf und schick Code oder Link herum. Bots gibt es hier keine, ihr braucht echte Leute.",
-   "Stille Post, Abklatsch, Blindflug und Daumenkino gehen ab drei Personen, Wort-Raten und Kombi-Chaos ab zwei.",
-   "Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr auf, was unterwegs schiefging."
-  ],
   "about": "Zeichnen, raten, laut lachen: mit bis zu zwölf Freunden, direkt im Browser. Es gibt sechs Modi. Bei Stille Post zeichnet und beschreibt reihum jeder das Vorherige. Bei Abklatsch zeichnest du aus dem Gedächtnis. Beim Blindflug zeichnest du ohne Sicht. Das Daumenkino entsteht Bild für Bild. Beim Wort-Raten zeichnet einer, alle raten. Im Kombi-Chaos zeichnest du zwei Begriffe auf einmal.",
   "tips": [
    "Zeichne einfach, klare Formen sind leichter zu erraten.",
@@ -1941,11 +1556,6 @@
   ]
  },
  "meme": {
-  "how": [
-   "Jeder bekommt ein Bild und schreibt einen Spruch drauf. Zweimal pro Runde darfst du ein anderes ziehen.",
-   "Dann bewerten alle anonym mit einem bis fünf Sternen. Jeder Stern bringt 10 Punkte, das beste Meme der Runde 30 extra.",
-   "Zwei bis sechs Leute, mit Pro zehn, oder sofort gegen Bots."
-  ],
   "about": "Meme-Fabrik ist das Partyspiel für alle, die gern einen Spruch drücken. Jede Runde bekommt jeder ein eigenes Bild – eine Katze in der Nachtschicht, ein Frosch auf dem Thron, ein Lachs mit Krone – und schreibt einen Spruch drauf. Dazu gibt es klassische Meme-Formate zum Ausfüllen: zwei Entscheidungen im Vergleich, das Gehirn in vier Stufen, zwei Knöpfe, der abgelenkte Blick und das Schild in der Debatte. Danach erscheinen alle Memes anonym nacheinander und ihr vergebt ein bis fünf Sterne. Wer die meisten Sterne sammelt, gewinnt. Am Ende könnt ihr eure besten Memes als Bild speichern und teilen.",
   "tips": [
    "Kurz schlägt lang: Ein knapper Spruch oben und die Pointe unten wirkt am besten.",
@@ -1972,7 +1582,6 @@
   ]
  },
  "schlund": {
-  "how": ["Zieh mit dem Finger, halte die Maustaste oder nimm Pfeiltasten oder WASD: So lenkst du dein Loch durch die Nachtstadt.", "Verschluckt wird, was ins Loch passt: erst Münzen und Juwelen, später Oldtimer und Häuser, ganz am Ende der Palast.", "Nach zwei Minuten gewinnt das Loch mit den meisten Punkten. Ein deutlich größeres schluckt auch dich: Dann setzt du drei Sekunden aus und verlierst 40 % deiner Punkte."],
   "about": "Goldschlund ist ein 3D-Geschicklichkeitsspiel von lux.arcade. Du lenkst eine runde Öffnung durch eine nächtliche Miniaturstadt aus Onyx und Gold. Alles, was schmaler ist als dein Loch, kippt über den Rand und verschwindet in der Tiefe: zuerst Münzen, Perlen und Juwelen, dann Laternen, Bänke und Bäume, später Oldtimer, Pavillons, Häuser, Türme und schließlich der Kuppelpalast. Jeder Bissen bringt Punkte, und mit den Punkten steigst du durch acht Größenstufen vom Kiesel bis zum Goldschlund. Vier Gegner mit eigenen Löchern räumen gleichzeitig ab. Eine Runde dauert zwei Minuten, die Rangliste läuft live mit.",
   "tips": [
    "Starte auf den Straßen: Die Münzspuren bringen dich in wenigen Sekunden auf die zweite Stufe.",

@@ -46,8 +46,8 @@ function icon(g, type, s, col) {
       g.beginPath(); g.moveTo(-q * 0.1, q * 0.15); g.lineTo(-q * 0.45, q * 0.75); g.lineTo(-q * 0.25, q * 0.75); g.lineTo(q * 0.25, q * 0.15); g.fill();
       g.beginPath(); g.moveTo(0, q * 0.05); g.lineTo(-q * 0.35, -q * 0.5); g.lineTo(-q * 0.18, -q * 0.5); g.lineTo(q * 0.3, q * 0.02); g.fill(); break;
     case 'util': g.beginPath(); g.moveTo(q * 0.15, -q); g.lineTo(-q * 0.45, q * 0.1); g.lineTo(0, q * 0.1); g.lineTo(-q * 0.15, q); g.lineTo(q * 0.45, -q * 0.15); g.lineTo(0, -q * 0.15); g.closePath(); g.fill(); break;
-    case 'tax': g.beginPath(); g.arc(0, 0, q * 0.8, 0, Math.PI * 2); g.stroke(); g.font = `700 ${s * 0.7}px Bricolage Grotesque,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('%', 0, q * 0.05); break;
-    case 'fortune': g.font = `700 ${s * 1.05}px Bricolage Grotesque,system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, q * 0.1); break;
+    case 'tax': g.beginPath(); g.arc(0, 0, q * 0.8, 0, Math.PI * 2); g.stroke(); g.font = `700 ${s * 0.7}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('%', 0, q * 0.05); break;
+    case 'fortune': g.font = `700 ${s * 1.05}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, q * 0.1); break;
     case 'vault': g.strokeRect(-q * 0.8, -q * 0.6, q * 1.6, q * 1.3); g.beginPath(); g.arc(0, q * 0.05, q * 0.38, 0, Math.PI * 2); g.stroke();
       for (let a = 0; a < 4; a++) { g.beginPath(); g.moveTo(Math.cos(a * Math.PI / 2) * q * 0.12, q * 0.05 + Math.sin(a * Math.PI / 2) * q * 0.12); g.lineTo(Math.cos(a * Math.PI / 2) * q * 0.38, q * 0.05 + Math.sin(a * Math.PI / 2) * q * 0.38); g.stroke(); } break;
     case 'jail': for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * q * 0.32, -q * 0.8); g.lineTo(k * q * 0.32, q * 0.8); g.stroke(); } g.strokeRect(-q * 0.85, -q * 0.85, q * 1.7, q * 1.7); break;
@@ -78,9 +78,9 @@ function boardTexture(n, ed) {
   g.rotate(-Math.PI / 4);
   const lg = g.createLinearGradient(-n * 0.2, 0, n * 0.2, 0); lg.addColorStop(0, '#a77d33'); lg.addColorStop(0.5, '#f4d58a'); lg.addColorStop(1, '#a77d33');
   g.fillStyle = lg; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = `italic 400 ${n * 0.03}px Bricolage Grotesque,system-ui,sans-serif`; g.fillText(ed && ed !== 'lux' ? 'lux estate' : 'lux', 0, -n * 0.045);
-  g.font = `600 ${n * 0.052}px Bricolage Grotesque,system-ui,sans-serif`; g.fillText(ed && ed !== 'lux' ? cityName : 'L U X   E S T A T E', 0, n * 0.012);
-  g.font = `500 ${n * 0.0115}px Bricolage Grotesque,system-ui,sans-serif`; g.fillStyle = 'rgba(244,213,138,0.75)'; g.fillText('D A S   I M M O B I L I E N S P I E L   V O N   L U X . A R C A D E', 0, n * 0.06);
+  g.font = `italic 400 ${n * 0.03}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText(ed && ed !== 'lux' ? 'lux estate' : 'lux', 0, -n * 0.045);
+  g.font = `600 ${n * 0.052}px Didot,"Bodoni 72","Playfair Display",Georgia,serif`; g.fillText(ed && ed !== 'lux' ? cityName : 'L U X   E S T A T E', 0, n * 0.012);
+  g.font = `500 ${n * 0.0115}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = 'rgba(244,213,138,0.75)'; g.fillText('D A S   I M M O B I L I E N S P I E L   V O N   L U X . A R C A D E', 0, n * 0.06);
   g.restore();
   /* Felder */
   for (let i = 0; i < 40; i++) {
@@ -95,26 +95,26 @@ function boardTexture(n, ed) {
     if (tg.corner) {
       g.rotate(Math.PI / 4 * (i === 0 ? -1 : 1) * 0 );
       icon(g, t.type, d * 0.32, t.type === 'gotojail' ? '#8f1d22' : '#8a6a2a');
-      g.font = `700 ${fs * 1.25}px Bricolage Grotesque,system-ui,sans-serif`;
+      g.font = `700 ${fs * 1.25}px "Avenir Next",system-ui,sans-serif`;
       const lines = t.type === 'jail' ? ['GEFÄNGNIS'] : t.type === 'start' ? ['START'] : t.type === 'lounge' ? ['VIP-LOUNGE'] : ['AB INS', 'GEFÄNGNIS'];
       lines.forEach((l, j) => g.fillText(l, 0, d * 0.3 + j * fs * 1.4 - (lines.length - 1) * fs * 0.7, d * 0.9));
-      g.font = `600 ${fs * 0.85}px Bricolage Grotesque,system-ui,sans-serif`; g.fillStyle = '#4f3f20';
+      g.font = `600 ${fs * 0.85}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#4f3f20';
       const sub = t.type === 'start' ? '+2.000 L beim Überqueren' : t.type === 'jail' ? 'oder nur zu Besuch' : t.type === 'lounge' ? 'Entspannen' : '';
       if (sub) g.fillText(sub, 0, -d * 0.34, d * 0.9);
     } else if (t.type === 'prop') {
       g.fillStyle = COLORS[t.g]; g.fillRect(-w / 2, -d / 2, w, d * 0.27);
       const sh = g.createLinearGradient(0, -d / 2, 0, -d / 2 + d * 0.27); sh.addColorStop(0, 'rgba(255,255,255,0.28)'); sh.addColorStop(1, 'rgba(0,0,0,0.14)'); g.fillStyle = sh; g.fillRect(-w / 2, -d / 2, w, d * 0.27);
       g.fillStyle = 'rgba(150,112,44,0.9)'; g.fillRect(-w / 2, -d / 2 + d * 0.27, w, n * 0.0012);
-      g.fillStyle = ink; g.font = `800 ${fs}px Bricolage Grotesque,system-ui,sans-serif`;
+      g.fillStyle = ink; g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, E.names[i].toUpperCase(), w * 0.88);
       lines.forEach((l, j) => g.fillText(l, 0, -d * 0.07 + j * fs * 1.22, w * 0.92));
-      g.font = `700 ${fs * 1.08}px Bricolage Grotesque,system-ui,sans-serif`; g.fillStyle = '#3f3015'; g.fillText(fmt(t.price), 0, d * 0.37, w * 0.92);
+      g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015'; g.fillText(fmt(t.price), 0, d * 0.37, w * 0.92);
     } else {
-      g.font = `800 ${fs}px Bricolage Grotesque,system-ui,sans-serif`;
+      g.font = `800 ${fs}px "Avenir Next",system-ui,sans-serif`;
       const lines = wrap(g, E.names[i].toUpperCase(), w * 0.88);
       lines.forEach((l, j) => g.fillText(l, 0, -d * 0.36 + j * fs * 1.22, w * 0.92));
       icon(g, t.type, w * 0.5, t.type === 'fortune' ? '#7a4fc0' : t.type === 'vault' ? '#2c6e5a' : t.type === 'tax' ? '#8f1d22' : '#6b5426');
-      g.font = `700 ${fs * 1.08}px Bricolage Grotesque,system-ui,sans-serif`; g.fillStyle = '#3f3015';
+      g.font = `700 ${fs * 1.08}px "Avenir Next",system-ui,sans-serif`; g.fillStyle = '#3f3015';
       const p = t.price ? fmt(t.price) : t.amount ? 'Zahle ' + fmt(t.amount) : '';
       if (p) g.fillText(p, 0, d * 0.36, w * 0.9);
     }
@@ -147,7 +147,7 @@ function cityTex() {
 }
 function textSprite(txt, col) {
   const c = canvas(512, 128), g = c.getContext('2d');
-  g.font = '700 64px Bricolage Grotesque,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '700 64px "Avenir Next",system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = 12; g.fillStyle = col; g.fillText(txt, 256, 64);
   const m = new THREE.SpriteMaterial({ map: tex(c), transparent: true, depthWrite: false, depthTest: false });
   const s = new THREE.Sprite(m); s.scale.set(3.2, 0.8, 1); s.renderOrder = 10; return s;
@@ -218,8 +218,8 @@ export function createScene(canvasEl, opts) {
   function deckMesh(label, col, x, z) {
     const c = canvas(512, 340), g = c.getContext('2d'); g.fillStyle = '#0e0d0b'; g.fillRect(0, 0, 512, 340);
     g.strokeStyle = GOLD; g.lineWidth = 8; g.strokeRect(18, 18, 476, 304); g.lineWidth = 2; g.strokeRect(34, 34, 444, 272);
-    g.fillStyle = col; g.font = 'italic 700 120px Bricolage Grotesque,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label === 'FORTUNA' ? '?' : '◆', 256, 150);
-    g.fillStyle = CHAMP; g.font = '600 44px Bricolage Grotesque,system-ui,sans-serif'; g.fillText(label, 256, 262);
+    g.fillStyle = col; g.font = 'italic 700 120px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label === 'FORTUNA' ? '?' : '◆', 256, 150);
+    g.fillStyle = CHAMP; g.font = '600 44px "Avenir Next",system-ui,sans-serif'; g.fillText(label, 256, 262);
     const mats = [new THREE.MeshStandardMaterial({ color: 0xe7dfcc, roughness: 0.8 })]; const topM = new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.45, metalness: 0.1 });
     const m = new THREE.Mesh(new RoundedBoxGeometry(2.3, 0.28, 1.55, 2, 0.05), [mats[0], mats[0], topM, mats[0], mats[0], mats[0]]);
     m.position.set(x, H0 + 0.14, z); m.rotation.y = -Math.PI / 4; m.castShadow = true; m.receiveShadow = true; board.add(m); return m;

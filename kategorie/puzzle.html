@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"Puzzle-Spiele – lux.arcade","description":"12 Puzzle-Spiele kostenlos im Browser: Block Puzzle, Juwelen-Match, 2048, Licht aus und mehr. Ohne Download, am Handy und PC.","url":"https://luxarcade.de/kategorie/puzzle.html","inLanguage":"de","mainEntity":{"@type":"ItemList","numberOfItems":12,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://luxarcade.de/spiele/blocks.html","name":"Block Puzzle"},{"@type":"ListItem","position":2,"url":"https://luxarcade.de/spiele/match3.html","name":"Juwelen-Match"},{"@type":"ListItem","position":3,"url":"https://luxarcade.de/spiele/g2048.html","name":"2048"},{"@type":"ListItem","position":4,"url":"https://luxarcade.de/spiele/lights.html","name":"Licht aus"},{"@type":"ListItem","position":5,"url":"https://luxarcade.de/spiele/slide.html","name":"Schiebepuzzle"},{"@type":"ListItem","position":6,"url":"https://luxarcade.de/spiele/maze.html","name":"Labyrinth"},{"@type":"ListItem","position":7,"url":"https://luxarcade.de/spiele/watersort.html","name":"Wassersortieren"},{"@type":"ListItem","position":8,"url":"https://luxarcade.de/spiele/flood.html","name":"Flutfüllung"},{"@type":"ListItem","position":9,"url":"https://luxarcade.de/spiele/hanoi.html","name":"Hanoi"},{"@type":"ListItem","position":10,"url":"https://luxarcade.de/spiele/sudoku4.html","name":"Mini-Sudoku"},{"@type":"ListItem","position":11,"url":"https://luxarcade.de/spiele/chain.html","name":"Kettenreaktion"},{"@type":"ListItem","position":12,"url":"https://luxarcade.de/spiele/popstar.html","name":"Sterne sprengen"}]}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Puzzle-Spiele","item":"https://luxarcade.de/kategorie/puzzle.html"}]}]</script>
-<script>window.LUX_CAT = "puzzle"; window.LUX_CATD = {"arcade":"Reaktion, Geschick, Punkte. Viele Runden sind in ein, zwei Minuten vorbei, die nächste dauert dann meistens länger.","puzzle":"Zahlen, Farben, Steine, Wege. Fast immer ohne Zeitdruck, dafür mit begrenzten Zügen.","denken":"Merken, rechnen, raten, Wörter finden. Kurz genug für die Bahn.","brett":"Schach, Vier gewinnt, Karten und Würfel gegen den Computer. Aufbauen und Einräumen entfällt.","multi":"Raum aufmachen, Code verschicken, spielen. Hat gerade niemand Zeit, springen fast überall Bots ein."};</script>
+<script>window.LUX_CAT = "puzzle"; window.LUX_CATD = {"arcade":"Schnelle Runden für zwischendurch: Reaktion, Geschick und die Jagd nach dem Highscore. Jede Runde dauert nur ein, zwei Minuten.","puzzle":"Knobeln in deinem Tempo: Zahlen, Farben, Steine und Wege. Plane ein paar Züge voraus und knacke deinen Rekord.","denken":"Gedächtnis, Kopfrechnen, Wörter und Konzentration: kurze Trainingsrunden, die den Kopf wach machen.","brett":"Klassiker gegen den Computer: Schach, Vier gewinnt, Karten und Würfel – sofort losspielen, ohne Aufbau.","multi":"Spiele online mit Freunden: Raum erstellen, Code teilen, loslegen. Oder sofort gegen Bots, wenn gerade niemand Zeit hat."};</script>
 <meta name="theme-color" content="#0b0a09">
 <script src="/core.js" data-head="static"></script>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
@@ -30,48 +30,77 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/lux.css">
 <script src="/arcade.js"></script>
 <script src="/catalog.js"></script>
 <script src="/icons.js"></script>
-<script src="/covers.js"></script>
 <script src="/site.js"></script>
 <link rel="stylesheet" href="/site.css">
 <style>
-  h1{margin:clamp(12px,3vw,36px) 0 18px}
-  .bar{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
-  .search{flex:1 1 260px;height:52px;background:var(--onyx-2);border:2px solid var(--dim);border-radius:var(--r-full);color:var(--ivory);padding:0 22px;font:600 18px var(--display);-webkit-appearance:none;appearance:none}
-  .search::placeholder{color:var(--muted)}.search:focus{outline:0;border-color:var(--gold)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{background:var(--onyx-3);border:0;color:var(--ivory);border-radius:var(--r-full);padding:0 18px;min-height:44px;font:600 16px var(--display);cursor:pointer}
-  .chip.on{background:var(--ivory);color:var(--onyx)}
-  .empty{grid-column:1/-1;padding:40px 0;font:800 26px var(--display)}
-  @media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:3px 20px;max-width:100vw}.chips::-webkit-scrollbar{display:none}.chip{flex:none}.bar{flex-direction:column;align-items:stretch}.search{flex:none;width:100%}}
+  h1{font-size:clamp(44px,7vw,80px);margin:56px 0 12px;line-height:1}
+  .sub{color:var(--mut);font-size:17px;margin-bottom:36px}
+  .prog{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:24px 28px;margin-bottom:40px}
+  .big{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--g) calc(var(--p)*1turn),rgba(212,175,55,.14) 0);display:grid;place-items:center}
+  .big i{width:60px;height:60px;border-radius:50%;background:#12100c;display:grid;place-items:center;font:400 26px var(--serif);color:var(--gl);font-style:normal}
+  .prog h2{margin:0 0 4px;font-size:28px}.prog p{margin:0;color:var(--mut);font-size:14px}
+  .prog .n{text-align:right;font-family:var(--serif);font-size:30px}.prog .n small{display:block;font:12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+  .bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:32px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .search{flex:1 1 220px;background:transparent;border:0;color:var(--ink);padding:10px 2px;font:400 21px var(--serif);outline:none;border-radius:0}
+  .search::placeholder{color:var(--dim);font-style:italic}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:transparent;border:1px solid transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font:600 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+  .chip .lx-ic{width:15px;height:15px}
+  .chip:hover{color:var(--gl)}.chip.on{color:#1a1408;background:linear-gradient(var(--gl),var(--g));border-color:#e9cf7c}
+  .empty{grid-column:1/-1;color:var(--mut);padding:50px 0;font-family:var(--serif);font-size:22px;font-style:italic}
+  @media(max-width:640px){.prog{grid-template-columns:auto 1fr}.prog .n{display:none}}
+  .pg{margin-top:56px}
+  .search{-webkit-appearance:none;appearance:none}
+  @media(max-width:600px){
+    .pg{margin-top:28px}
+    h1{font-size:42px;margin-bottom:10px}
+    .sub,#catlead{font-size:15px;line-height:1.55;margin-bottom:20px}
+    .prog{grid-template-columns:auto 1fr;gap:16px;padding:16px 18px;margin-bottom:24px}
+    .big{width:56px;height:56px}.big i{width:45px;height:45px;font-size:20px}
+    .prog h2{font-size:22px;margin-bottom:2px}.prog p{font-size:13px;line-height:1.5}
+    .bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-bottom:18px;padding-bottom:0;border-bottom:0}
+    .search{flex:none;height:50px;padding:0 16px 0 46px;font-size:18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 15px 50%/19px;transition:border-color .2s,box-shadow .2s}
+    .search:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+    .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 calc(-1*max(24px,env(safe-area-inset-right))) 0 calc(-1*max(24px,env(safe-area-inset-left)));padding:4px max(24px,env(safe-area-inset-right)) 6px max(24px,env(safe-area-inset-left))}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;min-height:44px;padding:0 16px;border-color:var(--line);font-size:11.5px}
+    .empty{padding:32px 0;font-size:20px}
+  }
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main class="wrap">
-  <h1 id="h1">Puzzle-Spiele</h1>
-  <p class="lead" id="catlead">Zahlen, Farben, Steine, Wege. Fast immer ohne Zeitdruck, dafür mit begrenzten Zügen.</p>
-  <div class="bar"><label class="ar-sr" for="q">Spiel suchen</label><input class="search" id="q" type="search" placeholder="Name oder Nummer" autocomplete="off"><div class="chips" id="chips"></div></div>
+  <p class="eyebrow rv pg">Die Kollektion</p>
+  <h1 class="rv" style="margin-top:0" id="h1"><i class="gold">Puzzle-Spiele</i></h1>
+  <p class="lead rv" id="catlead">Knobeln in deinem Tempo: Zahlen, Farben, Steine und Wege. Plane ein paar Züge voraus und knacke deinen Rekord.</p>
+  <div class="sub rv" id="sub"></div>
+  <div class="prog panel rv" id="fortschritt"></div>
+  <div class="bar"><label class="ar-sr" for="q">Spiel suchen</label><input class="search" id="q" type="search" placeholder="Spiel suchen …" aria-label="Spiel suchen" autocomplete="off"><div class="chips" id="chips"></div></div>
   <div class="grid" id="grid"><ul><li><a href="/spiele/blocks.html">Block Puzzle</a> – Teile ablegen, Reihen und Spalten räumen.</li><li><a href="/spiele/match3.html">Juwelen-Match</a> – Dreierketten bilden in 25 Zügen.</li><li><a href="/spiele/g2048.html">2048</a> – Zahlen verschmelzen bis zur 2048.</li><li><a href="/spiele/lights.html">Licht aus</a> – Alle Felder dunkel schalten.</li><li><a href="/spiele/slide.html">Schiebepuzzle</a> – Zahlen von 1 bis 15 sortieren.</li><li><a href="/spiele/maze.html">Labyrinth</a> – Finde den Ausgang, solange die Zeit läuft.</li><li><a href="/spiele/watersort.html">Wassersortieren</a> – Sortiere die Farben in die Röhren.</li><li><a href="/spiele/flood.html">Flutfüllung</a> – Fülle das Feld mit einer Farbe.</li><li><a href="/spiele/hanoi.html">Hanoi</a> – Versetze den Turm Scheibe für Scheibe.</li><li><a href="/spiele/sudoku4.html">Mini-Sudoku</a> – Sudoku für zwischendurch auf 4×4.</li><li><a href="/spiele/chain.html">Kettenreaktion</a> – Ein Tipp, so viele Treffer wie möglich.</li><li><a href="/spiele/popstar.html">Sterne sprengen</a> – Räume Gruppen gleicher Farbe ab.</li></ul></div>
 </main>
 <footer id="ftr"></footer>
 <script>
 try {
-const { $, CATN, tile, num } = LuxSite, G = CATALOG;
+const { $, esc, CATN, card } = LuxSite, I = LuxIcons, G = CATALOG;
 const CATS = [['alle', 'Alle'], ['arcade', 'Arcade'], ['puzzle', 'Puzzle'], ['denken', 'Denken'], ['brett', 'Brett'], ['multi', 'Mehrspieler']];
+$('#sub').textContent = G.length + ' Minispiele. Alle mit Bestenliste und drei Lorbeeren – 17 Titel zusätzlich mit eigener Spielseite.';
+const P = LuxProgress.load(), r = LuxProgress.rank(P.xp), won = G.reduce((n, g) => n + LuxProgress.laurels(P.games[g.id]).filter(Boolean).length, 0);
+$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h2>${r.name}</h2><p>${r.xp} XP${r.next ? ` · noch ${r.next - r.xp} XP bis ${r.nextName}` : ' · höchster Rang erreicht'}${LuxProgress.streak ? ` · Serie ${LuxProgress.streak().n} ${LuxProgress.streak().n === 1 ? 'Tag' : 'Tage'}` : ''} · <a href="/erfolge.html" style="color:var(--gl)">Aufgaben &amp; Erfolge</a></p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
 const CATT = { arcade: 'Arcade-Spiele', puzzle: 'Puzzle-Spiele', denken: 'Denkspiele', brett: 'Brett- und Kartenspiele', multi: 'Mehrspieler-Spiele' };
 let cat = CATS.some(c => c[0] === window.LUX_CAT) ? window.LUX_CAT : CATS.some(c => c[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'alle', q = '';
 function render() {
-  const t = q.trim().toLowerCase(), list = G.filter(g => (cat === 'alle' || g.cat === cat) && (!t || num(g) === t || String(g.num) === t || (g.title + ' ' + g.desc + ' ' + CATN[g.cat]).toLowerCase().includes(t)));
-  $('#h1').textContent = cat === 'alle' ? 'Alle ' + G.length + ' Spiele' : CATT[cat];
-  const ld = window.LUX_CATD && cat !== 'alle' ? window.LUX_CATD[cat] : ''; $('#catlead').hidden = !ld; $('#catlead').textContent = ld || '';
-  $('#grid').innerHTML = list.length ? list.map(tile).join('') : '<div class="empty">Nichts gefunden. Anders geschrieben?</div>';
-  $('#chips').innerHTML = CATS.map(([k, n]) => `<button class="chip${k === cat ? ' on' : ''}" data-cat="${k}" aria-pressed="${k === cat}">${n}</button>`).join('');
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? '/games.html' : '/kategorie/' + cat + '.html'); document.title = cat === 'alle' ? 'Alle Spiele – kostenlose Online-Spiele | lux.arcade' : CATT[cat] + ' kostenlos online spielen | lux.arcade'; render(); const n = document.querySelector('[data-cat="' + cat + '"]'); if (n) n.focus({ preventScroll: true }); });
+  const t = q.trim().toLowerCase(), list = G.filter(g => (cat === 'alle' || g.cat === cat) && (!t || (g.title + ' ' + g.desc + ' ' + CATN[g.cat]).toLowerCase().includes(t)));
+  $('#h1').innerHTML = cat === 'alle' ? 'Alle <i class="gold">Spiele.</i>' : `<i class="gold">${esc(CATT[cat])}</i>`;
+  const ld = window.LUX_CATD && cat !== 'alle' ? window.LUX_CATD[cat] : ''; $('#catlead').hidden = !ld; $('#catlead').textContent = ld || ''; $('#sub').hidden = !!ld;
+  $('#grid').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Nichts gefunden.</div>';
+  $('#chips').innerHTML = CATS.map(([k, n]) => `<button class="chip${k === cat ? ' on' : ''}" data-cat="${k}">${k === 'alle' ? '' : I.icon(k)}${n}</button>`).join('');
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? '/games.html' : '/kategorie/' + cat + '.html'); document.title = cat === 'alle' ? 'Alle Spiele – kostenlose Online-Spiele | lux.arcade' : CATT[cat] + ' kostenlos online spielen | lux.arcade'; render(); });
+  LuxSite.refresh($('#grid'));
 }
 $('#q').addEventListener('input', e => { q = e.target.value; render(); });
 render();

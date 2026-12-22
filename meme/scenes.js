@@ -170,7 +170,7 @@ function scene(ctx, tpl, W, m) {
 
 
 /* ---------- Layouts der klassischen Formate ---------- */
-const SANS = 'Bricolage Grotesque,Helvetica Neue,Arial,sans-serif';
+const SANS = '"Avenir Next","Helvetica Neue",Arial,sans-serif';
 /* Text in ein Feld einpassen (mittig, größtmögliche Schrift, die ohne Silbentrennung hineinpasst) */
 function fitText(ctx, text, x, y, w, h, color, font) {
   text = String(text || ''); if (!text) return;
@@ -265,7 +265,7 @@ function render(cv, tpl, m, size, mark) {
   const W = Math.round(size || 600); if (cv.width !== W) cv.width = W; if (cv.height !== W) cv.height = W;
   const ctx = cv.getContext('2d'); ctx.save(); ctx.clearRect(0, 0, W, W);
   const own = scene(ctx, tpl, W, m); if (!own) { caption(ctx, m.a, W, true); caption(ctx, m.b, W, false); }
-  if (mark) { ctx.font = 'italic 600 ' + Math.round(W * .026) + 'px Bricolage Grotesque,system-ui,sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(246,227,161,.75)'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; ctx.fillText('lux.arcade', W * .985, W * .995); }
+  if (mark) { ctx.font = 'italic 600 ' + Math.round(W * .026) + 'px Georgia,serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(246,227,161,.75)'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 3; ctx.fillText('lux.arcade', W * .985, W * .995); }
   ctx.restore();
 }
 

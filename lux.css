@@ -1,46 +1,53 @@
-/* lux.arcade – Grundlagen für alle Seiten: Hausschriften, Farbwerte, Konto-, Bestenlisten- und Hinweisfenster.
-   Richtung „Automat“: flache Flächen, große Schrift, Gold nur für Aktion und Erfolg. */
-/* Schriften liegen auf dem eigenen Server (SIL Open Font License, Texte in /fonts/OFL-*.txt) */
-@font-face{font-family:"Bricolage Grotesque";src:url(/fonts/bricolage-grotesque.woff2) format("woff2");font-weight:200 800;font-stretch:75% 100%;font-display:swap}
-@font-face{font-family:"Space Mono";src:url(/fonts/space-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Space Mono";src:url(/fonts/space-mono-700.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{
-  /* Grund */
-  --onyx:#0b0a09;--onyx-2:#1a1713;--onyx-3:#2b261f;--ivory:#f3ebdd;--muted:#b9b0a0;--dim:#8a8270;--gold:#d4af37;--line:#3a342a;
-  /* Schilder */
-  --rubin:#9e2233;--tanne:#1f5c45;--tinte:#23458c;--messing:#7a5a0c;
-  /* Schrift */
-  --display:"Bricolage Grotesque",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
-  /* Form */
-  --r-s:8px;--r-m:14px;--r-l:20px;--r-full:999px
-}
-html body .ar-modal{background:rgba(11,10,9,.86);font-family:var(--display)}
-html body .ar-card{background:var(--onyx-2);border:0;border-radius:var(--r-l);box-shadow:none;color:var(--ivory)}
-html body .ar-head h2{font:800 28px/1.1 var(--display);color:var(--ivory);letter-spacing:-.01em}
-html body .ar-x{background:var(--onyx-3);border:0;color:var(--ivory);width:44px;height:44px;flex:none}
-html body .ar-sel,html body .ar-in{background:var(--onyx);border:1px solid var(--dim);color:var(--ivory);border-radius:var(--r-s)}
-html body .ar-in:focus,html body .ar-sel:focus{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px}
-html body .ar-row{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;font-family:var(--mono)}
-html body .ar-row.me{background:var(--gold);color:var(--onyx);outline:0;border-radius:var(--r-s);border-bottom:0}
-html body .ar-rank{color:inherit;font-family:var(--mono)}
-html body .ar-av{background:var(--onyx-3);color:var(--ivory)}
-html body .ar-score{color:inherit}
-html body .ar-msg,html body .ar-me{color:var(--muted)}
-html body .ar-foot{border-top:0}
-html body .ar-btn{background:var(--gold);color:var(--onyx);box-shadow:none;border:0;border-radius:var(--r-full);min-height:44px;font:700 15px var(--display)}
-html body .ar-btn.alt{background:var(--onyx-3);color:var(--ivory)}
-html body .ar-seg button,html body .ar-tab{background:var(--onyx-3);color:var(--muted)}
-html body .ar-seg button.on,html body .ar-tab.on{background:var(--ivory);color:var(--onyx)}
-html body .ar-hint,html body .ar-or{color:var(--muted)}
-html body .ar-toast{background:var(--ivory);color:var(--onyx);border:0;border-radius:var(--r-s)}
-html body .ar-pro{display:inline-block;font:700 11px/1 var(--mono);color:var(--onyx);background:var(--gold);border-radius:4px;padding:3px 5px;vertical-align:1px}
-html body .ar-row.me .ar-pro{background:var(--onyx);color:var(--gold)}
-html.lux-game,html.lux-game body{background:var(--onyx) !important}
-html body .ar-btn:active{transform:translateY(2px)}
-@media (hover:hover){html body .ar-btn:hover{background:var(--ivory);color:var(--onyx)}}
-html body .ar-btn:focus-visible,html body .ar-x:focus-visible,html body .ar-seg button:focus-visible{outline:3px solid var(--ivory);outline-offset:2px}
+/* lux.arcade – Gold & Schwarz für Konto-, Bestenlisten- und Hinweisfenster. Palette: PALETTE.md */
+:root{--lx-onyx:#0b0a09;--lx-onyx-2:#15130f;--lx-onyx-3:#1e1b15;--lx-felt:#0f1712;--lx-ivory:#f4ecd8;--lx-muted:#9a917f;--lx-gold:#d4af37;--lx-gold-light:#f6e3a1;--lx-gold-dark:#9c7a24;--lx-line:rgba(212,175,55,.22);
+--lx-rubin:#b8283f;--lx-rubin-light:#e0566a;--lx-rubin-dark:#7a1526;--lx-smaragd:#1e8c5a;--lx-smaragd-light:#3cc489;--lx-smaragd-dark:#0f5a39;--lx-saphir:#2a5db0;--lx-saphir-light:#5b8ee0;--lx-saphir-dark:#163a75;--lx-bernstein:#d99a2b;--lx-bernstein-light:#f5c45a;--lx-bernstein-dark:#9a6a14;--lx-amethyst:#7d4fb8;--lx-amethyst-light:#a982e0;--lx-amethyst-dark:#4f2c7d;--lx-tuerkis:#1f9aa8;--lx-tuerkis-light:#52c9d6;--lx-tuerkis-dark:#12656f;--lx-perle:#efe6d2;--lx-perle-light:#ffffff;--lx-perle-dark:#c9bea5;--lx-onyxstein:#2b2925;--lx-onyxstein-light:#4a463f;--lx-onyxstein-dark:#151412}
+html body .ar-modal{background:rgba(5,4,3,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+html body .ar-card{background:linear-gradient(#17150f,#0f0e0b);border:1px solid rgba(212,175,55,.35);box-shadow:0 1px 0 rgba(246,227,161,.08) inset,0 30px 80px rgba(0,0,0,.7);color:#efe6d2}
+html body .ar-head h2{font-family:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;font-weight:400;font-size:28px;color:#f4ecd8;letter-spacing:.01em}
+html body .ar-x{background:transparent;border:1px solid rgba(212,175,55,.35);color:#d4af37;width:40px;height:40px;flex:none}
+html body .ar-sel,html body .ar-in{background:#0b0a09;border:1px solid rgba(212,175,55,.28);color:#f4ecd8}
+html body .ar-in:focus,html body .ar-sel:focus{border-color:#d4af37}
+html body .ar-row{background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.08)}
+html body .ar-row.me{background:rgba(212,175,55,.14);outline:1px solid rgba(212,175,55,.5)}
+html body .ar-rank{color:#d4af37;font-family:Georgia,serif}
+html body .ar-av{background:#2b2721;color:#d4af37}
+html body .ar-score{color:#f6e3a1}
+html body .ar-msg,html body .ar-me{color:#b8a98a}
+html body .ar-foot{border-top:1px solid rgba(212,175,55,.18)}
+html body .ar-btn{background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);color:#1a1408;box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45);border-radius:14px}
+html body .ar-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #fff6d0 inset,0 1px 0 #7a5f1c}
+html body .ar-btn.alt{background:linear-gradient(#2e2a23,#211e19);color:#efe6d2;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 3px 0 #0a0908;border:1px solid rgba(212,175,55,.25)}
+html body .ar-seg button,html body .ar-tab{background:#1c1914;color:#9a917f}
+html body .ar-seg button.on,html body .ar-tab.on{background:#d4af37;color:#1a1408}
+html body .ar-hint,html body .ar-or{color:#8a8170}
+html body .ar-toast{background:#14120f;color:#f4ecd8;border:1px solid rgba(212,175,55,.4)}
+html body .ar-pro{display:inline-block;font:700 10px/1 "Avenir Next",system-ui,sans-serif;letter-spacing:.12em;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37);border-radius:5px;padding:3px 5px;vertical-align:2px}
+html.lux-game,html.lux-game body{background:#0b0a09 !important}
 
-/* Einwilligungs-Fenster auf kleinen Bildschirmen: scrollbar, beide Knöpfe bleiben gleichwertig unten sichtbar. */
+/* Bewegung: weiche Fenster, Druck- und Hover-Animation (abgeschaltet bei prefers-reduced-motion) */
+@keyframes lx-fade{from{opacity:0}to{opacity:1}}
+@keyframes lx-rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes lx-sheen{0%{background-position:-160% 0}100%{background-position:260% 0}}
+html body .ar-modal{animation:lx-fade .22s ease-out both}
+html body .ar-card{animation:lx-rise .34s cubic-bezier(.2,.8,.2,1) both}
+html body .ar-toast{animation:lx-toast .28s ease-out both}@keyframes lx-toast{from{opacity:0;transform:translate(-50%,14px) scale(.97)}to{opacity:1;transform:translate(-50%,0)}}
+html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,background-color .2s,border-color .2s,filter .2s}
+@media (hover:hover){html body .ar-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}html body .ar-x:hover{background:rgba(212,175,55,.12)}html body .ar-row:hover{background:rgba(212,175,55,.1)}}
+html body .ar-btn:active{transform:translateY(2px) scale(.985)}
+@media (prefers-reduced-motion:reduce){html body .ar-modal,html body .ar-card,html body .ar-toast{animation:none}html body .ar-btn,html body .ar-x,html body .ar-seg button,html body .ar-tab,html body .ar-row{transition:none}html body .ar-btn:hover,html body .ar-btn:active{transform:none}}
+
+/* Einwilligungs-Fenster auf kleinen Bildschirmen: war höher als das Display, die Knöpfe lagen unerreichbar
+   unter dem Bildrand. Jetzt scrollbar, und beide Knöpfe bleiben gleichwertig unten sichtbar. */
 html body .lux-cs{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 html body .lux-cs-row{position:sticky;bottom:-18px;margin:16px -22px -18px;padding:14px 22px 18px;background:linear-gradient(rgba(20,18,14,.7),#14120e 35%);border-radius:0 0 18px 18px}
 @media (max-width:600px){html body .lux-cs-row button{flex:1 1 130px}html body .lux-cs-box{padding:20px 18px 18px}html body .lux-cs-row{margin:16px -18px -18px;padding:14px 18px 18px}html body .lux-cs-box h2{font-size:23px}}
+/* Fenster: Schließen-Knopf mit 44-px-Tippfläche */
+@media (pointer:coarse){html body .ar-x{width:44px;height:44px}}
+
+/* ---- Seitenübergänge: weiches Überblenden zwischen allen Seiten (View Transitions, Chrome/Edge/Safari 18+; sonst normaler Wechsel) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:lux-vt-out .28s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:lux-vt-in .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lux-vt-out{to{opacity:0;transform:scale(.985);filter:blur(2px)}}
+@keyframes lux-vt-in{from{opacity:0;transform:scale(1.015)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}

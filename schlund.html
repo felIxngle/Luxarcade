@@ -205,7 +205,7 @@ function hud(now, rank) {
   notes.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (2600 - (now - m.t)) / 500); outlined(fit(m.text, 13, w - 30, '700'), w / 2, ny + i * 20, 13, m.hot ? '#f6e3a1' : '#cfc5ae'); }); ctx.globalAlpha = 1;
   /* Neue Stufe */
   if (banner && now - banner.t < 1400 && me.alive) { const t = (now - banner.t) / 1400, p = RM() ? 1 : .8 + .2 * K.ease(t * 4); ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 3); ctx.translate(w / 2, h * .3); ctx.scale(p, p);
-    outlined('NEUE GRÖSSE', 0, -30, 12, '#b8995a'); ctx.font = `800 40px ${K.SERIF}`; ctx.strokeStyle = 'rgba(8,7,6,.85)'; ctx.lineWidth = 5; ctx.strokeText(W.STAGES[banner.stage][2], 0, 8); ctx.fillStyle = '#f6e3a1'; ctx.fillText(W.STAGES[banner.stage][2], 0, 8); ctx.restore(); }
+    outlined('NEUE GRÖSSE', 0, -30, 12, '#b8995a'); ctx.font = `400 40px ${K.SERIF}`; ctx.strokeStyle = 'rgba(8,7,6,.85)'; ctx.lineWidth = 5; ctx.strokeText(W.STAGES[banner.stage][2], 0, 8); ctx.fillStyle = '#f6e3a1'; ctx.fillText(W.STAGES[banner.stage][2], 0, 8); ctx.restore(); }
   ctx.restore();
 }
 

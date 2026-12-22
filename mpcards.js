@@ -80,8 +80,8 @@ function makeMMView() {
 const OKC = /^[RYGB](?:7|8|9|10|J|Q|K|A)$/;
 const logDe = t => String(t || '').replace(/: (J|Q|K|A) /, (m, r) => ': ' + ({ J: 'Bube', Q: 'Dame', K: 'König', A: 'Ass' })[r] + ' ');
 const RK = c => c.slice(1), DE = { J: 'B', Q: 'D', K: 'K', A: 'A' }, deR = r => DE[r] || r;
-const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
-const SANS = 'Bricolage Grotesque,system-ui,sans-serif';
+const SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif';
+const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const JW = { R: '#b8283f', Y: '#d99a2b', G: '#1e8c5a', B: '#2a5db0' };
 const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const RKS = ['7', '8', '9', '10', 'Q', 'K', 'A', 'J'];
@@ -915,8 +915,8 @@ MP.add({ id: 'blackjack', title: 'Blackjack', desc: 'Gegen den Dealer: 21 erreic
    Setzfelder mit Chip-Stapeln je Spieler, Karten fliegen aus dem Schlitten, die verdeckte
    Dealer-Karte wird aufgedeckt, Gewinne/Verluste als Chip-Flüge. Nur Darstellung. */
 function makeBJView() {
-const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
-const SANS = 'Bricolage Grotesque,system-ui,sans-serif';
+const SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif';
+const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 const OKC = /^[SHDC](?:A|2|3|4|5|6|7|8|9|10|J|Q|K)$/;
 const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const f1 = v => (Math.round(v * 10) / 10).toString();

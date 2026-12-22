@@ -15,7 +15,7 @@
    Lux3D.glow(x, y, r, col, a)               – additiver Lichtschein
    Lux3D.beam(x0, y0, x1, y1, col, w)        – leuchtender Strahl (Laser, Spur)
    Lux3D.plate(x, y, w, h, o)                – Goldgerahmtes Schild (Anzeigen, Punkte, Hinweise)
-   Lux3D.card(x, y, w, h, o)                 – Spielkarte (o.back, o.col, o.label, o.rot)
+   Lux3D.card(x, y, w, h, o)                 – Spielkarte im Letzte Karte-Stil (o.back, o.col, o.label, o.rot)
    Lux3D.persp(cx, cy, o)                    – einfache Perspektive: liefert p(x,y,z) -> {x,y,s} (o.fov, o.tilt, o.dist)
    Lux3D.shade(col, f)                       – Farbe aufhellen (f>1) / abdunkeln (f<1)
    Lux3D.PAL                                 – Juwelen-Palette (gold, rubin, bernstein, smaragd, saphir, amethyst, tuerkis, perle, onyx)

@@ -1,6 +1,6 @@
 /* Lux Estate – Oberfläche. Farben aus dem lux.arcade-Designsystem. */
 :root{--bg:#080908;--surf:#141512;--surf2:#1c1d19;--gold:#d6ad55;--champ:#f4d58a;--txt:#f5f1e8;--mut:#a99570;--line:rgba(214,173,85,.28);--line2:rgba(214,173,85,.14);
-  --serif:Bricolage Grotesque,system-ui,sans-serif;--sans:Bricolage Grotesque,system-ui,sans-serif;
+  --serif:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;--sans:"Avenir Next","SF Pro Text",system-ui,-apple-system,"Segoe UI",sans-serif;
   --sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box}
 html,body.le{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 var(--sans);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}

@@ -30,38 +30,55 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/lux.css">
 <script src="/arcade.js"></script>
 <script src="/ads.js"></script>
 <script src="/catalog.js"></script>
 <script src="/icons.js"></script>
-<script src="/covers.js"></script>
 <script src="/site.js"></script>
 <link rel="stylesheet" href="/site.css">
 <style>
-  .crumb{margin:14px 0 0;font:400 14px var(--mono);color:var(--muted)}.crumb a{display:inline-block;padding:10px 0;color:var(--muted);text-underline-offset:4px}.crumb a:hover{color:var(--gold)}
-  .top{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(10px,2vw,24px) 0 0}
-  .sign{border-radius:var(--r-m);overflow:hidden;aspect-ratio:170/220}.sign .cv{display:block;width:100%;height:100%}
-  h1{overflow-wrap:break-word;hyphens:auto}
-  .desc{font-size:clamp(19px,2vw,24px);line-height:1.35;margin:0 0 24px;max-width:26em}
-  .chal{margin:0 0 18px;padding:12px 16px;border-radius:var(--r-s);background:var(--ivory);color:var(--onyx);max-width:520px}.chal b{display:block}
-  .daily{font:400 14px var(--mono);color:var(--gold);margin:0 0 10px}
-  .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;border-top:2px solid var(--ivory)}
-  .how li{padding:16px 0;font-size:18px;line-height:1.45}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,64px)}
-  .lb{list-style:none;margin:0;padding:0;counter-reset:r;font:400 15px var(--mono)}.lb li{display:flex;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}
-  .lb li:not(.muted):before{counter-increment:r;content:counter(r);width:1.6em}.lb li:first-child:not(.muted){color:var(--gold)}
-  .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{font-weight:700}
-  .mine{list-style:none;margin:0;padding:0}.mine li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}.mine b{font:700 15px var(--mono)}.mine .on{color:var(--gold)}
-  .seo-text{max-width:720px;color:var(--muted)}.seo-text h2{font-size:24px;color:var(--ivory);margin:34px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text p,.seo-text dd{margin:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ivory);font-weight:600;margin-top:12px}
-  @media(max-width:820px){.how,.two{grid-template-columns:1fr}.how li{padding:14px 0;border-bottom:1px solid var(--line)}}
+  .crumb{margin:40px 0 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}.crumb a{text-decoration:none;color:var(--mut)}.crumb a:hover{color:var(--gl)}
+  /* nur der Kopf der Spielseite – „.top“ steckt auch in jeder Spielkarte (dort entstanden sonst große Leerflächen) */
+  #main>.top{display:grid;grid-template-columns:auto 1fr;gap:clamp(28px,6vw,72px);align-items:center;padding:clamp(28px,5vw,56px) 0}
+  h1{font-size:clamp(48px,8vw,96px);line-height:1;margin:0 0 16px}
+  .desc{font-size:clamp(17px,2vw,21px);color:var(--mut);line-height:1.6;margin:0 0 30px;max-width:30em}
+  .chal{margin:0 0 18px;padding:12px 16px;border:1px solid rgba(212,175,55,.45);border-radius:14px;background:rgba(212,175,55,.07);color:#d8cfbb;font-size:15px;line-height:1.45;max-width:520px}.chal b{display:block;color:#f6e3a1;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+  @media(max-width:820px){.chal{margin-left:auto;margin-right:auto}}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.cta small{color:var(--dim);font-size:13px}
+  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  .box{padding:26px 28px}.box h2{font-size:24px;margin:0 0 16px}
+  .how{margin:0;padding:0;list-style:none;color:var(--mut);line-height:1.7}.how li{display:flex;gap:12px;margin-bottom:8px}.how b{color:var(--g);font-family:var(--serif);font-weight:400;min-width:1.4em}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .stats div{text-align:center;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.04)}.stats b{display:block;font:400 28px var(--serif);color:var(--gl)}.stats span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .lr{list-style:none;margin:0;padding:0}.lr li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(212,175,55,.1);color:var(--mut);font-size:14px}.lr li.on{color:var(--ink)}
+  .lr i{width:12px;height:18px;border-radius:12px 0;border:1px solid rgba(212,175,55,.45);transform:rotate(-25deg);flex:none}.lr li.on i{background:linear-gradient(var(--gl),var(--g))}
+  .lb{list-style:none;margin:0;padding:0;counter-reset:r}.lb li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(212,175,55,.1);font-size:15px}
+  .lb li:before{counter-increment:r;content:counter(r);font-family:var(--serif);color:var(--g);width:1.4em}
+  .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{color:var(--gl);font-variant-numeric:tabular-nums}
+  .seo-text{margin:56px 0 24px;padding:30px 32px;max-width:760px;border-top:1px solid var(--line);color:var(--mut);line-height:1.75}.seo-text h2{font-size:22px;color:var(--ink);margin:26px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ink);margin-top:12px}.seo-text dd{margin:2px 0 0}
+  .muted{color:var(--mut);font-size:14px}
+  .launch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle,rgba(212,175,55,.25),#0b0a09 60%);opacity:0;pointer-events:none;transition:opacity .35s}
+  .launch.on{opacity:1;pointer-events:auto}
+  .launch .coin{transform:scale(.6);transition:transform .7s cubic-bezier(.2,.8,.2,1)}.launch.on .coin{transform:scale(1.25)}
+  .launch.on .coin .in{animation:spinfast .9s cubic-bezier(.4,0,.2,1) forwards}
+  @keyframes spinfast{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
+  .launch p{position:absolute;bottom:18%;width:100%;text-align:center;font:400 22px var(--serif);color:var(--gl);letter-spacing:.1em}
+  @media(max-width:820px){#main>.top{grid-template-columns:1fr;text-align:center}#main>.top .coin{margin:0 auto}.desc{margin-left:auto;margin-right:auto}.cta{justify-content:center}.cols{grid-template-columns:1fr}}
   @media(max-width:600px){
-    .top{grid-template-columns:112px 1fr;gap:12px 16px;align-items:end;padding-top:4px}
-    .top>div:last-child{display:contents}.top .hd{align-self:end}
-    h1{font-size:clamp(32px,10vw,44px);margin:0}
-    .daily{margin:0 0 6px;font-size:13px}
-    .desc,.chal,.cta{grid-column:1/-1}.desc{margin:4px 0 2px;font-size:18px}.chal{margin:0}
+    .crumb{margin-top:20px;font-size:11px}
+    #main>.top{padding:16px 0 32px;gap:20px}
+    #main>.top .coin{width:132px;height:132px}#main>.top .coin:after{margin-top:10px;height:12px}
+    #main>.top .eyebrow{justify-content:center}#main>.top .eyebrow:after{content:"";width:22px;height:1px;background:var(--g);flex:none}
+    h1{font-size:44px;margin-bottom:12px}
+    .desc{font-size:16px;line-height:1.55;margin-bottom:24px}
+    .cta{display:grid;grid-template-columns:1fr;gap:10px}.cta .btn{width:100%}.cta small{display:none}
+    .cols{gap:12px}
+    .box{padding:20px 18px}.box h2{font-size:22px;margin-bottom:12px}
+    .how li{gap:10px;font-size:15px;line-height:1.6}
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .stats div{padding:12px 4px;min-width:0}.stats b{font-size:24px}.stats span{font-size:9.5px;letter-spacing:.1em}
+    section[style]{padding-top:12px!important}
   }
 </style>
 </head>
@@ -73,14 +90,15 @@
   <p class="desc">Weiche dem Blockregen aus. Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.</p>
   <p><a class="btn p lg" href="/play.html?g=dodge">Ausweichen jetzt spielen</a></p>
   <h2>So spielst du Ausweichen</h2>
-  <ul class="how"><li>Blöcke fallen, du weichst seitlich aus. Ein Treffer beendet die Runde.</li><li>Finger, Maus oder Pfeiltasten bewegen dich. Jede Sekunde bringt 10 Punkte.</li><li>Es wird stetig dichter und schneller. Kleine Schritte reichen meist.</li></ul>
+  <ol><li>Tippe auf „Spiel starten“. Im Spiel startest du mit „Spielen“ oder der Eingabetaste.</li><li>Steuerung mit Finger, Maus oder Pfeiltasten und Leertaste.</li><li>Jede Runde ist kurz. Schlage deinen Rekord und hole dir die Lorbeeren.</li></ol>
   <section class="seo-text"><h2>Über Ausweichen</h2><p>Ein Regen aus Blöcken fällt auf dich herab, und du bewegst dich in die Lücken. Ausweichspiele gehören zu den ältesten Arcade-Prinzipien. Hier zählt Überlebenszeit: Je länger du durchhältst, desto höher dein Ergebnis.</p><h2>Tipps und Strategie</h2><ul><li>Bleib in Bewegung, aber in kleinen Schritten. Große Sprünge laufen oft in den nächsten Block.</li><li>Sieh nach oben, nicht auf dich selbst.</li><li>Suche die größte Lücke und bleib dort, bis eine bessere erscheint.</li></ul><h2>Häufige Fragen</h2><dl><dt>Wie lange dauert eine Runde?</dt><dd>Bis dich ein Block trifft.</dd><dt>Gibt es ein Ziel?</dt><dd>Möglichst lange überleben.</dd></dl></section>
   <h2>Ähnliche Spiele</h2>
-  <ul><li><a href="/spiele/steinschlag.html">Steinschlag</a> – Steine fallen. Volle Reihen verschwinden.</li><li><a href="/spiele/snake.html">Snake</a> – Äpfel fressen, nirgends anstoßen.</li><li><a href="/spiele/breakout.html">Breakout</a> – Ball lenken, alle Steine zerstören.</li><li><a href="/spiele/flap.html">Flappy</a> – Tippen, flattern, Röhren ausweichen.</li><li><a href="/spiele/reaction.html">Reaktion</a> – Fünf Runden, so schnell du kannst.</li><li><a href="/spiele/whack.html">Maulwurf</a> – Tippe die Maulwürfe, bevor sie abtauchen.</li></ul>
+  <ul><li><a href="/spiele/steinschlag.html">Steinschlag</a> – Blöcke stapeln, Reihen räumen.</li><li><a href="/spiele/snake.html">Snake</a> – Äpfel fressen, nirgends anstoßen.</li><li><a href="/spiele/breakout.html">Breakout</a> – Ball lenken, alle Steine zerstören.</li><li><a href="/spiele/flap.html">Flappy</a> – Tippen, flattern, Röhren ausweichen.</li><li><a href="/spiele/reaction.html">Reaktion</a> – Fünf Runden, so schnell du kannst.</li><li><a href="/spiele/schlund.html">Goldschlund</a> – Verschlucke die Nachtstadt und werde das größte Loch.</li></ul>
 </article></main>
+<div class="launch" id="launch"></div>
 <footer id="ftr"></footer>
 <script>
-const { $, esc, CATN, tile, face, start, num } = LuxSite;
+const { $, esc, CATN, card, coin } = LuxSite, I = LuxIcons;
 const LP = window.LuxProgress || { game: () => ({ plays: 0, best: 0, records: 0 }), laurels: () => [false, false, false], daily: () => null };
 const gid = window.LUX_GAME_ID || (window.LUX_ID || (x => x))(new URLSearchParams(location.search).get('g'));
 const g = CATALOG.find(x => x.id === gid);
@@ -88,52 +106,61 @@ if (!g) location.replace('/games.html');
 /* Alte Links (game.html?g=…) auf die Seite für Suchmaschinen umleiten */
 else if (!window.LUX_GAME_ID) location.replace('/spiele/' + g.slug + '.html' + location.hash);
 else {
-const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id, multi = g.cat === 'multi', bots = multi && !/^(kritzel|estate)$/.test(g.id);
+const HOW = {
+  arcade: ['Tippe auf „Spiel starten“. Im Spiel startest du mit „Spielen“ oder der Eingabetaste.', 'Steuerung mit Finger, Maus oder Pfeiltasten und Leertaste.', 'Jede Runde ist kurz. Schlage deinen Rekord und hole dir die Lorbeeren.'],
+  puzzle: ['Lies das Ziel oben im Spiel und plane ein paar Züge voraus.', 'Tippen oder Klicken genügt, Tastatur funktioniert meist auch.', 'Weniger Züge oder mehr Punkte bringen einen höheren Score.'],
+  denken: ['Konzentriere dich: Es zählt Tempo und Genauigkeit.', 'Antworten per Tippen oder über die eingeblendete Tastatur.', 'Fehler kosten Punkte oder Zeit, also lieber kurz nachdenken.'],
+  brett: ['Du spielst gegen den Computer. Er zieht nach dir.', 'Wähle deinen Zug per Tippen oder Klick.', 'Siege und gute Ergebnisse zählen für die Bestenliste.'],
+  multi: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und den Code teilen.', 'Freunde öffnen das Spiel und geben den Code ein, oder öffnen deinen Link.', 'Pro-Mitglieder öffnen größere Räume. Freie Plätze füllen Bots.']
+};
+/* Eigene Anleitung für Spiele, die vom Schema ihrer Kategorie abweichen (Kritzel-Party hat keine Bots) */
+const HOW_ID = {
+  schlund: ['Ziehe mit dem Finger, halte die Maustaste oder nutze WASD und Pfeiltasten, um dein Loch zu lenken.', 'Verschlucke, was kleiner ist als dein Loch: erst Münzen und Juwelen, später Oldtimer, Häuser und den Palast.', 'Nach zwei Minuten gewinnt das Loch mit den meisten Punkten. Größere Löcher schlucken kleinere, also Abstand halten.'],
+  kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.'],
+  meme: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und Code oder Link teilen.', 'Jede Runde bekommst du ein eigenes Bild und schreibst oben und unten einen Spruch drauf – zweimal darfst du ein neues Bild würfeln.', 'Dann bewerten alle jedes Meme anonym mit 1 bis 5 Sternen. Am Ende gibt’s Siegerehrung und eine Galerie zum Speichern.']
+};
+const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id;
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
-const de = n => Number(n).toLocaleString('de-DE');
-/* Anleitung (tools/game-texts.json) und Fließtext stehen schon fertig im HTML dieser Seite – hier nur übernehmen, damit es eine Quelle gibt. */
-const keep = q => { const e = $('#main ' + q); return e ? e.outerHTML : ''; }, howHtml = keep('.how'), seoHtml = keep('.seo-text');
-const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 6);
-const play = beat ? 'Herausforderung annehmen' : bots ? 'Gegen Bots spielen' : g.id === 'kritzel' ? 'Raum aufmachen' : 'Spielen';
+const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).slice(0, 4);
+const seoKeep = $('#main .seo-text'), seoHtml = seoKeep ? seoKeep.outerHTML : '';
 $('#main').innerHTML = `
-  <p class="crumb"><a href="/games.html">Spiele</a> / <a href="/kategorie/${g.cat}.html">${CATN[g.cat]}</a> / ${num(g)}</p>
+  <div class="crumb rv"><a href="/games.html">Spiele</a> · <a href="/kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
-    <div class="sign">${face(g)}</div>
-    <div>
-      <div class="hd">${daily ? '<p class="daily">Heutiger Automat: +40 XP</p>' : ''}<h1 lang="de">${esc(g.title)}</h1></div>
+    <div class="rv">${coin(I.icon(g.id), 220)}</div>
+    <div class="rv" style="--d:.08s">
+      <p class="eyebrow">${daily ? 'Spiel des Tages · +40 XP' : CATN[g.cat]}</p>
+      <h1>${esc(g.title)}</h1>
       <p class="desc">${esc(g.desc)}</p>
-      ${beat ? `<p class="chal"><b>${de(beat)} Punkte liegen vor.</b> Schaffst du mehr?</p>` : ''}
-      <div class="cta"><button class="btn p lg" id="play">${play}</button>${bots ? '<button class="btn lg" id="room">Mit Freunden</button>' : ''}</div>
+      ${beat ? `<p class="chal"><b>Herausforderung</b> Jemand hat dir ${beat.toLocaleString('de-DE')} Punkte vorgelegt. Schaffst du mehr?</p>` : ''}
+      <div class="cta"><button class="btn p lg" id="play">${I.icon('arrow')}${beat ? 'Herausforderung annehmen' : 'Spiel starten'}</button><button class="btn lg" id="board">Bestenliste</button><small>Eingabetaste startet</small></div>
     </div>
   </div>
-  <section><h2>So geht’s</h2>${howHtml}</section>
-  <section class="two">
-    <div><h2>Bestenliste</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol><p><button class="btn sm" id="board">Ganze Liste</button></p></div>
-    <div><h2>Du hier</h2><ul class="mine">
-      <li>Rekord<b>${st.best ? de(st.best) : 'noch keiner'}</b></li>
-      <li class="${lau[0] ? 'on' : ''}">Erste Runde<b>${lau[0] ? 'geschafft' : 'offen'}</b></li>
-      <li class="${lau[1] ? 'on' : ''}">Zehn Runden<b>${Math.min(st.plays, 10)} / 10</b></li>
-      <li class="${lau[2] ? 'on' : ''}">Drei neue Rekorde<b>${Math.min(st.records || 0, 3)} / 3</b></li></ul></div>
-  </section>
-  ${sim.length ? `<section><h2>Auch gut</h2><div class="row">${sim.map(tile).join('')}</div></section>` : ''}
-  ${seoHtml ? `<section>${seoHtml}</section>` : ''}`;
+  <div class="cols">
+    <div class="box panel rv"><h2>So spielst du</h2><ul class="how">${(HOW_ID[g.id] || HOW[g.cat] || HOW.arcade).map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    <div class="box panel rv" style="--d:.06s"><h2>Dein Fortschritt</h2>
+      <div class="stats"><div><b>${st.best || '–'}</b><span>Rekord</span></div><div><b>${st.plays}</b><span>Runden</span></div><div><b>${lau.filter(Boolean).length}/3</b><span>Lorbeeren</span></div></div>
+      <ul class="lr">${['Die erste Runde', 'Zehn Runden gespielt', 'Drei neue Rekorde'].map((t, i) => `<li class="${lau[i] ? 'on' : ''}"><i></i>${t}${i === 1 && !lau[1] ? ` <span class="muted">(${st.plays}/10)</span>` : ''}${i === 2 && !lau[2] ? ` <span class="muted">(${st.records || 0}/3)</span>` : ''}</li>`).join('')}</ul></div>
+  </div>
+  <section style="padding-top:16px"><div class="box panel rv"><h2>Die Besten</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
+  ${sim.length ? `<section><p class="eyebrow rv">Aus demselben Salon</p><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
+if (seoHtml) $('#main').insertAdjacentHTML('beforeend', seoHtml);
 if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
   const tg = rows && rows.length && Arcade.tagsFor ? await Arcade.tagsFor(rows.map(r => r.user_id)) : {};
-  $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch leer. Platz 1 ist frei.</li>'
-    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')} ${Arcade.tagChips ? Arcade.tagChips(tg[r.user_id]) : ''}</span><span class="sc">${Number.isFinite(+r.score) ? de(r.score) : '–'}</span></li>`).join('');
+  $('#lb').innerHTML = !rows ? '<li class="muted">Bestenliste gerade nicht erreichbar.</li>' : !rows.length ? '<li class="muted">Noch keine Einträge. Sei die erste Person hier.</li>'
+    : rows.map(r => `<li><span class="nm">${r.pro ? '<span class="badge">PRO</span> ' : ''}${esc(r.display_name || 'Spieler')} ${Arcade.tagChips ? Arcade.tagChips(tg[r.user_id]) : ''}</span><span class="sc">${Number.isFinite(+r.score) ? Number(r.score).toLocaleString('de-DE') : '–'}</span></li>`).join('');
 }).catch(() => { try { $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>'; } catch (e) {} });
 else $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>';
 let going = false;
-const go = url => { if (going) return; going = true;
-  const launch = () => { location.href = new URL(url, location.origin + '/').href; };
+const go = () => { if (going) return; going = true;
+  const launch = () => { const L = $('#launch'); L.innerHTML = coin(I.icon(g.id), 200) + `<p>${esc(g.title)}</p>`;
+    requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = new URL(g.href, location.origin + '/').href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
   /* Lade-Werbung: erst das Interstitial (PRO: kein Interstitial, altes Verhalten).
      carry:true markiert die Zielseite, damit sie kein zweites Mal wirbt. */
   try { if (window.LuxAds && typeof LuxAds.showOnce === 'function') { LuxAds.showOnce({ carry: true }).then(launch, launch); return; } } catch (e) {}
   launch(); };
-$('#play').onclick = () => go(start(g)); if (bots) $('#room').onclick = () => go(g.href);
-$('#board').onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(g.id); } catch (e) {} };
-addEventListener('keydown', e => { if (e.key === 'Enter' && !document.querySelector('.ar-modal,.lux-cs,.lux-ad') && document.activeElement && !/INPUT|BUTTON|^A$/.test(document.activeElement.tagName)) go(start(g)); });
-addEventListener('pageshow', e => { if (e.persisted) going = false; });
+$('#play').onclick = go; $('#board').onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(g.id); } catch (e) {} };
+addEventListener('keydown', e => { if (e.key === 'Enter' && !document.querySelector('.ar-modal') && document.activeElement && !/INPUT|BUTTON/.test(document.activeElement.tagName)) go(); });
+addEventListener('pageshow', e => { if (e.persisted) { going = false; $('#launch').classList.remove('on'); } });
 }
 </script>
 </body>

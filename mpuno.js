@@ -107,8 +107,8 @@ const okc = c => typeof c === 'string' && (c.length === 2 ? FACE.test(c) : c.len
 let vside = 0; // gerade gezeigte Seite (0 hell, 1 dunkel); wechselt erst, wenn die Wende-Karte gelandet ist
 const F = c => c && c.length === 4 ? (vside ? c.slice(2) : c.slice(0, 2)) : c;
 const FAt = (side, c) => c && c.length === 4 ? (side ? c.slice(2) : c.slice(0, 2)) : c;
-const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
-const SANS = 'Bricolage Grotesque,system-ui,sans-serif';
+const SERIF = 'Didot,"Bodoni 72","Playfair Display",Georgia,serif';
+const SANS = '"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif';
 const JW = { R: '#9e2233', Y: '#a87c1c', G: '#1f5c45', B: '#23458c', P: '#e0a0a8', T: '#9cc4b0', O: '#d4af37', L: '#a3b8e6' };
 const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const sortKey = c => { const f = F(c); return 'RYGBPTOLX'.indexOf(f[0]) * 24 + '0123456789EPDSAVFW2K4C'.indexOf(f[1]); };
