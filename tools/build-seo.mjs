@@ -21,6 +21,8 @@ const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, 
 
 /* Spiele ohne Bots */
 const NOBOTS = new Set(['kritzel']);
+/* Spiele aus anderen Kategorien, die man auch online mit Freunden spielen kann */
+const ALSO_MP = new Set(['schlund']);
 const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
 const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
@@ -44,7 +46,7 @@ for (const g of CATALOG) {
   const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 6);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, image: img, inLanguage: 'de', genre: GENRE[g.cat], gamePlatform: ['Webbrowser', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'Alle', isAccessibleForFree: true,
-      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
+      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' || ALSO_MP.has(g.id) ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },

@@ -1973,16 +1973,17 @@
  },
  "schlund": {
   "how": [
-   "Zieh mit dem Finger, halte die Maustaste oder nimm Pfeiltasten oder WASD: So lenkst du dein Loch durch die Nachtstadt.",
-   "Verschluckt wird, was ins Loch passt: erst Münzen und Juwelen, später Oldtimer und Häuser, ganz am Ende der Palast.",
-   "Nach zwei Minuten gewinnt das Loch mit den meisten Punkten. Ein deutlich größeres schluckt auch dich: Dann setzt du drei Sekunden aus und verlierst 40 % deiner Punkte."
+   "Ziehe mit dem Finger, halte die Maustaste oder nutze WASD und Pfeiltasten, um dein Loch zu lenken.",
+   "Verschlucke, was kleiner ist als dein Loch: erst Münzen und Juwelen, später Oldtimer, Häuser und den Palast.",
+   "Es gibt kein Zeitlimit: Du spielst, bis dich ein größeres Loch schluckt. „Mit Freunden“ öffnet einen Raum für bis zu 6, dort kommst du nach drei Sekunden zurück."
   ],
-  "about": "Goldschlund ist ein 3D-Geschicklichkeitsspiel von lux.arcade. Du lenkst eine runde Öffnung durch eine nächtliche Miniaturstadt aus Onyx und Gold. Alles, was schmaler ist als dein Loch, kippt über den Rand und verschwindet in der Tiefe: zuerst Münzen, Perlen und Juwelen, dann Laternen, Bänke und Bäume, später Oldtimer, Pavillons, Häuser, Türme und schließlich der Kuppelpalast. Jeder Bissen bringt Punkte, und mit den Punkten steigst du durch acht Größenstufen vom Kiesel bis zum Goldschlund. Vier Gegner mit eigenen Löchern räumen gleichzeitig ab. Eine Runde dauert zwei Minuten, die Rangliste läuft live mit.",
+  "about": "Goldschlund ist ein 3D-Geschicklichkeitsspiel von lux.arcade. Du lenkst eine runde Öffnung durch eine nächtliche Miniaturstadt aus Onyx und Gold. Alles, was schmaler ist als dein Loch, kippt über den Rand und verschwindet in der Tiefe: zuerst Münzen, Perlen und Juwelen, dann Laternen, Bänke und Bäume, später Oldtimer, Pavillons, Häuser, Türme und schließlich der Kuppelpalast. Jeder Bissen bringt Punkte, und mit den Punkten steigst du durch elf Größenstufen vom Kiesel bis zum Abgrund. Ein Zeitlimit gibt es nicht: Was verschluckt wurde, wächst außer Sicht nach, und große Löcher bekommen Hunger und schrumpfen, wenn sie nichts fressen. Allein trittst du gegen fünf Löcher vom Computer an, bis dich eines erwischt. Mit Freunden spielt ihr zu sechst in derselben Stadt, und die Rangliste läuft live mit.",
   "tips": [
    "Starte auf den Straßen: Die Münzspuren bringen dich in wenigen Sekunden auf die zweite Stufe.",
    "Schau, was am Lochrand nur wackelt. Das ist noch zu groß und lohnt sich erst eine Stufe später.",
    "Ab der mittleren Größe sind Märkte, Schatzhöfe und Häuserblöcke die ergiebigsten Ziele.",
-   "Weiche größeren Löchern aus und jage kleinere. Ein verschlucktes Loch bringt Bonuspunkte."
+   "Der Pfeil über einem Gegner verrät, wer größer ist: Rot nach oben heißt weg hier, Grün nach unten heißt Beute mit Bonuspunkten.",
+   "Bleib in Bewegung. Ab der vierten Stufe kostet Stillstand Größe, deine Punkte behältst du aber."
   ],
   "faq": [
    {
@@ -1991,11 +1992,15 @@
    },
    {
     "q": "Was passiert, wenn mich ein größeres Loch schluckt?",
-    "a": "Du bist nach drei Sekunden an anderer Stelle zurück, verlierst aber einen Teil deiner Punkte."
+    "a": "Allein ist der Lauf dann vorbei und deine Punkte zählen für die Bestenliste. Im Raum mit Freunden bist du nach drei Sekunden an anderer Stelle zurück, verlierst aber einen Teil deiner Punkte."
    },
    {
-    "q": "Spiele ich gegen echte Menschen?",
-    "a": "Nein, die Gegner werden vom Computer gesteuert."
+    "q": "Kann ich Goldschlund mit Freunden spielen?",
+    "a": "Ja. Tippe auf „Mit Freunden“, erstelle einen Raum und verschicke den Link oder den Code aus sieben Buchstaben. Bis zu sechs Personen spielen gleichzeitig, Einsteigen geht jederzeit, und Bots füllen freie Plätze."
+   },
+   {
+    "q": "Wie lange dauert eine Runde?",
+    "a": "So lange du willst. Es gibt kein Zeitlimit, du kannst den Lauf jederzeit über das Pausenmenü beenden."
    }
   ]
  },

@@ -49,6 +49,15 @@
   "wordle": "Buchstabenschloss mit fünf Ringen, eingestellt auf LUXUS",
   "schulte": "Onyxtafel mit Zahlen, ein Draht verbindet eins bis vier",
   "hangman": "Buchstabensteine S, P, E und L mit einer Lücke in der Mitte",
-  "memgrid": "Steckbrett, acht Elfenbeinstifte bilden ein Muster"
+  "memgrid": "Steckbrett, acht Elfenbeinstifte bilden ein Muster",
+  "connect4": "Stehendes Vier-gewinnt-Gitter aus schwarzem Lack mit goldenen und hellen Steinen",
+  "c4net": "Brett mit goldenen Stäben, auf denen schwarze und helle Kugeln stecken",
+  "tictactoe": "Schwarzes Tic-Tac-Toe-Brett mit goldenen Kreuzen und hellen Ringen",
+  "tttnet": "Großes schwarzes Kreuz neben einem hellen Ring",
+  "nim": "Schwarze Platte mit Reihen goldener Stäbe und einem hellen Stab davor",
+  "hanoi": "Türme von Hanoi: schwarze und helle Scheiben auf drei goldenen Stäben",
+  "mastermind": "Schwarzes Zahlenschloss mit goldenem Drehrad",
+  "higherlower": "Zwei Karten: eine helle Acht und eine schwarze mit Pfeilen nach oben und unten",
+  "maumau": "Gefächerte Spielkarten in einem Halter"
  }
 }

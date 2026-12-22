@@ -179,15 +179,23 @@ function create(THREE, canvas) {
   const geoCache = new Map();
   const geos = k => { let g = geoCache.get(k); if (!g) { const b = builder(); MODELS[k](b); g = { lit: b.P.lit.length ? merge(b.P.lit) : null, tint: b.P.tint.length ? merge(b.P.tint) : null, glow: b.P.glow.length ? merge(b.P.glow) : null, glowTinted: !!b.P.glowTinted }; geoCache.set(k, g); } return g; };
 
-  const litMat = own(new THREE.MeshPhongMaterial({ vertexColors: true, specular: new THREE.Color('#6b5324'), shininess: 48 }));
-  const glowMat = own(new THREE.MeshBasicMaterial({ vertexColors: true }));
+  /* Leben im Vertex-Shader (kostet keine Rechenzeit im Skript): Schockwellen lassen die Stadt hüpfen, Lichter glimmen leicht */
+  const waveU = { value: Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 0, 0)) }, timeU = { value: 0 };
+  const lively = (mat, glow) => {
+    mat.onBeforeCompile = sh => { sh.uniforms.uWave = waveU; sh.uniforms.uTime = timeU;
+      sh.vertexShader = 'uniform vec4 uWave[3];\nuniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n{ vec3 ip = instanceMatrix[3].xyz; for (int i = 0; i < 3; i++) { if (uWave[i].w > 0.0) { float b = 1.0 - smoothstep(0.0, 5.0, abs(distance(ip.xz, uWave[i].xy) - uWave[i].z)); transformed.y += b * b * uWave[i].w; } }' + (glow ? '\nvColor.rgb *= 0.9 + 0.14 * sin(uTime * 1.9 + ip.x * 1.3 + ip.z * 2.1);' : '') + ' }\n#endif'); };
+    mat.customProgramCacheKey = () => 'schlund-lively' + (glow ? 1 : 0);
+    return mat;
+  };
+  const litMat = own(lively(new THREE.MeshPhongMaterial({ vertexColors: true, specular: new THREE.Color('#6b5324'), shininess: 48 })));
+  const glowMat = own(lively(new THREE.MeshBasicMaterial({ vertexColors: true }), true));
 
   const flat = (w = 1) => { const g = new THREE.PlaneGeometry(w, w); g.rotateX(-PI / 2); return own(g); };
   const quad = flat();
   const shadowMat = own(cut(new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })));
   const poolMat = own(cut(new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .3 })));
   /* Lichtpfützen: Art → [Größe, Farbe] */
-  const POOLS = { laterne: [6.2, '#ffb648'], brunnen: [6, '#3f8fe0'], pavillon: [8.5, '#e8a640'], haus: [7.6, '#8a5a20'], villa: [10, '#8a5a20'], palast: [19, '#b4802c'], uhrturm: [11, '#8a6428'], turm: [9, '#7a5a2a'], juwel: [2, '#7a5cc0'], stand: [4.5, '#b87a2c'] };
+  const POOLS = { laterne: [6.2, '#ffb648'], brunnen: [6, '#3f8fe0'], pavillon: [8.5, '#e8a640'], haus: [7.6, '#8a5a20'], villa: [10, '#8a5a20'], palast: [19, '#b4802c'], uhrturm: [11, '#8a6428'], turm: [9, '#7a5a2a'], juwel: [2, '#7a5cc0'], stand: [4.5, '#b87a2c'], auto: [6.4, '#ffd98a'] };
 
   /* ---------- Boden ---------- */
   let groundMesh = null, groundE = 0;
@@ -229,24 +237,28 @@ function create(THREE, canvas) {
     buildHoles(sim);
   }
 
+  let flatDirty = false;
+  const pop = g => { const t = g - 1; return Math.max(.01, 1 + 2.6 * t * t * t + 1.6 * t * t); }; /* Nachwachsen mit kleinem Überschwung */
   function place(o) {
     const r = refs[o.i]; if (!r) return;
-    const set = r.set, gone = o.state === 2;
+    const set = r.set, gone = o.state === 2, edge = o.lane ? Math.max(.01, o.edge) : 1;
+    for (const p in set) set[p].dirty = true;
     if (gone) { for (const p in set) set[p].setMatrixAt(r.i, zero); }
     else {
-      let s = o.grow < 1 ? Math.max(.01, o.grow) : 1, y = 0, tilt = o.lean;
-      if (o.state === 1) { y = o.sink; tilt = o.tip || 0; const fit = o.hole ? Math.min(1, o.hole.R * 1.05 / o.r) : 1; s *= (1 - (1 - fit) * Math.min(1, o.fall * 2)) * (1 - .3 * o.fall); }
-      q2.setFromAxisAngle(up, o.yaw);
+      let s = (o.grow < 1 ? pop(o.grow) : 1) * edge, y = 0, tilt = o.lean, tall = 1;
+      if (o.state === 1) { y = o.sink; tilt = o.tip || 0; const fit = o.hole ? Math.min(1, o.hole.R * 1.05 / o.r) : 1; s *= (1 - (1 - fit) * Math.min(1, o.fall * 2)) * (1 - .4 * o.fall); tall = 1 + .7 * o.fall; } /* im Strudel in die Länge gezogen */
+      q2.setFromAxisAngle(up, o.yaw - (o.state === 1 ? o.spin * 1.3 : 0));
       if (tilt > .0005) {
         axis.set(o.dz, 0, -o.dx).normalize(); q1.setFromAxisAngle(axis, tilt);
         const reach = o.r * .62 * (1 - (o.fall || 0)); piv.set(o.dx * reach, 0, o.dz * reach);
         pos.copy(piv).negate().applyQuaternion(q1).add(piv); pos.x += o.x; pos.y += y; pos.z += o.z; q2.premultiply(q1);
       } else pos.set(o.x, y, o.z);
-      m4.compose(pos, q2, scl.set(s, s, s)); for (const p in set) set[p].setMatrixAt(r.i, m4);
+      m4.compose(pos, q2, scl.set(s, s * tall, s)); for (const p in set) set[p].setMatrixAt(r.i, m4);
     }
-    const vis = o.state === 0 ? 1 : o.state === 1 ? Math.max(0, 1 - o.t * 5) : 0, d = o.r * 2.7 * vis * (o.grow < 1 ? o.grow : 1);
-    m4.compose(pos.set(o.x + o.r * .16, .012 + (o.i % 7) * .0007, o.z - o.r * .12), q1.identity(), scl.set(d, 1, d)); shadows.setMatrixAt(o.i, m4);
-    if (r.pool !== undefined) { const ps = POOLS[o.k][0] * vis; m4.compose(pos.set(o.x, .02 + (o.i % 5) * .0008, o.z), q1.identity(), scl.set(ps, 1, ps)); pools.setMatrixAt(r.pool, m4); }
+    const vis = o.state === 0 ? edge : o.state === 1 ? Math.max(0, 1 - o.t * 5) : 0, d = o.r * 2.7 * vis * (o.grow < 1 ? o.grow : 1);
+    m4.compose(pos.set(o.x + o.r * .16, .012 + (o.i % 7) * .0007, o.z - o.r * .12), q1.identity(), scl.set(d, 1, d)); shadows.setMatrixAt(o.i, m4); flatDirty = true;
+    if (o.lane) { const c = Math.sin(o.yaw), e = Math.cos(o.yaw), k = vis * (o.grow < 1 ? o.grow : 1); m4.compose(pos.set(o.x + c * 3.6, .026, o.z + e * 3.6), q1.setFromAxisAngle(up, o.yaw), scl.set(2.9 * k, 1, POOLS.auto[0] * k)); pools.setMatrixAt(r.pool, m4); } /* Scheinwerferkegel */
+    else if (r.pool !== undefined) { const ps = POOLS[o.k][0] * vis; m4.compose(pos.set(o.x, .02 + (o.i % 5) * .0008, o.z), q1.identity(), scl.set(ps, 1, ps)); pools.setMatrixAt(r.pool, m4); }
   }
   function darken(o) {
     const r = refs[o.i]; if (!r) return; const k = o.state === 1 ? Math.max(.08, 1 - 1.15 * o.fall) : 1;
@@ -257,7 +269,9 @@ function create(THREE, canvas) {
   const holeViews = [], holeGroup = new THREE.Group(); scene.add(holeGroup);
   let holeOwned = [];
   const mine = x => { holeOwned.push(x); return x; };
-  function buildHoles(sim) {
+  let look = '';
+  const lookOf = sim => sim.holes.map(h => h.color).join();
+  function buildHoles(sim) { look = lookOf(sim);
     holeGroup.clear(); holeViews.length = 0; holeOwned.forEach(x => x.dispose()); holeOwned = [];
     sim.holes.forEach((h, n) => {
       const metal = new THREE.Color(h.color), g = new THREE.Group();
@@ -279,43 +293,75 @@ function create(THREE, canvas) {
       g.add(studs);
       const halo = new THREE.Mesh(quad, mine(cut(new THREE.MeshBasicMaterial({ map: glowTex, color: metal, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: h.player ? .75 : .5 })))); halo.position.y = .035; halo.scale.set(3.8, 1, 3.8); halo.renderOrder = 3; g.add(halo);
       const shield = new THREE.Mesh(mine(new THREE.TorusGeometry(1.34, .035, 6, 64).rotateX(-PI / 2)), mine(new THREE.MeshBasicMaterial({ color: '#f4ecd8', transparent: true, opacity: .8 }))); shield.position.y = .1; g.add(shield);
-      holeGroup.add(g); holeViews.push({ g, well, studs, shield, halo, n });
+      /* Strudel: Trichter mit Spiralarmen, dreht und leuchtet stärker, wenn das Loch gerade frisst */
+      const fg = mine(new THREE.CylinderGeometry(.97, .1, .8, 40, 10, true)); fg.translate(0, -.48, 0);
+      const swirl = mine(new THREE.ShaderMaterial({ uniforms: { uT: { value: n * 1.7 }, uP: { value: 0 }, uC: { value: metal.clone().lerp(white, .15) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+        vertexShader: 'varying float vD; varying float vA; void main() { vD = clamp((-position.y - 0.08) / 0.8, 0.0, 1.0); vA = atan(position.z, position.x); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform float uT; uniform float uP; uniform vec3 uC; varying float vD; varying float vA; void main() { float a = vA * 3.0 - vD * 9.0 + uT * 3.0; float s = pow(0.5 + 0.5 * sin(a), 7.0) + 0.3 * pow(0.5 + 0.5 * sin(vA * 5.0 - vD * 15.0 + uT * 5.0), 9.0); float f = smoothstep(0.0, 0.12, vD) * pow(1.0 - vD, 1.35); gl_FragColor = vec4(uC * s * f * (0.2 + 0.62 * uP), 1.0); }' }));
+      const funnel = new THREE.Mesh(fg, swirl); funnel.renderOrder = 4; well.add(funnel);
+      holeGroup.add(g); holeViews.push({ g, well, studs, shield, halo, rim, swirl, n, power: 0, glow: halo.material.opacity });
     });
   }
 
-  /* ---------- Funken beim Verschlucken ---------- */
-  const NS = 220, sparkPos = new Float32Array(NS * 3).fill(-99), sparkCol = new Float32Array(NS * 3), sparkVel = new Float32Array(NS * 3), sparkLife = new Float32Array(NS);
+  /* ---------- Funken: Fontäne (burst) und Sog (suck, kreist ins Loch hinein) ---------- */
+  const NS = 420, sparkPos = new Float32Array(NS * 3).fill(-99), sparkCol = new Float32Array(NS * 3), sparkVel = new Float32Array(NS * 3), sparkLife = new Float32Array(NS), sparkHole = new Array(NS).fill(null);
   const sparkGeo = own(new THREE.BufferGeometry()); sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3)); sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
   const sparkMat = own(new THREE.PointsMaterial({ size: .55, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  const sparks = new THREE.Points(sparkGeo, sparkMat); sparks.frustumCulled = false; scene.add(sparks);
+  const sparks = new THREE.Points(sparkGeo, sparkMat); sparks.frustumCulled = false; sparks.renderOrder = 6; sparks.visible = false; scene.add(sparks);
   let sparkAt = 0;
-  function burst(x, z, R, n, color) {
+  const paint = (j, dim) => { sparkCol[j * 3] = tmpC.r * dim; sparkCol[j * 3 + 1] = tmpC.g * dim; sparkCol[j * 3 + 2] = tmpC.b * dim; };
+  function burst(x, z, R, n, color, y = .2, up = 1) {
     tmpC.set(color || C.goldL);
-    for (let i = 0; i < n; i++) { const j = sparkAt = (sparkAt + 1) % NS, a = Math.random() * TAU; sparkPos[j * 3] = x + Math.cos(a) * R; sparkPos[j * 3 + 1] = .2; sparkPos[j * 3 + 2] = z + Math.sin(a) * R;
-      sparkVel[j * 3] = Math.cos(a) * (1 + Math.random() * 2); sparkVel[j * 3 + 1] = 3 + Math.random() * 5; sparkVel[j * 3 + 2] = Math.sin(a) * (1 + Math.random() * 2); sparkLife[j] = .5 + Math.random() * .4; sparkCol[j * 3] = tmpC.r; sparkCol[j * 3 + 1] = tmpC.g; sparkCol[j * 3 + 2] = tmpC.b; }
+    for (let i = 0; i < n; i++) { const j = sparkAt = (sparkAt + 1) % NS, a = Math.random() * TAU, v = (1.4 + Math.random() * 3) * (.8 + R * .16); sparkHole[j] = null; sparkPos[j * 3] = x + Math.cos(a) * R; sparkPos[j * 3 + 1] = y; sparkPos[j * 3 + 2] = z + Math.sin(a) * R;
+      sparkVel[j * 3] = Math.cos(a) * v; sparkVel[j * 3 + 1] = (3 + Math.random() * 6) * up * (.85 + R * .1); sparkVel[j * 3 + 2] = Math.sin(a) * v; sparkLife[j] = .5 + Math.random() * .5; paint(j, 1); }
+    sparkGeo.attributes.color.needsUpdate = true;
+  }
+  /* vel wird hier als [Winkel, Radius-Anteil, Höhe] benutzt */
+  function suck(h, n, color) {
+    tmpC.set(color || C.goldL);
+    for (let i = 0; i < n; i++) { const j = sparkAt = (sparkAt + 1) % NS; sparkHole[j] = h; sparkVel[j * 3] = Math.random() * TAU; sparkVel[j * 3 + 1] = 1.25 + Math.random() * .5; sparkVel[j * 3 + 2] = .25 + Math.random() * .7; sparkLife[j] = .55 + Math.random() * .35; paint(j, .8); }
     sparkGeo.attributes.color.needsUpdate = true;
   }
   function moveSparks(dt) {
     let any = false;
-    for (let j = 0; j < NS; j++) { if (sparkLife[j] <= 0) continue; any = true; sparkLife[j] -= dt; sparkVel[j * 3 + 1] -= 14 * dt; for (let k = 0; k < 3; k++) sparkPos[j * 3 + k] += sparkVel[j * 3 + k] * dt; if (sparkLife[j] <= 0) sparkPos[j * 3 + 1] = -99; }
-    if (any) sparkGeo.attributes.position.needsUpdate = true;
+    for (let j = 0; j < NS; j++) { if (sparkLife[j] <= 0) continue; any = true; sparkLife[j] -= dt; const h = sparkHole[j], q = j * 3;
+      if (h) { sparkVel[q] += dt * (5 + 7 / Math.max(.3, sparkVel[q + 1])); sparkVel[q + 1] = Math.max(.12, sparkVel[q + 1] - dt * 1.9); if (sparkVel[q + 1] < .95) sparkVel[q + 2] -= dt * 5; const R = h.R * sparkVel[q + 1]; sparkPos[q] = h.x + Math.cos(sparkVel[q]) * R; sparkPos[q + 1] = sparkVel[q + 2]; sparkPos[q + 2] = h.z + Math.sin(sparkVel[q]) * R; }
+      else { sparkVel[q + 1] -= 14 * dt; for (let k = 0; k < 3; k++) sparkPos[q + k] += sparkVel[q + k] * dt; if (sparkPos[q + 1] < .05 && sparkVel[q + 1] < 0) { sparkPos[q + 1] = .05; sparkVel[q + 1] *= -.38; sparkVel[q] *= .6; sparkVel[q + 2] *= .6; } }
+      if (sparkLife[j] <= 0) sparkPos[q + 1] = -99; }
+    sparks.visible = any; if (any) sparkGeo.attributes.position.needsUpdate = true;
   }
+
+  /* ---------- Schockwellen: leuchtender Ring am Boden, dazu hüpfen die Objekte unter der Front ---------- */
+  const waves = Array.from({ length: 5 }, () => { const mat = own(new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uC: { value: new THREE.Color() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec2 vP; void main() { vP = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform float uT; uniform vec3 uC; varying vec2 vP; void main() { float r = length(vP), e = 1.0 - pow(1.0 - uT, 2.2); float w = 0.022 + 0.06 * uT; float a = smoothstep(e - w * 2.6, e, r) * (1.0 - smoothstep(e, e + w * 0.5, r)); float k = e * 0.62; float b = 0.4 * smoothstep(k - w, k, r) * (1.0 - smoothstep(k, k + w * 0.4, r)); gl_FragColor = vec4(uC * (a + b) * (1.0 - uT) * 0.95, 1.0); if (r > 1.0) discard; }' }));
+    const m = new THREE.Mesh(quad, mat); m.visible = false; m.renderOrder = 5; m.position.y = .09; scene.add(m); return { m, mat, t: 1, dur: 1, R: 1, amp: 0 }; });
+  let waveAt = 0;
+  function wave(x, z, R, color, amp = .9, dur = .9) { const w = waves[waveAt = (waveAt + 1) % waves.length]; w.t = 0; w.dur = dur; w.R = R; w.amp = amp; w.x = x; w.z = z; w.m.position.set(x, .09, z); w.m.scale.set(R * 2, 1, R * 2); w.mat.uniforms.uC.value.set(color || C.goldL); w.m.visible = true; }
+  function moveWaves(dt) {
+    let n = 0; const U = waveU.value; for (const u of U) u.w = 0;
+    for (const w of waves) { if (w.t >= 1) { w.m.visible = false; continue; } w.t = Math.min(1, w.t + dt / w.dur); w.mat.uniforms.uT.value = w.t; if (w.amp > 0 && n < 3) U[n++].set(w.x, w.z, w.R * (1 - Math.pow(1 - w.t, 2.2)), w.amp * (1 - w.t)); }
+  }
+  /* Ein Loch hat gefressen: Rand federt, Strudel leuchtet auf */
+  const feed = (slot, p) => { const v = holeViews[slot]; if (v) v.power = Math.min(1.4, v.power + p); };
 
   /* ---------- Kamera ---------- */
   let aspect = 1, cw = 1, chh = 1;
-  const cam = { x: 0, z: 0, d: 50, init: false };
+  const cam = { x: 0, z: 0, d: 50, init: false, shake: 0, st: 0 };
   const PITCH = 57 * PI / 180, T = Math.tan(20 * PI / 180);
   const wanted = R => Math.max((11.5 + R * 5) / 2 / (T * aspect), 19 + R * 4.6);
   function resize(w, h, ratio) { cw = w; chh = h; aspect = w / h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = aspect; camera.updateProjectionMatrix(); }
 
   function render(sim, dt, view) {
-    /* view: {x, z, R, snap, still, yaw, dist} */
-    let n = 0;
-    for (const o of sim.changed) { place(o); darken(o); n++; }
+    /* view: {x, z, R, still, yaw, pitch, dist, mix: 0..1 Übergang von der Kamerafahrt zur Spielkamera, free: ohne Randbremse} */
+    timeU.value = view.still ? 0 : timeU.value + dt; if (look !== lookOf(sim)) buildHoles(sim);
+    for (const o of sim.changed) { place(o); darken(o); }
     sim.changed.length = 0;
-    for (const o of sim.leaning) { place(o); n++; }
-    for (const o of sim.moving) { place(o); darken(o); n++; }
-    if (n) { for (const m of meshes) m.instanceMatrix.needsUpdate = true; shadows.instanceMatrix.needsUpdate = true; pools.instanceMatrix.needsUpdate = true; }
+    for (const o of sim.leaning) place(o);
+    for (const o of sim.moving) { place(o); darken(o); }
+    if (dt > 0) for (const o of sim.cars) if (o.state === 0) place(o);
+    for (const m of meshes) if (m.dirty) { m.instanceMatrix.needsUpdate = true; m.dirty = false; }
+    if (flatDirty) { shadows.instanceMatrix.needsUpdate = true; pools.instanceMatrix.needsUpdate = true; flatDirty = false; }
 
     const U = holeU.value;
     for (let i = 0; i < 6; i++) U[i].z = 0;
@@ -325,21 +371,25 @@ function create(THREE, canvas) {
       v.g.position.set(h.x, 0, h.z); v.g.scale.set(R, Math.max(.55, Math.min(1.6, R * .55)), R);
       v.well.scale.y = (6 + R * 2.2) / v.g.scale.y; v.halo.scale.y = 1;
       v.g.position.y = v.n * .002;
-      if (!view.still) v.studs.rotation.y += dt * (h.player ? .9 : .6);
+      v.power = Math.max(0, v.power - dt * 2.2); const beat = view.still ? 0 : v.power;
+      v.rim.scale.setScalar(1 + beat * .07); v.halo.scale.x = v.halo.scale.z = 3.8 * (1 + beat * .16); v.halo.material.opacity = Math.min(1, v.glow * (h.away ? .4 : 1) + beat * .2); v.swirl.uniforms.uP.value = beat;
+      if (!view.still) { v.studs.rotation.y += dt * ((h.player ? .9 : .6) + beat * 5); v.swirl.uniforms.uT.value += dt * (.8 + beat * 1.6); }
       v.shield.visible = h.alive && h.shield > 0 && (view.still || Math.floor(sim.clock * 6) % 2 === 0);
       U[v.n].set(h.x, h.z, R * 1.01);
     });
 
     const d = view.dist || wanted(view.R);
     /* am Stadtrand bleibt die Kamera etwas stehen, damit nicht das halbe Bild leer ist */
-    const lx = half - d * .1, lz = half - d * .2, vx = Math.max(-lx, Math.min(lx, view.x)), vz = Math.max(-lz, Math.min(lz, view.z));
-    if (!cam.init) { cam.x = vx; cam.z = vz; cam.d = d; cam.init = true; }
+    const lx = view.free ? 999 : half - d * .1, lz = view.free ? 999 : half - d * .2, vx = Math.max(-lx, Math.min(lx, view.x)), vz = Math.max(-lz, Math.min(lz, view.z));
+    if (!cam.init || view.free) { cam.x = vx; cam.z = vz; cam.d = d; cam.init = true; }
     else { const k = 1 - Math.exp(-dt * 7); cam.x += (vx - cam.x) * k; cam.z += (vz - cam.z) * k; cam.d += (d - cam.d) * (1 - Math.exp(-dt * 2.4)); }
-    const yaw = view.yaw || 0, hor = Math.cos(PITCH) * cam.d;
-    camera.position.set(cam.x + Math.sin(yaw) * hor, Math.sin(PITCH) * cam.d, cam.z + Math.cos(yaw) * hor);
-    camera.lookAt(cam.x, 0, cam.z); camera.updateMatrixWorld();
-    scene.fog.near = cam.d * 1.15; scene.fog.far = cam.d * 2.5;
-    moveSparks(dt);
+    /* Anflug zu Beginn (mix 0 → 1): aus der Schräge über die Dächer hinunter zum eigenen Loch */
+    const mix = view.mix === undefined ? 1 : view.mix, yaw = (view.yaw || 0) + (1 - mix) * .95, pit = (view.pitch || PITCH) + (1 - mix) * (.5 - PITCH), dd = cam.d + (1 - mix) * 46, hor = Math.cos(pit) * dd;
+    let jx = 0, jy = 0; if (cam.shake > .001) { cam.st += dt * 38; jx = Math.sin(cam.st) * cam.shake * dd * .012; jy = Math.sin(cam.st * 1.37 + 1) * cam.shake * dd * .012; cam.shake *= Math.exp(-dt * 7); if (view.still) jx = jy = 0; }
+    camera.position.set(cam.x + Math.sin(yaw) * hor + jx, Math.sin(pit) * dd + jy, cam.z + Math.cos(yaw) * hor);
+    camera.lookAt(cam.x + jx, jy, cam.z); camera.updateMatrixWorld();
+    scene.fog.near = dd * 1.15; scene.fog.far = dd * 2.5;
+    moveSparks(dt); moveWaves(dt);
     renderer.render(scene, camera);
   }
 
@@ -349,7 +399,7 @@ function create(THREE, canvas) {
 
   function dispose() { meshes.forEach(m => m.dispose()); if (shadows) shadows.dispose(); if (pools) pools.dispose(); holeOwned.forEach(x => x.dispose()); owned.forEach(x => x.dispose && x.dispose()); renderer.dispose(); }
 
-  return { load, render, resize, project, burst, dispose, renderer, info: () => renderer.info.render };
+  return { load, render, resize, project, burst, suck, wave, feed, shake: a => { cam.shake = Math.min(1, Math.max(cam.shake, a)); }, dispose, renderer, info: () => renderer.info.render };
 }
 window.SchlundSzene = { create };
 })();
