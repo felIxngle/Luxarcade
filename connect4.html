@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, P = K.PAL, R = 6, C = 7, PI = Math.PI;
 const LV = ['', 'Leicht', 'Mittel', 'Schwer'], DEPTH = [0, 2, 4, 4];
-let b, turn, level = 2, anim, hover = 3, armed = false, win, over, overAt, score = 0, best = 0, hm = 0, thinking = false, submitted, draw = false, px = -1, winT = 0, aiGen = 0, aiDeadline = 0;
+let b, turn, level = K.savedLevel(2, 1, 3), anim, hover = 3, armed = false, win, over, overAt, score = 0, best = 0, hm = 0, thinking = false, submitted, draw = false, px = -1, winT = 0, aiGen = 0, aiDeadline = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 const loadBest = () => { try { best = cleanBest(localStorage.getItem('c4-best-' + level)); } catch (e) {} };
 loadBest();
@@ -225,7 +225,7 @@ const colAt = m => { const g = geo(), c = Math.floor((m.x - g.bx) / g.c); return
 K.run(now => {
   K.bg();
   if (K.scene === 'menu') K.menu(now, { rows: ['VIER', 'GEWINNT'], sub: 'Du (Rubin) gegen die KI (Bernstein)', play: newGame, game: 'connect4', best: () => best,
-    extra: [{ label: () => 'Stufe: ' + LV[level] + ' ▸', fn: () => { level = level % 3 + 1; loadBest(); } }] });
+    extra: [{ label: () => 'Stufe: ' + LV[level] + ' ▸', fn: () => { level = K.saveLevel(level % 3 + 1); loadBest(); } }] });
   else game(now);
 }, {
   down(m) { const c = colAt(m); armed = c >= 0; if (armed) hover = c; },

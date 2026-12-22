@@ -7,6 +7,10 @@ window.ARCADE_CONFIG = {
 // Leer = keine Google-Werbung, nur Hauswerbung. Google wird ohnehin erst nach Einwilligung geladen (consent.js).
 // Ohne slot laufen keine Google-Anzeigen (nur Hauswerbung). h5: true = H5-Games-Anzeigen (adBreak), braucht Freischaltung durch Google.
 window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false };
+/* Öffentliche Adressnamen, die von der internen Spiel-ID abweichen (Umbenennung Dez 2026).
+   Die IDs selbst bleiben unverändert: an ihnen hängen Bestenlisten, Datenbank und gespeicherter Fortschritt. */
+window.LUX_SLUG = { tetris: 'steinschlag', uno: 'letzte-karte' };
+window.LUX_ID = q => Object.keys(window.LUX_SLUG).find(k => window.LUX_SLUG[k] === q) || q;
 /* document.write ist hier bewusst synchron: depth.js/fx.js/progress.js müssen VOR arcade.js laufen,
    weil progress.js einen Setter auf window.Arcade installiert, der Arcade.finish umschließt.
    Auf keinen Fall auf dynamisch eingefügte Skripte (async) umstellen – dann liefe arcade.js zuerst,

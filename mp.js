@@ -131,7 +131,7 @@ function awardWinners(winners) {
 /* Ergebnis: Der Host rechnet die Punkte aus seinem vollständigen Stand (er kennt alle
    Hände) und schickt sie per 'over' an alle. Clients werten ihr lokal aus dem
    öffentlichen Stand gerechnetes Ergebnis NICHT für Punkte aus: Dort stehen fremde
-   Hände nur als Anzahlen, UNO/Mau-Mau hätten sonst fälschlich immer 50 Punkte
+   Hände nur als Anzahlen, Letzte Karte/Mau-Mau hätten sonst fälschlich immer 50 Punkte
    ergeben. Offline (kein Netz) bzw. als Host ist der lokale Stand vollständig,
    dort wird direkt gewertet. */
 function checkOver() {
@@ -228,20 +228,20 @@ function toLobby() { if (!isHost || !net) return; st = null; over = null; pendin
 const CTL = { again: () => { if (isHost && over) { if (G.rematchLobby && net) toLobby(); else startGame(); } else if (!isHost && over) CTL.rematch(); }, rematch: () => { if (!isHost && net && over && !rematchAsked) { rematchAsked = true; send({ t: 'rematch', id: me.id }); } }, lobby: toLobby, leave: () => leave() };
 const X = () => ({ mode: G.modes ? modeOf().id : null, W: K.W, H: K.H, s: st, me: me.id, players, nm: nameOf, act, hot: MP.hot, ui, now: now(), isHost, over: !!over, res: over, net: !!net, ctl: CTL, gx, bump: isHost ? bump : null, hostId: isHost ? me.id : hostId, code, cfg: roomCfg });
 /* Lobby-Kontext für Spiele mit eigener Lobby (G.ownLobby) */
-const roomLink = () => location.origin + location.pathname + '?g=' + G.id + '&room=' + code + (Net.local ? '&local' : '');
+const roomLink = () => location.origin + location.pathname + '?g=' + ((window.LUX_SLUG || {})[G.id] || G.id) + '&room=' + code + (Net.local ? '&local' : '');
 const LX = () => ({ isHost, code, me: me.id, hostId: isHost ? me.id : hostId, players: pub(players), max: maxP(), min: G.min, cfg: roomCfg, msg, local: Net.local, link: roomLink(),
   setCfg, start: () => { if (isHost && players.length >= G.min) startGame(); }, leave: () => leave(), kick: id => { if (!isHost || id === me.id) return; const i = players.findIndex(p => p.id === id); if (i > 0) { players.splice(i, 1); send({ t: 'reject', to: id, id, why: 'Vom Host entfernt' }); lobbyMsg(); } } });
 // Titel und Untertitel passen sich der Breite an: Titel wird kleiner, Untertitel bricht notfalls in zwei Zeilen um.
 // Rückgabe: zusätzliche Höhe durch die zweite Zeile (für darunterliegende Zeilen).
-const title = (y, a, b) => { const W = K.W, max = W - 32; T('LUX.ARCADE', W / 2, y - 44, 11, '#b8995a', 'center', '600');
+const title = (y, a, b) => { const W = K.W, max = W - 32; T('lux.arcade', W / 2, y - 44, 15, '#f3ebdd', 'center', '800');
   let ts = 44; ctx.font = '400 44px ' + SERIF_T; const tw = ctx.measureText(a).width; if (tw > max) ts = Math.max(26, Math.floor(44 * max / tw));
-  K.stxt(a, W / 2, y, ts, K.gold(y - 36, y)); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - 28, y + 12, 56, 1);
+  K.stxt(a, W / 2, y, ts, K.gold(y - 36, y));
   if (!b) return 0; ctx.font = '500 15px ' + SANS_T;
   if (ctx.measureText(b).width <= max) { T(b, W / 2, y + 40, 15, '#9a917f', 'center', '500'); return 0; }
   const words = String(b).split(' '); let l1 = '', i = 0; ctx.font = '500 14px ' + SANS_T;
   while (i < words.length && ctx.measureText((l1 ? l1 + ' ' : '') + words[i]).width <= max) l1 += (l1 ? ' ' : '') + words[i++];
   T(l1, W / 2, y + 38, 14, '#9a917f', 'center', '500'); T(words.slice(i).join(' '), W / 2, y + 56, 14, '#9a917f', 'center', '500'); return 18; };
-const SERIF_T = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif', SANS_T = '"Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif'; // wie in kit.js
+const SERIF_T = 'Bricolage Grotesque,system-ui,sans-serif', SANS_T = 'Bricolage Grotesque,system-ui,sans-serif'; // wie in kit.js
 function drawHome() {
   const W = K.W, dy = title(130, G.title.toUpperCase(), G.desc); T(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ' · Pro-Räume bis ' + G.proMax : '') + (G.noBots ? ' · online mit Freunden' : ' · Bots füllen leere Plätze'), W / 2, 192 + dy, dy ? 13 : 14, '#7d7464', 'center', '500');
   const bw = Math.min(300, W - 80); let y = 260;
@@ -337,7 +337,7 @@ function frame(t) {
   K.circle(sc === 'home' ? '⌂' : '←', 34, 34, () => { if (sc === 'home') K.home(); else if (sc === 'join') K.go('home'); else leave(); });
 }
 MP.boot = () => {
-  const gid = new URLSearchParams(location.search).get('g');
+  const gid = window.LUX_ID ? LUX_ID(new URLSearchParams(location.search).get('g')) : new URLSearchParams(location.search).get('g');
   G = gid && Object.prototype.hasOwnProperty.call(MP.games, gid) ? MP.games[gid] : null; if (!G) { location.replace('games.html'); return; }
   document.title = G.title + ' online – lux.arcade'; K.typing = true;
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -350,6 +350,8 @@ MP.boot = () => {
       else if (K.scene === 'play' && st && G.key && !over) G.key(X(), e); }
   });
   K.go('home'); if (new RegExp('^[A-Z]{' + CODE_LEN + '}$').test(room)) joinRoom(room);
+  /* Direktstart gegen Bots (?los=1): ein Tipp auf der Website genügt. Räume mit Freunden laufen weiter über das Menü. */
+  else if (K.auto && !G.noBots) { K.auto = false; hostRoom(false); }
   if (window.Arcade && Arcade.onAuth) Arcade.onAuth(() => { if (isHost && K.scene === 'lobby' && net) { roomMax = 0; roomMax = maxP(); lobbyMsg(); } });
   MP.act = act; MP.gx = gx; MP.debug = () => ({ scene: K.scene, code, isHost, players, st, over, msg });
 };

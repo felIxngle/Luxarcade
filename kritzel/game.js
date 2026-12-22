@@ -1,4 +1,4 @@
-/* Kritzel-Party: Anbindung an die Mehrspieler-Shell (mp.js) und die Oberfläche (eigene DOM-Ebene wie bei Uno).
+/* Kritzel-Party: Anbindung an die Mehrspieler-Shell (mp.js) und die Oberfläche (eigene DOM-Ebene wie bei Letzte Karte).
    Datenwege:
    - Kleiner öffentlicher Stand über die Shell (engine.publicState): Phase, Timer, wer abgegeben hat, Punkte, Chat.
    - Inhalte (Sätze, Zeichnungen) als 'gx'-Nachrichten in Stücken (≤ 12 kB): Spieler → Host ('sub'); der Host prüft,
@@ -14,7 +14,7 @@
 (() => {
 'use strict';
 const E = KritzelEngine, C = KritzelCodec, P = KritzelPad, WD = KritzelWords, K = Kit;
-const CHUNK = 12000, SERIF = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif';
+const CHUNK = 12000, SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY_RE = /^\d{1,2}\.\d{1,2}$/;
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);

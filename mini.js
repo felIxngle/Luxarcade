@@ -24,10 +24,10 @@ let hudText = ''; M.hud = s => { hudText = s; };
 M.grid = n => { const { W, H } = K, s = Math.max(80, Math.min(W - 40, H - 220, 480)), c = s / n; return { n, s, c, x0: (W - s) / 2, y0: Math.max(100, (H - s) / 2 + 10) }; };
 M.cell = (m, g) => { const x = Math.floor((m.x - g.x0) / g.c), y = Math.floor((m.y - g.y0) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
 M.btn = (label, x, y, w, h, fn, o = {}) => {
-  const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? 14 : o.r; ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b2721'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill();
+  const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? Math.min(h / 2, 28) : o.r; ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
+  const paint = () => { ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); };
+  if (!o.fill && window.__luxRaw) window.__luxRaw(paint); else paint();
   if (st.h > .02) { ctx.globalAlpha = st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, rad); ctx.stroke(); ctx.globalAlpha = 1; }
-  if (o.primary && !K.fx.reduced) { const ph = (((K.frameNow + (x * 3 + y) * 7) % 4600) / 4600) / .2; if (ph < 1) K.fx.shine(ctx, -w / 2, -h / 2, w, h, rad, ph); }
   if (st.pulse > .01) { ctx.globalAlpha = st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = 1; }
   K.txt(label, 0, (o.size || 18) * .35, o.size || 18, o.color || (o.primary ? '#1a1408' : '#efe6d2'), 'center', '600'); ctx.restore();
   K.addBtn(x - w / 2, y - h / 2, w, h, () => { if (!M.over()) fn(); }, st);

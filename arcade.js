@@ -3,7 +3,7 @@
 'use strict';
 const cfg = window.ARCADE_CONFIG || {};
 const enabled = !!(cfg.url && cfg.key && !/YOUR_/.test(cfg.url + cfg.key));
-const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Memory', g2048: '2048', snake: 'Snake', tetris: 'Tetris', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale' };
+const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Memory', g2048: '2048', snake: 'Snake', tetris: 'Steinschlag', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale' };
 let sb = null, user = null, ready = null, proInfo = { pro: false };
 let lastFinish = { k: '', t: 0 }; // Idempotenz: derselbe Finish-Aufruf zählt nur einmal (3-s-Fenster)
 const listeners = new Set();
@@ -144,10 +144,10 @@ async function rpc(name, args) { await ready; if (!sb) return { error: { message
 const css = document.createElement('style');
 css.textContent = `
 .ar-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#18181c;color:#f4f4f5;border:1px solid rgba(255,255,255,.18);
-  padding:12px 18px;border-radius:14px;font:700 14px system-ui,sans-serif;opacity:0;transition:.3s;z-index:99999;max-width:88vw;text-align:center}
+  padding:12px 18px;border-radius:14px;font:700 14px Bricolage Grotesque,system-ui,sans-serif;opacity:0;transition:.3s;z-index:99999;max-width:88vw;text-align:center}
 .ar-toast.on{opacity:1;transform:translate(-50%,0)}
 .ar-modal{position:fixed;inset:0;background:rgba(6,5,24,.78);display:flex;align-items:center;justify-content:center;z-index:99998;
-  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
+  font-family:Bricolage Grotesque,system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none}
 .ar-card{background:#16161a;border:1px solid rgba(255,255,255,.14);border-radius:22px;width:min(440px,92vw);max-height:86vh;display:flex;flex-direction:column;
   box-shadow:0 20px 70px rgba(0,0,0,.6);overflow:hidden}
 .ar-head{padding:18px 20px 8px;display:flex;align-items:center;justify-content:space-between}
@@ -163,11 +163,11 @@ css.textContent = `
 .ar-rank{width:28px;text-align:center;font-weight:800;color:#ffd43b}
 .ar-av{width:30px;height:30px;border-radius:50%;background:#3a3080;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px}
 .ar-name{flex:1;min-width:0;font-weight:700}.ar-name .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.ar-tag{--tc:#d4af37;display:inline-block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);border:1px solid var(--tc);border-radius:99px;padding:3px 7px;background:rgba(255,255,255,.04)}
+.ar-tag{--tc:#d4af37;display:inline-block;font:700 10px/1 Bricolage Grotesque,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);border:1px solid var(--tc);border-radius:99px;padding:3px 7px;background:rgba(255,255,255,.04)}
 .ar-score{font-weight:800;font-variant-numeric:tabular-nums}
 .ar-msg{padding:26px 18px;text-align:center;color:#b9b2ee;font-weight:600;line-height:1.5}
 .ar-foot{padding:12px 16px 16px;display:flex;gap:8px;align-items:center;justify-content:center;border-top:1px solid rgba(255,255,255,.1)}
-.ar-btn{background:#f4f4f5;color:#0e0e11;border:0;border-radius:24px;padding:11px 20px;font:800 15px system-ui,sans-serif;cursor:pointer}
+.ar-btn{background:#f4f4f5;color:#0e0e11;border:0;border-radius:24px;padding:11px 20px;font:800 15px Bricolage Grotesque,system-ui,sans-serif;cursor:pointer}
 .ar-btn.alt{background:rgba(255,255,255,.14);color:#fff}
 .ar-me{font-size:13px;color:#cfc8ff;font-weight:600}
 `;

@@ -3,7 +3,7 @@
    Google AdSense ist vorbereitet: Publisher-ID und Anzeigenblock in config.js
    (window.LUX_ADSENSE) eintragen. Google wird NUR nach Einwilligung geladen
    (consent.js); ohne Einwilligung oder ohne ID läuft Hauswerbung
-   (eigene Spots: PRO-Upsell, Sudoku, Quiz Royale, UNO).
+   (eigene Spots: PRO-Upsell, Sudoku, Quiz Royale, Letzte Karte).
 
    Einbau:
    - game.html:  LuxAds.showOnce({ carry: true }) vor dem Launch-Overlay
@@ -56,7 +56,7 @@ const SPOTS = [
   { tag: 'lux.arcade Pro', title: 'Werbefrei mit PRO', body: 'Keine Werbeeinblendung beim Spielstart – 1,99 € pro Monat oder Lifetime 24,99 € einmalig.', cta: 'Pro ansehen', href: 'pro.html' },
   { tag: 'Denken', title: 'Sudoku', body: 'Neun mal neun Logik auf grünem Filz. Drei Schwierigkeiten, Notizen und Bestenliste.', cta: 'Sudoku spielen', href: 'spiele/sudoku.html' },
   { tag: 'Mehrspieler', title: 'Quiz Royale', body: 'Zehn Fragen, bis zu vier Spieler, je 20 Sekunden. Wer weiß am meisten?', cta: 'Quiz Royale spielen', href: 'mp.html?g=quizroyale' },
-  { tag: 'Mehrspieler', title: 'UNO', body: 'Karten ablegen – wer zuerst keine hat, gewinnt. Mit Freunden oder gegen Bots.', cta: 'UNO spielen', href: 'mp.html?g=uno' }
+  { tag: 'Mehrspieler', title: 'Letzte Karte', body: 'Karten ablegen – wer zuerst keine hat, gewinnt. Mit Freunden oder gegen Bots.', cta: 'Letzte Karte spielen', href: 'mp.html?g=letzte-karte' }
 ];
 
 /* ---------- PRO-Erkennung (Arcade.user().pro, Supabase-RPC my_pro) ---------- */
@@ -162,19 +162,19 @@ let styleDone = false;
 function ensureStyle() {
   if (styleDone) return; styleDone = true;
   const css = [
-    '.lux-ad{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 28%,#1d4d33,#123524 55%,#0b0a09 100%);color:#f4ecd8;font-family:"Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif}',
+    '.lux-ad{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(ellipse at 50% 28%,#1d4d33,#123524 55%,#0b0a09 100%);color:#f4ecd8;font-family:Bricolage Grotesque,system-ui,sans-serif}',
     '.lux-ad-card{width:min(100%,520px);text-align:center;background:linear-gradient(#211d17,#14120e);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:28px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(246,227,161,.15);box-sizing:border-box}',
     '.lux-ad-badge{display:inline-block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#d4af37;border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:5px 12px;margin-bottom:18px}',
     '.lux-ad-spot{transition:opacity .35s ease}',
     '.lux-ad-spot.lux-ad-fade{opacity:0}',
     '.lux-ad-tag{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#9a917f;margin:0 0 8px}',
-    '.lux-ad-title{font-family:Didot,"Bodoni 72","Playfair Display",Georgia,serif;font-weight:400;font-size:clamp(30px,6vw,44px);line-height:1.1;color:#f6e3a1;margin:0 0 10px}',
+    '.lux-ad-title{font-family:Bricolage Grotesque,system-ui,sans-serif;font-weight:400;font-size:clamp(30px,6vw,44px);line-height:1.1;color:#f6e3a1;margin:0 0 10px}',
     '.lux-ad-body{color:#b8ad97;font-size:16px;line-height:1.6;margin:0 0 20px}',
     '.lux-ad-cta{display:inline-block;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);border:1px solid #e9cf7c;border-radius:999px;padding:12px 26px;font-weight:700;font-size:15px;text-decoration:none;min-height:20px}',
     '.lux-ad-cta:focus-visible,.lux-ad-skip:focus-visible{outline:2px solid #f6e3a1;outline-offset:3px}',
     '.lux-ad-bar{height:3px;background:rgba(212,175,55,.18);border-radius:99px;overflow:hidden;margin:22px 0 14px}',
     '.lux-ad-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f6e3a1)}',
-    '.lux-ad-skip{appearance:none;background:transparent;border:1px solid rgba(212,175,55,.4);color:#f4ecd8;border-radius:999px;padding:10px 22px;font:600 14px "Avenir Next",system-ui,sans-serif;cursor:pointer;min-height:44px}',
+    '.lux-ad-skip{appearance:none;background:transparent;border:1px solid rgba(212,175,55,.4);color:#f4ecd8;border-radius:999px;padding:10px 22px;font:600 14px Bricolage Grotesque,system-ui,sans-serif;cursor:pointer;min-height:44px}',
     '.lux-ad-skip[disabled]{opacity:.45;cursor:default}',
     '.lux-ad-note{font-size:12px;color:#7d7464;margin:12px 0 0}',
     '@media (prefers-reduced-motion: reduce){.lux-ad-spot{transition:none}}'

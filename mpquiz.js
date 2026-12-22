@@ -10,8 +10,8 @@
 (() => {
 'use strict';
 const K = Kit, M = Mini;
-const SERIF = 'Didot,"Bodoni 72","Playfair Display",Georgia,"Times New Roman",serif';
-const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
+const SANS = 'Bricolage Grotesque,system-ui,sans-serif';
 const ROUNDS = 10, TIME_MS = 20000, REVEAL_MS = 5000;
 const LETTERS = ['A', 'B', 'C', 'D'];
 const DOTC = ['#e0566a', '#f5c45a', '#3cc489', '#5b8ee0'];

@@ -7,13 +7,13 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const BASE = (process.argv[2] && /^https?:/.test(process.argv[2])) ? process.argv[2] : 'http://localhost:8080';
 const ONLY = process.argv.slice(2).filter(a => !/^https?:/.test(a));
-const ctx0 = { window: {}, document: { addEventListener() {} }, addEventListener() {} };
+const ctx0 = { window: { LUX_SLUG: { tetris: 'steinschlag', uno: 'letzte-karte' } }, document: { addEventListener() {} }, addEventListener() {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'catalog.js'), 'utf8') + ';this.CATALOG = CATALOG;', ctx0);
 const games = ctx0.CATALOG.filter(g => !ONLY.length || ONLY.includes(g.id));
 const OUT = path.join(ROOT, 'previews'); fs.mkdirSync(OUT, { recursive: true });
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => { try { sessionStorage.setItem('lux-ads-shown', '1'); localStorage.setItem('lux-consent', JSON.stringify({ v: 1, ads: false, t: '2026-01-01' })); localStorage.setItem('bpd-muted', '1'); } catch (e) {} });
   await ctx.route(/supabase\.co|googlesyndication|doubleclick|google/, r => r.abort());
@@ -34,7 +34,7 @@ const OUT = path.join(ROOT, 'previews'); fs.mkdirSync(OUT, { recursive: true });
       const p2 = await ctx.newPage(); await p2.setViewportSize({ width: 640, height: 400 });
       await p2.setContent(`<html><body style="margin:0;background:#000"><img id="i" style="width:640px;height:400px;object-fit:cover" src="data:image/png;base64,${buf.toString('base64')}"></body></html>`);
       await p2.waitForSelector('#i'); const el = await p2.$('#i'); const jpg = await el.screenshot({ type: 'jpeg', quality: 78 });
-      fs.writeFileSync(path.join(OUT, g.id + '.jpg'), jpg); await p2.close();
+      fs.writeFileSync(path.join(OUT, g.slug + '.jpg'), jpg); await p2.close();
       console.log('ok', g.id);
     } catch (e) { console.log('FEHLER', g.id, e.message); }
     await p.close();

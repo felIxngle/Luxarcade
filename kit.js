@@ -2,11 +2,12 @@
 window.Kit = (() => {
 'use strict';
 const cv = document.getElementById('c');
-if (!cv) { window.Kit = { cv: null, ctx: null, layout() {}, run() {}, menu() {}, over() {}, go() {}, home() {}, button() {}, circle() {}, txt() {}, stxt() {}, addBtn() {}, btnFx: () => ({ h: 0, p: -1e9, hold: 0, pulse: 0, sc: 1 }), hover: () => false, beep() {}, toggleSound() {}, audio() {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), ease: t => t, rnd: n => 0, bounce: t => t, gold: () => '#d4af37', shade: h => h, rr() {}, bg() {}, withCtx(c, fn) { fn(); }, fx: { reduced: true, shake() {}, burst() {}, pop() {}, ripple() {}, sparkle() {}, celebrate() {}, flash() {}, shine() {}, count: (i, v) => v, begin() {}, overlay() {}, shakeOffset: () => false, tween: (o, p) => { Object.assign(o, p); }, EASE: { back: t => t, inout: t => t, out: t => t } }, muted: false, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, game: null, frameNow: performance.now(), dt: .016, PAL: { onyx: '#0b0a09', ivory: '#f4ecd8', gold: '#d4af37' }, accent: '#fff', scale: 1, q: 1 }; return window.Kit; }
+if (!cv) { window.Kit = { cv: null, ctx: null, layout() {}, run() {}, menu() {}, over() {}, go() {}, home() {}, button() {}, circle() {}, txt() {}, stxt() {}, addBtn() {}, btnFx: () => ({ h: 0, p: -1e9, hold: 0, pulse: 0, sc: 1 }), hover: () => false, beep() {}, toggleSound() {}, audio() {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), ease: t => t, rnd: n => 0, bounce: t => t, gold: () => '#d4af37', shade: h => h, rr() {}, bg() {}, withCtx(c, fn) { fn(); }, fx: { reduced: true, shake() {}, burst() {}, pop() {}, ripple() {}, sparkle() {}, celebrate() {}, flash() {}, shine() {}, count: (i, v) => v, begin() {}, overlay() {}, shakeOffset: () => false, tween: (o, p) => { Object.assign(o, p); }, EASE: { back: t => t, inout: t => t, out: t => t } }, muted: false, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, game: null, frameNow: performance.now(), dt: .016, PAL: { onyx: '#0b0a09', ivory: '#f4ecd8', gold: '#d4af37' }, auto: false, accent: '#fff', scale: 1, q: 1 }; return window.Kit; }
 let ctx = cv.getContext('2d');
-const FONT = '"Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif';
-const SERIF = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif';
+const FONT = 'Bricolage Grotesque,system-ui,sans-serif';
+const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
 const K = { cv, ctx, q: 1, scale: 1, ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, FONT, SERIF, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), muted: false, game: null, frameNow: performance.now(), dt: .016 };
+try { K.auto = new URLSearchParams(location.search).has('los'); } catch (e) {}
 try { K.muted = localStorage.getItem('bpd-muted') === '1'; } catch (e) {}
 const clamp = K.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 K.ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
@@ -49,8 +50,10 @@ K.txt = (t, x, y, size, col = '#fff', al = 'center', w = '800') => {
       const a = K.frameNow - e.t0; if (a < 300) { const s = 1 + .22 * Math.sin(Math.PI * a / 300); ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillText(t, 0, 0); ctx.restore(); return; } } }
   ctx.fillText(t, x, y); };
 const sc = {};
-K.gold = (y0, y1) => { const m = ctx.__gc || (ctx.__gc = new Map()), k = Math.round(y0 * 4) * 65536 + Math.round(y1 * 4); let g = m.get(k); if (g) return g; if (m.size > 200) m.clear(); g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#f6e3a1'); g.addColorStop(.5, '#d4af37'); g.addColorStop(1, '#9c7a24'); m.set(k, g); return g; };
-K.stxt = (t, x, y, size, col = '#f4ecd8', al = 'center', w = '400') => { ctx.font = `${w} ${size}px ${SERIF}`; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(t, x, y); };
+/* Flaches Gold statt Verlauf (Richtung „Automat“). Name und Aufruf bleiben, damit die Spiele nichts merken. */
+K.gold = () => '#d4af37';
+K.goldGrad = (y0, y1) => { const m = ctx.__gc || (ctx.__gc = new Map()), k = Math.round(y0 * 4) * 65536 + Math.round(y1 * 4); let g = m.get(k); if (g) return g; if (m.size > 200) m.clear(); g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#f6e3a1'); g.addColorStop(.5, '#d4af37'); g.addColorStop(1, '#9c7a24'); m.set(k, g); return g; };
+K.stxt = (t, x, y, size, col = '#f4ecd8', al = 'center', w = '800') => { if (w === '400') w = '800'; ctx.font = `${w} ${size}px ${SERIF}`; ctx.textAlign = al; ctx.fillStyle = col; ctx.fillText(t, x, y); };
 K.shade = (hex, f) => { const k = hex + f; if (sc[k]) return sc[k]; const n = parseInt(hex.slice(1), 16), c = v => Math.round(clamp(f > 1 ? v + (255 - v) * (f - 1) : v * f, 0, 255)); return sc[k] = `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
 
 K.accent = '#ffffff';
@@ -65,15 +68,13 @@ K.hover = (x, y, w, h) => K.ptr.on && K.ptr.x >= x && K.ptr.x <= x + w && K.ptr.
 K.btnFx = (x, y, w, h) => { const st = bstate(x, y, w, h), now = K.frameNow, dt = K.dt || .016, over = K.hover(x - w / 2, y - h / 2, w, h);
   st.h += ((over ? 1 : 0) - st.h) * Math.min(1, dt * 14); st.hold += ((K.ptr.down && over ? 1 : 0) - st.hold) * Math.min(1, dt * 24); const age = now - st.p; st.pulse = age < 260 ? Math.sin(Math.PI * age / 260) : 0;
   st.sc = fx.reduced ? 1 : 1 + .022 * st.h - .05 * st.pulse - .025 * st.hold; return st; };
+const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn()); // ohne 3D-Schattierung aus depth.js zeichnen
 K.button = (label, x, y, w, h, action, o = {}) => {
   const a = o.a === undefined ? 1 : o.a; if (a <= .02) return; const dy = o.dy || 0, st = K.btnFx(x, y + dy, w, h);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y + dy); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  if (o.primary) { ctx.fillStyle = '#d4af37'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); }
-  else { ctx.fillStyle = '#2b2721'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.28)'; ctx.lineWidth = 1; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 14); ctx.stroke(); }
-  if (st.h > .02) { ctx.globalAlpha = a * st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 14); ctx.stroke(); ctx.globalAlpha = a; }
-  if (o.primary && !fx.reduced) { const ph = (((K.frameNow + (x * 3 + y) * 7) % 4600) / 4600) / .2; if (ph < 1) fx.shine(ctx, -w / 2, -h / 2, w, h, 14, ph); }
-  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.globalAlpha = a; }
-  K.txt(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#1a1408' : '#efe6d2', 'center', '600'); ctx.restore();
+  const rad = Math.min(h / 2, 28); RAW(() => { ctx.fillStyle = o.primary ? (st.h > .3 ? '#f3ebdd' : '#d4af37') : (st.h > .3 ? '#3a342a' : '#2b261f'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); });
+  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f3ebdd'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = a; }
+  K.txt(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#0b0a09' : '#f3ebdd', 'center', '700'); ctx.restore();
   if (a > .6 && typeof action === 'function') K.addBtn(x - w / 2, y + dy - h / 2, w, h, action, st);
 };
 K.circle = (label, x, y, action) => {
@@ -81,7 +82,11 @@ K.circle = (label, x, y, action) => {
   if (st.h > .02 || st.pulse > .02) { ctx.globalAlpha = Math.min(1, st.h * .6 + st.pulse * .5); ctx.strokeStyle = '#f6e3a1'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   K.txt(label, 0, 6, 16, '#e8d08a', 'center', '400'); ctx.restore(); K.addBtn(x - 22, y - 22, 44, 44, action, st);
 };
-K.home = () => { const f = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search).get('g'), id = (f === 'play' || f === 'mp') ? q : f === '2048' ? 'g2048' : f; location.href = id && /^[a-z0-9]+$/.test(id) ? 'spiele/' + id + '.html' : 'games.html'; };
+K.home = () => { const f = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search).get('g'), id = (f === 'play' || f === 'mp') ? q : f === '2048' ? 'g2048' : f; location.href = id && /^[a-z0-9-]+$/.test(id) ? 'spiele/' + id + '.html' : 'games.html'; };
+/* Zuletzt gewählte Schwierigkeit je Spiel merken (nur lokal), damit der Direktstart sie übernimmt */
+const lvKey = () => 'lx-stufe-' + location.pathname.split('/').pop().replace(/\.html$/, '');
+K.savedLevel = (def, min, max) => { try { const v = parseInt(localStorage.getItem(lvKey()), 10); return v >= min && v <= max ? v : def; } catch (e) { return def; } };
+K.saveLevel = v => { try { localStorage.setItem(lvKey(), String(v)); } catch (e) {} return v; };
 K.go = s => { K.scene = s; K.t0 = performance.now(); };
 
 // Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, game, best, extra:[{label,fn}]}
@@ -89,11 +94,14 @@ K.menu = (now, o) => {
   o = o || {};
   const rows = Array.isArray(o.rows) && o.rows.length ? o.rows.map(r => String(r == null ? '' : r)) : ['LUX'];
   const { W, H } = K, t = now - K.t0, maxl = Math.max(1, ...rows.map(r => r.length)), s = Math.min(K.land ? 54 : 64, (W - 48) / (maxl * .66)), top = K.land ? 70 : Math.max(110, H * .14);
+  /* Direktstart: Wer auf der Website „Spielen“ tippt, landet mit ?los=1 im laufenden Spiel statt in diesem Menü.
+     Über das Haus-Symbol im Spiel kommt man hierher zurück (Stufe, Ton, Bestenliste). */
+  if (K.auto) { K.auto = false; if (typeof o.play === 'function') { o.play(); return; } }
   const fi = ease(t / 500);
-  ctx.globalAlpha = fi; K.txt('LUX.ARCADE', W / 2, top - s * .95, 11, '#b8995a', 'center', '600');
+  ctx.globalAlpha = fi; K.txt('lux.arcade', W / 2, top - s * .95, 15, '#f3ebdd', 'center', '800');
   rows.forEach((w, r) => { const yy = top + r * s * 1.05 + (1 - fi) * 14; K.stxt(w, W / 2, yy, s, K.gold(yy - s * .8, yy), 'center', '400'); });
-  const bottom = top + (rows.length - 1) * s * 1.05; { const lw = 56 * ease((t - 150) / 600); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - lw / 2, bottom + 22, lw, 1); }
-  K.txt(o.sub == null ? '' : String(o.sub), W / 2, bottom + 58, 15, '#9a917f', 'center', '500'); ctx.globalAlpha = 1;
+  const bottom = top + (rows.length - 1) * s * 1.05; 
+  K.txt(o.sub == null ? '' : String(o.sub), W / 2, bottom + 44, 15, '#b9b0a0', 'center', '500'); ctx.globalAlpha = 1;
   const ready = t - 250, e = i => ease((ready - i * 70) / 400), dy = i => (1 - e(i)) * 20;
   const bw = Math.min(280, W - 80), nBtn = 4 + ((o.extra || []).length), bh0 = K.land ? 44 : 52;
   /* Kompakt-Layout: auf kurzen Querformat-Bildschirmen (Smartphone quer) würden die Buttons sonst unten herauslaufen */
@@ -130,16 +138,15 @@ K.over = (now, o) => {
   ctx.save(); ctx.globalAlpha = t; ctx.translate(W / 2, H / 2 + (1 - t) * 24); if (pop !== 1) ctx.scale(pop, pop); ctx.scale(sc, sc);
   ctx.fillStyle = '#14120f'; K.rr(-165, -210, 330, 420, 22); ctx.fill();
   ctx.strokeStyle = rec ? `rgba(246,227,161,${.55 + .2 * Math.sin(now / 420)})` : 'rgba(212,175,55,.4)'; ctx.lineWidth = rec ? 1.6 : 1; ctx.stroke();
-  ctx.fillStyle = acc; ctx.fillRect(-28, -176, 56, 1);
   let big = String(o.big == null ? '' : o.big); if (!fx.reduced && /^\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
   K.stxt(title.length > 16 ? title.slice(0, 18) : title, 0, -136, title.length > 16 ? 26 : 32, '#f4ecd8');
-  K.stxt(big, 0, -74, 60, acc && acc !== '#d4af37' ? acc : K.gold(-120, -70));
+  K.stxt(big, 0, -74, 60, '#d4af37');
   all.forEach((l, i) => K.txt(l, 0, -44 + i * 19, 14, '#9a917f', 'center', '500'));
-  { const ph = rec ? ((el - 600) % 4200) / 1000 : (el - 600) / 1000; if (el > 600 && ph > 0 && ph < 1) fx.shine(ctx, -165, -210, 330, 420, 22, ph); } ctx.restore();
+  ctx.restore();
   const dy = (1 - t) * 24;
   K.button('Nochmal spielen', W / 2, H / 2 + 76 * sc, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });
   K.button('Bestenliste', W / 2, H / 2 + 136 * sc, 230, 44, () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} }, { a: t, dy, size: 16 });
-  K.button('Zurück zu den Spielen', W / 2, H / 2 + 184 * sc, 230, 44, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
+  K.button('Anderes Spiel', W / 2, H / 2 + 184 * sc, 230, 44, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
 };
 
 // Start: draw(now) wird jedes Bild aufgerufen; h = {down,move,up,key}
@@ -158,7 +165,10 @@ K.run = (draw, h = {}) => {
   addEventListener('keydown', e => { const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable)) return; /* Tasten im Login-Formular (Leertaste im Passwort, Enter) dürfen kein Spiel starten / den Ton umschalten */
     K.audio(); if (e.code === 'KeyM' && !K.typing) return K.toggleSound(); if (h.key) { try { h.key(e); } catch (err) { console.warn(err); } } });
   let ema = 16, lastQ = 0, lastT = 0;
-  const startLoop = () => { (function loop(now) { requestAnimationFrame(loop); now = now || performance.now(); K.frameNow = now; fx.begin(ctx, now); K.dt = fx.dt || .016; K.buttons.length = 0; bn = 0;
+  /* Erst zeichnen, wenn die Hausschrift da ist (höchstens 0,8 s warten): Spiele legen Text in Bild-Zwischenspeicher ab. */
+  const fonts = () => { try { return document.fonts && document.fonts.load ? Promise.race([Promise.all(['400 16px Bricolage Grotesque', '800 16px Bricolage Grotesque'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 800))]).catch(() => {}) : Promise.resolve(); } catch (e) { return Promise.resolve(); } };
+  const startLoop = () => { fonts().then(runLoop); };
+  const runLoop = () => { (function loop(now) { requestAnimationFrame(loop); now = now || performance.now(); K.frameNow = now; fx.begin(ctx, now); K.dt = fx.dt || .016; K.buttons.length = 0; bn = 0;
     /* adaptive Auflösung: bei dauerhaft langsamen Frames (alte iPads) Renderauflösung stufenweise senken */
     if (lastT) { ema += (Math.min(100, now - lastT) - ema) * .04; if (ema > 30 && now - lastQ > 2500 && K.scale > 1.05 && K.q > .5) { K.q *= .82; lastQ = now; K.layout(); ema = 18; } } lastT = now;
     const age = now - K.t0, S = K.scale, sk = fx.shakeOffset(), zoom = fx.reduced || age > 400 ? 0 : .02 * (1 - ease(age / 400));

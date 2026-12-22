@@ -1,18 +1,18 @@
-/* Uno (2–4 Spieler, Pro-Räume bis 6). Der Host rechnet, alle anderen schicken nur Aktionen.
+/* Letzte Karte (interne ID „uno“, 2–4 Spieler, Pro-Räume bis 6). Der Host rechnet, alle anderen schicken nur Aktionen.
    Karten: Farbe R/Y/G/B + Wert 0-9, S = Aussetzen, V = Richtungswechsel, D = +2; X W = Farbwahl, X 4 = +4.
    Darstellung: eigene CSS-3D-Ebene über dem Canvas (Tisch, Stapel, Kartenfächer, Gegner, Animationen).
    Spielstand vom Host wird vor dem Zeichnen geprüft; Namen und Log nur per textContent. */
 (() => {
 'use strict';
 const K = Kit, M = Mini;
-const NAME = { R: 'Rot', Y: 'Gelb', G: 'Grün', B: 'Blau', P: 'Pink', T: 'Türkis', O: 'Orange', L: 'Lila' };
-const PAL = ['RYGB', 'PTOL']; // Farben der hellen und der dunklen Seite (gleiche Reihenfolge: Rot↔Pink, Gelb↔Türkis, Grün↔Orange, Blau↔Lila)
-/* Spielmodi. Hell & Dunkel: jede Karte hat zwei Seiten (Code = 2 Zeichen hell + 2 Zeichen dunkel), Wende-Karten drehen alle Karten um.
+const NAME = { R: 'Rubin', Y: 'Messing', G: 'Tanne', B: 'Tinte', P: 'Rosé', T: 'Salbei', O: 'Gold', L: 'Himmel' };
+const PAL = ['RYGB', 'PTOL']; // Farben der hellen und der dunklen Seite (gleiche Reihenfolge: Rubin↔Rosé, Messing↔Salbei, Tanne↔Gold, Tinte↔Himmel)
+/* Spielmodi. Tag & Nacht: jede Karte hat zwei Seiten (Code = 2 Zeichen hell + 2 Zeichen dunkel), Wende-Karten drehen alle Karten um.
    Hell:   R/Y/G/B 1-9, E = +1, S = Aussetzen, V = Richtungswechsel, F = Wende; X W = Farbwahl, X 2 = Farbwahl +2.
    Dunkel: P/T/O/L 1-9, P = +5, A = Alle aussetzen, V = Richtungswechsel, F = Wende; X K = Farbwahl, X C = Farbwahl: ziehen bis zur Farbe. */
 const MODES = [
   { id: 'classic', name: 'Klassisch', desc: 'Die bekannten Regeln mit 108 Karten.' },
-  { id: 'flip', name: 'Hell & Dunkel', desc: 'Doppelseitige Karten: Wende dreht alles auf die dunkle Seite mit +5 und Alle aussetzen.' },
+  { id: 'flip', name: 'Tag & Nacht', desc: 'Doppelseitige Karten: Wende dreht alles auf die Nachtseite mit +5 und Alle aussetzen.' },
   { id: 'stack', name: 'Stapeln', desc: '+2 und +4 weitergeben: Wer nicht kontert, zieht alles zusammen.' },
   { id: 'till', name: 'Ziehen bis es passt', desc: 'Wer zieht, zieht so lange, bis eine Karte passt.' },
   { id: 'swap', name: 'Sieben-Null', desc: 'Eine 7 tauscht mit der kleinsten Hand, eine 0 reicht alle Hände weiter.' },
@@ -37,12 +37,12 @@ function draw1(s) { if (!s.deck.length) { if (!s.disc || s.disc.length <= 1) ret
 const nxt = (s, k = 1) => (s.cur + s.dir * k + s.order.length * 4) % s.order.length;
 function give(s, pid, n) { for (let i = 0; i < n; i++) { const c = draw1(s); if (c) s.hands[pid].push(c); } }
 const V = makeView();
-MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2, max: 4, proMax: 6, ownOver: true, modes: MODES,
+MP.add({ id: 'uno', title: 'Letzte Karte', desc: 'Werde alle Karten zuerst los.', min: 2, max: 4, proMax: 6, ownOver: true, modes: MODES,
   init(pl, cfg) {
     const mode = cfg && RULES[cfg.mode] ? cfg.mode : 'classic', R = RULES[mode];
     const s = { mode, side: 0, stack: 0, sw: null, deck: R.flip ? mkFlip() : mkDeck(), disc: [], hands: {}, order: pl.map(p => p.id), cur: 0, dir: 1, color: 'R', top: '', drew: false, drawn: null, unoPending: null, winner: null, log: '' };
     s.order.forEach(id => { s.hands[id] = []; give(s, id, 7); });
-    // Startkarte: keine Farbwahl; bei Hell & Dunkel nur eine Zahl
+    // Startkarte: keine Farbwahl; bei Tag & Nacht nur eine Zahl
     let c; for (let k = 0; k < 400; k++) { c = s.deck.pop(); const f = face(0, c); if (!isW(f) && (!R.flip || /\d/.test(f[1]))) break; s.deck.unshift(c); }
     const f = face(0, c); s.disc.push(c); s.top = c; s.color = f[0];
     if (f[1] === 'S') { s.cur = 1 % pl.length; s.log = 'Start: Aussetzen'; } else if (f[1] === 'V') { if (pl.length > 2) s.dir = -1; else s.cur = 1 % pl.length; /* zu zweit wirkt Richtungswechsel wie Aussetzen */ } else if (f[1] === 'D') { give(s, s.order[0], 2); s.cur = 1 % pl.length; }
@@ -52,10 +52,10 @@ MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2,
   apply(s, pid, a, pl) {
     if (s.winner) return false; const h = s.hands[pid], nm = (pl.find(p => p.id === pid) || {}).name, R = rules(s);
     if (!a || typeof a !== 'object') return false;
-    if (a.k === 'uno') { if (s.unoPending !== pid) return false; s.unoPending = null; s.log = nm + ' ruft UNO!'; return true; }
+    if (a.k === 'uno') { if (s.unoPending !== pid) return false; s.unoPending = null; s.log = nm + ' ruft „Letzte Karte!“'; return true; }
     if (s.order[s.cur] !== pid || !h) return false;
     const pendUno = s.unoPending;
-    const penalize = () => { if (pendUno && pendUno !== pid) { s.unoPending = null; give(s, pendUno, 2); s.log = (s.log ? s.log + ' · ' : '') + 'UNO vergessen: +2'; } };
+    const penalize = () => { if (pendUno && pendUno !== pid) { s.unoPending = null; give(s, pendUno, 2); s.log = (s.log ? s.log + ' · ' : '') + 'Nicht angesagt: +2'; } };
     s.sw = null;
     if (a.k === 'draw') {
       if (s.drew) return false;
@@ -80,8 +80,8 @@ MP.add({ id: 'uno', title: 'Uno', desc: 'Werde alle Karten zuerst los.', min: 2,
     let swapped = false;
     if (R.swap && !isW(f) && v === '7') { let t = null; for (let k = 1; k < n; k++) { const id = s.order[nxt(s, k)]; if (!t || s.hands[id].length < s.hands[t].length) t = id; } if (t) { const x = s.hands[pid]; s.hands[pid] = s.hands[t]; s.hands[t] = x; s.sw = [pid, t]; s.log += ' · tauscht mit ' + ((pl.find(p => p.id === t) || {}).name || '?'); swapped = true; } }
     else if (R.swap && !isW(f) && v === '0') { const old = s.order.map(id => s.hands[id]); s.order.forEach((id, k) => { s.hands[s.order[(k + s.dir + n) % n]] = old[k]; }); s.sw = ['*']; s.log += ' · alle Hände weiter'; swapped = true; }
-    if (swapped) s.unoPending = null; // nach dem Tausch muss niemand UNO rufen
-    else if (h.length === 1) { const q = (pl || []).find(p => p.id === pid); if (q && q.bot) s.log += ' · UNO!'; else s.unoPending = pid; }
+    if (swapped) s.unoPending = null; // nach dem Tausch muss niemand ansagen
+    else if (h.length === 1) { const q = (pl || []).find(p => p.id === pid); if (q && q.bot) s.log += ' · letzte Karte!'; else s.unoPending = pid; }
     if (R.stack && (f === 'X4' || (!isW(f) && v === 'D'))) { s.stack += pen; s.cur = nxt(s); return true; }
     if (v === 'F' && !isW(f)) { s.side ^= 1; const nf = fc(s, s.top); s.color = isW(nf) ? PAL[s.side][PAL[s.side ^ 1].indexOf(s.color)] || PAL[s.side][0] : nf[0]; s.log += ' · alles wendet'; s.cur = nxt(s); return true; }
     if (f === 'XC') { const tg = s.order[nxt(s)]; let k = 0; for (; k < 40; k++) { const c = draw1(s); if (!c) break; s.hands[tg].push(c); if (fc(s, c)[0] === s.color) { k++; break; } } s.log += ' · +' + k; s.cur = nxt(s, 2); return true; }
@@ -107,9 +107,9 @@ const okc = c => typeof c === 'string' && (c.length === 2 ? FACE.test(c) : c.len
 let vside = 0; // gerade gezeigte Seite (0 hell, 1 dunkel); wechselt erst, wenn die Wende-Karte gelandet ist
 const F = c => c && c.length === 4 ? (vside ? c.slice(2) : c.slice(0, 2)) : c;
 const FAt = (side, c) => c && c.length === 4 ? (side ? c.slice(2) : c.slice(0, 2)) : c;
-const SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif';
-const SANS = '"Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
-const JW = { R: '#b8283f', Y: '#d99a2b', G: '#1e8c5a', B: '#2a5db0', P: '#b02a78', T: '#178c8c', O: '#d0661c', L: '#5f3a9e' };
+const SERIF = 'Bricolage Grotesque,system-ui,sans-serif';
+const SANS = 'Bricolage Grotesque,system-ui,sans-serif';
+const JW = { R: '#9e2233', Y: '#a87c1c', G: '#1f5c45', B: '#23458c', P: '#e0a0a8', T: '#9cc4b0', O: '#d4af37', L: '#a3b8e6' };
 const DEG = Math.PI / 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const sortKey = c => { const f = F(c); return 'RYGBPTOLX'.indexOf(f[0]) * 24 + '0123456789EPDSAVFW2K4C'.indexOf(f[1]); };
 const okSn = (sn, c) => { const f = F(c), t = F(sn.top); if (sn.stack) return t[1] === 'D' && t[0] !== 'X' ? f === 'X4' || (f[0] !== 'X' && f[1] === 'D') : f === 'X4'; return f[0] === 'X' || f[0] === sn.color || (t[0] !== 'X' && f[1] === t[1]); };
@@ -156,33 +156,36 @@ const CSS = `
 .u3-dl.base{box-shadow:0 1px 0 #8c7f62,0 2vmin 3vmin rgba(0,0,0,.55)}
 .uc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);font-size:calc(var(--cw)/5);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform-origin:50% 50%;pointer-events:none}
 .uc>.f,.uc>.b,.u3-sb{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:.5em;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.uc>.f{overflow:hidden;background:linear-gradient(158deg,var(--l) 0%,var(--m) 44%,var(--d) 100%);box-shadow:0 .05em 0 #f1e9d6,0 .11em 0 #a3957a,0 .4em .9em rgba(0,0,0,.4)}
-.uc>.f::before{content:"";position:absolute;left:.19em;top:.19em;right:.19em;bottom:.19em;border-radius:.36em;border:.05em solid rgba(246,227,161,.55)}
-.uc>.f::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(122deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.07) 27%,rgba(255,255,255,0) 43%,rgba(0,0,0,0) 72%,rgba(0,0,0,.16) 100%);transition:background-color .25s}
-.uc.dim>.f::after{background-color:rgba(9,8,6,.56)}
-.uc.ok>.f{box-shadow:0 .05em 0 #f1e9d6,0 .11em 0 #a3957a,0 0 0 .07em #f6e3a1,0 0 .9em .1em rgba(212,175,55,.55),0 .4em .9em rgba(0,0,0,.4)}
-.cR{--l:#e0566a;--m:#b8283f;--d:#7a1526}.cY{--l:#f5c45a;--m:#d99a2b;--d:#9a6a14}.cG{--l:#3cc489;--m:#1e8c5a;--d:#0f5a39}.cB{--l:#5b8ee0;--m:#2a5db0;--d:#163a75}
-.cP{--l:#e05aa6;--m:#b02a78;--d:#6e164a}.cT{--l:#40c2bd;--m:#178c8c;--d:#0b5555}.cO{--l:#f2954d;--m:#d0661c;--d:#8a3e0c}.cL{--l:#9a72d6;--m:#5f3a9e;--d:#371f63}
-.cX{--l:#4a463f;--m:#1e1b15;--d:#0b0a09}.cN{--l:#4a463f;--m:#2b2925;--d:#151412}
-.uc .ov{position:absolute;left:50%;top:50%;width:4.1em;height:6.1em;margin:-3.05em 0 0 -2.05em;border-radius:50%;transform:rotate(28deg);background:radial-gradient(ellipse at 40% 30%,#fffef9 0%,#f4ecd8 46%,#d6c8a6 100%);box-shadow:inset 0 0 0 .06em rgba(156,122,36,.85),inset 0 -.22em .5em rgba(110,86,40,.22),0 0 0 .07em rgba(246,227,161,.35),0 .08em .25em rgba(0,0,0,.3)}
-.cX .ov{background:conic-gradient(from -1deg,#b8283f 0 24%,#d4af37 0 26%,#d99a2b 0 49%,#d4af37 0 51%,#1e8c5a 0 74%,#d4af37 0 76%,#2a5db0 0 99%,#d4af37 0);box-shadow:inset 0 0 0 .07em #d4af37,inset 0 0 .9em rgba(0,0,0,.38),0 0 0 .06em rgba(0,0,0,.5)}
-.cX.xd .ov{background:conic-gradient(from -1deg,#b02a78 0 24%,#d4af37 0 26%,#178c8c 0 49%,#d4af37 0 51%,#d0661c 0 74%,#d4af37 0 76%,#5f3a9e 0 99%,#d4af37 0)}
-.uc .v{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:400 3.6em/1 ${SERIF};color:var(--d);text-shadow:0 .025em 0 rgba(255,255,255,.8),0 -.01em 0 rgba(0,0,0,.25);letter-spacing:-.03em;padding-bottom:.04em}
-.uc .v.sm{font-size:2.7em}
-.uc .v svg{width:.7em;height:.7em;filter:drop-shadow(0 .02em 0 rgba(255,255,255,.7))}
-.uc .v.ul span,.uc .i.ul span{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.09em}
-.cX .v{color:#f6e3a1;text-shadow:0 .03em .06em rgba(0,0,0,.7)}
-.cX .v.p4::before{content:"";position:absolute;left:50%;top:50%;width:1.24em;height:1.24em;margin:-.62em 0 0 -.62em;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2b2721,#0b0a09 72%);box-shadow:0 0 0 .035em #d4af37,0 .05em .2em rgba(0,0,0,.6)}
-.cX .v.p4 span{position:relative}
-.cX .v svg{width:.62em;height:.62em;filter:drop-shadow(0 .03em .05em rgba(0,0,0,.6))}
-.uc .i{position:absolute;display:flex;align-items:center;justify-content:center;min-width:1em;height:1.2em;font:600 1.2em/1 ${SERIF};color:#fbf6ea;text-shadow:0 .05em .12em rgba(0,0,0,.55)}
-.uc .i.t{left:.32em;top:.26em}.uc .i.u{right:.32em;bottom:.26em;transform:rotate(180deg)}
+.uc>.f{overflow:hidden;background:var(--p,#1a1713);box-shadow:0 0 0 .03em rgba(243,235,221,.35),0 .3em .7em rgba(0,0,0,.45)}
+.uc>.f::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;transition:background-color .25s}
+.uc.dim>.f::after{background-color:rgba(9,8,6,.5)}
+.uc.ok>.f{box-shadow:0 0 0 .1em #d4af37,0 .3em .7em rgba(0,0,0,.45)}
+/* Eigenes Kartenbild: Elfenbein (Tag) bzw. Onyx (Nacht), jede Farbe hat eine eigene Grundform –
+   Rubin Raute, Messing Sechseck, Tanne Quadrat, Tinte Kreis. So sind die Farben auch ohne Farbsehen unterscheidbar. */
+.cR{--m:#9e2233}.cY{--m:#7a5a0c}.cG{--m:#1f5c45}.cB{--m:#23458c}.cP{--m:#e0a0a8}.cT{--m:#9cc4b0}.cO{--m:#d4af37}.cL{--m:#a3b8e6}
+.cR,.cY,.cG,.cB{--p:#f3ebdd;--n:#f3ebdd}.cP,.cT,.cO,.cL,.cX,.cN{--p:#1a1713;--n:#0b0a09}.cX,.cN{--m:#f3ebdd}
+.uc .ov{position:absolute;left:50%;top:50%;width:3.7em;height:3.7em;margin:-1.85em 0 0 -1.85em;background:var(--m)}
+.cR .ov,.cP .ov{width:4.6em;height:4.6em;margin:-2.3em 0 0 -2.3em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.cY .ov,.cT .ov{width:4.2em;margin-left:-2.1em;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.cB .ov,.cL .ov{border-radius:50%}
+.cX .ov{width:4.5em;height:4.5em;margin:-2.25em 0 0 -2.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='%23c23a4d'/%3E%3Cpath d='M25.5 2h9L39 10l-4.5 8h-9L21 10Z' fill='%23a87c1c'/%3E%3Cpath d='M22 22h16v16H22Z' fill='%232c7d5e'/%3E%3Ccircle cx='10' cy='30' r='8.5' fill='%233a63b8'/%3E%3C/svg%3E") center/contain no-repeat}
+.cX.xd .ov{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='%23e0a0a8'/%3E%3Cpath d='M25.5 2h9L39 10l-4.5 8h-9L21 10Z' fill='%239cc4b0'/%3E%3Cpath d='M22 22h16v16H22Z' fill='%23d4af37'/%3E%3Ccircle cx='10' cy='30' r='8.5' fill='%23a3b8e6'/%3E%3C/svg%3E")}
+.uc .v{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:800 2.6em/1 ${SERIF};color:var(--n);letter-spacing:-.03em;padding-bottom:.04em}
+.uc .v.sm{font-size:2em}
+.uc .v svg{width:.8em;height:.8em}
+.uc .v.ul span,.uc .i.ul span{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.09em}
+.cX .v{color:#f3ebdd}
+.cX .v::before{content:"";position:absolute;left:50%;top:50%;width:.9em;height:.9em;margin:-.45em 0 0 -.45em;border-radius:50%;background:#1a1713}
+.cX .v.p4::before{width:1.5em;height:1.5em;margin:-.75em 0 0 -.75em}
+.cX .v>*{position:relative}
+.cX .v svg{width:.62em;height:.62em}
+.uc .i{position:absolute;display:flex;align-items:center;justify-content:center;min-width:1em;height:1.2em;font:800 1.05em/1 ${SERIF};color:var(--m)}
+.uc .i.t{left:.32em;top:.24em}.uc .i.u{right:.32em;bottom:.24em;transform:rotate(180deg)}
 .uc .i svg{width:.82em;height:.82em}
-.cX .i{color:#f6e3a1}
 .uc>.b{transform:rotateY(180deg)}
-.u3-bk{overflow:hidden;background:radial-gradient(ellipse at 50% 50%,rgba(212,175,55,.17) 0%,rgba(212,175,55,0) 58%),repeating-linear-gradient(45deg,rgba(212,175,55,.15) 0 .04em,rgba(0,0,0,0) .04em .36em),repeating-linear-gradient(-45deg,rgba(212,175,55,.15) 0 .04em,rgba(0,0,0,0) .04em .36em),linear-gradient(160deg,#27231c 0%,#100e0b 62%,#0b0a09 100%);box-shadow:0 .05em 0 #f1e9d6,0 .11em 0 #a3957a,0 .4em .9em rgba(0,0,0,.4)}
-.u3-bk::before{content:"";position:absolute;left:.2em;top:.2em;right:.2em;bottom:.2em;border-radius:.36em;border:.06em solid #c9a43a;box-shadow:inset 0 0 0 .13em rgba(11,10,9,.92),inset 0 0 0 .18em rgba(212,175,55,.5)}
-.u3-bk::after{content:"lux";position:absolute;left:50%;top:50%;width:2.3em;height:1.42em;margin:-.71em 0 0 -1.15em;border-radius:50%;border:.045em solid #d4af37;background:radial-gradient(ellipse,#1f1b15,#0b0a09 78%);box-shadow:0 0 0 .1em #0b0a09,0 0 0 .14em rgba(212,175,55,.55);font:italic 400 1.15em/1.28 ${SERIF};font-size:1.15em;color:#ecd38c;text-align:center;letter-spacing:.02em}
+.u3-bk{overflow:hidden;background:#1a1713;box-shadow:0 0 0 .04em rgba(212,175,55,.7),0 .3em .7em rgba(0,0,0,.45)}
+.u3-bk::before{content:"";position:absolute;left:.35em;right:.35em;bottom:.45em;height:.28em;border-radius:.2em;background:#d4af37}
+.u3-bk::after{content:"lux";position:absolute;left:.3em;top:.25em;font:800 1.5em/1 ${SERIF};color:#d4af37}
 .u3-seat{position:absolute;left:0;top:0;width:0;height:0;z-index:30}
 .u3-seat .halo{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(246,227,161,.34),rgba(212,175,55,.13) 45%,rgba(212,175,55,0) 70%);opacity:0;transition:opacity .45s}
 .u3-seat.on .halo{opacity:1;animation:u3pulse 1.9s ease-in-out infinite}
@@ -207,9 +210,9 @@ const CSS = `
 .u3-chip{position:absolute;z-index:350;display:none;padding:.28em .8em .28em .45em;border-radius:1em;background:rgba(11,10,9,.78);border:1px solid rgba(212,175,55,.38);font:600 var(--lf)/1.2 ${SANS};color:#efe6d2;white-space:nowrap}
 .u3-chip.on{display:block}
 .u3-chip i{display:inline-block;width:.95em;height:.95em;border-radius:50%;margin-right:.45em;vertical-align:-.12em;background:var(--gc);box-shadow:0 0 0 1.5px rgba(246,227,161,.65)}
-.u3-btn{position:absolute;z-index:360;display:none;height:46px;min-width:128px;padding:0 24px;border-radius:23px;border:0;pointer-events:auto;cursor:pointer;font:600 16px/46px ${SANS};color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45);transform:translateX(-50%)}
+.u3-btn{position:absolute;z-index:360;display:none;height:46px;min-width:128px;padding:0 24px;border-radius:23px;border:0;pointer-events:auto;cursor:pointer;font:600 16px/46px ${SANS};color:#1a1408;background:#d4af37;transform:translateX(-50%)}
 .u3-btn.on{display:block}
-.u3-btn:active{transform:translateX(-50%) translateY(2px);box-shadow:0 1px 0 #fff6d0 inset,0 1px 0 #7a5f1c,0 6px 14px rgba(0,0,0,.45)}
+.u3-btn:active{transform:translateX(-50%) translateY(2px)}
 .u3-dk{position:absolute;z-index:340;border:0;padding:0;background:transparent;pointer-events:none;cursor:pointer;border-radius:10px}
 .u3-dk.on{pointer-events:auto}
 .u3-dk.glow{box-shadow:0 0 0 2px rgba(246,227,161,.55),0 0 26px rgba(212,175,55,.45);animation:u3pulse 1.6s ease-in-out infinite}
@@ -222,8 +225,8 @@ const CSS = `
 .u3-wh .rg{position:absolute;left:50%;width:var(--wd);height:var(--wd);margin-left:calc(var(--wd)/-2);margin-top:calc(var(--wd)/-2);opacity:0;transform:scale(.55) rotate(-70deg);transition:transform .5s cubic-bezier(.2,1.3,.35,1),opacity .3s}
 .u3-wh.vis .rg{opacity:1;transform:none}
 .u3-wh .rg::before{content:"";position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border-radius:50%;border:1px solid rgba(212,175,55,.5);box-shadow:0 0 40px rgba(212,175,55,.15)}
-.u3-wh .sg{position:absolute;width:calc(50% - 4px);height:calc(50% - 4px);border:0;padding:0;cursor:pointer;color:#fbf6ea;background:radial-gradient(circle at var(--ox) var(--oy),var(--d) 30%,var(--m) 62%,var(--l) 100%);box-shadow:inset 0 0 0 1.5px rgba(246,227,161,.6),inset 0 0 22px rgba(0,0,0,.25),0 12px 30px rgba(0,0,0,.5);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.u3-wh .sg span{position:absolute;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%);font:400 calc(var(--wd)*.066)/1 ${SERIF};text-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+.u3-wh .sg{position:absolute;width:calc(50% - 4px);height:calc(50% - 4px);border:0;padding:0;cursor:pointer;color:var(--n);background:var(--m);box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.u3-wh .sg span{position:absolute;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%);font:800 calc(var(--wd)*.066)/1 ${SERIF};pointer-events:none}
 .u3-wh .q0{left:0;top:0;border-radius:100% 0 0 0;--ox:100%;--oy:100%;--tx:58%;--ty:58%;--hx:-6px;--hy:-6px}
 .u3-wh .q1{right:0;top:0;border-radius:0 100% 0 0;--ox:0;--oy:100%;--tx:42%;--ty:58%;--hx:6px;--hy:-6px}
 .u3-wh .q2{right:0;bottom:0;border-radius:0 0 100% 0;--ox:0;--oy:0;--tx:42%;--ty:42%;--hx:6px;--hy:6px}
@@ -245,10 +248,10 @@ const CSS = `
 .u3-ov .ln{font:500 15px/1.6 ${SANS};color:#9a917f}
 .u3-ov .wt{margin-top:16px;font:500 15px/1.4 ${SANS};color:#9a917f}
 .u3-ov .bt{display:block;width:100%;height:48px;margin-top:12px;border-radius:14px;border:1px solid rgba(212,175,55,.28);background:linear-gradient(#2e2a23,#211e19);color:#efe6d2;font:600 16px/46px ${SANS};cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 3px 0 #0a0908}
-.u3-ov .bt.pri{margin-top:20px;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);color:#1a1408;border:0;box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45)}
+.u3-ov .bt.pri{margin-top:20px;background:#d4af37;color:#0b0a09;border:0;box-shadow:none}
 .u3-ov .bt:active{transform:translateY(2px)}
 .u3-fx{position:absolute;left:0;top:0;z-index:700;pointer-events:none;white-space:nowrap}
-.u3-bn{font:400 var(--bf)/1 ${SERIF};letter-spacing:.02em;background:linear-gradient(#fff6d2,#f6e3a1 28%,#d4af37 60%,#9c7a24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .06em .12em rgba(0,0,0,.75))}
+.u3-bn{font:800 var(--bf)/1 ${SERIF};letter-spacing:-.02em;color:#d4af37;text-shadow:0 .06em .2em rgba(0,0,0,.8)}
 .u3-sub{font:600 var(--lf)/1 ${SANS};letter-spacing:.2em;text-transform:uppercase;color:#f6e3a1;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .u3-ico{color:#f6e3a1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
 .u3-ico svg{display:block;width:100%;height:100%}
@@ -323,7 +326,7 @@ function ensure() {
   E.side = mk('div', 'u3-side', root);
   E.chip = mk('div', 'u3-chip', root); mk('i', '', E.chip); E.chipT = mk('span', '', E.chip);
   E.pass = mk('button', 'u3-btn', root); E.pass.type = 'button'; E.pass.textContent = 'Passen';
-  E.uno = mk('button', 'u3-btn', root); E.uno.type = 'button'; E.uno.textContent = 'UNO!'; E.uno.setAttribute('aria-label', 'UNO rufen');
+  E.uno = mk('button', 'u3-btn', root); E.uno.type = 'button'; E.uno.textContent = 'Letzte Karte!'; E.uno.setAttribute('aria-label', 'Letzte Karte ansagen');
   E.uno.addEventListener('click', () => { K.audio(); if (vis && vis.unoPending === me && !X.over) X.act({ k: 'uno' }); });
   buildWheel(); buildOver();
   E.dk.addEventListener('pointerdown', e => { e.preventDefault(); K.audio(); doDraw(); });
@@ -449,7 +452,7 @@ function buildSeats(sn, counts) {
   seats.forEach(s => s.el.remove()); seats = new Map();
   oppOf(sn).forEach((id, i) => {
     const el = mk('div', 'u3-seat', root), halo = mk('i', 'halo', el), fanE = mk('div', 'fan', el), lab = mk('div', 'lab', el), pl = mk('span', 'pl', lab);
-    const nm = mk('span', 'nm', pl), un = mk('b', 'un', pl), ct = mk('b', 'ct', pl); un.textContent = 'UNO';
+    const nm = mk('span', 'nm', pl), un = mk('b', 'un', pl), ct = mk('b', 'ct', pl); un.textContent = 'Letzte';
     nm.textContent = String(X.nm(id) || '?').slice(0, 24);
     const s = { id, el, halo, fan: fanE, lab, nm, ct, n: -1, backs: [], i, x: 0, y: 0 }; seats.set(id, s); posSeat(s);
     setSeatN(s, counts ? sn.cnt[sn.order.indexOf(id)] || 0 : 0);
@@ -646,7 +649,7 @@ const bY = (id, by, big) => id === me ? by : by + clamp(L.cw * .7, 44, 96) * big
 function landFx(P, N) {
   const c = FAt(P.side, N.top), w = c[0] === 'X', v = c[1], n = N.order.length, nx = P.order[(P.cur + P.dir + n * 4) % n];
   const sx = L.discX, sy = L.pileY;
-  if (N.side !== P.side) { setSide(N.side, true); banner(N.side ? 'Dunkle Seite' : 'Helle Seite', L.w / 2, sy - L.ph * .95, 'Alles wendet', .42, 1600); SND.flip(); }
+  if (N.side !== P.side) { setSide(N.side, true); banner(N.side ? 'Nachtseite' : 'Tagseite', L.w / 2, sy - L.ph * .95, 'Alles wendet', .42, 1600); SND.flip(); }
   setGlow(N.color, true);
   if (w) ripple(JW[N.color], sx, sy, L.pw * 1.4);
   const pen = w ? (v === '4' ? 4 : v === '2' ? 2 : 0) : { D: 2, E: 1, P: 5 }[v] || 0;
@@ -662,7 +665,7 @@ function unoFx(id) {
   const p = seatXY(id), big = id === me, y = bY(id, p.by, .72), r = big ? L.cw * 2.6 : L.cw * 1.5;
   const lb = layer('u3-lb', p.x, y, r * 2); anim(lb, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)', offset: .25 }, { opacity: 0, transform: 'scale(1.25)' }], 1300);
   const rg = layer('u3-ur', p.x, y, r * 1.1); anim(rg, [{ opacity: .9, transform: 'scale(.35)' }, { opacity: 0, transform: 'scale(1.5)' }], 1000, { easing: 'cubic-bezier(.1,.7,.3,1)' });
-  banner('UNO!', p.x, y, big ? 'Noch eine Karte' : '', big ? 1.25 : .72, 1500); goldLeaf(p.x, y, big ? 30 : 14, big ? L.cw * 1.1 : L.cw * .6, 1500, 60); SND.uno();
+  banner('Letzte Karte!', p.x, y, '', big ? .8 : .45, 1500); goldLeaf(p.x, y, big ? 30 : 14, big ? L.cw * 1.1 : L.cw * .6, 1500, 60); SND.uno();
 }
 function celebrate(w) {
   const mine = w === me, cx = L.w / 2, cy = Math.round(L.h * .4), p = mine ? { x: cx, y: cy } : seatXY(w), R = Math.min(L.w, L.h) * .55;
@@ -813,7 +816,7 @@ function hud() {
   const dkOn = mt && !s.drew; E.dk.classList.toggle('on', dkOn); E.dk.classList.toggle('glow', dkOn && !anyOk); E.dkl.classList.toggle('on', dkOn && !anyOk);
   if (wild) { E.chipT.textContent = 'Farbe: ' + NAME[s.color]; const pr = proj(L.discX + L.pw * .55, L.pileY - L.ph * .5, 0); E.chip.style.left = Math.round(Math.min(L.w - 120, pr[0] + 6)) + 'px'; E.chip.style.top = Math.round(pr[1] - 10) + 'px'; }
   E.chip.classList.toggle('on', !!wild);
-  E.side.textContent = vside ? 'Dunkle Seite' : 'Helle Seite'; E.side.classList.toggle('on', s.mode === 'flip' && !dealing);
+  E.side.textContent = vside ? 'Nachtseite' : 'Tagseite'; E.side.classList.toggle('on', s.mode === 'flip' && !dealing);
   seats.forEach(st2 => st2.el.classList.toggle('on', cur === st2.id && !s.winner && !dealing));
   layHand(D(220));
 }

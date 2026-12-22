@@ -36,6 +36,8 @@ luxarcade.de {
 	header @og Cache-Control "public, max-age=604800"
 	@vendor path /vendor/*
 	header @vendor Cache-Control "public, max-age=604800"
+	@fonts path /fonts/*
+	header @fonts Cache-Control "public, max-age=2592000"
 	@icons path /icons/*
 	header @icons Cache-Control "public, max-age=604800"
 	@html path / *.html /sw.js /manifest.webmanifest
@@ -44,6 +46,17 @@ luxarcade.de {
 	# Lichterstadt wurde durch Lux Estate ersetzt – alte Links und Suchtreffer weiterleiten.
 	redir /spiele/lichter.html /spiele/estate.html permanent
 	redir /spiele/lichter /spiele/estate.html permanent
+
+	# Umbenannte Spiele (Dez 2026): alte Adressen, Links und Vorschaubilder auf die neuen Namen.
+	# /mp.html?g=uno und /game.html?g=tetris brauchen keine Regel, dort übersetzt die Seite die alte ID selbst.
+	redir /tetris.html /steinschlag.html permanent
+	redir /tetris /steinschlag.html permanent
+	redir /spiele/tetris.html /spiele/steinschlag.html{?query} permanent
+	redir /spiele/tetris /spiele/steinschlag.html{?query} permanent
+	redir /spiele/uno.html /spiele/letzte-karte.html{?query} permanent
+	redir /spiele/uno /spiele/letzte-karte.html{?query} permanent
+	redir /og/tetris.jpg /og/steinschlag.jpg permanent
+	redir /og/uno.jpg /og/letzte-karte.jpg permanent
 
 	# Ordner ohne eigene Startseite: auf die Spieleliste statt 404.
 	redir /spiele /games.html

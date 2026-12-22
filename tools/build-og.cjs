@@ -4,39 +4,26 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const ctx = { window: {}, document: { addEventListener() {} }, addEventListener() {} };
-vm.runInNewContext(read('catalog.js') + ';this.CATALOG = CATALOG;', ctx);
-const CATN = { arcade: 'Arcade', puzzle: 'Puzzle', denken: 'Denkspiel', brett: 'Brettspiel', multi: 'Mehrspieler' };
-
-const page = (icon, title, kicker, foot) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-*{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:radial-gradient(ellipse at 30% 40%,#2a2210 0,#0b0a09 62%);color:#f5f1e8;font-family:"Avenir Next",system-ui,sans-serif;display:flex;align-items:center;gap:70px;padding:0 90px;overflow:hidden;position:relative}
-body:before{content:"";position:absolute;inset:26px;border:2px solid rgba(214,173,85,.45);border-radius:28px}
-.coin{flex:none;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbe7a6,#d6ad55 45%,#8a6520 100%);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 10px rgba(255,240,200,.35),inset 0 -14px 30px rgba(80,50,10,.5);display:grid;place-items:center}
-.coin svg{width:190px;height:190px;color:#2a1f0a;stroke:#2a1f0a;filter:drop-shadow(0 2px 0 rgba(255,240,200,.5))}
-.t{display:flex;flex-direction:column;gap:18px;min-width:0}
-.k{font-size:26px;letter-spacing:.32em;text-transform:uppercase;color:#d6ad55;font-weight:600}
-h1{font:400 ${title.length > 16 ? 76 : 96}px/1.02 Didot,"Bodoni 72","Playfair Display",Georgia,serif;color:#fff}
-.f{font-size:30px;color:#cbbd9e}.f b{color:#f4d58a;font-weight:600}
-.brand{position:absolute;right:70px;bottom:56px;font:italic 400 40px Didot,"Bodoni 72",Georgia,serif;color:#f4d58a}.brand span{font-style:normal;color:#fff}
-</style></head><body><div class="coin">${icon}</div><div class="t"><div class="k">${kicker}</div><h1>${title}</h1><div class="f">${foot}</div></div><div class="brand">lux<span>.arcade</span></div></body></html>`;
-
+const ctx = { window: { LUX_SLUG: { tetris: 'steinschlag', uno: 'letzte-karte' } }, document: { addEventListener() {} }, addEventListener() {} };
+vm.runInNewContext(read('catalog.js') + read('covers.js') + ';this.CATALOG = CATALOG; this.C = window.LuxCovers;', ctx);
+const { CATALOG, C } = ctx, b64 = f => fs.readFileSync(path.join(ROOT, f)).toString('base64');
+const FONT = `@font-face{font-family:"Bricolage Grotesque";src:url(data:font/woff2;base64,${b64('fonts/bricolage-grotesque.woff2')}) format("woff2");font-weight:200 800;font-stretch:75% 100%}@font-face{font-family:"Space Mono";src:url(data:font/woff2;base64,${b64('fonts/space-mono-400.woff2')}) format("woff2")}`;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/* Schild links, Name rechts. Spiele ohne gezeichnetes Cover zeigen ihr Spielbild im Rahmen. */
+const sign = g => C.art(g) || `<div class="fr" style="background:${C.tone(g)}"><b>${C.num(g)}</b>${fs.existsSync(path.join(ROOT, 'previews', g.slug + '.jpg')) ? `<img src="data:image/jpeg;base64,${b64('previews/' + g.slug + '.jpg')}">` : ''}</div>`;
+const page = (left, title, foot) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${FONT}
+*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;background:#0b0a09;color:#f3ebdd;font-family:"Bricolage Grotesque";display:grid;grid-template-columns:auto 1fr;gap:64px;align-items:center;padding:0 72px;overflow:hidden}
+.sign{width:386px;height:500px;border-radius:28px;overflow:hidden}.sign svg{display:block;width:100%;height:100%}
+.fr{height:100%;padding:28px}.fr b{display:block;font-weight:800;font-size:48px;line-height:1;margin-bottom:36px}.fr img{width:100%;border-radius:12px;display:block}
+h1{font-weight:800;font-size:${title.length > 16 ? 76 : title.length > 10 ? 88 : 116}px;line-height:.92;letter-spacing:-.035em;color:#d4af37;margin-bottom:26px;overflow-wrap:break-word;hyphens:auto}p{font:400 26px/1.4 "Space Mono"}p+p{margin-top:34px;font:800 34px "Bricolage Grotesque"}
+</style></head><body><div class="sign">${left}</div><div lang="de"><h1>${title}</h1><p>${foot}</p><p>lux.arcade</p></div></body></html>`;
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  await p.goto('about:blank');
-  await p.addScriptTag({ content: read('icons.js') });
   fs.mkdirSync(path.join(ROOT, 'og'), { recursive: true });
-  const shoot = async (file, html) => { await p.setContent(html); await p.screenshot({ path: path.join(ROOT, 'og', file), type: 'jpeg', quality: 82 }); };
-  const icon = id => p.evaluate(i => window.LuxIcons ? LuxIcons.icon(i) : '', id);
-  // icons.js hängt sich an window – nach setContent erneut laden
-  const withIcons = async id => { await p.setContent('<html></html>'); await p.addScriptTag({ content: read('icons.js') }); return icon(id); };
-  const n = ctx.CATALOG.length;
-  for (const g of ctx.CATALOG) {
-    const svg = await withIcons(g.id);
-    await shoot(g.id + '.jpg', page(svg, g.title, CATN[g.cat] + ' · kostenlos', g.cat === 'multi' ? 'Online mit Freunden – <b>jetzt spielen</b>' : 'Im Browser, ohne Download – <b>jetzt spielen</b>'));
-  }
-  await shoot('site.jpg', page(await withIcons('crown'), 'Spielen, veredelt.', `${n} Spiele · kostenlos`, 'Arcade, Puzzle, Denk- und Brettspiele – <b>luxarcade.de</b>'));
+  const shoot = async (file, html) => { await p.setContent(html); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: path.join(ROOT, 'og', file), type: 'jpeg', quality: 84 }); };
+  for (const g of CATALOG) await shoot(g.slug + '.jpg', page(sign(g), esc(g.title), g.cat === 'multi' ? 'Online mit Freunden, im Browser.' : 'Kostenlos, im Browser, ohne Download.'));
+  await shoot('site.jpg', page(sign(CATALOG.find(g => g.id === 'snake')), 'Nur noch eine Runde.', CATALOG.length + ' Spiele, kostenlos im Browser.'));
   await b.close();
-  console.log(n + 1, 'Vorschaubilder erzeugt');
+  console.log(CATALOG.length + 1, 'Vorschaubilder erzeugt');
 })();

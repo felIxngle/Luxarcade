@@ -19,12 +19,12 @@ function style() {
   const s = document.createElement('style');
   s.textContent = [
     '.lux-cs{position:fixed;inset:0;z-index:300;display:grid;place-items:end center;padding:16px;box-sizing:border-box;background:rgba(5,4,3,.72)}',
-    '.lux-cs-box{width:min(100%,560px);background:linear-gradient(#211d17,#14120e);border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:22px 22px 18px;color:#f4ecd8;font:15px/1.55 "Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.6);box-sizing:border-box}',
-    '.lux-cs-box h2{font:400 26px/1.15 Didot,"Bodoni 72","Playfair Display",Georgia,serif;color:#f6e3a1;margin:0 0 10px}',
+    '.lux-cs-box{width:min(100%,560px);background:linear-gradient(#211d17,#14120e);border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:22px 22px 18px;color:#f4ecd8;font:15px/1.55 Bricolage Grotesque,system-ui,sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.6);box-sizing:border-box}',
+    '.lux-cs-box h2{font:400 26px/1.15 Bricolage Grotesque,system-ui,sans-serif;color:#f6e3a1;margin:0 0 10px}',
     '.lux-cs-box p{margin:0 0 12px;color:#b8ad97}.lux-cs-box a{color:#f6e3a1}',
     '.lux-cs-box .lux-cs-why{color:#f4ecd8;padding:10px 12px;border:1px solid rgba(212,175,55,.3);border-radius:12px;background:rgba(212,175,55,.06)}.lux-cs-why b{color:#f6e3a1;font-weight:600}',
     '.lux-cs-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
-    '.lux-cs-row button{flex:1 1 200px;min-height:46px;border-radius:999px;font:700 15px "Avenir Next",system-ui,sans-serif;cursor:pointer;border:1px solid #d4af37;background:transparent;color:#f4ecd8}',
+    '.lux-cs-row button{flex:1 1 200px;min-height:46px;border-radius:999px;font:700 15px Bricolage Grotesque,system-ui,sans-serif;cursor:pointer;border:1px solid #d4af37;background:transparent;color:#f4ecd8}',
     '.lux-cs-row button.p{color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);border-color:#e9cf7c}',
     '.lux-cs-row button:focus-visible{outline:2px solid #f6e3a1;outline-offset:3px}'
   ].join('\n');

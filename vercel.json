@@ -10,6 +10,21 @@
       ],
       "destination": "https://luxarcade.de/:path*",
       "permanent": true
+    },
+    {
+      "source": "/tetris.html",
+      "destination": "/steinschlag.html",
+      "permanent": true
+    },
+    {
+      "source": "/spiele/tetris.html",
+      "destination": "/spiele/steinschlag.html",
+      "permanent": true
+    },
+    {
+      "source": "/spiele/uno.html",
+      "destination": "/spiele/letzte-karte.html",
+      "permanent": true
     }
   ],
   "headers": [
