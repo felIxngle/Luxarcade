@@ -23,7 +23,22 @@
   "wordle",
   "schulte",
   "hangman",
-  "memgrid"
+  "memgrid",
+  "connect4",
+  "c4net",
+  "higherlower",
+  "tictactoe",
+  "nim",
+  "maumau",
+  "tttnet",
+  "reversi",
+  "boxes",
+  "hanoi",
+  "pig",
+  "estate",
+  "blackjack",
+  "mastermind",
+  "rps"
  ],
  "alt": {
   "chess": "Springer aus schwarzem Onyx mit Messingringen",
@@ -39,12 +54,12 @@
   "guess": "Fragezeichen aus Onyx, der Punkt ist eine Kugel mit der Zahl 42",
   "typing": "Runde Schreibmaschinentasten mit Messingringen",
   "odd": "Sechs schwarze Kugeln und eine aus Elfenbein",
-  "match3": "Drei gleiche rote Edelsteine in Messingfassung",
-  "scramble": "Schale voller Elfenbeinbuchstaben",
+  "match3": "Raute aus schwarzem Lack mit drei grünen Edelsteinen in einer Reihe zwischen rauchbraunen Steinen",
+  "scramble": "Schwarze Schale voller Buchstaben, obenauf steht das Wort SALAT",
   "compare": "Messingwaage mit großer und kleiner Kugel",
   "sudoku4": "Aufgeklapptes Messingetui mit vier mal vier Ziffernsteinen",
   "mathrush": "Rechenrahmen aus Onyx mit Messingstäben",
-  "stack": "Turm aus Onyxplatten, die oberste Platte schwebt noch",
+  "stack": "Turm aus Platten in Elfenbein, Onyx und Messing, die oberste schwebt noch",
   "slide": "Schiebespiel mit Elfenbeinplättchen, die Zwölf rutscht gerade",
   "wordle": "Buchstabenschloss mit fünf Ringen, eingestellt auf LUXUS",
   "schulte": "Onyxtafel mit Zahlen, ein Draht verbindet eins bis vier",
@@ -58,6 +73,12 @@
   "hanoi": "Türme von Hanoi: schwarze und helle Scheiben auf drei goldenen Stäben",
   "mastermind": "Schwarzes Zahlenschloss mit goldenem Drehrad",
   "higherlower": "Zwei Karten: eine helle Acht und eine schwarze mit Pfeilen nach oben und unten",
-  "maumau": "Gefächerte Spielkarten in einem Halter"
+  "maumau": "Gefächerte Spielkarten in einem Halter",
+  "blackjack": "Zwei schwarze Spielkarten, Bube und Pik-Ass, in einem Messinghalter",
+  "boxes": "Schwarzes Käsekästchen-Brett mit hellen Strichen, zwei Kästchen sind mit Käse gefüllt",
+  "estate": "Kleine Stadt aus Messing und Elfenbein mit einem hohen Turm auf schwarzer Platte",
+  "pig": "Schwein aus schwarzem Onyx neben einem Würfel aus Elfenbein",
+  "reversi": "Vier Reversi-Steine in einer Halterung, die sich von Schwarz zu Weiß drehen",
+  "rps": "Schwarzer Stein, Messingschere und ein eingerolltes Blatt Papier"
  }
 }

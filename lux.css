@@ -20,7 +20,7 @@ html body .ar-tag{font:500 14px/1 var(--lx-font);letter-spacing:0;text-transform
 html body .ar-msg,html body .ar-me{color:var(--lx-muted);font-size:17px;font-weight:400}
 html body .ar-foot{border-top:1px solid var(--lx-line);padding:14px 22px 18px;justify-content:space-between}
 html body .ar-btn{background:var(--lx-gold);color:#14110b;border:1px solid var(--lx-gold);border-radius:3px;font:600 18px var(--lx-font);min-height:50px;padding:0 24px}
-html body .ar-btn.alt{background:none;color:var(--lx-ivory);border-color:#5d5446;font-weight:400}
+html body .ar-btn.alt{background:none;color:var(--lx-ivory);border-color:#756a57;font-weight:400}
 html body .ar-seg{gap:26px;border-bottom:1px solid var(--lx-line)}
 html body .ar-seg button,html body .ar-tab{flex:none;background:none;color:var(--lx-muted);border-radius:0;border-bottom:1px solid transparent;margin-bottom:-1px;padding:0;min-height:48px;font:400 18px var(--lx-font)}
 html body .ar-seg button.on,html body .ar-tab.on{background:none;color:var(--lx-ivory);border-color:var(--lx-gold)}
