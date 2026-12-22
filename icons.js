@@ -4,6 +4,7 @@
 const P = {
   blocks: '<rect x="8" y="8" width="14" height="14" rx="2"/><rect x="26" y="8" width="14" height="14" rx="2"/><rect x="8" y="26" width="14" height="14" rx="2"/><rect x="26" y="26" width="14" height="14" rx="2" fill="currentColor" fill-opacity=".25"/>',
   tetro: '<path d="M8 20h10v-10h10v10h12v10H28v10H18V30H8z"/>',
+  hole: '<ellipse cx="24" cy="32" rx="18" ry="10"/><ellipse cx="24" cy="33.5" rx="11" ry="5" fill="currentColor" fill-opacity=".3"/><path d="M28 7l9 8-7 10-9-9z"/><path d="M13 9l4 5M10 17l5 3"/>',
   snake: '<path d="M10 36c0-6 6-6 10-6s10 0 10-6-6-6-10-6-10 0-10-6 6-6 10-6h10"/><circle cx="38" cy="10" r="2" fill="currentColor"/>',
   ball: '<circle cx="24" cy="24" r="14"/><path d="M14 14c6 6 14 6 20 0M14 34c6-6 14-6 20 0"/>',
   bird: '<path d="M8 26c6-10 16-12 24-8l8-4-2 8c2 8-6 16-16 16-8 0-14-4-14-12z"/><circle cx="30" cy="22" r="1.6" fill="currentColor"/>',
@@ -48,7 +49,7 @@ const P = {
   pencil: '<path d="M12 36l3-10L32 9l7 7-17 17z"/><path d="M28 13l7 7M12 36l10-3"/><path d="M8 42h12"/>',
   people: '<circle cx="17" cy="16" r="6"/><circle cx="33" cy="18" r="5"/><path d="M5 40c0-8 6-13 12-13s12 5 12 13M29 40c0-6 2-11 9-11 4 0 6 3 6 11"/>'
 };
-const MAP = { tetris: 'tetro', snake: 'snake', breakout: 'ball', flap: 'bird', reaction: 'bolt', blocks: 'blocks', match3: 'gem', g2048: 'n2048', lights: 'bulb', slide: 'grid', memory: 'cards', mines: 'mine', simon: 'simon', chess: 'crown', connect4: 'chip',
+const MAP = { tetris: 'tetro', schlund: 'hole', snake: 'snake', breakout: 'ball', flap: 'bird', reaction: 'bolt', blocks: 'blocks', match3: 'gem', g2048: 'n2048', lights: 'bulb', slide: 'grid', memory: 'cards', mines: 'mine', simon: 'simon', chess: 'crown', connect4: 'chip',
   whack: 'hammer', tapdot: 'target', catch: 'hand', dodge: 'bolt', jump: 'arrow', stack: 'tower', pong: 'ball', invaders: 'ufo', balloon: 'balloon', fruit: 'knife', orbit: 'planet', gravity: 'planet', rhythm: 'wave', knife: 'knife', cps: 'hand', aim: 'target', stopwatch: 'clock', maze: 'maze', lunar: 'rocket', darts: 'target',
   stroop: 'palette', mathrush: 'brain', odd: 'dots', schulte: 'grid', memgrid: 'grid', scramble: 'letters', hangman: 'letters', compare: 'brain', quiz: 'quiz', countdots: 'dots',
   tictactoe: 'xo', nim: 'tower', watersort: 'drop', flood: 'drop', hanoi: 'tower', mastermind: 'lock', higherlower: 'cards', pig: 'dice', rps: 'hand', sudoku4: 'grid', typing: 'keys', arrows: 'arrow', chain: 'star', pump: 'balloon', tunnel: 'wave', guess: 'quiz', popstar: 'star', wordle: 'letters', estimate: 'ruler', colormix: 'palette',
