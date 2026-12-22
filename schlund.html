@@ -5,7 +5,7 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Goldschlund – lux.arcade</title>
-<meta name="description" content="Goldschlund kostenlos im Browser spielen: Steuere ein Loch durch die nächtliche 3D-Stadt, verschlucke sie und werde größer als alle anderen. Ohne Download.">
+<meta name="description" content="Goldschlund kostenlos im Browser spielen: Steuere ein Loch durch die 3D-Nachtstadt und werde größer als alle anderen. Allein oder online mit bis zu 6 Freunden.">
 <link rel="canonical" href="https://luxarcade.de/schlund.html">
 <script src="core.js" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -20,28 +20,49 @@
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
   #gl{pointer-events:none}
+  .gs{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;box-sizing:border-box;overflow:auto;background:rgba(8,8,10,.72);color:#f4ecd8;font:500 15px/1.5 "Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation}
+  .gs[hidden]{display:none}
+  .gs form{width:min(100%,340px);box-sizing:border-box;margin:auto;padding:26px 24px 20px;background:#14120f;border:1px solid rgba(212,175,55,.4);border-radius:22px;text-align:center}
+  .gs h2{font:400 32px/1.15 "Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;margin:0;color:#f6e3a1}.gs h2:after{content:"";display:block;width:56px;height:1px;background:#d4af37;margin:12px auto 14px}
+  .gs p{margin:0 0 14px;color:#a89e8a}.gs p.err{color:#ff9aa9}.gs p:empty{display:none}
+  .gs label{display:block;margin:0 0 5px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.08em;color:#b8995a}
+  .gs input{width:100%;box-sizing:border-box;height:48px;margin:0 0 12px;padding:0 14px;background:#0f0d0b;border:1px solid rgba(212,175,55,.35);border-radius:14px;color:#f4ecd8;font-family:inherit;font-weight:600;font-size:17px;line-height:1;outline:0;-webkit-user-select:text;user-select:text}
+  .gs input:focus,.gs button:focus-visible{border-color:#f6e3a1;box-shadow:0 0 0 2px rgba(246,227,161,.35);outline:0}
+  .gs input.code{text-align:center;letter-spacing:.24em;text-transform:uppercase}.gs input::placeholder{color:#6f6758;letter-spacing:normal;text-transform:none}
+  .gs button{width:100%;min-height:48px;margin:0 0 10px;border:1px solid rgba(212,175,55,.28);border-radius:14px;background:#2b2721;color:#efe6d2;font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;cursor:pointer}
+  .gs button.p{background:#d4af37;border-color:#d4af37;color:#1a1408}.gs button.t{background:none;border-color:transparent;color:#a89e8a;font-size:15px;min-height:44px;margin:0}
+  .gs .or{display:flex;align-items:center;gap:12px;margin:6px 0 14px;font-size:13px;color:#8d8371}.gs .or:before,.gs .or:after{content:"";flex:1;height:1px;background:rgba(212,175,55,.2)}
+  .gs .big{font:700 34px/1.2 "Avenir Next",system-ui,sans-serif;letter-spacing:.16em;margin:0 -.16em 14px 0;color:#f6e3a1;-webkit-user-select:all;user-select:all}
+  .gs ul{list-style:none;margin:0 0 16px;padding:0;text-align:left}.gs li{display:flex;gap:10px;align-items:center;padding:7px 2px;border-top:1px solid rgba(212,175,55,.12)}.gs li i{width:10px;height:10px;border-radius:50%;flex:none}.gs li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gs li small{color:#8d8371;font-size:12px}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <canvas id="c" aria-label="Goldschlund – Spielfläche"></canvas>
+<div class="gs" id="gs" role="dialog" aria-modal="true" aria-labelledby="gs-t" hidden></div>
 <script src="kit.js"></script>
-<script src="schlund/welt.js"></script>
-<script src="schlund/szene.js"></script>
+<script src="net.js"></script>
+<!-- ?v= erhöhen, wenn sich diese Dateien ändern: sie passen nur zusammen, und der Browser darf alte Fassungen einen Tag lang verwenden -->
+<!-- v erhöhen, wenn sich diese Dateien ändern: Sie passen nur zusammen, der Browser darf alte Fassungen aber einen Tag lang verwenden. -->
+<script src="schlund/welt.js?v=2"></script>
+<script src="schlund/netz.js?v=2"></script>
+<script src="schlund/szene.js?v=2"></script>
 <script>
 (() => {
-const K = Kit, ctx = K.ctx, W = SchlundWelt;
+const K = Kit, ctx = K.ctx, W = SchlundWelt, NZ = SchlundNetz;
 const glCanvas = document.getElementById('gl');
 const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
 const RM = () => !!(K.fx && K.fx.reduced);
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
+const num = n => Number(n).toLocaleString('de-DE');
 let best = 0; try { best = cleanBest(localStorage.getItem('schlund-best')); } catch (e) {}
 
-let view = null, fail = '', lost = false, sim = null, demo = null;
-let paused = false, overAt = 0, submitted = false, startAt = 0, last = 0, acc = 0;
-let floaters = [], notes = [], banner = null, gain = 0, gainAt = 0, lastBeep = 0, combo = 0, comboAt = 0, lastTick = -1, firstMove = 0;
+let view = null, fail = '', lost = false, sim = null, demo = null, N = null; /* N = laufende Mehrspieler-Verbindung */
+let paused = false, overAt = 0, quit = false, submitted = false, startAt = 0, introAt = -1e9, acc = 0;
+let floaters = [], notes = [], banner = null, gain = 0, gainAt = 0, lastBeep = 0, combo = 0, comboAt = 0, firstMove = 0, focus = { x: 0, z: 0 };
 const keys = new Set();
 let pointer = null; /* {id, mouse, ox, oy, x, y} in Kit-Koordinaten */
+const INTRO = 1700;
 
 /* ---------- 3D laden (mit sauberem Ausweg ohne WebGL) ---------- */
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
@@ -49,7 +70,8 @@ const noGL = 'Dein Browser kann leider kein 3D (WebGL) darstellen.';
 if (!hasGL()) fail = noGL;
 else (window.__THREE ? Promise.resolve(window.__THREE) : import('./vendor/three-lux.js')).then(THREE => {
   try { view = SchlundSzene.create(THREE, glCanvas); sizeGL(); startDemo(); }
-  catch (e) { console.warn('Goldschlund: 3D nicht verfügbar', e); view = null; fail = noGL; }
+  catch (e) { console.warn('Goldschlund: 3D nicht verfügbar', e); view = null; fail = noGL; return; }
+  const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); if (room) { if (NZ.okCode(room)) panel('link', room); else panel('friends', '', 'Dieser Einladungslink ist unvollständig.'); }
 }).catch(e => { console.warn('Goldschlund: 3D-Bibliothek nicht geladen', e); fail = 'Die 3D-Grafik konnte nicht geladen werden. Bitte lade die Seite neu.'; });
 
 /* Auflösung: begrenzt und bei dauerhaft langsamen Bildern stufenweise kleiner */
@@ -57,23 +79,86 @@ const RATIOS = [1.75, 1.35, 1, .8];
 let quality = 0, ema = 16, lastQ = 0;
 function sizeGL() { if (view) view.resize(innerWidth || 1, innerHeight || 1, Math.min(devicePixelRatio || 1, RATIOS[quality])); }
 addEventListener('resize', () => { sizeGL(); release(); });
-glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (K.scene === 'play' && !sim.over) paused = true; });
+glCanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; if (K.scene === 'play' && !N) paused = true; });
 glCanvas.addEventListener('webglcontextrestored', () => { lost = false; });
 
-function startDemo() { demo = W.create({ demo: true, bots: 4 }); demo.holes.forEach((h, i) => { h.pts = [20, 60, 180, 400, 40][i] || 0; h.stage = W.stageOf(h.pts); h.R = W.STAGES[h.stage][0]; }); if (K.scene === 'menu') view.load(demo, W); }
-function toMenu() { release(); paused = false; K.go('menu'); if (view && demo) view.load(demo, W); }
-function newGame() {
-  if (!view) return;
-  window.__luxRec = false; sim = W.create({ bots: 4 }); view.load(sim, W);
-  paused = false; overAt = 0; submitted = false; floaters = []; notes = []; banner = null; gain = 0; combo = 0; lastTick = -1; acc = 0; firstMove = 0; release();
-  K.audio(); K.go('play'); startAt = performance.now() + 1300; last = performance.now();
+function startDemo() { demo = W.create({ demo: true, holes: 5 }); demo.holes.forEach((h, i) => { h.pts = [20, 70, 220, 520, 1100][i] || 0; demo.setMass(h, h.pts); h.top = h.stage; h.R = W.STAGES[h.stage][0]; }); demo.events.length = 0; if (K.scene === 'menu') view.load(demo, W); }
+const plainUrl = () => { try { if (/[?&]room=/.test(location.search)) history.replaceState(null, '', location.pathname + (Net.local ? '?local' : '')); } catch (e) {} };
+function toMenu() { release(); paused = false; closePanel(); if (N) { N.leave(); N = null; } plainUrl(); sim = null; K.go('menu'); if (view) startDemo(); }
+function enter(s) { /* Arena betreten (allein oder im Raum) */
+  sim = s; view.load(sim, W); window.__luxRec = false;
+  paused = false; overAt = 0; quit = false; submitted = false; floaters = []; notes = []; banner = null; gain = 0; combo = 0; acc = 0; firstMove = 0; release();
+  K.audio(); K.go('play'); introAt = performance.now(); startAt = N ? 0 : introAt + (RM() ? 700 : INTRO - 300);
   K.beep(330, 500, .2, 'sine', .07); K.beep(495, 740, .22, 'sine', .07, .14); K.beep(660, 990, .3, 'sine', .07, .28);
 }
-function finish() {
-  if (submitted || !sim) return; submitted = true; const s = sim.holes[0].pts;
+function newGame() { if (!view) return; closePanel(); if (N) { N.leave(); N = null; } enter(W.create()); }
+const mine = () => sim.holes[sim.me];
+function finish() { /* Ergebnis melden: im Raum zählt der höchste Stand, den man dort hatte */
+  if (submitted || !sim || sim.me < 0) return; submitted = true; const s = Math.min(W.MAX_PTS, N ? mine().peak : mine().pts);
   if (s > best) { window.__luxRec = true; best = s; try { localStorage.setItem('schlund-best', best); } catch (e) {} }
   if (s > 0 && window.Arcade) Arcade.finish('schlund', s);
 }
+function endRun() { paused = false; quit = true; sim.over = true; events(performance.now()); }
+function leaveRoom() { finish(); toMenu(); }
+
+/* ---------- Mit Freunden: Fenster für Name, Raumcode und Einladung ---------- */
+const box = document.getElementById('gs'); let panelKind = '';
+const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); Object.assign(n, props); n.append(...kids.filter(k => k)); return n; };
+const myName = () => { try { const n = NZ.cleanName(localStorage.getItem('schlund-name')); if (n) return n; } catch (e) {} const u = window.Arcade && Arcade.user && Arcade.user(); if (u && u.name) return NZ.cleanName(String(u.name).split(' ')[0]) || 'Spieler'; try { const n = NZ.cleanName(localStorage.getItem('mp-name')); if (n) return n; } catch (e) {} return ''; };
+const myKey = () => { let k = ''; try { k = sessionStorage.getItem('schlund-key') || ''; } catch (e) {} if (!/^[a-z0-9]{16}$/.test(k)) { k = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(''); try { sessionStorage.setItem('schlund-key', k); } catch (e) {} } return k; };
+const roomLink = c => location.origin + location.pathname + '?room=' + c + (Net.local ? '&local' : '');
+function closePanel() { panelKind = ''; box.hidden = true; box.replaceChildren(); }
+function panel(kind, code = '', err = '') {
+  release(); panelKind = kind; const f = el('form', { noValidate: true }), msg = el('p', { className: 'err', textContent: err }); msg.setAttribute('role', 'status');
+  const nameIn = el('input', { id: 'gs-n', value: myName(), maxLength: 14, placeholder: 'Wie heißt du?', autocomplete: 'nickname', spellcheck: false });
+  const name = () => { const n = NZ.cleanName(nameIn.value) || 'Spieler ' + (10 + Math.floor(Math.random() * 90)); try { localStorage.setItem('schlund-name', n); } catch (e) {} return n; };
+  const btn = (t, cls, fn, type = 'button') => el('button', { type, className: cls, textContent: t, onclick: type === 'button' ? fn : null });
+  const h = t => el('h2', { id: 'gs-t', textContent: t }), lab = t => el('label', { htmlFor: 'gs-n', textContent: t });
+  if (kind === 'friends') {
+    const codeIn = el('input', { id: 'gs-c', className: 'code', placeholder: 'Code eingeben', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, maxLength: 9, value: code });
+    codeIn.oninput = () => { codeIn.value = codeIn.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, NZ.CODE_LEN); };
+    const cl = lab('Raumcode'); cl.htmlFor = 'gs-c';
+    const go = () => { if (NZ.okCode(codeIn.value)) join(codeIn.value, name()); else { msg.textContent = 'Der Code besteht aus 7 Buchstaben.'; codeIn.focus(); } };
+    f.onsubmit = e => { e.preventDefault(); go(); };
+    f.append(h('Mit Freunden'), el('p', { textContent: 'Bis zu 6 in einer Stadt. Bots füllen freie Plätze.' }), msg, lab('Dein Name'), nameIn, btn('Raum erstellen', 'p', () => host(name())), el('div', { className: 'or', textContent: 'oder' }), cl, codeIn, btn('Beitreten', '', null, 'submit'), btn('Zurück', 't', closePanel));
+  } else if (kind === 'link') {
+    f.onsubmit = e => { e.preventDefault(); join(code, name()); };
+    f.append(h('Einladung'), el('p', { textContent: 'Dieser Raum wartet auf dich. Einsteigen geht jederzeit.' }), el('div', { className: 'big', textContent: code }), msg, lab('Dein Name'), nameIn, btn('Mitspielen', 'p', null, 'submit'), btn('Lieber allein spielen', 't', () => { plainUrl(); closePanel(); }));
+  } else if (kind === 'wait') {
+    f.onsubmit = e => e.preventDefault(); const text = el('p', { id: 'gs-w', textContent: 'Verbinde mit dem Raum …' }); text.setAttribute('role', 'status');
+    const own = btn('Raum selbst eröffnen', '', () => { if (N) N.found(); }); own.id = 'gs-own'; own.hidden = true;
+    f.append(h('Einen Moment'), el('div', { className: 'big', textContent: code }), text, own, btn('Abbrechen', 't', () => { cancelJoin(); panel('friends', code); }));
+  } else if (kind === 'invite') {
+    f.onsubmit = e => { e.preventDefault(); closePanel(); }; const link = roomLink(code), copy = btn('Link kopieren', 'p', async () => { try { await navigator.clipboard.writeText(link); copy.textContent = 'Link kopiert'; setTimeout(() => { copy.textContent = 'Link kopieren'; }, 1800); } catch (e) { msg.className = ''; msg.textContent = link; } });
+    const share = navigator.share ? btn('Teilen …', '', () => navigator.share({ title: 'Goldschlund', text: 'Spiel mit mir Goldschlund! Raum ' + code, url: link }).catch(() => {})) : null;
+    f.append(h('Freunde einladen'), el('p', { textContent: 'Link schicken oder Code durchgeben. Einsteigen geht jederzeit.' }), el('div', { className: 'big', textContent: code }), msg, el('ul', { id: 'gs-l' }), copy, ...(share ? [share] : []), btn('Weiterspielen', share ? 't' : '', null, 'submit'));
+  }
+  box.replaceChildren(f); box.hidden = false; if (kind === 'invite') { listKey = ''; roster(); }
+  if (matchMedia('(pointer:fine)').matches && (kind === 'friends' || kind === 'link')) { nameIn.focus(); nameIn.select(); } else { const b = f.querySelector('button.p'); if (b) b.focus({ preventScroll: true }); }
+}
+let listKey = '';
+function roster() { const ul = document.getElementById('gs-l'); if (!ul || !N || !N.sim) return; const L = N.sim.holes.filter(h => h.human), k = L.map(h => h.slot + h.name + h.away).join('|') + N.hostId; if (k === listKey) return; listKey = k;
+  ul.replaceChildren(...L.map(h => { const d = el('i'); d.style.background = h.color; return el('li', {}, d, el('span', { textContent: h.name }), el('small', { textContent: h.player ? 'du' : h.away ? 'abwesend' : '' })); })); }
+box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { if (panelKind === 'wait') cancelJoin(); closePanel(); }
+  if (e.key === 'Tab') { const L = [...box.querySelectorAll('input,button')].filter(x => !x.hidden), a = document.activeElement; if (e.shiftKey && a === L[0]) { e.preventDefault(); L[L.length - 1].focus(); } else if (!e.shiftKey && a === L[L.length - 1]) { e.preventDefault(); L[0].focus(); } } });
+function cancelJoin() { if (N && K.scene !== 'play') { N.leave(); N = null; } }
+function session(code, name, create) {
+  if (N) { N.leave(); N = null; } let fresh = true;
+  const s = NZ.open({ W, net: Net, code, name, create, key: myKey(), measure: !!window.__schlundTest, on: {
+    ready: S => { const first = fresh; fresh = false; const go = () => { if (N !== s && !create) return; if (sim !== S) { closePanel(); enter(S); } if (first && !create) note('Du bist im Raum ' + code, true); }; if (create && first) setTimeout(() => { if (N === s) { go(); if (panelKind === '') panel('invite', code); } }, 0); else go(); },
+    note, link() {}, reject: t => { if (N === s) { cancelJoin(); panel('friends', '', t); } } } });
+  N = s; return s;
+}
+function host(name) { if (!view) return; const code = NZ.newCode(); session(code, name, true); try { history.replaceState(null, '', location.pathname + '?room=' + code + (Net.local ? '&local' : '')); } catch (e) {} }
+function join(code, name) { if (!view) return; panel('wait', code); session(code, name, false); }
+function waiting() { /* Beitritt läuft: Text je nach Lage, nach einer Weile Ausweg anbieten */
+  const t = document.getElementById('gs-w'), b = document.getElementById('gs-own'); if (!t || !N) return; const off = N.link !== 'ok' && N.waited > 4000, slow = N.link === 'ok' && N.waited > 7000;
+  const text = off ? 'Keine Verbindung zum Server. Neuer Versuch läuft …' : slow ? 'Im Raum antwortet gerade niemand. Vielleicht ist das Spiel dort im Hintergrund, oder der Code stimmt nicht. Wir warten weiter.' : 'Verbinde mit dem Raum …';
+  if (t.textContent !== text) t.textContent = text; b.hidden = !slow;
+}
+const note = (text, hot) => { notes.push({ t: performance.now(), text, hot }); if (notes.length > 3) notes.shift(); };
+addEventListener('pagehide', () => { if (N && sim) { finish(); N.leave(); } });
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* aus dem Seitenspeicher zurück: Verbindung ist weg, sauber neu beitreten */
 
 /* ---------- Steuerung ---------- */
 function release() { pointer = null; keys.clear(); }
@@ -81,7 +166,7 @@ const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: '
 addEventListener('keyup', e => { if (KEYS[e.code]) keys.delete(e.code); });
 addEventListener('blur', release);
 ['pointercancel', 'lostpointercapture'].forEach(t => K.cv.addEventListener(t, e => { if (pointer && e.pointerId === pointer.id) pointer = null; }));
-document.addEventListener('visibilitychange', () => { if (document.hidden && K.scene === 'play' && sim && !sim.over) { paused = true; release(); } });
+document.addEventListener('visibilitychange', () => { release(); if (N) { if (document.hidden) N.sleep(); else N.wake(); return; } if (document.hidden && K.scene === 'play' && sim && !sim.over) paused = true; });
 const tmp = { x: 0, y: 0, front: true };
 const screen = (x, y, z) => { view.project(x, y, z, tmp); return { x: tmp.x * K.W, y: tmp.y * K.H, front: tmp.front }; };
 function input() {
@@ -89,7 +174,7 @@ function input() {
   for (const c of keys) { const k = KEYS[c]; if (k === 'l') x -= 1; else if (k === 'r') x += 1; else if (k === 'u') z -= 1; else if (k === 'd') z += 1; }
   if (!x && !z && pointer) {
     if (pointer.mouse) { /* Maus: gedrückt halten, das Loch zieht zum Zeiger */
-      const h = sim.holes[0], p = screen(h.x, 0, h.z), dx = pointer.x - p.x, dy = (pointer.y - p.y) / .84, d = Math.hypot(dx, dy);
+      const h = mine(), p = screen(h.x, 0, h.z), dx = pointer.x - p.x, dy = (pointer.y - p.y) / .84, d = Math.hypot(dx, dy);
       if (d > 6) { const m = Math.min(1, d / 70); x = dx / d * m; z = dy / d * m; } }
     else { const dx = pointer.x - pointer.ox, dy = pointer.y - pointer.oy, d = Math.hypot(dx, dy); if (d > 5) { const m = Math.min(1, d / 42); x = dx / d * m; z = dy / d * m; } }
   }
@@ -101,7 +186,7 @@ const handlers = {
     if (!pointer.mouse) { const dx = m.x - pointer.ox, dy = m.y - pointer.oy, d = Math.hypot(dx, dy); if (d > 56) { pointer.ox += dx / d * (d - 56); pointer.oy += dy / d * (d - 56); } } },
   up(m, e) { if (pointer && e.pointerId === pointer.id) pointer = null; },
   key(e) {
-    if (document.querySelector('.ar-modal,.lux-cs')) return;
+    if (panelKind || document.querySelector('.ar-modal,.lux-cs')) return;
     if (KEYS[e.code]) { e.preventDefault(); if (K.scene === 'play' && !paused) keys.add(e.code); return; }
     if (K.scene === 'menu') { if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) { e.preventDefault(); newGame(); } return; }
     if (!sim) return;
@@ -111,27 +196,33 @@ const handlers = {
 };
 
 /* ---------- Ereignisse aus der Spielwelt ---------- */
+const tone = (...a) => { if (!sim.demo) K.beep(...a); };
 function events(now) {
-  const me = sim.holes[0];
+  const me = sim.me >= 0 ? mine() : null, fxOn = !RM(), thin = quality > 1 ? .5 : 1, near = h => Math.abs(h.x - focus.x) + Math.abs(h.z - focus.z) < 70;
   for (const e of sim.events) {
-    if (e.type === 'eat') { if (e.hole !== me) continue;
+    if (e.type === 'eat') {
+      if (fxOn && near(e.hole)) { view.feed(e.hole.slot, Math.min(.9, .16 + e.pts * .03)); if (e.pts >= 3) view.suck(e.hole, Math.min(22, 3 + e.pts / 4) * thin | 0, e.pts >= 5 ? null : e.hole.color);
+        if (e.ob && e.ob.h > 5) { view.burst(e.ob.x, e.ob.z, e.ob.r * .8, 16 * thin | 0, '#ffd57e', .5, .8); view.wave(e.hole.x, e.hole.z, e.hole.R + 7, '#8a6a22', .35, .6); if (e.hole === me) view.shake(Math.min(.8, e.pts / 130)); } }
+      if (e.hole !== me) continue;
       gain += e.pts; if (!gainAt || now - gainAt > 260) gainAt = now;
       combo = now - comboAt < 700 ? Math.min(combo + 1, 14) : 0; comboAt = now;
       if (now - lastBeep > 65) { lastBeep = now; const f = (e.pts > 20 ? 130 : e.pts > 6 ? 240 : 380) * Math.pow(1.05, combo); K.beep(f, f * 1.7, e.pts > 6 ? .18 : .08, 'sine', .06); }
-      if (!RM() && e.pts >= 5) view.burst(me.x, me.z, me.R, Math.min(24, 4 + e.pts / 3 | 0));
-    } else if (e.type === 'stage') { if (e.hole !== me) continue;
-      banner = { t: now, stage: e.stage }; K.beep(523, 1046, .18, 'triangle', .08); K.beep(659, 1318, .2, 'triangle', .08, .1); K.beep(784, 1568, .34, 'triangle', .08, .2);
-      if (!RM()) view.burst(me.x, me.z, me.R * 1.2, 30);
+      if (fxOn && e.pts >= 5) view.burst(me.x, me.z, me.R, Math.min(26, 4 + e.pts / 3) * thin | 0);
+    } else if (e.type === 'stage') {
+      if (fxOn && near(e.hole)) { const h = e.hole; view.wave(h.x, h.z, 12 + h.R * 4.5, h.color, .8 + h.R * .16, 1.05); view.feed(h.slot, 1.2); view.burst(h.x, h.z, h.R * 1.2, (h === me ? 46 : 16) * thin | 0, h === me ? null : h.color); }
+      if (e.hole !== me) continue;
+      banner = { t: now, stage: e.stage }; if (fxOn) view.shake(.35); K.beep(523, 1046, .18, 'triangle', .08); K.beep(659, 1318, .2, 'triangle', .08, .1); K.beep(784, 1568, .34, 'triangle', .08, .2);
     } else if (e.type === 'devour') {
-      const mine = e.by === me, hit = e.victim === me;
-      notes.push({ t: now, text: mine ? 'Du hast ' + e.victim.name + ' verschluckt! +' + e.bonus : hit ? e.by.name + ' hat dich verschluckt!' : e.by.name + ' verschluckt ' + e.victim.name, hot: mine || hit });
-      if (notes.length > 3) notes.shift();
-      if (mine) { K.beep(220, 660, .35, 'square', .05); if (!RM()) view.burst(me.x, me.z, me.R, 40, e.victim.color); }
+      const by = e.by, v = e.victim, own = by === me, hit = v === me;
+      if (fxOn && near(by)) { view.wave(by.x, by.z, by.R + 13, v.color, 1.1, .9); view.wave(by.x, by.z, by.R + 7, by.color, 0, .55); view.suck(by, 46 * thin | 0, v.color); view.burst(by.x, by.z, by.R, 40 * thin | 0, v.color); view.feed(by.slot, 1.4); if (own || hit) view.shake(.9); }
+      if (!me) continue;
+      note(own ? 'Du hast ' + v.name + ' verschluckt! +' + num(e.bonus) : hit ? by.name + ' hat dich verschluckt!' : by.name + ' verschluckt ' + v.name, own || hit);
+      if (own) K.beep(220, 660, .35, 'square', .05);
       if (hit) { K.beep(420, 70, .6, 'sine', .11); release(); }
-    }
+    } else if (e.type === 'respawn') { if (e.hole === me) { gain = 0; floaters = []; introAt = now - INTRO * .55; if (fxOn) view.wave(me.x, me.z, 9, me.color, .5, .8); } }
   }
   sim.events.length = 0;
-  if (sim.over && !overAt) { overAt = now; release(); finish(); K.beep(523, 523, .25, 'triangle', .08); K.beep(659, 659, .25, 'triangle', .08, .18); K.beep(1046, 1046, .5, 'triangle', .08, .36); }
+  if (sim.over && !overAt) { overAt = now; release(); finish(); tone(523, 523, .25, 'triangle', .08); tone(659, 659, .25, 'triangle', .08, .18); tone(1046, 1046, .5, 'triangle', .08, .36); }
 }
 
 /* ---------- Anzeigen ---------- */
@@ -140,21 +231,22 @@ const plate = (x, y, w, h, r = 12, a = .84) => { ctx.fillStyle = `rgba(14,12,10,
 const gem = (x, y, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.closePath(); ctx.fill(); };
 const crown = (x, y, s) => { ctx.fillStyle = '#f6e3a1'; ctx.beginPath(); ctx.moveTo(x - s, y + s * .55); ctx.lineTo(x - s, y - s * .55); ctx.lineTo(x - s * .45, y); ctx.lineTo(x, y - s * .75); ctx.lineTo(x + s * .45, y); ctx.lineTo(x + s, y - s * .55); ctx.lineTo(x + s, y + s * .55); ctx.closePath(); ctx.fill(); };
 const outlined = (t, x, y, size, col, al = 'center', w = '700') => { ctx.font = `${w} ${size}px ${K.FONT}`; ctx.textAlign = al; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,7,6,.85)'; ctx.lineWidth = 3.5; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+const progress = h => { const a = W.STAGES[h.stage][1], n = W.STAGES[h.stage + 1]; return n ? Math.max(0, Math.min(1, (h.mass - a) / (n[1] - a))) : 1; };
 
 /* In der Welt verankerte Anzeigen: Fortschrittsring, Namen, Krone, +Punkte, Wegweiser zum Führenden */
 function worldHud(now, rank) {
-  const me = sim.holes[0], lead = rank[0];
+  const me = mine(), lead = rank[0];
   if (me.alive) {
-    const s = me.stage, a = W.STAGES[s][1], n = W.STAGES[s + 1], frac = n ? Math.max(0, Math.min(1, (me.pts - a) / (n[1] - a))) : 1;
-    const ring = (f, col, width) => { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); const N = Math.max(1, Math.ceil(56 * f)); for (let i = 0; i <= N; i++) { const an = -Math.PI / 2 + i / N * f * Math.PI * 2, p = screen(me.x + Math.cos(an) * me.R * 1.36, .05, me.z + Math.sin(an) * me.R * 1.36); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.stroke(); };
+    const frac = progress(me);
+    const ring = (f, col, width) => { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); const n = Math.max(1, Math.ceil(56 * f)); for (let i = 0; i <= n; i++) { const an = -Math.PI / 2 + i / n * f * Math.PI * 2, p = screen(me.x + Math.cos(an) * me.R * 1.36, .05, me.z + Math.sin(an) * me.R * 1.36); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.stroke(); };
     ring(1, 'rgba(246,227,161,.22)', 3); if (frac > .005) ring(frac, '#f6e3a1', 4);
   }
   /* Führender außerhalb des Bildes? Dann zeigt nur der Wegweiser seinen Namen (nicht doppelt). */
   let away = false;
   if (me.alive && lead !== me && lead.alive && lead.pts > 0) { const p = screen(lead.x, 0, lead.z); away = !p.front || p.x < 8 || p.x > K.W - 8 || p.y < 60 || p.y > K.H - 90; }
-  for (const h of sim.holes) {
+  for (const h of sim.holes) { /* unter der Rangliste keine Namen */
     if (!h.alive || (away && h === lead)) continue; const p = screen(h.x, 0, h.z - h.R * 1.55); if (!p.front || p.x < -40 || p.x > K.W + 40 || p.y < 0 || p.y > K.H) continue;
-    if (!h.player) outlined(h.name, p.x, p.y - 2, 12, h.color);
+    if (!h.player && !(p.x < 226 && p.y < 150)) { const big = h.R >= me.R * W.BIGGER, small = me.R >= h.R * W.BIGGER; outlined(h.away ? h.name + ' …' : h.name, p.x, p.y - 2, N && h.human ? 14 : 12, h.color); if (big || small) { const y = p.y - (h === lead && h.pts > 0 ? 36 : 17); ctx.fillStyle = big ? '#ff8a9a' : '#8fe3b4'; ctx.beginPath(); if (big) { ctx.moveTo(p.x, y - 5); ctx.lineTo(p.x + 5, y + 3); ctx.lineTo(p.x - 5, y + 3); } else { ctx.moveTo(p.x, y + 4); ctx.lineTo(p.x + 5, y - 4); ctx.lineTo(p.x - 5, y - 4); } ctx.closePath(); ctx.fill(); } } /* ▲ größer als du, ▼ kleiner */
     if (h === lead && h.pts > 0) crown(p.x, p.y - (h.player ? 10 : 22), 9);
   }
   /* Punkte-Zahl am eigenen Loch */
@@ -163,7 +255,7 @@ function worldHud(now, rank) {
   if (me.alive) { const p = screen(me.x + me.R * 1.1, .5, me.z - me.R * .6); for (const f of floaters) { const t = (now - f.t) / 800; ctx.globalAlpha = 1 - t * t; outlined('+' + f.n, p.x + 8, p.y - (RM() ? 0 : t * 34), f.n > 20 ? 24 : 17, '#f6e3a1'); } ctx.globalAlpha = 1; }
   /* Wegweiser: goldener Pfeil zum Führenden, wenn er nicht im Bild ist */
   if (away) {
-      const an = Math.atan2((lead.z - me.z) * .84, lead.x - me.x), c = Math.cos(an), s = Math.sin(an), rx = K.W / 2 - 34, ry = K.H / 2 - 150;
+      const an = Math.atan2((lead.z - me.z) * .84, lead.x - me.x), c = Math.cos(an), s = Math.sin(an), rx = K.W / 2 - 34, ry = K.H / 2 - 170;
       const k = 1 / Math.max(Math.abs(c) / rx, Math.abs(s) / Math.max(120, ry)), x = K.W / 2 + c * k, y = K.H / 2 + s * k;
       ctx.save(); ctx.translate(x, y); ctx.rotate(an); ctx.fillStyle = '#e9c14a'; ctx.strokeStyle = '#0b0a09'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-8, -13); ctx.lineTo(-2, 0); ctx.lineTo(-8, 13); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
       const lx = Math.max(56, Math.min(K.W - 56, x - c * 68)); crown(lx, y - s * 34 - 14, 8); outlined(fit(lead.name, 11, 104, '700'), lx, y - s * 34 + 5, 11, lead.color);
@@ -172,37 +264,34 @@ function worldHud(now, rank) {
 
 function hud(now, rank) {
   /* Smartphone quer: Anzeigen größer, weil die 640er-Höhe dort stark verkleinert wird */
-  const k = K.land && innerHeight < 500 ? 1.4 : 1, w = K.W / k, h = K.H / k, me = sim.holes[0];
+  const k = K.land && innerHeight < 500 ? 1.4 : 1, w = K.W / k, h = K.H / k, me = mine();
   ctx.save(); ctx.scale(k, k);
   /* Rangliste */
-  const pw = Math.min(208, w - 100); plate(10, 10, pw, 16 + rank.length * 19);
+  const pw = Math.min(214, w - 134); plate(10, 10, pw, 16 + rank.length * 19);
   rank.forEach((o, i) => { const y = 31 + i * 19; if (o.player) { ctx.fillStyle = 'rgba(233,193,74,.2)'; K.rr(14, y - 13, pw - 8, 18, 6); ctx.fill(); }
-    K.txt(String(i + 1), 22, y, 11, '#b8995a', 'center', '700'); gem(37, y - 4, 4.5, o.color);
-    K.txt(fit(o.name, 12, pw - 84), 47, y, 12, o.player ? '#fff3c4' : '#e9e1cf', 'left', o.player ? '800' : '600');
-    K.txt(String(o.pts), pw + 2, y, 12, o.player ? '#f6e3a1' : '#c9bea5', 'right', '700'); });
-  /* Taschenuhr */
-  const tx = w - 44, ty = 44, left = Math.ceil(sim.time), hot = left <= 10 && !sim.over;
-  ctx.fillStyle = 'rgba(14,12,10,.88)'; ctx.beginPath(); ctx.arc(tx, ty, 32, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(212,175,55,.28)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(tx, ty, 27, 0, 7); ctx.stroke();
-  ctx.strokeStyle = hot ? '#ff5d74' : '#e9c14a'; ctx.beginPath(); ctx.arc(tx, ty, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * sim.time / W.ROUND); ctx.stroke();
-  ctx.fillStyle = '#e9c14a'; ctx.fillRect(tx - 4, ty - 39, 8, 6);
-  const beat = hot && !RM() ? 1 + .12 * Math.max(0, 1 - (sim.time % 1 > .7 ? (1 - sim.time % 1) * 3.3 : 1)) : 1;
-  K.txt(Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'), tx, ty + 5, 15 * beat, hot ? '#ff8a9a' : '#f4ecd8', 'center', '700');
-  if (hot && left !== lastTick && left > 0 && !paused) { lastTick = left; K.beep(980, 980, .07, 'sine', .07); }
-  if (!sim.over) { const bx = tx, by = 102, st = K.btnFx(bx * k, by * k, 44 * k, 44 * k); ctx.fillStyle = 'rgba(14,12,10,.84)'; ctx.beginPath(); ctx.arc(bx, by, 18, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#f6e3a1'; ctx.fillRect(bx - 6, by - 7, 4, 14); ctx.fillRect(bx + 2, by - 7, 4, 14);
+    K.txt(String(i + 1), 22, y, 11, '#b8995a', 'center', '700'); gem(37, y - 4, 4.5, o.color); const pts = num(o.pts); ctx.font = `700 12px ${K.FONT}`; const room = pw - 62 - ctx.measureText(pts).width;
+    K.txt(fit(o.name, 12, room, o.player ? '800' : '600'), 47, y, 12, o.player ? '#fff3c4' : N && !o.human ? '#a79d89' : '#e9e1cf', 'left', o.player ? '800' : '600');
+    K.txt(pts, pw + 2, y, 12, o.player ? '#f6e3a1' : '#c9bea5', 'right', '700'); });
+  if (!sim.over) { const bx = w - 32, by = 32, st = K.btnFx(bx * k, by * k, 44 * k, 44 * k); ctx.fillStyle = 'rgba(14,12,10,.84)'; ctx.beginPath(); ctx.arc(bx, by, 20, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#f6e3a1';
+    if (N) for (let i = -1; i < 2; i++) ctx.fillRect(bx - 8, by - 1 + i * 6, 16, 2.4); else { ctx.fillRect(bx - 6, by - 7, 4, 14); ctx.fillRect(bx + 2, by - 7, 4, 14); }
     if (!paused) K.addBtn((bx - 24) * k, (by - 24) * k, 48 * k, 48 * k, () => { paused = true; release(); }, st); }
+  /* Raum: Code und Mitspieler, Tippen lädt ein */
+  if (N && !paused) { const rx = w - 112, ry = 60, st = K.btnFx((rx + 51) * k, (ry + 21) * k, 102 * k, 42 * k); plate(rx, ry, 102, 42, 13); K.txt(N.code, rx + 51, ry + 18, 13, '#f6e3a1', 'center', '800'); K.txt(N.people.length + ' von 6 · einladen', rx + 51, ry + 33, 10.5, '#c9bea5', 'center', '600');
+    K.addBtn(rx * k, ry * k, 102 * k, 44 * k, () => panel('invite', N.code), st); }
   /* Größenstufe */
-  const s = me.stage, a = W.STAGES[s][1], n = W.STAGES[s + 1], frac = n ? Math.max(0, Math.min(1, (me.pts - a) / (n[1] - a))) : 1;
+  const s = me.stage, n = W.STAGES[s + 1], frac = progress(me);
   const sw = Math.min(270, w - 40), sx = w / 2 - sw / 2, sy = h - 76;
   plate(sx, sy, sw, 56, 16);
-  K.txt('STUFE ' + (s + 1), sx + 14, sy + 22, 12, '#b8995a', 'left', '800'); K.stxt(W.STAGES[s][2], sx + 80, sy + 24, 19, '#f4ecd8', 'left');
-  K.txt(n ? 'noch ' + (n[1] - me.pts) : 'Maximum', sx + sw - 14, sy + 22, 11, '#9a917f', 'right', '600');
+  K.txt('STUFE ' + (s + 1), sx + 14, sy + 22, 12, '#b8995a', 'left', '800'); K.stxt(W.STAGES[s][2], sx + (s > 8 ? 88 : 80), sy + 24, 19, '#f4ecd8', 'left');
+  K.txt(n ? Math.floor(frac * 100) + ' %' : 'Maximum', sx + sw - 14, sy + 22, 11, '#a89e8a', 'right', '600');
   const seg = (sw - 28) / W.STAGES.length; for (let i = 0; i < W.STAGES.length; i++) { const x = sx + 14 + i * seg; ctx.fillStyle = 'rgba(212,175,55,.18)'; K.rr(x + 1, sy + 34, seg - 3, 9, 3); ctx.fill();
     const f = i < s ? 1 : i === s ? frac : 0; if (f > 0) { ctx.fillStyle = i < s ? '#b08a2e' : '#f6e3a1'; K.rr(x + 1, sy + 34, Math.max(3, (seg - 3) * f), 9, 3); ctx.fill(); } }
   /* Meldungen */
   notes = notes.filter(m => now - m.t < 2600);
   const ny = 24 + rank.length * 19 + 30;
   notes.forEach((m, i) => { ctx.globalAlpha = Math.min(1, (2600 - (now - m.t)) / 500); outlined(fit(m.text, 13, w - 30, '700'), w / 2, ny + i * 20, 13, m.hot ? '#f6e3a1' : '#cfc5ae'); }); ctx.globalAlpha = 1;
+  /* Verbindung */
+  if (N) { const t = N.link !== 'ok' && N.linkAge > 700 ? 'Verbindung weg, neuer Versuch läuft …' : N.hostQuiet > 2200 ? 'Raum wird übergeben …' : ''; if (t) { plate(w / 2 - 140, h - 122, 280, 34, 12, .92); K.txt(t, w / 2, h - 100, 13, '#ffc9a0', 'center', '600'); } }
   /* Neue Stufe */
   if (banner && now - banner.t < 1400 && me.alive) { const t = (now - banner.t) / 1400, p = RM() ? 1 : .8 + .2 * K.ease(t * 4); ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 3); ctx.translate(w / 2, h * .3); ctx.scale(p, p);
     outlined('NEUE GRÖSSE', 0, -30, 12, '#b8995a'); ctx.font = `400 40px ${K.SERIF}`; ctx.strokeStyle = 'rgba(8,7,6,.85)'; ctx.lineWidth = 5; ctx.strokeText(W.STAGES[banner.stage][2], 0, 8); ctx.fillStyle = '#f6e3a1'; ctx.fillText(W.STAGES[banner.stage][2], 0, 8); ctx.restore(); }
@@ -218,47 +307,53 @@ function joystick() {
 }
 
 /* ---------- Spielbild ---------- */
+const inout = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function game(now, dt) {
-  const { W: w, H: h } = K, me = sim.holes[0], waiting = now < startAt;
-  if (!paused && !lost && !sim.over && !waiting) {
-    acc += dt; while (acc >= W.STEP) { sim.tick(W.STEP, input()); acc -= W.STEP; }
+  const { W: w, H: h } = K, me = mine(), wait = now < startAt;
+  /* Im Raum läuft die Welt weiter, sobald noch jemand da ist; allein halten Menü und Einladung sie an */
+  const solo = N && N.isHost && N.people.length < 2, held = N ? solo && (paused || panelKind) : paused;
+  if (N ? !held : !paused && !lost && !sim.over && !wait) {
+    acc += dt; while (acc >= W.STEP) { sim.tick(W.STEP, paused || panelKind ? null : input()); acc -= W.STEP; }
     if (pointer || keys.size) firstMove = firstMove || now;
   }
   events(now);
-  const focus = me.alive ? me : me.by || me;
-  view.render(sim, paused ? 0 : dt, { x: focus.x, z: focus.z, R: me.alive ? me.R : focus.R, still: RM() });
+  const run = !held, eye = me.alive ? me : me.by && me.by.alive ? me.by : me, dead = !me.alive, mix = RM() ? 1 : inout(Math.max(0, Math.min(1, (now - introAt) / INTRO)));
+  focus = eye;
+  view.render(sim, run ? dt : 0, { x: eye.x, z: eye.z, R: eye.alive ? eye.R : 2.4, still: RM(), mix, yaw: sim.over && !RM() ? (now - overAt) * .00006 : 0, dist: dead && !RM() ? 26 + eye.R * 4 : 0 });
   ctx.clearRect(-60, -60, w + 120, h + 120);
   const rank = sim.ranking();
   raw(() => {
-    if (!sim.over) worldHud(now, rank);
+    if (!sim.over && mix > .6) worldHud(now, rank);
     hud(now, rank);
     joystick();
-    if (waiting) { ctx.globalAlpha = Math.min(1, (startAt - now) / 250); outlined('Los geht’s!', w / 2, h * .36, 30, '#f6e3a1'); outlined('Friss dich groß – 2 Minuten', w / 2, h * .36 + 28, 14, '#e9e1cf', 'center', '600'); ctx.globalAlpha = 1; }
-    else if (!sim.over && (!firstMove || now - firstMove < 1500)) outlined(matchMedia('(pointer:coarse)').matches ? 'Ziehen, um dein Loch zu lenken' : 'WASD, Pfeiltasten oder Maustaste halten', w / 2, h - 118, 14, '#f4ecd8', 'center', '600');
-    if (!me.alive && !sim.over) { plate(w / 2 - 140, h * .34, 280, 118, 18, .92); K.stxt('Verschluckt!', w / 2, h * .34 + 42, 32, '#f6e3a1'); K.txt(fit((me.by ? me.by.name : 'Jemand') + ' war größer', 14, 250), w / 2, h * .34 + 72, 14, '#d8cfbb', 'center', '600'); K.txt('Zurück in ' + Math.max(1, Math.ceil(me.wait)) + ' …', w / 2, h * .34 + 98, 13, '#9a917f', 'center', '600'); }
+    if (wait) { ctx.globalAlpha = Math.min(1, (startAt - now) / 250); outlined('Los geht’s!', w / 2, h * .36, 30, '#f6e3a1'); outlined('Friss dich groß und lass dich nicht schlucken', w / 2, h * .36 + 28, 14, '#e9e1cf', 'center', '600'); ctx.globalAlpha = 1; }
+    else if (!sim.over && !paused && me.alive && (!firstMove || now - firstMove < 1500)) outlined(matchMedia('(pointer:coarse)').matches ? 'Ziehen, um dein Loch zu lenken' : 'WASD, Pfeiltasten oder Maustaste halten', w / 2, h - 94, 14, '#f4ecd8', 'center', '600');
+    if (N && !me.alive) { const y = h - 226; plate(w / 2 - 140, y, 280, 118, 18, .92); K.stxt('Verschluckt!', w / 2, y + 42, 32, '#f6e3a1'); K.txt(fit((me.by ? me.by.name : 'Jemand') + ' war größer', 14, 250), w / 2, y + 72, 14, '#d8cfbb', 'center', '600'); K.txt(me.wait > .05 ? 'Zurück in ' + Math.max(1, Math.ceil(me.wait)) + ' …' : 'Gleich geht’s weiter …', w / 2, y + 98, 13, '#a89e8a', 'center', '600'); }
   });
   if (paused && !sim.over) {
-    ctx.fillStyle = 'rgba(8,7,6,.78)'; ctx.fillRect(-60, -60, w + 120, h + 120);
-    K.stxt('Pause', w / 2, h / 2 - 80, 46, '#f6e3a1'); K.txt(lost ? 'Die Grafik wird wiederhergestellt …' : 'Die Uhr steht.', w / 2, h / 2 - 46, 14, '#9a917f', 'center', '600');
-    if (!lost) K.button('Weiter', w / 2, h / 2 + 10, 230, 52, () => { paused = false; }, { primary: true, size: 18 });
-    K.button('Zum Menü', w / 2, h / 2 + 72, 230, 46, () => { finish(); toMenu(); }, { size: 16 });
+    K.buttons.length = 0; ctx.fillStyle = 'rgba(8,7,6,.78)'; ctx.fillRect(-60, -60, w + 120, h + 120);
+    K.stxt(N ? 'Raum ' + N.code : 'Pause', w / 2, h / 2 - 110, N ? 34 : 46, '#f6e3a1'); K.txt(lost ? 'Die Grafik wird wiederhergestellt …' : N ? solo ? 'Noch niemand da. Die Stadt wartet auf dich.' : 'Achtung: Die Stadt läuft ohne dich weiter.' : num(me.pts) + ' Punkte', w / 2, h / 2 - 76, 14, '#a89e8a', 'center', '600');
+    let y = h / 2 - 20; if (!lost) { K.button('Weiter', w / 2, y, 230, 52, () => { paused = false; }, { primary: true, size: 18 }); y += 62; }
+    if (N) { K.button('Freunde einladen', w / 2, y, 230, 46, () => { paused = false; panel('invite', N.code); }, { size: 16 }); y += 56; K.button('Raum verlassen', w / 2, y, 230, 46, leaveRoom, { size: 16 }); }
+    else { K.button('Lauf beenden', w / 2, y, 230, 46, endRun, { size: 16 }); y += 56; K.button('Zum Menü', w / 2, y, 230, 46, () => { finish(); toMenu(); }, { size: 16 }); }
   }
-  if (sim.over) {
-    const place = rank.indexOf(me) + 1, top = rank[0];
-    K.over(now, { at: overAt, title: place === 1 ? 'Du gewinnst!' : 'Platz ' + place + ' von ' + rank.length, big: me.pts, accent: '#d4af37', again: newGame, game: 'schlund', time: W.ROUND,
-      lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, place === 1 ? 'Größtes Loch der Nacht' : 'Sieger: ' + top.name + ' · ' + top.pts, 'Stufe ' + (me.stage + 1) + ' · ' + me.things + ' Dinge' + (me.devoured ? ' · ' + me.devoured + (me.devoured === 1 ? ' Loch' : ' Löcher') : '')] });
+  if (sim.over && !N) {
+    const place = rank.indexOf(me) + 1, by = me.by;
+    K.over(now, { at: overAt, title: quit ? 'Lauf beendet' : 'Verschluckt!', big: me.pts, accent: '#d4af37', again: newGame, game: 'schlund', time: Math.max(1, sim.clock),
+      lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + num(best), !quit && by ? by.name + ' war größer' : 'Platz ' + place + ' von ' + rank.length, 'Stufe ' + (me.stage + 1) + ' · ' + num(me.things) + (me.things === 1 ? ' Ding' : ' Dinge') + (me.devoured ? ' · ' + me.devoured + (me.devoured === 1 ? ' Loch' : ' Löcher') : '')] });
   }
 }
 
-/* Menü: die Stadt lebt im Hintergrund */
+/* Menü: Kamerafahrt durch die lebende Stadt, mal tief zwischen den Türmen, mal hoch darüber */
 function menu(now, dt) {
   const t = now / 1000, still = RM();
-  if (!still) { acc += dt; while (acc >= W.STEP) { demo.tick(W.STEP); acc -= W.STEP; } if (demo.clock > 150) { startDemo(); return; } }
-  demo.events.length = 0;
-  view.render(demo, dt, { x: still ? 0 : Math.sin(t * .05) * 16, z: still ? 4 : Math.cos(t * .05) * 16, R: 3, dist: K.land ? 50 : 72, yaw: still ? .5 : t * .045, still });
+  if (!still) { acc += dt; while (acc >= W.STEP) { demo.tick(W.STEP); acc -= W.STEP; } }
+  sim = demo; if (still) demo.events.length = 0; else { focus = { x: 0, z: 0 }; events(now); } sim = null;
+  const up = .5 + .5 * Math.sin(t * .13 - 1), x = Math.sin(t * .071) * 27, z = Math.cos(t * .053) * 25;
+  view.render(demo, dt, still ? { x: 0, z: 4, R: 3, dist: K.land ? 50 : 72, yaw: .5, still } : { x, z, R: 3, free: true, dist: (K.land ? 38 : 48) + up * 16, yaw: t * .06, pitch: .52 + up * .4, still });
   ctx.clearRect(-60, -60, K.W + 120, K.H + 120);
-  raw(() => { const g = ctx.createLinearGradient(0, 0, 0, K.H); g.addColorStop(0, 'rgba(9,8,7,.92)'); g.addColorStop(.3, 'rgba(9,8,7,.6)'); g.addColorStop(.6, 'rgba(9,8,7,.55)'); g.addColorStop(1, 'rgba(9,8,7,.9)'); ctx.fillStyle = g; ctx.fillRect(-60, -60, K.W + 120, K.H + 120); });
-  K.menu(now, { rows: ['GOLDSCHLUND'], sub: 'Verschluck die Nachtstadt und werde riesig', play: newGame, game: 'schlund', best: () => best });
+  raw(() => { const g = ctx.createLinearGradient(0, 0, 0, K.H); g.addColorStop(0, 'rgba(9,8,7,.9)'); g.addColorStop(.22, 'rgba(9,8,7,.68)'); g.addColorStop(.36, 'rgba(9,8,7,.45)'); g.addColorStop(.6, 'rgba(9,8,7,.4)'); g.addColorStop(1, 'rgba(9,8,7,.86)'); ctx.fillStyle = g; ctx.fillRect(-60, -60, K.W + 120, K.H + 120); });
+  K.menu(now, { rows: ['GOLDSCHLUND'], sub: 'Verschluck die Nachtstadt und werde riesig', play: newGame, playLabel: 'Allein spielen', extra: [{ label: () => 'Mit Freunden', fn: () => panel('friends') }], game: 'schlund', best: () => best });
 }
 
 function notice() {
@@ -274,13 +369,14 @@ function notice() {
 let prev = performance.now();
 K.run(now => {
   const ms = Math.max(0, now - prev), dt = Math.min(.1, ms / 1000); prev = now;
+  if (N) { N.pump(); if (panelKind === 'wait') waiting(); else if (panelKind === 'invite') roster(); }
   if (fail || !view || !demo) { notice(); return; }
   if (!document.hidden && ms < 250) { ema += (ms - ema) * .05; if (ema > 27 && now - lastQ > 2500 && quality < RATIOS.length - 1) { quality++; lastQ = now; ema = 18; sizeGL(); } }
-  if (K.scene === 'menu') menu(now, dt); else game(now, dt);
+  if (K.scene === 'menu' || !sim) menu(now, dt); else game(now, dt);
 }, handlers);
 
 /* Haken für automatische Tests: nur aktiv, wenn ein Testskript die Funktion vorher definiert. */
-if (typeof window.__schlundTest === 'function') window.__schlundTest({ get sim() { return sim; }, get view() { return view; }, get paused() { return paused; }, get scene() { return K.scene; }, get quality() { return quality; } });
+if (typeof window.__schlundTest === 'function') window.__schlundTest({ get sim() { return sim; }, get view() { return view; }, get net() { return N; }, get paused() { return paused; }, get scene() { return K.scene; }, get quality() { return quality; }, get panel() { return panelKind; }, get notes() { return notes; }, set quality(q) { quality = q; sizeGL(); }, get demo() { return demo; } });
 })();
 </script>
 </body>

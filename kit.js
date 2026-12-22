@@ -88,7 +88,7 @@ K.savedLevel = (def, min, max) => { try { const v = parseInt(localStorage.getIte
 K.saveLevel = v => { try { localStorage.setItem(lvKey(), String(v)); } catch (e) {} return v; };
 K.go = s => { K.scene = s; K.t0 = performance.now(); };
 
-// Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, game, best, extra:[{label,fn}]}
+// Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, playLabel, game, best, extra:[{label,fn}]}
 K.menu = (now, o) => {
   o = o || {};
   const rows = Array.isArray(o.rows) && o.rows.length ? o.rows.map(r => String(r == null ? '' : r)) : ['LUX'];
@@ -106,7 +106,7 @@ K.menu = (now, o) => {
   let yy = Math.min(bottom + 104, H - (nBtn * (bh + gap) + 40)); yy = Math.max(yy, bottom + 64);
   const user = (() => { try { return (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.user === 'function') ? Arcade.user() : null; } catch (e) { return null; } })(); let i = 0;
   const add = (label, fn, opt = {}) => { if (typeof fn !== 'function') return; K.button(label, W / 2, yy, bw, bh, fn, { a: e(i), dy: dy(i), size: 18, primary: opt.primary }); yy += bh + gap; i++; };
-  add('Spielen', o.play, { primary: true });
+  add(o.playLabel || 'Spielen', o.play, { primary: true });
   (o.extra || []).forEach(x => { try { add(x.label(), x.fn); } catch (e) {} });
   add('Bestenliste', () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} });
   add(user ? (user.pro ? '(PRO) ' : '') + String(user.name || 'Spieler').split(' ')[0].slice(0, 14) : 'Anmelden', () => { try { if (typeof Arcade === 'undefined' || !Arcade) return; if (user && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); else if (typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} });

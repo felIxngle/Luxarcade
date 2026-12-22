@@ -32,8 +32,10 @@ const HOW = {
 
 /* Abweichende Anleitung und Texte für Spiele ohne Bots */
 const NOBOTS = new Set(['kritzel']);
+/* Spiele aus anderen Kategorien, die man auch online mit Freunden spielen kann */
+const ALSO_MP = new Set(['schlund']);
 const HOW_ID = {
-  schlund: ['Ziehe mit dem Finger, halte die Maustaste oder nutze WASD und Pfeiltasten, um dein Loch zu lenken.', 'Verschlucke, was kleiner ist als dein Loch: erst Münzen und Juwelen, später Oldtimer, Häuser und den Palast.', 'Nach zwei Minuten gewinnt das Loch mit den meisten Punkten. Größere Löcher schlucken kleinere, also Abstand halten.'],
+  schlund: ['Ziehe mit dem Finger, halte die Maustaste oder nutze WASD und Pfeiltasten, um dein Loch zu lenken.', 'Verschlucke, was kleiner ist als dein Loch: erst Münzen und Juwelen, später Oldtimer, Häuser und den Palast.', 'Es gibt kein Zeitlimit: Du spielst, bis dich ein größeres Loch schluckt. „Mit Freunden“ öffnet einen Raum für bis zu 6, dort kommst du nach drei Sekunden zurück.'],
   kritzel: ['Eröffne einen Raum und teile Code oder Link. Ketten-Modi ab drei, Rate-Modi ab zwei Personen.', 'Als Gastgeber wählst du Modus, Zeit und Runden: Stille Post, Abklatsch, Blindflug, Daumenkino, Wort-Raten oder Kombi-Chaos.', 'Gezeichnet wird mit Finger oder Maus. Am Ende deckt ihr alles gemeinsam auf und verteilt Herzen.'],
   meme: ['„Gegen Bots spielen“ startet sofort. Für Freunde: „Raum erstellen“ und Code oder Link teilen.', 'Jede Runde bekommst du ein eigenes Bild und schreibst oben und unten einen Spruch drauf – zweimal darfst du ein neues Bild würfeln.', 'Dann bewerten alle jedes Meme anonym mit 1 bis 5 Sternen. Am Ende gibt’s Siegerehrung und eine Galerie zum Speichern.']
 };
@@ -57,7 +59,7 @@ for (const g of CATALOG) {
   const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 6);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, image: img, inLanguage: 'de', genre: GENRE[g.cat], gamePlatform: ['Webbrowser', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'Alle', isAccessibleForFree: true,
-      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
+      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' || ALSO_MP.has(g.id) ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },
