@@ -1,4 +1,4 @@
--- Rudelnacht (rudelnacht) in die Bestenliste aufnehmen. NOCH NICHT AUSGEFÜHRT (Stand Anlage der Datei).
+-- Rudelnacht (rudelnacht) in die Bestenliste aufnehmen. Ausgeführt am 22.12.2026.
 -- submit_score nimmt nur Spiele aus einer festen Liste an; ohne 'rudelnacht' antwortet die Funktion mit 'invalid'.
 -- Diese Fassung ist gegenüber 006_schlund_scores.sql bis auf 'rudelnacht' unverändert.
 create or replace function public.submit_score(p_game text, p_score integer)
