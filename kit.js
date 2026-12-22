@@ -155,12 +155,12 @@ K.over = (now, o) => {
   const cw = 330, ch = 420, sc = Math.min(1, (W - 20) / cw, (H - 20) / ch);
   RAW(() => { ctx.fillStyle = `rgba(8,7,6,${.86 * t})`; ctx.fillRect(0, 0, W, H); });
   ctx.save(); ctx.globalAlpha = t; ctx.translate(W / 2, H / 2 + (1 - t) * 24); if (pop !== 1) ctx.scale(pop, pop); ctx.scale(sc, sc);
-  flach(-165, -210, 330, 420, 4, '#151412'); linie(-164.5, -209.5, 329, 419, 4, rec ? '#c9a55f' : '#3a352d');
+  flach(-165, -210, 330, 434, 4, '#151412'); linie(-164.5, -209.5, 329, 433, 4, rec ? '#c9a55f' : '#3a352d');
   let big = String(o.big == null ? '' : o.big); if (!fx.reduced && /^\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
   if (/^\d{4,9}$/.test(big)) big = Number(big).toLocaleString('de-DE');
   K.ut(title, 0, -164, 24, '#a39c8f', 'center', '400', 290);
   K.ut(big, 0, -92, 76, acc && acc !== '#d4af37' && !rec ? acc : rec ? '#c9a55f' : '#ece5d8', 'center', '300', 290);
-  all.forEach((l, i) => K.ut(l, 0, -54 + i * 21, 17, '#a39c8f', 'center', '400', 300));
+  all.forEach((l, i) => K.ut(l, 0, -50 + i * 19.5, 17, '#a39c8f', 'center', '400', 300));
   ctx.restore();
   const dy = (1 - t) * 24;
   K.button('Nochmal spielen', W / 2, H / 2 + 76 * sc, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });

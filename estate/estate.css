@@ -61,9 +61,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .le-feed div:last-child{background:rgba(201,165,95,.08)}
 
 /* Buttons */
-.le-btn{appearance:none;border:0;border-radius:14px;padding:13px 18px;font-weight:650 !important;letter-spacing:.01em;background:#c9a55f;color:#1a1408 !important;box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #6e5520,0 10px 24px rgba(0,0,0,.4);transition:transform .12s,filter .2s;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
-.le-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #fff6d0 inset,0 1px 0 #6e5520}
-.le-btn.alt{background:linear-gradient(#2a2720,#1b1915);color:var(--txt) !important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 3px 0 #070706;border:1px solid var(--line)}
+.le-btn{appearance:none;border:0;border-radius:3px;padding:13px 18px;font-weight:650 !important;letter-spacing:.01em;background:#c9a55f;color:#1a1408 !important;box-shadow:none;transition:transform .12s,filter .2s;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+.le-btn:active{opacity:.85}
+.le-btn.alt{background:#151412;color:var(--txt) !important;box-shadow:none;border:1px solid #5d5446}
 .le-btn.red{background:linear-gradient(#e0566a,#b8283f);color:#fff !important;box-shadow:0 1px 0 #ff9aa8 inset,0 3px 0 #5e101c}
 .le-btn:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed;transform:none}
 .le-btn small{font-weight:500;opacity:.75}
@@ -71,7 +71,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 /* Würfeln-Knopf */
 .le-fab{position:fixed;right:calc(18px + var(--sa-r));bottom:calc(22px + var(--sa-b));z-index:11;display:flex;gap:10px;align-items:flex-end}
-.le-main{display:flex;align-items:center;gap:14px;min-width:320px;height:96px;padding:0 26px;border-radius:24px;border:1px solid var(--gold);background:linear-gradient(135deg,#3a2f17,#16130c 60%,#2a2213);box-shadow:0 0 0 1px rgba(244,213,138,.15) inset,0 0 40px rgba(201,165,95,.22),0 20px 50px rgba(0,0,0,.55);color:var(--txt);text-align:left;transition:.25s}
+.le-main{display:flex;align-items:center;gap:14px;min-width:320px;height:96px;padding:0 26px;border-radius:4px;border:1px solid var(--gold);background:linear-gradient(135deg,#3a2f17,#16130c 60%,#2a2213);box-shadow:0 0 0 1px rgba(244,213,138,.15) inset,0 0 40px rgba(201,165,95,.22),0 20px 50px rgba(0,0,0,.55);color:var(--txt);text-align:left;transition:.25s}
 .le-main b{font:300 30px/1 var(--serif);display:block}
 .le-main small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
 .le-main>span+b{margin-right:auto}
@@ -87,7 +87,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 /* Handkarten */
 .le-hand{position:fixed;left:calc(130px + var(--sa-l));right:calc(380px + var(--sa-r));bottom:calc(14px + var(--sa-b));z-index:9;pointer-events:none}
-.le-cards{display:flex;gap:10px;overflow-x:auto;padding:12px;border-radius:20px;pointer-events:auto;scrollbar-width:none;background:linear-gradient(rgba(20,19,15,.6),rgba(12,11,9,.75));border:1px solid var(--line2);min-height:64px;align-items:flex-end}
+.le-cards{display:flex;gap:10px;overflow-x:auto;padding:12px;border-radius:4px;pointer-events:auto;scrollbar-width:none;background:linear-gradient(rgba(20,19,15,.6),rgba(12,11,9,.75));border:1px solid var(--line2);min-height:64px;align-items:flex-end}
 .le-cards::-webkit-scrollbar{display:none}
 .le-cards:empty::after{content:"Noch keine Grundstücke – würfle und kaufe dein erstes.";color:var(--mut);font-size:13px;padding:10px}
 .le .le-pc{color:#1b1712}
@@ -112,7 +112,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 /* Blätter (Dialoge) */
 .le-sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(5,4,3,.55);display:flex;align-items:center;justify-content:center;animation:le-fade .2s}
 @keyframes le-fade{from{opacity:0}}
-.le-sheet{width:min(460px,94vw);max-height:86vh;overflow:auto;border-radius:24px;padding:22px;background:linear-gradient(rgba(30,28,22,.94),rgba(14,13,10,.97));border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.7);animation:le-rise .3s cubic-bezier(.2,.9,.3,1.1)}
+.le-sheet{width:min(460px,94vw);max-height:86vh;overflow:auto;border-radius:4px;padding:22px;background:linear-gradient(rgba(30,28,22,.94),rgba(14,13,10,.97));border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.7);animation:le-rise .3s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes le-rise{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .le-sheet h2{margin:0 0 4px;font:300 28px/1.15 var(--serif)}
 .le-sheet h2 small{display:block;font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut);margin-bottom:6px}
@@ -154,7 +154,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .le-box h2{font:300 26px var(--serif);margin:0 0 14px}
 .le-box h3{font:500 12px var(--sans);letter-spacing:.2em;color:var(--mut);margin:20px 0 10px}
 .le-tokens{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.le-tok{aspect-ratio:1;border-radius:16px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 40%,#25211a,#0e0d0b);padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:.2s}
+.le-tok{aspect-ratio:1;border-radius:4px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 40%,#25211a,#0e0d0b);padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:.2s}
 .le-tok img{width:82%;height:72%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 .le-tok span{font-size:10.5px;color:var(--mut);text-align:center;line-height:1.1}
 .le-tok.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px rgba(201,165,95,.3);background:radial-gradient(circle at 50% 40%,#3a2f17,#120f0a)}
@@ -180,7 +180,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 
 /* Städte-Auswahl */
 .le-eds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.le-ed{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,#25211a,#0e0d0b);transition:.2s;min-width:0}
+.le-ed{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:4px;border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,#25211a,#0e0d0b);transition:.2s;min-width:0}
 .le-ed b{font:300 16px/1.15 var(--serif);color:var(--txt);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .le-ed small{font-size:10.5px;color:var(--mut);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .le-ed:hover:not(:disabled){border-color:var(--line)}
@@ -218,7 +218,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   .le-player img,.le-player .le-av{width:32px;height:32px}
   .le-player b{font-size:12px;max-width:70px}.le-player span{font-size:11.5px}
   .le-hand{left:calc(8px + var(--sa-l));right:calc(8px + var(--sa-r));bottom:calc(84px + var(--sa-b))}
-  .le-cards{padding:8px;gap:7px;min-height:50px;border-radius:16px}
+  .le-cards{padding:8px;gap:7px;min-height:50px;border-radius:4px}
   .le-pc{width:78px;height:98px;border-radius:4px}.le-pc .band{height:20px;font-size:8px}.le-pc b{font-size:10.5px;padding:5px 4px 0}.le-pc .pr{font-size:10.5px;padding-bottom:5px}.le-pc .lv{font-size:12px}
   .le-pc.mort::after{top:36px;font-size:8px}
   .le-cards:empty::after{font-size:12px;padding:6px}
@@ -229,7 +229,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   .le-die{width:40px;height:40px;border-radius:10px}
   .le-die::before{background:radial-gradient(circle at 25% 25%,#1a1714 3.4px,transparent 4px),radial-gradient(circle at 75% 25%,#1a1714 3.4px,transparent 4px),radial-gradient(circle at 50% 50%,#b48a36 3.4px,transparent 4px),radial-gradient(circle at 25% 75%,#1a1714 3.4px,transparent 4px),radial-gradient(circle at 75% 75%,#1a1714 3.4px,transparent 4px)}
   .le-sheet-wrap{align-items:flex-end}
-  .le-sheet{width:100%;max-height:88vh;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + var(--sa-b));animation:le-up .3s cubic-bezier(.2,.9,.3,1)}
+  .le-sheet{width:100%;max-height:88vh;border-radius:4px 4px 0 0;padding:20px 18px calc(20px + var(--sa-b));animation:le-up .3s cubic-bezier(.2,.9,.3,1)}
   @keyframes le-up{from{transform:translateY(100%)}}
   .le-box{padding:20px}
   .le-hero .le-logo{font-size:34px}

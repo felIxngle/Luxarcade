@@ -271,7 +271,7 @@ function drawWait() {
 }
 function drawLobby() {
   if (G.ownLobby && typeof G.lobby === 'function') { try { G.lobby(LX()); } catch (e) { console.warn(e); } return; }
-  grund(); const W = K.W; title(110, 'Raum ' + code, isHost ? 'Andere öffnen diese Seite und geben den Code ein' : 'Warte auf den Host …');
+  grund(); const W = K.W; title(110, 'Raum ' + code, isHost ? 'Schick den Code an deine Freunde' : 'Warte auf den Host …');
   const mx = maxP(), rh = mx > 6 ? 40 : G.modes ? (mx > 4 ? 44 : 48) : 54, bh = mx > 6 ? 34 : G.modes ? (mx > 4 ? 36 : 40) : 44, y0 = G.modes ? 176 + drawModes(176, isHost, true) : 200;
   players.forEach((p, i) => { const y = y0 + i * rh; K.flach(W / 2 - 150, y, 300, bh, 3, '#1f1d1a'); U(p.name + (p.id === me.id ? ' (du)' : ''), W / 2 - 134, y + bh * .64, 17, '#ece5d8', 'left'); U(p.id === hostId || (isHost && p.id === me.id) ? 'Host' : p.bot ? 'Bot' : '', W / 2 + 134, y + bh * .64, 17, '#a39c8f', 'right'); });
   for (let i = players.length; i < mx; i++) K.linie(W / 2 - 150, y0 + i * rh, 300, bh, 3, '#3a352d');

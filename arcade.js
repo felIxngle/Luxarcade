@@ -247,6 +247,7 @@ async function openBoard(game = 'blocks') {
   document.body.appendChild(modal);
   modal.addEventListener('pointerdown', e => { if (e.target === modal) closeBoard(); });
   modal.querySelector('.ar-x').onclick = closeBoard;
+  modal.addEventListener('keydown', e => { if (e.key === 'Escape') closeBoard(); }); modal.querySelector('.ar-x').focus();
   const tabs = modal.querySelector('.ar-tabs'), list = modal.querySelector('.ar-list'), foot = modal.querySelector('.ar-foot');
   const renderFoot = () => {
     const p = profile();
