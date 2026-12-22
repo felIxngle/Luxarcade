@@ -5,9 +5,9 @@ const KEY = 'lux-progress';
 const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 lights slide memory mines sudoku simon chess connect4 whack tapdot catch dodge jump stack pong invaders balloon fruit orbit gravity rhythm knife cps aim stopwatch maze lunar darts stroop mathrush odd schulte memgrid scramble hangman compare quiz countdots tictactoe nim watersort flood hanoi mastermind higherlower pig rps sudoku4 typing arrows chain pump tunnel guess popstar wordle estimate colormix uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes estate'.split(' ');
 // Kritzel-Party braucht mindestens drei Menschen und ist deshalb nicht Teil der Tagesspiel-Auswahl (die Reihenfolge der Tagesspiele bleibt so auch unverändert).
 // Meme-Fabrik kam später dazu und bleibt ebenfalls außerhalb der Tagesspiel-Auswahl (sonst verschöbe sich die Reihenfolge).
-// Goldschlund kam ebenfalls später dazu und steht aus demselben Grund nur hier.
-const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund']);
-const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme'.split(' ');
+// Goldschlund und Rudelnacht kamen ebenfalls später dazu und stehen aus demselben Grund nur hier.
+const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund', 'rudelnacht']);
+const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme rudelnacht'.split(' ');
 const RANKS = [[0, 'Novize'], [120, 'Bronze'], [360, 'Silber'], [800, 'Gold'], [1600, 'Platin'], [3200, 'Diamant'], [6400, 'Legende']];
 // Sicherheit: localStorage ist änderbar (Konsole, Fremdskripte) und wird teils per innerHTML angezeigt. Darum nur Zahlen und sichere Spiel-IDs übernehmen.
 const num = (v, max = 1e9) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };

@@ -1603,5 +1603,36 @@
     "a": "Nein, die Gegner werden vom Computer gesteuert."
    }
   ]
+ },
+ "rudelnacht": {
+  "about": "Rudelnacht ist die Werwolf-Variante von lux.arcade, mit eigener Welt und eigenen Rollen. Im Bergdorf Laternach brennt in jedem Haus Licht, doch hinter ein paar Fenstern wohnen Graupelze. Nachts zieht das Rudel los, am Morgen ist irgendwo ein Fenster dunkel, und bis zum Abend muss das Dorf entscheiden, wem es noch glaubt. Einen Spielleiter braucht ihr nicht: Das Spiel teilt die Karten aus, zählt die Stimmen und achtet auf die Zeit. Es geht im selben Raum genauso wie über die Ferne, denn geredet wird laut oder im Chat. Weil nachts alle auf ein Haus tippen, verrät sich niemand durch seine Bewegungen.",
+  "tips": [
+   "Merk dir, wer gegen wen gestimmt hat. Alle Abstimmungen stehen im Menü.",
+   "Als Türmerin musst du nicht sofort reden. Hast du aber einen Graupelz gesehen, sag es, bevor dein eigenes Licht ausgeht.",
+   "Im Rudel fällt auf, wer den anderen nie verdächtigt. Ein bisschen Streit zur Tarnung schadet nicht.",
+   "Mit sieben Leuten kommt die Apothekerin dazu, ab dann wird es richtig spannend."
+  ],
+  "faq": [
+   {
+    "q": "Kann ich Rudelnacht allein spielen?",
+    "a": "Ja. Tippe auf „Allein gegen Bots“ und wähle, wie viele Häuser im Dorf stehen. Die Bots wissen nicht mehr als ein Mensch auf ihrem Platz: Sie reden, verdächtigen, lügen und stimmen selbst ab."
+   },
+   {
+    "q": "Wie laden wir uns gegenseitig ein?",
+    "a": "Einer macht einen Raum auf und verschickt den Link oder liest den Code mit sieben Buchstaben vor. Ein Konto ist nicht nötig."
+   },
+   {
+    "q": "Was passiert, wenn jemand die Verbindung verliert?",
+    "a": "Nach dem Neuladen sitzt du wieder auf deinem Platz. Bleibst du länger weg, spielt so lange ein Bot für dich. Nur das Gerät, das den Raum aufgemacht hat, muss dabeibleiben, sonst wartet die Partie."
+   },
+   {
+    "q": "Können andere meine Rolle sehen?",
+    "a": "Nein, sie geht verschlüsselt nur an dein Gerät. Einzige Ausnahme ist das Gerät, das den Raum aufgemacht hat: Es teilt die Karten aus. Es zeigt nichts davon an, technisch Versierte könnten dort aber nachsehen."
+   },
+   {
+    "q": "Welche Rollen gibt es?",
+    "a": "Graupelz und Zuträger spielen für das Rudel. Türmerin, Laternenwache, Apothekerin und Dorfbewohner spielen für das Dorf. Welche dabei sind, hängt von der Zahl der Häuser ab."
+   }
+  ]
  }
 }
