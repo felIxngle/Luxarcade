@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const KEY = 'lux-progress';
-const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 lights slide memory mines sudoku simon chess connect4 whack tapdot catch dodge jump stack pong invaders balloon fruit orbit gravity rhythm knife cps aim stopwatch maze lunar darts stroop mathrush odd schulte memgrid scramble hangman compare quiz countdots tictactoe nim watersort flood hanoi mastermind higherlower pig rps sudoku4 typing arrows chain pump tunnel guess popstar wordle estimate colormix uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes estate'.split(' ');
+const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 lights slide memory mines sudoku simon chess connect4 whack tapdot catch dodge jump stack pong invaders balloon fruit orbit gravity rhythm knife cps aim stopwatch maze lunar darts stroop mathrush odd schulte memgrid scramble hangman compare quiz countdots tictactoe nim watersort flood hanoi mastermind higherlower pig rps sudoku4 typing arrows chain pump tunnel guess popstar wordle estimate colormix uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes estate schlund'.split(' ');
 // Kritzel-Party braucht mindestens drei Menschen und ist deshalb nicht Teil der Tagesspiel-Auswahl (die Reihenfolge der Tagesspiele bleibt so auch unverändert).
 // Meme-Fabrik kam später dazu und bleibt ebenfalls außerhalb der Tagesspiel-Auswahl (sonst verschöbe sich die Reihenfolge).
 const IDS = DAILY_IDS.concat(['kritzel', 'meme']);

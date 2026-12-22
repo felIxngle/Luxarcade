@@ -3,7 +3,7 @@
 'use strict';
 const cfg = window.ARCADE_CONFIG || {};
 const enabled = !!(cfg.url && cfg.key && !/YOUR_/.test(cfg.url + cfg.key));
-const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Memory', g2048: '2048', snake: 'Snake', tetris: 'Tetris', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale' };
+const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Memory', g2048: '2048', snake: 'Snake', tetris: 'Tetris', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale', schlund: 'Goldschlund' };
 let sb = null, user = null, ready = null, proInfo = { pro: false };
 let lastFinish = { k: '', t: 0 }; // Idempotenz: derselbe Finish-Aufruf zählt nur einmal (3-s-Fenster)
 const listeners = new Set();
