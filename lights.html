@@ -7,15 +7,15 @@
 <title>Licht aus – lux.arcade</title>
 <meta name="description" content="Licht aus kostenlos im Browser spielen: Alle Felder dunkel schalten. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/lights.html">
-<script src="core.js" data-head="static"></script>
+<script src="core.js?v=a60915bd" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css">
-<script src="arcade.js"></script>
-<script src="ads.js"></script>
+<link rel="stylesheet" href="lux.css?v=5a675197">
+<script src="arcade.js?v=c056e7f4"></script>
+<script src="ads.js?v=70e88dfb"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -23,8 +23,8 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="kit.js"></script>
-<script src="lux3d.js"></script>
+<script src="kit.js?v=2cbf4da0"></script>
+<script src="lux3d.js?v=e74a7159"></script>
 <script>
 (() => {
 const K = Kit, ctx = K.ctx;
@@ -102,7 +102,7 @@ function showcase(now) {
       ctx.drawImage(off.cv, x - off.W / 2, cy - off.W / 2, off.W, off.W); ctx.save(); ctx.globalAlpha *= v; ctx.drawImage(on.cv, x - on.W / 2, cy - on.W / 2, on.W, on.W); ctx.restore(); }
     ctx.restore(); });
 }
-K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['LICHT AUS'], pal: [], sub: 'Tippen schaltet das Feld und seine Nachbarn', play: newGame, game: 'lights', best: () => best }), showcase(now); else game(now); },
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['Licht aus'], pal: [], sub: 'Tippen schaltet das Feld und seine Nachbarn', play: newGame, game: 'lights', best: () => best }), showcase(now); else game(now); },
   { down(m) { const q = geo(), c = Math.floor((m.x - q.x0) / q.c), r = Math.floor((m.y - q.y0) / q.c); if (r >= 0 && c >= 0 && r < N && c < N) { cur = { r, c }; tap(r, c); } }, key(e) {
     if (e.code === 'Enter' && (K.scene === 'menu' || over)) { newGame(); return; }
     if (K.scene !== 'play' || over) return;

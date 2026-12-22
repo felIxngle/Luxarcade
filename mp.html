@@ -5,16 +5,16 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mehrspieler – Arcade</title>
-<script src="core.js" data-head="static"></script>
+<script src="core.js?v=a60915bd" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css">
-<script src="arcade.js"></script>
-<script src="ads.js"></script>
-<script src="catalog.js"></script>
+<link rel="stylesheet" href="lux.css?v=5a675197">
+<script src="arcade.js?v=c056e7f4"></script>
+<script src="ads.js?v=70e88dfb"></script>
+<script src="catalog.js?v=9df2413f"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -22,22 +22,22 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="kit.js"></script>
-<script src="lux3d.js"></script>
-<script src="mini.js"></script>
-<script src="net.js"></script>
-<script src="mp.js"></script>
-<script src="mpuno.js"></script>
-<script src="mpcards.js"></script>
-<script src="mpmore.js"></script>
-<script src="mpquiz.js"></script>
-<script src="mpnew.js"></script>
+<script src="kit.js?v=2cbf4da0"></script>
+<script src="lux3d.js?v=e74a7159"></script>
+<script src="mini.js?v=89eaff22"></script>
+<script src="net.js?v=a9a1dfc9"></script>
+<script src="mp.js?v=fa46db10"></script>
+<script src="mpuno.js?v=21fd70be"></script>
+<script src="mpcards.js?v=6c2eabb1"></script>
+<script src="mpmore.js?v=54ae52ab"></script>
+<script src="mpquiz.js?v=229ae159"></script>
+<script src="mpnew.js?v=0ddff045"></script>
 <script>
 (function () {
   /* Lichterstadt ist in Lux Estate aufgegangen: alte Links sofort weiterleiten, noch vor der Lade-Werbung */
   if (new URLSearchParams(location.search).get('g') === 'lichter') { location.replace('estate.html'); return; }
   function fail() {
-    document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box"><h1 style="color:#d4af37;font-weight:400;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#9a917f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#1a1408;background:#d4af37;padding:12px 24px;border-radius:23px;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600">Zurück zur Spieleübersicht</a></div>';
+    document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font:400 18px/1.5 var(--lx-font);text-align:center;padding:24px;box-sizing:border-box"><h1 style="font-size:40px;font-weight:300;line-height:1.1;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#a39c8f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#14110b;background:#c9a55f;padding:14px 28px;border-radius:3px;text-decoration:none;font-weight:600">Zurück zur Spieleübersicht</a></div>';
   }
   /* Lade-Werbung (ads.js): erst das einmalige Interstitial, dann der Mehrspieler-Boot. */
   /* Kritzel-Party lädt seine Dateien nur, wenn es gespielt wird (die anderen Spiele bleiben schlank). */

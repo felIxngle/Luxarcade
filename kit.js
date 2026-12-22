@@ -2,11 +2,12 @@
 window.Kit = (() => {
 'use strict';
 const cv = document.getElementById('c');
-if (!cv) { window.Kit = { cv: null, ctx: null, layout() {}, run() {}, menu() {}, over() {}, go() {}, home() {}, button() {}, circle() {}, txt() {}, stxt() {}, addBtn() {}, btnFx: () => ({ h: 0, p: -1e9, hold: 0, pulse: 0, sc: 1 }), hover: () => false, beep() {}, toggleSound() {}, audio() {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), ease: t => t, rnd: n => 0, bounce: t => t, gold: () => '#d4af37', shade: h => h, rr() {}, bg() {}, withCtx(c, fn) { fn(); }, fx: { reduced: true, shake() {}, burst() {}, pop() {}, ripple() {}, sparkle() {}, celebrate() {}, flash() {}, shine() {}, count: (i, v) => v, begin() {}, overlay() {}, shakeOffset: () => false, tween: (o, p) => { Object.assign(o, p); }, EASE: { back: t => t, inout: t => t, out: t => t } }, muted: false, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, game: null, frameNow: performance.now(), dt: .016, PAL: { onyx: '#0b0a09', ivory: '#f4ecd8', gold: '#d4af37' }, accent: '#fff', scale: 1, q: 1 }; return window.Kit; }
+if (!cv) { window.Kit = { cv: null, ctx: null, layout() {}, run() {}, menu() {}, over() {}, go() {}, home() {}, button() {}, circle() {}, txt() {}, stxt() {}, addBtn() {}, ut() {}, flach() {}, linie() {}, knopf() {}, auto: false, btnFx: () => ({ h: 0, p: -1e9, hold: 0, pulse: 0, sc: 1 }), hover: () => false, beep() {}, toggleSound() {}, audio() {}, clamp: (v, a, b) => Math.max(a, Math.min(b, v)), ease: t => t, rnd: n => 0, bounce: t => t, gold: () => '#d4af37', shade: h => h, rr() {}, bg() {}, withCtx(c, fn) { fn(); }, fx: { reduced: true, shake() {}, burst() {}, pop() {}, ripple() {}, sparkle() {}, celebrate() {}, flash() {}, shine() {}, count: (i, v) => v, begin() {}, overlay() {}, shakeOffset: () => false, tween: (o, p) => { Object.assign(o, p); }, EASE: { back: t => t, inout: t => t, out: t => t } }, muted: false, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, game: null, frameNow: performance.now(), dt: .016, PAL: { onyx: '#0b0a09', ivory: '#f4ecd8', gold: '#d4af37' }, accent: '#fff', scale: 1, q: 1 }; return window.Kit; }
 let ctx = cv.getContext('2d');
 const FONT = '"Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif';
 const SERIF = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif';
 const K = { cv, ctx, q: 1, scale: 1, ptr: { x: -99, y: -99, on: false, down: false, t: 0 }, FONT, SERIF, W: 400, H: 640, land: false, buttons: [], scene: 'menu', t0: performance.now(), muted: false, game: null, frameNow: performance.now(), dt: .016 };
+try { K.auto = new URLSearchParams(location.search).has('los'); } catch (e) {}
 try { K.muted = localStorage.getItem('bpd-muted') === '1'; } catch (e) {}
 const clamp = K.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 K.ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
@@ -65,21 +66,34 @@ K.hover = (x, y, w, h) => K.ptr.on && K.ptr.x >= x && K.ptr.x <= x + w && K.ptr.
 K.btnFx = (x, y, w, h) => { const st = bstate(x, y, w, h), now = K.frameNow, dt = K.dt || .016, over = K.hover(x - w / 2, y - h / 2, w, h);
   st.h += ((over ? 1 : 0) - st.h) * Math.min(1, dt * 14); st.hold += ((K.ptr.down && over ? 1 : 0) - st.hold) * Math.min(1, dt * 24); const age = now - st.p; st.pulse = age < 260 ? Math.sin(Math.PI * age / 260) : 0;
   st.sc = fx.reduced ? 1 : 1 + .022 * st.h - .05 * st.pulse - .025 * st.hold; return st; };
+/* ---- Rahmen der Spiele (Menü, Knöpfe, Ergebnis) im Stil der Website. Die Spielflächen zeichnen weiter mit FONT, SERIF und K.gold. ---- */
+const UI = K.UI = '"Ysabeau Office",Optima,Candara,sans-serif';
+try { if (document.fonts && document.fonts.load) ['300', '400', '600'].forEach(w => document.fonts.load(w + ' 20px "Ysabeau Office"').catch(() => {})); } catch (e) {}
+const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn()); // Farben genau so zeichnen, nicht auf die Juwelen-Palette ziehen
+/* zweiter, leerer Teilpfad: depth.js lässt die Fläche dann flach */
+const flach = K.flach = (x, y, w, h, r, col) => RAW(() => { ctx.fillStyle = col; K.rr(x, y, w, h, r); ctx.moveTo(x, y); ctx.fill(); });
+const linie = K.linie = (x, y, w, h, r, col, lw = 1) => RAW(() => { ctx.strokeStyle = col; ctx.lineWidth = lw; K.rr(x, y, w, h, r); ctx.stroke(); });
+/* Text in der Hausschrift; mit max wird er nötigenfalls kleiner */
+K.ut = (t, x, y, size, col = '#ece5d8', al = 'center', w = '400', max = 0) => RAW(() => { t = String(t); ctx.textAlign = al; ctx.fillStyle = col; ctx.font = `${w} ${size}px ${UI}`;
+  if (max) { const m = ctx.measureText(t).width; if (m > max) ctx.font = `${w} ${size * max / m}px ${UI}`; } ctx.fillText(t, x, y); });
+/* Knopffläche: gefüllt in Messing oder nur mit Rand */
+K.knopf = (w, h, st, a, primary) => {
+  if (primary) flach(-w / 2, -h / 2, w, h, 3, st.h > .3 ? '#d8b878' : '#c9a55f');
+  else { flach(-w / 2, -h / 2, w, h, 3, '#151412'); linie(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 3, st.h > .3 ? '#c9a55f' : '#5d5446'); }
+  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; flach(-w / 2, -h / 2, w, h, 3, '#ece5d8'); ctx.globalAlpha = a; }
+};
 K.button = (label, x, y, w, h, action, o = {}) => {
   const a = o.a === undefined ? 1 : o.a; if (a <= .02) return; const dy = o.dy || 0, st = K.btnFx(x, y + dy, w, h);
   ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y + dy); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  if (o.primary) { ctx.fillStyle = '#d4af37'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); }
-  else { ctx.fillStyle = '#2b2721'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.28)'; ctx.lineWidth = 1; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 14); ctx.stroke(); }
-  if (st.h > .02) { ctx.globalAlpha = a * st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, 14); ctx.stroke(); ctx.globalAlpha = a; }
-  if (o.primary && !fx.reduced) { const ph = (((K.frameNow + (x * 3 + y) * 7) % 4600) / 4600) / .2; if (ph < 1) fx.shine(ctx, -w / 2, -h / 2, w, h, 14, ph); }
-  if (st.pulse > .01) { ctx.globalAlpha = a * st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, 14); ctx.fill(); ctx.globalAlpha = a; }
-  K.txt(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, h * .17, o.size ? Math.min(o.size, 20) : h * .36, o.primary ? '#1a1408' : '#efe6d2', 'center', '600'); ctx.restore();
+  K.knopf(w, h, st, a, o.primary);
+  const fs = o.size ? Math.min(o.size + 1, 20) : h * .38;
+  K.ut(String(label == null ? '' : label).replace(/^[^\wÄÖÜäöü]+\s*/, ''), 0, fs * .33, fs, o.primary ? '#14110b' : '#ece5d8', 'center', o.primary ? '600' : '400', w - 16); ctx.restore();
   if (a > .6 && typeof action === 'function') K.addBtn(x - w / 2, y + dy - h / 2, w, h, action, st);
 };
 K.circle = (label, x, y, action) => {
-  const st = K.btnFx(x, y, 44, 44); ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc); ctx.strokeStyle = 'rgba(212,175,55,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke();
-  if (st.h > .02 || st.pulse > .02) { ctx.globalAlpha = Math.min(1, st.h * .6 + st.pulse * .5); ctx.strokeStyle = '#f6e3a1'; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
-  K.txt(label, 0, 6, 16, '#e8d08a', 'center', '400'); ctx.restore(); K.addBtn(x - 22, y - 22, 44, 44, action, st);
+  const st = K.btnFx(x, y, 44, 44); ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
+  RAW(() => { ctx.strokeStyle = st.h > .3 || st.pulse > .02 ? '#c9a55f' : '#5d5446'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, 0, 18, 0, 7); ctx.stroke(); });
+  K.txt(label, 0, 6, 16, '#ece5d8', 'center', '400'); ctx.restore(); K.addBtn(x - 22, y - 22, 44, 44, action, st);
 };
 K.home = () => { const f = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search).get('g'), id = (f === 'play' || f === 'mp') ? q : f === '2048' ? 'g2048' : f; location.href = id && /^[a-z0-9-]+$/.test(id) ? 'spiele/' + ((window.LUX_SLUG || {})[id] || id) + '.html' : 'games.html'; };
 /* Zuletzt gewählte Schwierigkeit je Spiel merken (nur lokal) */
@@ -88,22 +102,31 @@ K.savedLevel = (def, min, max) => { try { const v = parseInt(localStorage.getIte
 K.saveLevel = v => { try { localStorage.setItem(lvKey(), String(v)); } catch (e) {} return v; };
 K.go = s => { K.scene = s; K.t0 = performance.now(); };
 
-// Menü (minimal). o: {rows:['MEMORY'], pal, sub, play, game, best, extra:[{label,fn}]}
+/* Titel stehen in den Spielen in Großbuchstaben („BLOCK“, „PUZZLE“); gezeigt wird normale Schreibweise. */
+const klein = w => w.replace(/[^\s-]+/g, t => /^[A-ZÄÖÜ]{2,}$/.test(t) ? t[0] + t.slice(1).toLowerCase() : t);
+// Menü. o: {rows:['PAARE'], pal, sub, play, game, best, extra:[{label,fn}]}
 K.menu = (now, o) => {
   o = o || {};
-  const rows = Array.isArray(o.rows) && o.rows.length ? o.rows.map(r => String(r == null ? '' : r)) : ['LUX'];
-  const { W, H } = K, t = now - K.t0, maxl = Math.max(1, ...rows.map(r => r.length)), s = Math.min(K.land ? 54 : 64, (W - 48) / (maxl * .66)), top = K.land ? 70 : Math.max(110, H * .14);
-  const fi = ease(t / 500);
-  ctx.globalAlpha = fi; K.txt('LUX.ARCADE', W / 2, top - s * .95, 11, '#b8995a', 'center', '600');
-  rows.forEach((w, r) => { const yy = top + r * s * 1.05 + (1 - fi) * 14; K.stxt(w, W / 2, yy, s, K.gold(yy - s * .8, yy), 'center', '400'); });
-  const bottom = top + (rows.length - 1) * s * 1.05; { const lw = 56 * ease((t - 150) / 600); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - lw / 2, bottom + 22, lw, 1); }
-  K.txt(o.sub == null ? '' : String(o.sub), W / 2, bottom + 58, 15, '#9a917f', 'center', '500'); ctx.globalAlpha = 1;
-  const ready = t - 250, e = i => ease((ready - i * 70) / 400), dy = i => (1 - e(i)) * 20;
-  const bw = Math.min(280, W - 80), nBtn = 4 + ((o.extra || []).length), bh0 = K.land ? 44 : 52;
+  /* Direktstart: Wer auf der Website „Spielen“ tippt, landet mit ?los=1 im laufenden Spiel statt in diesem Menü.
+     Über das Haus-Symbol im Spiel kommt man hierher zurück (Stufe, Ton, Bestenliste). */
+  if (K.auto) { K.auto = false; if (typeof o.play === 'function') { o.play(); return; } }
+  const rows = Array.isArray(o.rows) && o.rows.length ? o.rows.map(r => klein(String(r == null ? '' : r))) : ['lux.arcade'];
+  const { W, H } = K, t = now - K.t0, bw = Math.min(300, W - 64), s = K.land ? 54 : 60, top = K.land ? 92 : Math.max(120, H * .17);
+  RAW(() => { ctx.fillStyle = '#0d0c0b'; ctx.fillRect(0, 0, W, H); });
+  const fi = ease(t / 400);
+  ctx.globalAlpha = fi; rows.forEach((w, r) => K.ut(w, W / 2, top + r * s, s, '#ece5d8', 'center', '300', W - 40));
+  const bottom = top + (rows.length - 1) * s;
+  { /* Untertitel: passt er nicht in die Breite, auf zwei Zeilen teilen */
+    const sub = o.sub == null ? '' : String(o.sub).replace(/ · /g, ', '); ctx.font = `400 18px ${UI}`; let l = [sub];
+    if (ctx.measureText(sub).width > W - 40) { const ws = sub.split(' '), ziel = ctx.measureText(sub).width / 2; let a = ''; while (ws.length && ctx.measureText(a + ws[0]).width < ziel) a += ws.shift() + ' '; if (ws.length) a += ws.shift(); l = [a.trim(), ws.join(' ')]; }
+    l.forEach((z, i) => K.ut(z, W / 2, bottom + 36 + i * 23, 18, '#a39c8f', 'center', '400', W - 24)); }
+  ctx.globalAlpha = 1;
+  const ready = t - 120, e = i => ease((ready - i * 45) / 300), dy = i => (1 - e(i)) * 10;
+  const nBtn = 4 + ((o.extra || []).length), bh0 = K.land ? 44 : 52;
   /* Kompakt-Layout: auf kurzen Querformat-Bildschirmen (Smartphone quer) würden die Buttons sonst unten herauslaufen */
   const bh = (bottom + 104 + nBtn * (bh0 + 10) + 36 > H && H < 560) ? Math.max(36, bh0 - 8) : bh0;
   const gap = bh === bh0 ? 10 : 8;
-  let yy = Math.min(bottom + 104, H - (nBtn * (bh + gap) + 40)); yy = Math.max(yy, bottom + 64);
+  let yy = Math.min(bottom + 118, H - (nBtn * (bh + gap) + 40)); yy = Math.max(yy, bottom + 64);
   const user = (() => { try { return (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.user === 'function') ? Arcade.user() : null; } catch (e) { return null; } })(); let i = 0;
   const add = (label, fn, opt = {}) => { if (typeof fn !== 'function') return; K.button(label, W / 2, yy, bw, bh, fn, { a: e(i), dy: dy(i), size: 18, primary: opt.primary }); yy += bh + gap; i++; };
   add('Spielen', o.play, { primary: true });
@@ -111,8 +134,8 @@ K.menu = (now, o) => {
   add('Bestenliste', () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} });
   add(user ? (user.pro ? '(PRO) ' : '') + String(user.name || 'Spieler').split(' ')[0].slice(0, 14) : 'Anmelden', () => { try { if (typeof Arcade === 'undefined' || !Arcade) return; if (user && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); else if (typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} });
   add(K.muted ? 'Ton: Aus' : 'Ton: An', K.toggleSound);
-  let best = '–'; try { const b = o.best ? o.best() : 0; best = Number.isFinite(+b) ? Math.max(0, Math.min(1e9, Math.round(+b))) : '–'; } catch (e) {}
-  ctx.globalAlpha = e(Math.max(0, i - 1)); K.txt('Rekord  ' + best, W / 2, Math.min(H - 16, yy + 18), 14, '#b8995a', 'center', '600'); ctx.globalAlpha = 1;
+  let best = 0; try { const b = o.best ? o.best() : 0; best = Number.isFinite(+b) ? Math.max(0, Math.min(1e9, Math.round(+b))) : 0; } catch (e) {}
+  if (best) { ctx.globalAlpha = e(Math.max(0, i - 1)); K.ut('Rekord ' + best.toLocaleString('de-DE'), W / 2, Math.min(H - 16, yy + 12), 17, '#a39c8f'); ctx.globalAlpha = 1; }
   K.circle('⌂', 34, 34, K.home);
 };
 // Ergebnis-Karte (einheitlicher lux.arcade-Abschied). o: {at, title, big, lines:[], again, game, accent, time (Sekunden), record}
@@ -130,20 +153,19 @@ K.over = (now, o) => {
   if (o.time) lines.push('Spielzeit: ' + fmtTime(o.time));
   const all = lines.slice(0, 6);
   const cw = 330, ch = 420, sc = Math.min(1, (W - 20) / cw, (H - 20) / ch);
-  ctx.fillStyle = `rgba(8,8,10,${.82 * t})`; ctx.fillRect(0, 0, W, H);
+  RAW(() => { ctx.fillStyle = `rgba(8,7,6,${.86 * t})`; ctx.fillRect(0, 0, W, H); });
   ctx.save(); ctx.globalAlpha = t; ctx.translate(W / 2, H / 2 + (1 - t) * 24); if (pop !== 1) ctx.scale(pop, pop); ctx.scale(sc, sc);
-  ctx.fillStyle = '#14120f'; K.rr(-165, -210, 330, 420, 22); ctx.fill();
-  ctx.strokeStyle = rec ? `rgba(246,227,161,${.55 + .2 * Math.sin(now / 420)})` : 'rgba(212,175,55,.4)'; ctx.lineWidth = rec ? 1.6 : 1; ctx.stroke();
-  ctx.fillStyle = acc; ctx.fillRect(-28, -176, 56, 1);
+  flach(-165, -210, 330, 420, 4, '#151412'); linie(-164.5, -209.5, 329, 419, 4, rec ? '#c9a55f' : '#3a352d');
   let big = String(o.big == null ? '' : o.big); if (!fx.reduced && /^\d{1,9}$/.test(big)) big = String(Math.round(+big * (1 - Math.pow(1 - clamp((el - 200) / 900, 0, 1), 3))));
-  K.stxt(title.length > 16 ? title.slice(0, 18) : title, 0, -136, title.length > 16 ? 26 : 32, '#f4ecd8');
-  K.stxt(big, 0, -74, 60, acc && acc !== '#d4af37' ? acc : K.gold(-120, -70));
-  all.forEach((l, i) => K.txt(l, 0, -44 + i * 19, 14, '#9a917f', 'center', '500'));
-  { const ph = rec ? ((el - 600) % 4200) / 1000 : (el - 600) / 1000; if (el > 600 && ph > 0 && ph < 1) fx.shine(ctx, -165, -210, 330, 420, 22, ph); } ctx.restore();
+  if (/^\d{4,9}$/.test(big)) big = Number(big).toLocaleString('de-DE');
+  K.ut(title, 0, -164, 24, '#a39c8f', 'center', '400', 290);
+  K.ut(big, 0, -92, 76, acc && acc !== '#d4af37' && !rec ? acc : rec ? '#c9a55f' : '#ece5d8', 'center', '300', 290);
+  all.forEach((l, i) => K.ut(l, 0, -54 + i * 21, 17, '#a39c8f', 'center', '400', 300));
+  ctx.restore();
   const dy = (1 - t) * 24;
   K.button('Nochmal spielen', W / 2, H / 2 + 76 * sc, 230, 52, typeof o.again === 'function' ? o.again : () => { location.href = 'games.html'; }, { primary: true, a: t, dy, size: 18 });
   K.button('Bestenliste', W / 2, H / 2 + 136 * sc, 230, 44, () => { try { if (typeof Arcade !== 'undefined' && Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard(o.game); } catch (e) {} }, { a: t, dy, size: 16 });
-  K.button('Zurück zu den Spielen', W / 2, H / 2 + 184 * sc, 230, 44, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
+  K.button('Anderes Spiel', W / 2, H / 2 + 184 * sc, 230, 44, () => { location.href = 'games.html'; }, { a: t, dy, size: 16 });
 };
 
 // Start: draw(now) wird jedes Bild aufgerufen; h = {down,move,up,key}

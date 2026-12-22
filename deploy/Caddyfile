@@ -38,6 +38,9 @@ luxarcade.de {
 	header @vendor Cache-Control "public, max-age=604800"
 	@fonts path /fonts/*
 	header @fonts Cache-Control "public, max-age=2592000"
+	# Cover tragen den Inhalts-Hash in der Adresse (?v=…, tools/build-covers.mjs), dürfen also lange liegen bleiben.
+	@covers path /covers/*
+	header @covers Cache-Control "public, max-age=2592000"
 	@icons path /icons/*
 	header @icons Cache-Control "public, max-age=604800"
 	@html path / *.html /sw.js /manifest.webmanifest
@@ -57,6 +60,11 @@ luxarcade.de {
 	redir /spiele/uno /spiele/letzte-karte.html{?query} permanent
 	redir /og/tetris.jpg /og/steinschlag.jpg permanent
 	redir /og/uno.jpg /og/letzte-karte.jpg permanent
+	redir /memory.html /paare.html{?query} permanent
+	redir /memory /paare.html{?query} permanent
+	redir /spiele/memory.html /spiele/paare.html{?query} permanent
+	redir /spiele/memory /spiele/paare.html{?query} permanent
+	redir /og/memory.jpg /og/paare.jpg permanent
 
 	# Ordner ohne eigene Startseite: auf die Spieleliste statt 404.
 	redir /spiele /games.html

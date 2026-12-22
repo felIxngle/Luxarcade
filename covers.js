@@ -1,0 +1,27 @@
+/* Automatisch erzeugt von tools/build-covers.mjs. Spiele mit Cover, in der Reihenfolge der Kacheln: [ID, Adresse, Bildbeschreibung] */
+window.LUX_COVERS = [
+["chess","/covers/chess.webp?v=05b1c226","Springer aus schwarzem Onyx mit Messingringen"],
+["tetris","/covers/steinschlag.webp?v=b306abb0","Gestapelte Onyxkiesel, darüber fallen zwei weitere Steine"],
+["snake","/covers/snake.webp?v=67057a55","Schlange aus grünem Email mit Messingstegen"],
+["g2048","/covers/g2048.webp?v=7b55561b","Drei gestapelte Würfel mit den Ziffern 2, 4 und 8"],
+["mines","/covers/mines.webp?v=cd8eb030","Polierte Seemine aus Onyx mit Messingzündern"],
+["memory","/covers/paare.webp?v=23093f51","Zwei gleiche Scheiben mit Mond und Sternen auf nachtblauem Email"],
+["sudoku","/covers/sudoku.webp?v=8cd234a0","Neun Ziffernsteine im Messingrahmen, die Fünf aus Elfenbein"],
+["uno","/covers/letzte-karte.webp?v=f45f4982","Elfenbeinkarte mit eingelegter Messingsonne auf einem Kartenstapel"],
+["lights","/covers/lights.webp?v=5d0bc7ca","Glühlampe auf Onyxfuß, der Faden glimmt noch"],
+["blocks","/covers/blocks.webp?v=a3dbba19","Einlegearbeit aus Onyx, Messing und Elfenbein, das letzte Teil schwebt über der Lücke"],
+["guess","/covers/guess.webp?v=3a3f0596","Fragezeichen aus Onyx, der Punkt ist eine Kugel mit der Zahl 42"],
+["typing","/covers/typing.webp?v=06e39ac1","Runde Schreibmaschinentasten mit Messingringen"],
+["odd","/covers/odd.webp?v=8dea1ec9","Sechs schwarze Kugeln und eine aus Elfenbein"],
+["match3","/covers/match3.webp?v=cb39de27","Drei gleiche rote Edelsteine in Messingfassung"],
+["scramble","/covers/scramble.webp?v=e8d9a7f2","Schale voller Elfenbeinbuchstaben"],
+["compare","/covers/compare.webp?v=a026f4d6","Messingwaage mit großer und kleiner Kugel"],
+["sudoku4","/covers/sudoku4.webp?v=f970775b","Aufgeklapptes Messingetui mit vier mal vier Ziffernsteinen"],
+["mathrush","/covers/mathrush.webp?v=ea67302a","Rechenrahmen aus Onyx mit Messingstäben"],
+["stack","/covers/stack.webp?v=6c45bff4","Turm aus Onyxplatten, die oberste Platte schwebt noch"],
+["slide","/covers/slide.webp?v=21f2a222","Schiebespiel mit Elfenbeinplättchen, die Zwölf rutscht gerade"],
+["wordle","/covers/wordle.webp?v=c60a23a2","Buchstabenschloss mit fünf Ringen, eingestellt auf LUXUS"],
+["schulte","/covers/schulte.webp?v=b218a133","Onyxtafel mit Zahlen, ein Draht verbindet eins bis vier"],
+["hangman","/covers/hangman.webp?v=564e8673","Buchstabensteine S, P, E und L mit einer Lücke in der Mitte"],
+["memgrid","/covers/memgrid.webp?v=eb22476e","Steckbrett, acht Elfenbeinstifte bilden ein Muster"]
+];

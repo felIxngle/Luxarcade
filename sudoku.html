@@ -5,39 +5,38 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sudoku – lux.arcade</title>
-<meta name="description" content="Sudoku kostenlos im Browser spielen: Neun mal neun Logik auf grünem Filz. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
+<meta name="description" content="Sudoku kostenlos im Browser spielen: Neun mal neun Felder, jede Zahl einmal. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/sudoku.html">
 <meta name="theme-color" content="#0b0a09">
-<script src="core.js" data-head="static"></script>
+<script src="core.js?v=a60915bd" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css">
-<script src="arcade.js"></script>
-<script src="ads.js"></script>
-<script src="catalog.js"></script>
-<script src="icons.js"></script>
-<script src="site.js"></script>
-<script src="sudoku.js"></script>
-<link rel="stylesheet" href="site.css">
+<link rel="preload" href="/fonts/ysabeau-office.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lux.css?v=5a675197">
+<script src="arcade.js?v=c056e7f4"></script>
+<script src="ads.js?v=70e88dfb"></script>
+<script src="catalog.js?v=9df2413f"></script>
+<script src="site.js?v=88715a11"></script>
+<script src="sudoku.js?v=61a437a4"></script>
+<link rel="stylesheet" href="site.css?v=4e289ef8">
 <style>
-  .crumb{margin:34px 0 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
-  .crumb a{text-decoration:none;color:var(--mut)}.crumb a:hover{color:var(--gl)}
-  .game-head{text-align:center;padding:26px 0 8px}
-  .game-head h1{font-size:clamp(44px,7vw,72px);line-height:1;margin:0 0 10px}
-  .game-head p{color:var(--mut);margin:0 auto;max-width:34em;line-height:1.6}
-  .diff{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
-  .diff button{font:600 14px var(--sans);color:var(--mut);background:linear-gradient(#211d17,#14120e);border:1px solid var(--line);border-radius:999px;padding:10px 20px;cursor:pointer;min-height:44px}
-  .diff button.on{color:#1a1408;background:linear-gradient(var(--gl),var(--g) 55%,#b08d2c);border-color:#e9cf7c}
-  .diff button:focus-visible{outline:2px solid var(--gl);outline-offset:3px}
-  .stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
-  .stats div{text-align:center;padding:10px 18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.04);min-width:96px}
-  .stats b{display:block;font:400 24px var(--serif);color:var(--gl);font-variant-numeric:tabular-nums}
-  .stats span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .crumb{margin:0;font-size:17px;color:var(--mut)}.crumb a{display:inline-block;padding:10px 0}
+  .game-head{padding:8px 0 0;text-align:center}
+  .game-head h1{font-size:clamp(40px,5vw,60px)}
+  .game-head p{color:var(--mut);margin:12px auto 0;max-width:36em}
+  .crumb,.stage{--serif:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif;--gl:#f6e3a1;--g:#d4af37;--ink:#f4ecd8}
+  .crumb{--serif:inherit}
+  .diff{display:flex;gap:30px;justify-content:center;margin:18px 0 0}
+  .diff button{font:400 19px var(--lx-font);color:var(--mut);background:none;border:0;border-bottom:1px solid transparent;padding:0;cursor:pointer;min-height:48px}
+  .diff button.on{color:var(--lx-ivory);border-color:var(--lx-gold)}
+  .stats{display:flex;justify-content:center;gap:clamp(30px,6vw,64px);margin:18px 0 26px}
+  .stats div{text-align:center;min-width:80px}
+  .stats b{display:block;font-weight:300;font-size:30px;line-height:1.2}
+  .stats span{font-size:16px;color:var(--mut)}
   .stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px;padding-bottom:8px}
-  .stage::before{content:"";position:absolute;left:50%;top:-60px;width:min(1100px,140vw);height:760px;transform:translateX(-50%);background:radial-gradient(closest-side at 50% 50%,rgba(255,214,140,.12),rgba(212,160,70,.04) 55%,transparent 100%);pointer-events:none;z-index:-1}
   /* Spieltafel: Nussbaum + Goldrahmen, dunkelgrüner Filz, leicht geneigt wie ein Tisch */
   .table3d{perspective:1500px;width:min(100%,560px)}
   .board-wrap{position:relative;padding:14px;border-radius:24px;transform:rotateX(9deg);transform-origin:50% 100%;
@@ -83,30 +82,29 @@
   .pad button:focus-visible{outline:2px solid var(--gl);outline-offset:2px}
   .confetti{position:fixed;top:-20px;width:9px;height:14px;z-index:70;pointer-events:none;border-radius:2px;background:linear-gradient(#fff1c0,#d4af37 60%,#8a6a22);animation:fall linear forwards}
   @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
-  .win .panel{background:radial-gradient(ellipse at 50% 0,rgba(212,175,55,.16),transparent 60%),linear-gradient(160deg,#1b1813,#100f0c 60%);border-color:rgba(212,175,55,.5)}
   @media(max-width:520px){.board-wrap{transform:rotateX(5deg);padding:10px}.cell.user::before{inset:10%}}
   .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(100%,560px)}
   .actions .btn{flex:1 1 auto;min-width:120px}
-  .btn[aria-pressed="true"]{color:#1a1408;background:linear-gradient(var(--gl),var(--g) 55%,#b08d2c);border-color:#e9cf7c}
-  .hint{color:var(--dim);font-size:13px;text-align:center;line-height:1.6;max-width:560px;margin:0}
-  .win{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(6,5,4,.78);padding:20px}
+  .btn[aria-pressed="true"]{color:#14110b;background:var(--lx-gold);border-color:var(--lx-gold)}
+  .hint{color:var(--mut);font-size:16px;text-align:center;line-height:1.6;max-width:560px;margin:0}
+  .win{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(8,7,6,.86);padding:20px}
   .win.on{display:grid}
   .win .panel{padding:34px 30px;text-align:center;max-width:420px;width:100%}
   .win h2{font-size:40px;margin:0 0 8px}
   .win p{color:var(--mut);line-height:1.6;margin:0 0 8px}
-  .win .score{font:400 52px var(--serif);color:var(--gl);margin:8px 0 18px}
+  .win .score{font:300 60px/1.1 var(--lx-font);color:var(--lx-gold);margin:8px 0 18px}
   .win .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  @media(max-width:420px){.stats div{min-width:82px;padding:8px 10px}.pad{gap:4px}.pad button{min-height:48px;border-radius:10px}}
+  @media(max-width:420px){.pad{gap:4px}.pad button{min-height:48px;border-radius:10px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header id="hdr"></header>
 <main class="wrap">
-  <p class="crumb"><a href="games.html">Spiele</a> · Denken</p>
+  <p class="crumb"><a href="games.html">Spiele</a> / <a href="spiele/sudoku.html">Sudoku</a></p>
   <div class="game-head">
-    <h1 class="gold">Sudoku</h1>
-    <p>Neun mal neun Logik auf grünem Filz. Fülle jede Zeile, Spalte und jeden 3×3-Block mit den Zahlen 1 bis 9 – jede Zahl genau einmal.</p>
+    <h1>Sudoku</h1>
+    <p>Jede Zahl von 1 bis 9 kommt in jeder Zeile, Spalte und jedem Block genau einmal vor.</p>
   </div>
 
   <div class="diff" role="group" aria-label="Schwierigkeit">

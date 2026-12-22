@@ -7,15 +7,15 @@
 <title>Schiebepuzzle – lux.arcade</title>
 <meta name="description" content="Schiebepuzzle kostenlos im Browser spielen: Zahlen von 1 bis 15 sortieren. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/slide.html">
-<script src="core.js" data-head="static"></script>
+<script src="core.js?v=a60915bd" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css">
-<script src="arcade.js"></script>
-<script src="ads.js"></script>
+<link rel="stylesheet" href="lux.css?v=5a675197">
+<script src="arcade.js?v=c056e7f4"></script>
+<script src="ads.js?v=70e88dfb"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -23,8 +23,8 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="kit.js"></script>
-<script src="lux3d.js"></script>
+<script src="kit.js?v=2cbf4da0"></script>
+<script src="lux3d.js?v=e74a7159"></script>
 <script>
 (() => {
 const K = Kit, ctx = K.ctx;
@@ -93,7 +93,7 @@ function showcase(now) {
     cells.forEach(([v, x, y]) => { const e = stone(v, sz, v < 4); ctx.drawImage(e.cv, cx + (x - 1.5) * (sz + 8) - e.pad, cy + (y - 1) * (sz + 8) - e.pad, e.W, e.H); });
     ctx.restore(); });
 }
-K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['SCHIEBE', 'PUZZLE'], pal: [], sub: 'Zahlen in die richtige Reihenfolge schieben', play: newGame, game: 'slide', best: () => best }), showcase(now); else game(now); },
+K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') K.menu(now, { rows: ['Schiebepuzzle'], pal: [], sub: 'Zahlen in die richtige Reihenfolge schieben', play: newGame, game: 'slide', best: () => best }), showcase(now); else game(now); },
   { down(m) { const q = geo(), c = Math.floor((m.x - q.x0) / q.c), r = Math.floor((m.y - q.y0) / q.c); if (r >= 0 && c >= 0 && r < N && c < N) tap(r * N + c); },
     key(e) { if (e.code === 'Enter' && (K.scene === 'menu' || over)) { newGame(); return; } if (K.scene !== 'play' || over) return; const m = { ArrowUp: N, ArrowDown: -N, ArrowLeft: 1, ArrowRight: -1 }[e.code]; if (!m) return; e.preventDefault(); const e0 = empty(), i = e0 + m, ok = Math.abs(m) === 1 ? Math.floor(i / N) === Math.floor(e0 / N) : i >= 0 && i < N * N; if (ok && i >= 0 && i < N * N) tap(i); } });
 

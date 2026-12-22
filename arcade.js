@@ -3,7 +3,7 @@
 'use strict';
 const cfg = window.ARCADE_CONFIG || {};
 const enabled = !!(cfg.url && cfg.key && !/YOUR_/.test(cfg.url + cfg.key));
-const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Memory', g2048: '2048', snake: 'Snake', tetris: 'Steinschlag', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale', schlund: 'Goldschlund' };
+const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Paare', g2048: '2048', snake: 'Snake', tetris: 'Steinschlag', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale', schlund: 'Goldschlund' };
 let sb = null, user = null, ready = null, proInfo = { pro: false };
 let lastFinish = { k: '', t: 0 }; // Idempotenz: derselbe Finish-Aufruf zählt nur einmal (3-s-Fenster)
 const listeners = new Set();
@@ -99,7 +99,7 @@ async function flushPending() {
     const failed = [];
     for (const { id, game, score } of pending) {
       const r = await submit(game, score);
-      if (r === 'saved') toast(`Dein Score ${score} (${GAMES[game]}) wurde gespeichert 🏆`);
+      if (r === 'saved') toast(`Dein Score ${score} (${GAMES[game]}) wurde gespeichert`);
       else if (r === 'login') { failed.push({ id, game, score }); }
       else if (r !== 'kept') failed.push({ id, game, score });
       // 'kept': bereits gespeichert, kein erneuter Versuch nötig
@@ -242,7 +242,7 @@ let modal = null;
 async function openBoard(game = 'blocks') {
   closeBoard();
   modal = document.createElement('div'); modal.className = 'ar-modal';
-  modal.innerHTML = `<div class="ar-card"><div class="ar-head"><h2>🏆 Bestenliste</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
+  modal.innerHTML = `<div class="ar-card"><div class="ar-head"><h2>Bestenliste</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
     <div class="ar-tabs"></div><div class="ar-list"><div class="ar-msg">Lade …</div></div><div class="ar-foot"></div></div>`;
   document.body.appendChild(modal);
   modal.addEventListener('pointerdown', e => { if (e.target === modal) closeBoard(); });
@@ -260,11 +260,10 @@ async function openBoard(game = 'blocks') {
     if (!enabled) { list.innerHTML = '<div class="ar-msg">Der Online-Modus ist noch nicht eingerichtet.<br>Sobald die Datenbank verbunden ist, erscheint hier die Bestenliste.</div>'; return; }
     const rows = await top(game, 25);
     if (!rows) { list.innerHTML = '<div class="ar-msg">Bestenliste konnte nicht geladen werden.</div>'; return; }
-    if (!rows.length) { list.innerHTML = '<div class="ar-msg">Noch keine Einträge – sei der Erste! 🚀</div>'; return; }
+    if (!rows.length) { list.innerHTML = '<div class="ar-msg">Noch keine Einträge – Platz 1 ist frei.</div>'; return; }
     const me = profile(), tg = await tagsFor(rows.map(r => r.user_id));
     list.innerHTML = rows.map((r, i) => `<div class="ar-row${me && r.user_id === me.id ? ' me' : ''}">
-      <div class="ar-rank">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</div>
-      <div class="ar-av">👤</div>
+      <div class="ar-rank">${i + 1}</div>
       <div class="ar-name"><span class="nm">${r.pro ? '<b class="ar-pro">PRO</b> ' : ''}${esc(r.display_name || 'Spieler')}</span>${(tg[r.user_id] || []).length ? `<div class="ar-tags">${tagChips(tg[r.user_id])}</div>` : ''}</div><div class="ar-score">${Number.isFinite(+r.score) ? Number(r.score).toLocaleString('de-DE') : '–'}</div></div>`).join('');
   }
   const sel = document.createElement('select'); sel.className = 'ar-sel';
@@ -295,7 +294,7 @@ window.Arcade = {
     if (lastFinish.k === _k && _t - lastFinish.t < 3000) return 'dup';
     lastFinish = { k: _k, t: _t };
     const r = await submit(game, s);
-    if (r === 'saved') toast(`Score ${s} gespeichert 🏆`);
+    if (r === 'saved') toast(`Score ${s} gespeichert`);
     else if (r === 'login') toast('Melde dich an, um deinen Score zu speichern.');
     else if (r === 'error') toast('Score konnte nicht gespeichert werden.');
     return r;

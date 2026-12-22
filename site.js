@@ -1,55 +1,40 @@
-/* lux.arcade – Kopf, Fuß, Konto, Rang, Spielkarten und 3D-Effekte für die Website-Seiten */
+/* lux.arcade – Kopf, Fuß, Konto, Kacheln und Verzeichnis für die Website-Seiten */
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const I = window.LuxIcons || { logo: () => '', icon: () => '' };
-const PR = window.LuxProgress || { rank: xp => ({ pct: 0, level: 0, name: 'Novize', xp: xp || 0 }), load: () => ({ xp: 0, games: {} }), laurels: () => [false, false, false], game: () => ({ plays: 0, best: 0, records: 0 }) };
 const CATN = { arcade: 'Arcade', puzzle: 'Puzzle', denken: 'Denken', brett: 'Brett', multi: 'Mehrspieler' };
-const brand = () => `<a class="brand" href="./">${I.logo()}<span>lux<em>.</em>arcade</span></a>`;
-const page = location.pathname.split('/').pop() || 'index.html';
 /* Saubere Adressen (/games, /spiele/snake) wie .html-Adressen behandeln */
 const path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-const slug = page.replace(/\.html$/, '');
-const TAB = path === '/' || path === '' ? 'start' : /^\/(games$|kategorie\/|spiele\/)/.test(path) ? 'spiele' : path === '/erfolge' ? 'erfolge' : path === '/pro' ? 'pro' : '';
+const slug = path.split('/').pop();
+const TAB = path === '/' || path === '' ? 'start' : /^\/(games$|kategorie\/|spiele\/|sudoku$)/.test(path) ? 'spiele' : path === '/erfolge' ? 'erfolge' : path === '/pro' ? 'pro' : '';
 const NOTAB = /^(sudoku|admin)$/.test(slug);
+const cur = k => TAB === k ? ' aria-current="page"' : '';
+const de = n => Number(n).toLocaleString('de-DE');
 function header() {
   const h = $('#hdr'); if (!h) return;
-  let r = { pct: 0, level: 0, name: 'Novize', xp: 0 };
-  try { if (PR && typeof PR.rank === 'function' && typeof PR.load === 'function') { r = PR.rank(PR.load().xp); if (!Number.isFinite(r.pct)) r.pct = 0; r.pct = Math.max(0, Math.min(1, r.pct)); } } catch (e) {}
   h.className = 'hdr wrap';
-  h.innerHTML = `${brand()}<nav class="nav" aria-label="Hauptnavigation">
-    <a class="link${slug === 'games' ? ' on' : ''}" href="games.html" aria-label="Spiele">${I.icon('puzzle')}<span>Spiele</span></a>
-    <a class="link${slug === 'pro' ? ' on' : ''}" href="pro.html" aria-label="Pro">${I.icon('pro')}<span>Pro</span></a>
-    <a class="rank" href="erfolge.html" title="Dein Rang" aria-label="Dein Rang: ${esc(r.name)}, ${r.xp} XP"><span class="ring" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></span><b>${r.name}</b><span>${r.xp} XP</span></a>
-    <span id="acct"></span></nav>`;
-  /* Handy: Navigationsleiste am unteren Rand (Daumen-Bedienung); per CSS nur auf schmalen Bildschirmen sichtbar */
-  if (!NOTAB && !document.querySelector('.tabbar')) {
-    const t = (k, href, ic, label) => `<a href="${href}"${TAB === k ? ' class="on" aria-current="page"' : ''}>${ic}<span>${label}</span></a>`;
+  h.innerHTML = `<a class="brand" href="/">lux<em>.</em>arcade</a><nav class="nav" aria-label="Hauptnavigation">
+    <a class="link" href="/games.html"${cur('spiele')}>Spiele</a><a class="link" href="/erfolge.html"${cur('erfolge')}>Erfolge</a><a class="link" href="/pro.html"${cur('pro')}>Pro</a><span id="acct"></span></nav>`;
+  /* Handy: Navigationsleiste am unteren Rand; per CSS nur auf schmalen Bildschirmen sichtbar */
+  if (!NOTAB && !$('.tabbar')) {
     const bar = document.createElement('nav'); bar.className = 'tabbar'; bar.setAttribute('aria-label', 'Navigation');
-    bar.innerHTML = t('start', './', I.icon('gem'), 'Start') + t('spiele', 'games.html', I.icon('puzzle'), 'Spiele')
-      + t('erfolge', 'erfolge.html', `<span class="ring" style="--p:${r.pct.toFixed(3)}" aria-hidden="true"><i>${r.level + 1}</i></span>`, 'Erfolge') + t('pro', 'pro.html', I.icon('pro'), 'Pro');
+    bar.innerHTML = [['start', '/', 'Start'], ['spiele', '/games.html', 'Spiele'], ['erfolge', '/erfolge.html', 'Erfolge'], ['pro', '/pro.html', 'Pro']].map(([k, u, t]) => `<a href="${u}"${cur(k)}>${t}</a>`).join('');
     document.body.appendChild(bar); document.body.classList.add('has-tab');
   }
   const acct = p => { const a = $('#acct'); if (!a) return;
-    a.innerHTML = p ? `<button class="btn sm" id="me">${p.pro ? '<span class="badge">PRO</span> ' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : `<button class="btn sm p" id="li">Anmelden</button>`;
+    a.innerHTML = p ? `<button class="konto da" id="me" aria-label="Konto von ${esc(p.name)}">${p.pro ? '<span class="badge">Pro</span>' : ''}${esc(p.name.split(' ')[0].slice(0, 16))}</button>` : '<button class="konto" id="li">Anmelden</button>';
     if (p && window.Arcade && Arcade.tagsFor) { Arcade.tagsFor([p.id]).then(t => { const l = (t[p.id] || []).slice(0, 1), b = $('#me'); if (l.length && b && !b.querySelector('.ar-tag')) b.insertAdjacentHTML('beforeend', ' ' + Arcade.tagChips(l)); }).catch(() => {}); }
-    if (p && window.Arcade && Arcade.isAdmin) { Arcade.isAdmin().then(ok => { const n = document.querySelector('.nav'); if (ok && n && !n.querySelector('[data-adm]')) n.insertAdjacentHTML('afterbegin', '<a class="link adm-link" data-adm href="admin.html"><span>Admin</span></a>'); }).catch(() => {}); }
+    if (p && window.Arcade && Arcade.isAdmin) { Arcade.isAdmin().then(ok => { const n = $('.nav'); if (ok && n && !n.querySelector('[data-adm]')) n.insertAdjacentHTML('afterbegin', '<a class="link adm-link" data-adm href="/admin.html">Admin</a>'); }).catch(() => {}); }
     const li = $('#li'), me = $('#me'); if (li) li.onclick = () => { try { if (window.Arcade && typeof Arcade.login === 'function') Arcade.login(); } catch (e) {} }; if (me) me.onclick = () => { try { if (window.Arcade && typeof Arcade.openBoard === 'function') Arcade.openBoard('tetris'); } catch (e) {} }; };
-  try { if (window.Arcade && typeof Arcade.onAuth === 'function') Arcade.onAuth(acct); else acct(null); } catch (e) { acct(null); }
+  try { if (window.Arcade && typeof Arcade.onAuth === 'function') { acct(null); Arcade.onAuth(acct); } else acct(null); } catch (e) { acct(null); }
 }
 function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
-  /* Kompakt: oben Marke + Hauptnavigation, unten Impressum/Datenschutz direkt (gesetzlich „unmittelbar erreichbar“), der Rest gebündelt unter „Rechtliches“ */
-  f.innerHTML = `<div class="frow"><div class="fid">${brand()}<span class="ftag">Die feine Spielesammlung</span></div>
-    <nav class="fmain" aria-label="Entdecken"><a href="games.html">Spiele</a><a href="erfolge.html">Erfolge</a><a href="pro.html">Pro</a><a href="faq.html">FAQ</a><a href="#" id="finst" hidden>App installieren</a></nav></div>
-    <div class="frow fbot"><span>© ${new Date().getFullYear()} lux.arcade · Werbefrei mit Pro · Keine Tracker</span>
-    <nav class="flegal" aria-label="Rechtliches"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a>
-    <details class="fmore"><summary>Rechtliches</summary><div class="fpop"><a href="agb.html">AGB</a><a href="widerruf.html">Widerrufsbelehrung</a><a href="#" id="fcs">Cookie- &amp; Werbe-Einstellungen</a></div></details></nav></div>`;
-  { const d = f.querySelector('.fmore'); document.addEventListener('pointerdown', e => { if (d.open && !d.contains(e.target)) d.open = false; }); document.addEventListener('keydown', e => { if (e.key === 'Escape') d.open = false; }); }
-  $('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
+  f.innerHTML = `<span>© ${new Date().getFullYear()} lux.arcade</span><a href="#" id="finst" hidden>App installieren</a><a href="/faq.html">Fragen</a><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/agb.html">AGB</a><a href="/widerruf.html">Widerruf</a><a href="#" id="fcs" role="button">Datenschutz-Einstellungen</a>`;
+  f.querySelector('#fcs').onclick = e => { e.preventDefault(); if (window.LuxConsent) LuxConsent.open(); };
   /* App installieren: Android/Chrome über das Installations-Angebot des Browsers, iPhone/iPad mit kurzer Anleitung */
-  const inst = $('#finst'), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const inst = f.querySelector('#finst'), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const show = () => { if (!standalone) inst.hidden = false; };
   if (window.__luxInstall || ios) show(); addEventListener('lux-installable', show);
@@ -58,34 +43,35 @@ function footer() {
     if (ev) { ev.prompt(); ev.userChoice.finally(() => { window.__luxInstall = null; inst.hidden = true; }); }
     else { const m = document.createElement('div'); m.className = 'ar-modal';
       m.innerHTML = `<div class="ar-card" style="padding:0 0 18px"><div class="ar-head"><h2>Als App installieren</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
-        <ol style="margin:4px 22px 0;padding-left:20px;line-height:1.9;color:#e9e2d0"><li>Tippe auf das <b>Teilen-Symbol</b> (unten beim iPhone, oben beim iPad).</li><li>Wähle <b>„Zum Home-Bildschirm“</b>.</li><li>Tippe auf <b>„Hinzufügen“</b>.</li></ol>
-        <p style="margin:12px 22px 0;color:#a99570;font-size:14px">Danach startet lux.arcade wie eine App – im Vollbild und ohne Adressleiste.</p></div>`;
+        <ol style="margin:4px 22px 0;padding-left:20px;line-height:1.9;"><li>Tippe auf das <b>Teilen-Symbol</b> (unten beim iPhone, oben beim iPad).</li><li>Wähle <b>„Zum Home-Bildschirm“</b>.</li><li>Tippe auf <b>„Hinzufügen“</b>.</li></ol>
+        <p style="margin:12px 22px 0;color:var(--lx-muted)">Danach startet lux.arcade wie eine App – im Vollbild und ohne Adressleiste.</p></div>`;
       document.body.appendChild(m); const close = () => m.remove();
       m.addEventListener('pointerdown', ev => { if (ev.target === m) close(); }); m.querySelector('.ar-x').onclick = close; } };
 }
-const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
-function tilt(root) {
-  if (!motion || !matchMedia('(hover:hover)').matches) return;
-  (root || document).querySelectorAll('.tilt').forEach(el => { if (el.__t) return; el.__t = 1;
-    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(800px) rotateX(${-y * 9}deg) rotateY(${x * 11}deg) translateY(-4px)`; });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; }); });
+
+/* ---- Spiele: Adressen, Kacheln, Verzeichnis ---- */
+const COVER = new Map((window.LUX_COVERS || []).map(([id, src, alt], i) => [id, { src, alt, i }]));
+const cover = g => COVER.get(g.id) || null;
+const nr = g => String(g.num).padStart(2, '0');
+const page = g => '/spiele/' + encodeURIComponent(g.slug) + '.html';
+/* „Spielen“ führt mit ?los=1 direkt in die Runde (kit.js, mp.js, rudelnacht/app.js). Sudoku startet ohnehin sofort, Lux Estate braucht seine eigene Auswahl. */
+const start = g => '/' + g.href + (/^(sudoku|estate)$/.test(g.id) ? '' : (g.href.includes('?') ? '&' : '?') + 'los=1');
+const bild = (g, eager) => { const c = cover(g); return `<img src="${esc(c.src)}" width="1000" height="1000"${eager ? '' : ' loading="lazy"'} decoding="async" alt="${esc(c.alt)}">`; };
+const kachel = (g, art = 'mittel') => `<a class="k ${art}" href="${page(g)}"><span class="bild">${bild(g)}</span><span class="t">${esc(g.title)}<span>${nr(g)}</span></span><p>${esc(g.desc)}</p></a>`;
+/* Verteilt jede Anzahl auf volle Reihen: Fünferblock (eine große, vier kleine), Dreierreihe, Viererreihe, ein Paar oder eine breite Einzelkachel. */
+function reihen(n) {
+  if (n < 3) return n ? [n] : [];
+  const r = []; for (let i = 0; i < Math.floor(n / 8); i++) r.push(5, 3);
+  const rest = n % 8;
+  if (rest === 1) { r.pop(); r.push(4); } else if (rest === 2) { r.pop(); r.push(5); } else if (rest === 6) { if (r.length) { r.pop(); r.push(4, 5); } else r.push(3, 3); } else if (rest === 7) r.push(4, 3); else if (rest) r.push(rest);
+  return r;
 }
-let io;
-function reveal(root) {
-  const els = (root || document).querySelectorAll('.rv:not(.in)');
-  if (!motion || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
-  els.forEach(e => io.observe(e));
+function kacheln(list) {
+  const l = list.filter(cover).sort((a, b) => cover(a).i - cover(b).i); let i = 0, seite = 0;
+  return reihen(l.length).map(n => l.slice(i, i += n).map((g, j) => kachel(g, n === 1 ? 'solo' : n === 2 ? 'halb' : n === 3 ? (j ? 'mittel' : 'mittel erst') : n === 4 ? 'klein' : j ? 'klein' : seite++ % 2 ? 'gross rechts' : 'gross')).join('')).join('');
 }
-function dust(n = 18) {
-  if (!motion) return; const d = document.createElement('div'); d.className = 'dust';
-  for (let i = 0; i < n; i++) { const p = document.createElement('i'); p.style.left = (Math.random() * 100) + '%'; p.style.animationDuration = (12 + Math.random() * 14) + 's'; p.style.animationDelay = (-Math.random() * 20) + 's'; p.style.transform = `scale(${.5 + Math.random()})`; d.appendChild(p); }
-  document.body.prepend(d);
-}
-const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
-const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 12) * .04}s" href="/spiele/${encodeURIComponent(g.slug || g.id)}.html"><span class="shot"><img src="/previews/${encodeURIComponent(g.slug || g.id)}.jpg" alt="" loading="lazy" decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('none');this.remove()"></span><div class="top"><span class="med">${I.icon(g.id)}</span>${g.isNew ? '<span class="new">Neu</span>' : ''}</div><span class="cat">${esc(CATN[g.cat] || '')}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span>Ansehen →</span>${laurels(g.id)}</div></a>`;
-const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
-window.LuxSite = { $, esc, CATN, card, coin, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
-const bootSite = () => { header(); footer(); dust(); tilt(); reveal(); };
+const eintrag = (g, info) => `<li><a href="${page(g)}"><span>${nr(g)}</span>${esc(g.title)}${info ? `<em>${esc(info)}</em>` : ''}</a></li>`;
+window.LuxSite = { $, esc, de, CATN, nr, page, start, cover, bild, kachel, kacheln, reihen, eintrag };
+const bootSite = () => { header(); footer(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootSite); else bootSite();
 })();

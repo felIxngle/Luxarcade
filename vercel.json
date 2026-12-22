@@ -25,6 +25,16 @@
       "source": "/spiele/uno.html",
       "destination": "/spiele/letzte-karte.html",
       "permanent": true
+    },
+    {
+      "source": "/memory.html",
+      "destination": "/paare.html",
+      "permanent": true
+    },
+    {
+      "source": "/spiele/memory.html",
+      "destination": "/spiele/paare.html",
+      "permanent": true
     }
   ],
   "headers": [

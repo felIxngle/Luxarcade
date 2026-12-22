@@ -5,29 +5,29 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Arcade</title>
-<script src="core.js" data-head="static"></script>
+<script src="core.js?v=a60915bd" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css">
-<script src="arcade.js"></script>
-<script src="ads.js"></script>
-<script src="catalog.js"></script>
+<link rel="stylesheet" href="lux.css?v=5a675197">
+<script src="arcade.js?v=c056e7f4"></script>
+<script src="ads.js?v=70e88dfb"></script>
+<script src="catalog.js?v=9df2413f"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
-  #loaderr{position:fixed;inset:0;display:none;place-items:center;padding:24px;color:#f4ecd8;font:400 18px/1.6 system-ui,sans-serif;text-align:center;background:#0b0a09;z-index:10}
+  #loaderr{position:fixed;inset:0;display:none;place-items:center;padding:24px;color:#ece5d8;font:400 20px/1.5 var(--lx-font);text-align:center;background:#0b0a09;z-index:10}
   #loaderr.on{display:grid}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
-<script src="kit.js"></script>
-<script src="lux3d.js"></script>
-<script src="mini.js"></script>
+<script src="kit.js?v=2cbf4da0"></script>
+<script src="lux3d.js?v=e74a7159"></script>
+<script src="mini.js?v=89eaff22"></script>
 <script>
 (() => {
   const id = new URLSearchParams(location.search).get('g'), e = CATALOG.find(x => x.id === id);
