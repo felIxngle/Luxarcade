@@ -145,11 +145,11 @@ for (const [k, [name, blurb]] of Object.entries(CATP)) {
 <meta property="og:title" content="${esc(name)} kostenlos spielen – lux.arcade">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og/site.jpg">
+<meta property="og:image" content="${SITE}/og/kategorie-${k}.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${SITE}/og/site.jpg">
+<meta name="twitter:image" content="${SITE}/og/kategorie-${k}.jpg">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <script>window.LUX_CAT = ${JSON.stringify(k)}; window.LUX_CATD = ${JSON.stringify(Object.fromEntries(Object.entries(CATP).map(([a, b]) => [a, b[1]])))};</script>
 `;
