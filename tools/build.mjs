@@ -17,7 +17,9 @@ let n = 0;
 for (const f of pages) {
   const alt = fs.readFileSync(path.join(ROOT, f), 'utf8');
   /* ES-Module bleiben ohne Stempel: ihre Importe untereinander tragen auch keinen. */
-  const neu = alt.replace(/<(script|link)\b[^>]*>/g, tag => /type="module"|modulepreload/.test(tag) ? tag : tag.replace(/\b(src|href)="(\/?)([\w./-]+\.(?:js|css))(?:\?v=\w+)?"/, (m, a, s, u) => { const h = hash(u); return h ? `${a}="${s}${u}?v=${h}"` : m; }));
+  let neu = alt.replace(/<(script|link)\b[^>]*>/g, tag => /type="module"|modulepreload/.test(tag) ? tag : tag.replace(/\b(src|href)="(\/?)([\w./-]+\.(?:js|css))(?:\?v=\w+)?"/, (m, a, s, u) => { const h = hash(u); return h ? `${a}="${s}${u}?v=${h}"` : m; }));
+  /* Der Startseiten-Würfel wird per import() geholt, sein Standbild per <img>: beide ebenfalls stempeln */
+  neu = neu.replace(/\/(wuerfel\.js|icons\/wuerfel\.webp)(?:\?v=\w+)?(?=['"])/g, (m, u) => `/${u}?v=${hash(u)}`);
   if (neu !== alt) { fs.writeFileSync(path.join(ROOT, f), neu); n++; }
 }
 console.log(`${n} von ${pages.length} Seiten neu gestempelt`);
