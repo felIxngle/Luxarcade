@@ -451,7 +451,7 @@ function record(game, score) {
 function celebrate(r) {
   try {
     if (!document.getElementById('lux-rk-css')) { const st = document.createElement('style'); st.id = 'lux-rk-css';
-      st.textContent = '.lux-rk{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(8,7,6,.9);animation:luxrkIn .3s ease-out;cursor:pointer}.lux-rk>div{text-align:center;color:#ece5d8;font-family:var(--lx-font,sans-serif);padding:24px}.lux-rk small{display:block;color:#a39c8f;font-size:19px}.lux-rk b{display:block;font-size:clamp(56px,13vw,120px);line-height:1.05;font-weight:300;letter-spacing:-.025em;margin:10px 0}.lux-rk span{color:#a39c8f;font-size:18px}.lux-rk i{position:absolute;width:6px;height:12px;top:-20px;animation:luxrkF linear forwards}@keyframes luxrkIn{from{opacity:0}}@keyframes luxrkF{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.lux-rk,.lux-rk i{animation:none}.lux-rk i{display:none}}';
+      st.textContent = '.lux-rk{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(5,4,3,.88);animation:luxrkIn .35s ease-out;cursor:pointer}.lux-rk>div{text-align:center;color:#f4ecd8;font-family:"Avenir Next",system-ui,sans-serif;padding:24px}.lux-rk small{display:block;color:#9a917f;font-size:16px}.lux-rk b{display:block;font:400 clamp(52px,12vw,110px)/1.05 Didot,"Bodoni 72","Playfair Display",Georgia,serif;margin:14px 0 8px;color:#e3c56b}.lux-rk span{color:#9a917f;font-size:15px}.lux-rk i{position:absolute;width:8px;height:14px;top:-20px;border-radius:2px;animation:luxrkF linear forwards}@keyframes luxrkIn{from{opacity:0;transform:scale(1.04)}}@keyframes luxrkF{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.lux-rk,.lux-rk i{animation:none}.lux-rk i{display:none}}';
       document.head.appendChild(st); }
     const o = document.createElement('div'); o.className = 'lux-rk'; o.setAttribute('role', 'alert');
     const box = document.createElement('div'), a = document.createElement('small'), b = document.createElement('b'), c = document.createElement('span');
@@ -490,9 +490,9 @@ try {
   const css = () => {
     if (document.getElementById('lux-share-css')) return;
     const s = document.createElement('style'); s.id = 'lux-share-css';
-    s.textContent = '.lux-share{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:4px;background:#1f1d1a;border:1px solid #4a4438;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#ece5d8;font:400 17px/1.2 var(--lx-font,sans-serif);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}'
+    s.textContent = '.lux-share{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:2147483000;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:#14120f;border:1px solid rgba(212,175,55,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#e9e1cf;font:600 14px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}'
       + '.lux-share.on{transform:translate(-50%,0)}.lux-share span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-      + '.lux-share button{border:0;border-radius:3px;cursor:pointer;font:inherit}.lux-share .go{padding:8px 14px;background:#c9a55f;color:#14110b;font-weight:600}.lux-share .x{width:32px;height:32px;background:transparent;color:#b8ad97;font-size:18px}'
+      + '.lux-share button{border:0;border-radius:999px;cursor:pointer;font:inherit}.lux-share .go{padding:8px 14px;background:linear-gradient(180deg,#f6e3a1,#d4af37);color:#14120f}.lux-share .x{width:32px;height:32px;background:transparent;color:#b8ad97;font-size:18px}'
       + '@media (prefers-reduced-motion:reduce){.lux-share{transition:none}}';
     document.head.appendChild(s);
   };
@@ -554,15 +554,15 @@ function style() {
   if (css) return; css = true;
   const s = document.createElement('style');
   s.textContent = [
-    '.lux-cs{position:fixed;inset:0;z-index:300;display:grid;place-items:end center;padding:16px;box-sizing:border-box;background:rgba(8,7,6,.8)}',
-    '.lux-cs-box{width:min(100%,600px);background:var(--lx-onyx-2,#151412);border:1px solid #4a4438;border-radius:4px;padding:26px 28px 24px;color:#ece5d8;font:400 18px/1.5 var(--lx-font,sans-serif);box-shadow:0 24px 70px rgba(0,0,0,.6);box-sizing:border-box}',
-    '.lux-cs-box h2{font:300 32px/1.15 var(--lx-font,sans-serif);letter-spacing:-.015em;color:#ece5d8;margin:0 0 14px}',
-    '.lux-cs-box p{margin:0 0 12px;color:#b9b1a3}.lux-cs-box b{color:#ece5d8;font-weight:500}.lux-cs-box a{color:#ece5d8;text-decoration:underline;text-decoration-color:#7a6b4c;text-underline-offset:4px}',
-    '.lux-cs-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}',
+    '.lux-cs{position:fixed;inset:0;z-index:300;display:grid;place-items:end center;padding:16px;box-sizing:border-box;background:rgba(5,4,3,.72)}',
+    '.lux-cs-box{width:min(100%,560px);background:#17140f;border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:22px 22px 18px;color:#f4ecd8;font:15px/1.55 "Avenir Next",system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 24px 60px rgba(0,0,0,.6);box-sizing:border-box}',
+    '.lux-cs-box h2{font:400 26px/1.15 Didot,"Bodoni 72","Playfair Display",Georgia,serif;color:#f6e3a1;margin:0 0 10px}',
+    '.lux-cs-box p{margin:0 0 12px;color:#b8ad97}.lux-cs-box a{color:#f6e3a1}',
+    '.lux-cs-box .lux-cs-why{color:#f4ecd8;padding:10px 12px;border:1px solid rgba(212,175,55,.3);border-radius:12px;background:rgba(212,175,55,.06)}.lux-cs-why b{color:#f6e3a1;font-weight:600}',
+    '.lux-cs-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}',
+    '.lux-cs-row button{flex:1 1 200px;min-height:46px;border-radius:999px;font:700 15px "Avenir Next",system-ui,sans-serif;cursor:pointer;border:1px solid #d4af37;background:transparent;color:#f4ecd8}',
     /* Beide Knöpfe sehen genau gleich aus: gleiche Größe, Farbe und Schrift. */
-    '.lux-cs-row button{flex:1 1 200px;min-height:52px;border-radius:3px;font:500 18px var(--lx-font,sans-serif);cursor:pointer;border:1px solid #c9a55f;background:transparent;color:#ece5d8}',
-    '@media(hover:hover){.lux-cs-row button:hover{background:#25211a}}',
-    '.lux-cs-row button:focus-visible{outline:2px solid #ece5d8;outline-offset:3px}'
+    '.lux-cs-row button:focus-visible{outline:2px solid #f6e3a1;outline-offset:3px}'
   ].join('\n');
   document.head.appendChild(s);
 }
@@ -583,7 +583,7 @@ function open() {
         '<p>lux.arcade läuft auf einem Server in Deutschland und speichert nur, was für das Spielen nötig ist.</p>' +
         '<p><b>Werbung von Google erlauben:</b> Beim Spielstart lädt Google AdSense eine Anzeige. Dabei können Cookies bzw. Kennungen gespeichert und Daten wie deine IP-Adresse an Google (Irland, ggf. USA) übertragen werden – je nach deiner Auswahl im anschließenden Google-Dialog auch für personalisierte Werbung.</p>' +
         '<p><b>Nur notwendige:</b> Es wird nichts an Google übertragen; du siehst nur unsere eigene Hauswerbung. Werbefrei geht es mit <a href="pro.html">Pro</a>.</p>' +
-        '<p style="font-size:16px">Du kannst deine Wahl jederzeit unter „Datenschutz-Einstellungen“ unten auf der Seite ändern. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>' + (cur ? ' · aktuell: <b>' + (cur.ads ? 'Werbung erlaubt' : 'nur notwendige') + '</b>' : '') + '.</p>' +
+        '<p style="font-size:13px">Du kannst deine Wahl jederzeit unter „Datenschutz-Einstellungen“ unten auf der Seite ändern. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>' + (cur ? ' · aktuell: <b>' + (cur.ads ? 'Werbung erlaubt' : 'nur notwendige') + '</b>' : '') + '.</p>' +
         '<div class="lux-cs-row"><button type="button" data-v="0">Nur notwendige</button><button type="button" class="p" data-v="1">Werbung erlauben</button></div></div>';
       const done = v => { write(v); try { wrap.remove(); } catch (e) {} pending = null; resolve(v); if (cur && cur.ads && !v) location.reload(); };
       wrap.querySelectorAll('button').forEach(b => b.addEventListener('click', () => done(b.getAttribute('data-v') === '1')));

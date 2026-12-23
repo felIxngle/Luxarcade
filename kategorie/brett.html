@@ -22,59 +22,88 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/site.jpg">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"CollectionPage","name":"Brett- und Kartenspiele – lux.arcade","description":"7 Brett- und Kartenspiele kostenlos im Browser: Schach, Vier gewinnt, Tic Tac Toe, Nim und mehr. Ohne Download, am Handy und PC.","url":"https://luxarcade.de/kategorie/brett.html","inLanguage":"de","mainEntity":{"@type":"ItemList","numberOfItems":7,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://luxarcade.de/spiele/chess.html","name":"Schach"},{"@type":"ListItem","position":2,"url":"https://luxarcade.de/spiele/connect4.html","name":"Vier gewinnt"},{"@type":"ListItem","position":3,"url":"https://luxarcade.de/spiele/tictactoe.html","name":"Tic Tac Toe"},{"@type":"ListItem","position":4,"url":"https://luxarcade.de/spiele/nim.html","name":"Nim"},{"@type":"ListItem","position":5,"url":"https://luxarcade.de/spiele/higherlower.html","name":"Höher oder tiefer"},{"@type":"ListItem","position":6,"url":"https://luxarcade.de/spiele/pig.html","name":"Schweinewürfeln"},{"@type":"ListItem","position":7,"url":"https://luxarcade.de/spiele/rps.html","name":"Schere Stein Papier"}]}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Brett- und Kartenspiele","item":"https://luxarcade.de/kategorie/brett.html"}]}]</script>
-<script>window.LUX_CAT = "brett"; window.LUX_CATD = {"arcade":"Reaktion, Geschick, Punkte. Viele Runden sind in ein, zwei Minuten vorbei.","puzzle":"Zahlen, Farben, Steine, Wege. Fast immer ohne Zeitdruck, dafür mit begrenzten Zügen.","denken":"Merken, rechnen, raten, Wörter finden. Kurz genug für die Bahn.","brett":"Schach, Vier gewinnt, Karten und Würfel gegen den Computer.","multi":"Raum öffnen, Code verschicken, spielen. Hat gerade niemand Zeit, springen fast überall Bots ein."};</script>
+<script>window.LUX_CAT = "brett"; window.LUX_CATD = {"arcade":"Schuld ist immer der Daumen. Reaktion und Geschick, viele Runden sind in ein, zwei Minuten vorbei.","puzzle":"Sieht leicht aus. Das ist der Trick. Zahlen, Farben, Steine und Wege, meistens ohne Uhr.","denken":"Für Leute, die beim Einkaufen mitrechnen. Merken, rechnen, raten und Wörter finden.","brett":"Der Computer verliert, ohne beleidigt zu sein. Schach, Vier gewinnt, Karten und Würfel.","multi":"Freundschaften halten das aus. Meistens. Raum öffnen, Code verschicken; hat niemand Zeit, springen fast überall Bots ein."};</script>
 <meta name="theme-color" content="#0b0a09">
-<script src="/core.js?v=a60915bd" data-head="static"></script>
+<script src="/core.js?v=5986c76f" data-head="static"></script>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" href="/fonts/ysabeau-office.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/lux.css?v=2df15b3d">
+<link rel="stylesheet" href="/lux.css?v=418b50c8">
 <script src="/arcade.js?v=785ce5be"></script>
-<script src="/catalog.js?v=9135aa06"></script>
+<script src="/catalog.js?v=e2a794b6"></script>
 <script src="/covers.js?v=1054cb1c"></script>
-<script src="/site.js?v=88715a11"></script>
-<link rel="stylesheet" href="/site.css?v=4b4c4fa4">
+<script src="/icons.js?v=4d50387c"></script>
+<script src="/site.js?v=13cd3a3d"></script>
+<link rel="stylesheet" href="/site.css?v=2dbb8e4d">
+<style>
+  h1{font-size:clamp(44px,7vw,80px);margin:56px 0 12px;line-height:1}
+  .sub{color:var(--mut);font-size:17px;margin-bottom:36px}
+  .prog{display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:24px 28px;margin-bottom:40px}
+  .big{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--g) calc(var(--p)*1turn),rgba(212,175,55,.14) 0);display:grid;place-items:center}
+  .big i{width:60px;height:60px;border-radius:50%;background:#12100c;display:grid;place-items:center;font:400 26px var(--serif);color:var(--gl);font-style:normal}
+  .prog h2{margin:0 0 4px;font-size:28px}.prog p{margin:0;color:var(--mut);font-size:14px}
+  .prog .n{text-align:right;font-family:var(--serif);font-size:30px}.prog .n small{display:block;font:14px var(--sans);color:var(--mut)}
+  .bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:32px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .search{flex:1 1 220px;background:transparent;border:0;color:var(--ink);padding:10px 2px;font:400 21px var(--serif);outline:none;border-radius:0}
+  .search::placeholder{color:var(--mut)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:transparent;border:1px solid transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font:600 14px var(--sans);cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+  .chip .lx-ic{width:15px;height:15px}
+  .chip:hover{color:var(--gl)}.chip.on{color:#1a1408;background:var(--g);border-color:var(--g)}
+  .empty{grid-column:1/-1;color:var(--mut);padding:50px 0;font-family:var(--serif);font-size:22px;font-style:italic}
+  @media(max-width:640px){.prog{grid-template-columns:auto 1fr}.prog .n{display:none}}
+  .pg{margin-top:56px}
+  .search{-webkit-appearance:none;appearance:none}
+  @media(max-width:600px){
+    .pg{margin-top:28px}
+    h1{font-size:42px;margin-bottom:10px}
+    .sub,#catlead{font-size:15px;line-height:1.55;margin-bottom:20px}
+    .prog{grid-template-columns:auto 1fr;gap:16px;padding:16px 18px;margin-bottom:24px}
+    .big{width:56px;height:56px}.big i{width:45px;height:45px;font-size:20px}
+    .prog h2{font-size:22px;margin-bottom:2px}.prog p{font-size:13px;line-height:1.5}
+    .bar{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-bottom:18px;padding-bottom:0;border-bottom:0}
+    .search{flex:none;height:50px;padding:0 16px 0 46px;font-size:18px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af37' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat 15px 50%/19px;transition:border-color .2s,box-shadow .2s}
+    .search:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+    .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;margin:0 calc(-1*max(24px,env(safe-area-inset-right))) 0 calc(-1*max(24px,env(safe-area-inset-left)));padding:4px max(24px,env(safe-area-inset-right)) 6px max(24px,env(safe-area-inset-left))}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:none;min-height:44px;padding:0 16px;border-color:var(--line);font-size:14px}
+    .empty{padding:32px 0;font-size:20px}
+  }
+</style>
 </head>
 <body>
 <header id="hdr"></header>
-<main class="wrap seite">
-  <h1 id="h1">Brett- und Kartenspiele</h1>
-  <p class="lead" id="catlead">Schach, Vier gewinnt, Karten und Würfel gegen den Computer.</p>
-  <p class="stand" id="stand" hidden></p>
-  <div class="leiste"><div class="filter" id="filter" role="group" aria-label="Kategorie"></div><input class="suche" id="q" type="search" placeholder="Name oder Nummer" aria-label="Spiel suchen" autocomplete="off"></div>
-  <div class="raster" id="grid"></div>
-  <p class="leer" id="leer" role="status" hidden></p>
-  <section class="mehr allein" id="mehr"><h2 id="mh"></h2><ol class="verz" id="liste"><li><a href="/spiele/chess.html"><span>15</span>Schach</a></li><li><a href="/spiele/connect4.html"><span>16</span>Vier gewinnt</a></li><li><a href="/spiele/tictactoe.html"><span>47</span>Tic Tac Toe</a></li><li><a href="/spiele/nim.html"><span>48</span>Nim</a></li><li><a href="/spiele/higherlower.html"><span>53</span>Höher oder tiefer</a></li><li><a href="/spiele/pig.html"><span>54</span>Schweinewürfeln</a></li><li><a href="/spiele/rps.html"><span>55</span>Schere Stein Papier</a></li></ol></section>
+<main class="wrap">
+  <h1 class="rv pg" id="h1">Brett- und Kartenspiele</h1>
+  <p class="lead rv" id="catlead">Der Computer verliert, ohne beleidigt zu sein. Schach, Vier gewinnt, Karten und Würfel.</p>
+  <div class="sub rv" id="sub"></div>
+  <div class="prog panel rv" id="fortschritt"></div>
+  <div class="bar"><label class="ar-sr" for="q">Spiel suchen</label><input class="search" id="q" type="search" placeholder="Spiel suchen …" aria-label="Spiel suchen" autocomplete="off"><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"><ul><li><a href="/spiele/chess.html">Schach</a> – Gegen die KI, drei Stufen.</li><li><a href="/spiele/connect4.html">Vier gewinnt</a> – Vier in einer Reihe vor der KI.</li><li><a href="/spiele/tictactoe.html">Tic Tac Toe</a> – Drei in einer Reihe gegen die KI.</li><li><a href="/spiele/nim.html">Nim</a> – Wer den letzten Stab nimmt, gewinnt.</li><li><a href="/spiele/higherlower.html">Höher oder tiefer</a> – Rate die nächste Karte.</li><li><a href="/spiele/pig.html">Schweinewürfeln</a> – Würfeln oder behalten, Ziel 50.</li><li><a href="/spiele/rps.html">Schere Stein Papier</a> – Klassiker gegen den Zufall.</li></ul></div>
 </main>
 <footer id="ftr"></footer>
 <script>
 try {
-const { $, esc, CATN, nr, cover, kacheln, eintrag } = LuxSite, G = CATALOG;
+const { $, esc, CATN, card, nachBild } = LuxSite, I = LuxIcons, G = nachBild(CATALOG);
 const CATS = [['alle', 'Alle'], ['arcade', 'Arcade'], ['puzzle', 'Puzzle'], ['denken', 'Denken'], ['brett', 'Brett'], ['multi', 'Mehrspieler']];
-const CATT = { alle: `Alle ${G.length} Spiele`, arcade: 'Arcade-Spiele', puzzle: 'Puzzle-Spiele', denken: 'Denkspiele', brett: 'Brett- und Kartenspiele', multi: 'Mehrspieler-Spiele' };
+$('#sub').textContent = G.length + ' Stück. Alle kostenlos, keins muss installiert werden.';
 const P = LuxProgress.load(), r = LuxProgress.rank(P.xp), won = G.reduce((n, g) => n + LuxProgress.laurels(P.games[g.id]).filter(Boolean).length, 0);
-if (P.xp > 0) { $('#stand').hidden = false; $('#stand').innerHTML = `Rang ${esc(r.name)}, ${won} von ${G.length * 3} Lorbeeren. <a href="/erfolge.html">Aufgaben und Erfolge</a>`; }
+$('#fortschritt').innerHTML = `<div class="big" style="--p:${r.pct.toFixed(3)}"><i>${r.level + 1}</i></div><div><h2>${r.name}</h2><p>${r.xp} XP${r.next ? `, noch ${r.next - r.xp} XP bis ${r.nextName}` : ', höchster Rang erreicht'}${LuxProgress.streak && LuxProgress.streak().n ? `. Serie: ${LuxProgress.streak().n} ${LuxProgress.streak().n === 1 ? 'Tag' : 'Tage'}` : ''}. <a href="/erfolge.html" style="color:var(--gl)">Aufgaben &amp; Erfolge</a></p></div><div class="n gold">${won} / ${G.length * 3}<small>Lorbeeren</small></div>`;
+const CATT = { arcade: 'Arcade-Spiele', puzzle: 'Puzzle-Spiele', denken: 'Denkspiele', brett: 'Brett- und Kartenspiele', multi: 'Mehrspieler-Spiele' };
 let cat = CATS.some(c => c[0] === window.LUX_CAT) ? window.LUX_CAT : CATS.some(c => c[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'alle', q = '';
-$('#filter').innerHTML = CATS.map(([k, n]) => `<button type="button" data-cat="${k}">${n}</button>`).join('');
 function render() {
-  const t = q.trim().toLowerCase(), zahl = /^\d+$/.test(t);
-  const passt = g => (cat === 'alle' || g.cat === cat) && (!t || (zahl ? String(g.num) === String(+t) || g.title.includes(t) : g.title.toLowerCase().includes(t) || (t.length > 2 && g.desc.toLowerCase().includes(t))));
-  const list = G.filter(passt), rest = list.filter(g => !cover(g)), mit = list.length - rest.length;
-  $('#h1').textContent = CATT[cat];
-  const ld = window.LUX_CATD && cat !== 'alle' ? window.LUX_CATD[cat] : ''; $('#catlead').hidden = !ld; $('#catlead').textContent = ld || '';
-  $('#grid').innerHTML = kacheln(list); $('#grid').hidden = !mit;
-  $('#leer').hidden = !!list.length; $('#leer').textContent = list.length ? '' : 'Kein Spiel mit diesem Namen oder dieser Nummer.';
-  $('#mehr').hidden = !rest.length; $('#mehr').classList.toggle('allein', !mit); $('#liste').innerHTML = rest.map(g => eintrag(g)).join('');
-  $('#mh').textContent = rest.length === 1 ? (mit ? 'Noch ein Spiel' : 'Ein Spiel') : `${mit ? 'Weitere ' : ''}${rest.length} Spiele`;
-  for (const b of $('#filter').children) b.setAttribute('aria-pressed', b.dataset.cat === cat);
+  const t = q.trim().toLowerCase(), list = G.filter(g => (cat === 'alle' || g.cat === cat) && (!t || (g.title + ' ' + g.desc + ' ' + CATN[g.cat]).toLowerCase().includes(t)));
+  $('#h1').innerHTML = cat === 'alle' ? 'Alle Spiele' : esc(CATT[cat]);
+  const ld = window.LUX_CATD && cat !== 'alle' ? window.LUX_CATD[cat] : ''; $('#catlead').hidden = !ld; $('#catlead').textContent = ld || ''; $('#sub').hidden = !!ld;
+  $('#grid').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Haben wir nicht. Noch nicht.</div>';
+  $('#chips').innerHTML = CATS.map(([k, n]) => `<button class="chip${k === cat ? ' on' : ''}" data-cat="${k}">${k === 'alle' ? '' : I.icon(k)}${n}</button>`).join('');
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? '/games.html' : '/kategorie/' + cat + '.html'); document.title = cat === 'alle' ? 'Alle Spiele – kostenlose Online-Spiele | lux.arcade' : CATT[cat] + ' kostenlos online spielen | lux.arcade'; render(); });
+  LuxSite.refresh($('#grid'));
 }
-$('#filter').onclick = e => { const b = e.target.closest('button'); if (!b) return; cat = b.dataset.cat; history.replaceState(null, '', cat === 'alle' ? '/games.html' : '/kategorie/' + cat + '.html'); document.title = cat === 'alle' ? 'Alle Spiele – kostenlose Online-Spiele | lux.arcade' : CATT[cat] + ' kostenlos online spielen | lux.arcade'; render(); };
 $('#q').addEventListener('input', e => { q = e.target.value; render(); });
 render();
-const an = $('#filter [aria-pressed=true]'); if (an && an.offsetLeft + an.offsetWidth > $('#filter').clientWidth) $('#filter').scrollLeft = an.offsetLeft - 20;
 } catch (e) { console.warn('Spieleliste konnte nicht geladen werden', e); }
 </script>
 </body>

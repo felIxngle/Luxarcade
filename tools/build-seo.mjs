@@ -77,7 +77,7 @@ for (const g of CATALOG) {
   <p class="crumb"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${esc(CATN[g.cat])}</a></p>
   <h1>${esc(g.title)}</h1>
   <p class="desc">${esc(g.desc)} ${NOBOTS.has(g.id) ? 'Spiele online mit bis zu zwölf Freunden – im Browser auf Handy, Tablet und PC.' : g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
-  <p><a class="btn p" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
+  <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
   <h2>So spielst du ${esc(g.title)}</h2>
   <ul class="how">${howOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
   ${textOf(g)}
@@ -113,15 +113,15 @@ console.log(`${pages.length} Spielseiten, ${touched} Beschreibungen ergänzt, Si
 
 // Kategorie-Seiten /kategorie/<kat>.html aus games.html: eigene Adresse, Titel und Text je Kategorie (für Suchanfragen wie „Puzzle-Spiele kostenlos“)
 const CATP = {
-  arcade: ['Arcade-Spiele', 'Reaktion, Geschick, Punkte. Viele Runden sind in ein, zwei Minuten vorbei.'],
-  puzzle: ['Puzzle-Spiele', 'Zahlen, Farben, Steine, Wege. Fast immer ohne Zeitdruck, dafür mit begrenzten Zügen.'],
-  denken: ['Denkspiele', 'Merken, rechnen, raten, Wörter finden. Kurz genug für die Bahn.'],
-  brett: ['Brett- und Kartenspiele', 'Schach, Vier gewinnt, Karten und Würfel gegen den Computer.'],
-  multi: ['Mehrspieler-Spiele', 'Raum öffnen, Code verschicken, spielen. Hat gerade niemand Zeit, springen fast überall Bots ein.']
+  arcade: ['Arcade-Spiele', 'Schuld ist immer der Daumen. Reaktion und Geschick, viele Runden sind in ein, zwei Minuten vorbei.'],
+  puzzle: ['Puzzle-Spiele', 'Sieht leicht aus. Das ist der Trick. Zahlen, Farben, Steine und Wege, meistens ohne Uhr.'],
+  denken: ['Denkspiele', 'Für Leute, die beim Einkaufen mitrechnen. Merken, rechnen, raten und Wörter finden.'],
+  brett: ['Brett- und Kartenspiele', 'Der Computer verliert, ohne beleidigt zu sein. Schach, Vier gewinnt, Karten und Würfel.'],
+  multi: ['Mehrspieler-Spiele', 'Freundschaften halten das aus. Meistens. Raum öffnen, Code verschicken; hat niemand Zeit, springen fast überall Bots ein.']
 };
 const gtpl = read('games.html');
 const gTitle = '<title>Alle Spiele – kostenlose Online-Spiele | lux.arcade</title>', gEnd = '<meta name="theme-color" content="#0b0a09">';
-if (!gtpl.includes(gTitle) || !gtpl.includes(gEnd) || !gtpl.includes('<ol class="verz" id="liste"></ol>')) throw new Error('games.html hat sich verändert – Generator anpassen');
+if (!gtpl.includes(gTitle) || !gtpl.includes(gEnd) || !gtpl.includes('<div class="grid" id="grid"></div>')) throw new Error('games.html hat sich verändert – Generator anpassen');
 const catPages = [];
 for (const [k, [name, blurb]] of Object.entries(CATP)) {
   const list = CATALOG.filter(g => g.cat === k), url = `${SITE}/kategorie/${k}.html`;
@@ -156,10 +156,9 @@ for (const [k, [name, blurb]] of Object.entries(CATP)) {
   const a = gtpl.indexOf(gTitle), b = gtpl.indexOf(gEnd);
   let html = gtpl.slice(0, a) + head + gtpl.slice(b);
   html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="/">')
-    .replace('<h1 id="h1">Alle Spiele</h1>', `<h1 id="h1">${esc(name)}</h1>`)
-    .replace('<p class="lead" id="catlead" hidden></p>', `<p class="lead" id="catlead">${esc(blurb)}</p>`)
-    .replace('<ol class="verz" id="liste"></ol>', `<ol class="verz" id="liste">${list.map(g => `<li><a href="spiele/${g.slug}.html"><span>${String(g.num).padStart(2, '0')}</span>${esc(g.title)}</a></li>`).join('')}</ol>`);
-  html = html.replace('<section class="mehr" id="mehr" hidden>', '<section class="mehr allein" id="mehr">'); // ohne JavaScript bleibt die Liste sichtbar
+    .replace('<h1 class="rv pg" id="h1">Alle Spiele</h1>', `<h1 class="rv pg" id="h1">${esc(name)}</h1>`)
+    .replace('<p class="lead rv" id="catlead" hidden></p>', `<p class="lead rv" id="catlead">${esc(blurb)}</p>`)
+    .replace('<div class="grid" id="grid"></div>', `<div class="grid" id="grid"><ul>${list.map(g => `<li><a href="spiele/${g.slug}.html">${esc(g.title)}</a> – ${esc(g.desc)}</li>`).join('')}</ul></div>`);
   write(`kategorie/${k}.html`, `<!-- Automatisch erzeugt von tools/build-seo.mjs aus games.html – nicht von Hand bearbeiten. -->\n` + html);
   catPages.push(`kategorie/${k}.html`);
 }

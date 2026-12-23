@@ -1,8 +1,8 @@
 /* lux.arcade – Service Worker. Ziel: offline nutzbar und als App installierbar, ohne je veraltete Dateien auszuliefern.
    Strategie: immer zuerst das Netz (frischer Stand nach jedem Update), nur ohne Netz der zuletzt gesehene Stand aus dem Cache.
    Fremde Adressen (Supabase, Google-Werbung) fasst der Service Worker nicht an. */
-const CACHE = 'lux-v7';
-const CORE = ['/', '/games.html', '/lux.css', '/site.css', '/core.js', '/arcade.js', '/catalog.js', '/covers.js', '/site.js', '/fonts/ysabeau-office.woff2', '/logo.svg', '/manifest.webmanifest'];
+const CACHE = 'lux-v8';
+const CORE = ['/', '/games.html', '/lux.css', '/site.css', '/core.js', '/arcade.js', '/catalog.js', '/covers.js', '/icons.js', '/site.js', '/logo.svg', '/manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

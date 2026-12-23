@@ -113,14 +113,14 @@ function stepMode(d) { const L = G.modes, i = L.indexOf(modeOf()), m = L[(i + d 
 /* Wählzeile: ‹ Name › mit Beschreibung darunter (Beschreibung bricht in höchstens zwei Zeilen um). Rückgabe: belegte Höhe */
 function drawModes(y, edit, compact) {
   const W = K.W, m = modeOf(), bw = Math.min(330, W - 40);
-  U('Spielmodus', W / 2, y, 17);
-  K.flach(W / 2 - bw / 2, y + 10, bw, 46, 3, '#151412'); K.linie(W / 2 - bw / 2, y + 10, bw, 46, 3, '#3a352d');
-  U(m.name, W / 2, y + 40, 20, '#ece5d8');
-  if (edit) { btn('‹', W / 2 - bw / 2 + 26, y + 33, 40, 36, () => stepMode(-1), { size: 22 }); btn('›', W / 2 + bw / 2 - 26, y + 33, 40, 36, () => stepMode(1), { size: 22 }); }
+  T('SPIELMODUS', W / 2, y, 11, '#b8995a', 'center', '600');
+  M.R(W / 2 - bw / 2, y + 10, bw, 46, 14, 'rgba(212,175,55,.08)'); M.O(W / 2 - bw / 2, y + 10, bw, 46, 14, 'rgba(212,175,55,.35)', 1);
+  T(m.name, W / 2, y + 40, 19, '#f6e3a1', 'center', '600');
+  if (edit) { btn('‹', W / 2 - bw / 2 + 26, y + 33, 40, 36, () => stepMode(-1), { size: 22, r: 10 }); btn('›', W / 2 + bw / 2 - 26, y + 33, 40, 36, () => stepMode(1), { size: 22, r: 10 }); }
   if (compact) return 66;
-  ctx.font = '400 16px ' + K.UI; const words = String(m.desc || '').split(' '), lines = ['']; for (const w of words) { const t = (lines[lines.length - 1] ? lines[lines.length - 1] + ' ' : '') + w; if (ctx.measureText(t).width > bw && lines[lines.length - 1]) { if (lines.length === 2) break; lines.push(w); } else lines[lines.length - 1] = t; }
-  lines.forEach((l, i) => U(l, W / 2, y + 78 + i * 19, 16));
-  return 66 + lines.length * 19 + 8;
+  ctx.font = '500 13px ' + SANS_T; const words = String(m.desc || '').split(' '), lines = ['']; for (const w of words) { const t = (lines[lines.length - 1] ? lines[lines.length - 1] + ' ' : '') + w; if (ctx.measureText(t).width > bw && lines[lines.length - 1]) { if (lines.length === 2) break; lines.push(w); } else lines[lines.length - 1] = t; }
+  lines.forEach((l, i) => T(l, W / 2, y + 76 + i * 17, 13, '#9a917f', 'center', '500'));
+  return 66 + lines.length * 17 + 8;
 }
 function setCfg(c) { if (!isHost || !G || !(typeof G.okCfg === 'function' ? G.okCfg(c) : okMode(c))) return false; roomCfg = c; if (net) lobbyMsg(); return true; }
 function awardWinners(winners) {
@@ -233,37 +233,34 @@ const LX = () => ({ isHost, code, me: me.id, hostId: isHost ? me.id : hostId, pl
   setCfg, start: () => { if (isHost && players.length >= G.min) startGame(); }, leave: () => leave(), kick: id => { if (!isHost || id === me.id) return; const i = players.findIndex(p => p.id === id); if (i > 0) { players.splice(i, 1); send({ t: 'reject', to: id, id, why: 'Vom Host entfernt' }); lobbyMsg(); } } });
 // Titel und Untertitel passen sich der Breite an: Titel wird kleiner, Untertitel bricht notfalls in zwei Zeilen um.
 // Rückgabe: zusätzliche Höhe durch die zweite Zeile (für darunterliegende Zeilen).
-const title = (y, a, b) => { const W = K.W, max = W - 32; K.ut(a, W / 2, y, 50, '#ece5d8', 'center', '300', max);
-  if (!b) return 0; ctx.font = '400 18px ' + K.UI; b = String(b);
-  if (ctx.measureText(b).width <= max) { U(b, W / 2, y + 36, 18); return 0; }
-  const words = b.split(' '); let l1 = '', i = 0;
+const title = (y, a, b) => { const W = K.W, max = W - 32; T('LUX.ARCADE', W / 2, y - 44, 11, '#b8995a', 'center', '600');
+  let ts = 44; ctx.font = '400 44px ' + SERIF_T; const tw = ctx.measureText(a).width; if (tw > max) ts = Math.max(26, Math.floor(44 * max / tw));
+  K.stxt(a, W / 2, y, ts, K.gold(y - 36, y)); ctx.fillStyle = '#d4af37'; ctx.fillRect(W / 2 - 28, y + 12, 56, 1);
+  if (!b) return 0; ctx.font = '500 15px ' + SANS_T;
+  if (ctx.measureText(b).width <= max) { T(b, W / 2, y + 40, 15, '#9a917f', 'center', '500'); return 0; }
+  const words = String(b).split(' '); let l1 = '', i = 0; ctx.font = '500 14px ' + SANS_T;
   while (i < words.length && ctx.measureText((l1 ? l1 + ' ' : '') + words[i]).width <= max) l1 += (l1 ? ' ' : '') + words[i++];
-  U(l1, W / 2, y + 34, 18); U(words.slice(i).join(' '), W / 2, y + 56, 18); return 18; };
-/* Text im Rahmen (Menü, Raum, Ergebnis) in der Hausschrift */
-const U = (t, x, y, s = 17, c = '#a39c8f', al = 'center', w = '400') => K.ut(t, x, y, s, c, al, w, al === 'center' ? K.W - 24 : 0);
-const grund = () => window.__luxRaw(() => { ctx.fillStyle = '#0d0c0b'; ctx.fillRect(0, 0, K.W, K.H); });
+  T(l1, W / 2, y + 38, 14, '#9a917f', 'center', '500'); T(words.slice(i).join(' '), W / 2, y + 56, 14, '#9a917f', 'center', '500'); return 18; };
+const SERIF_T = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif', SANS_T = '"Avenir Next","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif'; // wie in kit.js
 function drawHome() {
-  grund();
-  const W = K.W, dy = title(130, G.title, G.desc); U(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ', mit Pro bis ' + G.proMax : '') + (G.noBots ? ', online mit Freunden' : ', Bots füllen leere Plätze'), W / 2, 192 + dy, 17, '#a39c8f', 'center');
+  const W = K.W, dy = title(130, G.title.toUpperCase(), G.desc); T(G.min + (G.max > G.min ? '–' + G.max : '') + ' Spieler' + (G.proMax ? ' · Pro-Räume bis ' + G.proMax : '') + (G.noBots ? ' · online mit Freunden' : ' · Bots füllen leere Plätze'), W / 2, 192 + dy, dy ? 13 : 14, '#7d7464', 'center', '500');
   const bw = Math.min(300, W - 80); let y = 260;
   if (G.modes) { roomCfg = null; y = 226 + dy; y += drawModes(y, true) + 30; }
   if (!G.noBots) { btn('Gegen Bots spielen', W / 2, y, bw, 56, () => hostRoom(false), { primary: true, size: 18 }); y += 68; }
   btn('Raum erstellen', W / 2, y, bw, G.noBots ? 56 : 52, () => hostRoom(true), { size: 18, primary: !!G.noBots }); y += G.noBots ? 68 : 64;
   btn('Raum beitreten', W / 2, y, bw, 52, () => { inp = ''; msg = ''; K.go('join'); }, { size: 18 }); y += 66;
-  U('Du spielst als ' + myName(), W / 2, y + 10, 17, '#a39c8f', 'center');
-  if (msg) U(msg, W / 2, y + 40, 17, '#e5718a', 'center');
-  if (Net.local) U('Testmodus (lokal)', W / 2, y + 70, 17, '#a39c8f', 'center');
+  T('Du spielst als ' + myName(), W / 2, y + 10, 14, '#9a917f', 'center', '500');
+  if (msg) T(msg, W / 2, y + 40, 15, '#e5718a', 'center', '600');
+  if (Net.local) T('Testmodus (lokal)', W / 2, y + 70, 12, '#7d7464', 'center', '500');
 }
 function typeCode(ch) { if (ch === 'BACK') inp = inp.slice(0, -1); else if (ch === 'ENTER') { if (inp.length === CODE_LEN) joinRoom(inp); } else if (/^[A-Z]$/.test(ch) && inp.length < CODE_LEN) { inp += ch; if (inp.length === CODE_LEN) joinRoom(inp); } }
 function drawJoin() {
-  grund();
   const W = K.W; title(110, 'Raum beitreten', 'Code vom Host eingeben');
-  const csp = Math.min(52, (W - 32) / CODE_LEN); for (let i = 0; i < CODE_LEN; i++) { const x = W / 2 + (i - (CODE_LEN - 1) / 2) * csp; K.linie(x - 22, 190, 44, 64, 3, inp[i] ? '#c9a55f' : '#5d5446'); if (inp[i]) U(inp[i], x, 235, 34, '#ece5d8', 'center', '400'); }
-  if (msg) U(msg, W / 2, 285, 17, '#e5718a', 'center');
+  const csp = Math.min(52, (W - 32) / CODE_LEN); for (let i = 0; i < CODE_LEN; i++) { const x = W / 2 + (i - (CODE_LEN - 1) / 2) * csp; M.O(x - 22, 190, 44, 64, 12, inp[i] ? '#f4ecd8' : 'rgba(212,175,55,.35)', 1.5); if (inp[i]) T(inp[i], x, 235, 34, '#f4ecd8', 'center', '700'); }
+  if (msg) T(msg, W / 2, 285, 15, '#e5718a', 'center', '600');
   M.kb(Math.max(320, K.H - 230), null, typeCode, true);
 }
 function drawWait() {
-  grund();
   const W = K.W, t = now();
   title(150, 'Raum ' + code, 'Verbinde …');
   if (t - joinT > 1000) { joinT = t; send({ t: 'join', id: me.id, name: myName(), token: quizToken() }); } // Quiz Royale Rejoin: Token mitsenden
@@ -271,48 +268,49 @@ function drawWait() {
 }
 function drawLobby() {
   if (G.ownLobby && typeof G.lobby === 'function') { try { G.lobby(LX()); } catch (e) { console.warn(e); } return; }
-  grund(); const W = K.W; title(110, 'Raum ' + code, isHost ? 'Schick den Code an deine Freunde' : 'Warte auf den Host …');
+  const W = K.W; title(110, 'Raum ' + code, isHost ? 'Andere öffnen diese Seite und geben den Code ein' : 'Warte auf den Host …');
   const mx = maxP(), rh = mx > 6 ? 40 : G.modes ? (mx > 4 ? 44 : 48) : 54, bh = mx > 6 ? 34 : G.modes ? (mx > 4 ? 36 : 40) : 44, y0 = G.modes ? 176 + drawModes(176, isHost, true) : 200;
-  players.forEach((p, i) => { const y = y0 + i * rh; K.flach(W / 2 - 150, y, 300, bh, 3, '#1f1d1a'); U(p.name + (p.id === me.id ? ' (du)' : ''), W / 2 - 134, y + bh * .64, 17, '#ece5d8', 'left'); U(p.id === hostId || (isHost && p.id === me.id) ? 'Host' : p.bot ? 'Bot' : '', W / 2 + 134, y + bh * .64, 17, '#a39c8f', 'right'); });
-  for (let i = players.length; i < mx; i++) K.linie(W / 2 - 150, y0 + i * rh, 300, bh, 3, '#3a352d');
+  players.forEach((p, i) => { const y = y0 + i * rh; M.R(W / 2 - 150, y, 300, bh, 12, 'rgba(212,175,55,.07)'); T(p.name + (p.id === me.id ? ' (du)' : ''), W / 2 - 134, y + bh * .64, 17, '#f4ecd8', 'left', '600'); T(p.id === hostId || (isHost && p.id === me.id) ? 'Host' : p.bot ? 'Bot' : '', W / 2 + 134, y + bh * .64, 13, '#9a917f', 'right', '600'); });
+  for (let i = players.length; i < mx; i++) M.O(W / 2 - 150, y0 + i * rh, 300, bh, 12, 'rgba(255,255,255,.12)', 1);
   let y = y0 + mx * rh + 26;
   if (isHost) {
     btn('Spiel starten', W / 2, y, 240, 54, () => { if (players.length >= G.min) startGame(); }, { primary: players.length >= G.min, size: 18 }); y += 64;
     btn('Bot hinzufügen', W / 2 - 62, y, 118, 44, () => { if (players.length < mx) { addBot(); lobbyMsg(); } }, { size: 14 });
     btn('Bot entfernen', W / 2 + 62, y, 118, 44, () => { const i = players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { players.splice(i, 1); lobbyMsg(); } }, { size: 14 }); y += 54;
     btn('Link kopieren', W / 2, y, 240, 44, () => { const u = roomLink(); try { navigator.clipboard.writeText(u); msg = 'Link kopiert'; } catch (e) { msg = u; } }, { size: 14 }); y += 50;
-    if (players.length < G.min) U('Mindestens ' + G.min + ' Spieler nötig', W / 2, y + 6, 17, '#a39c8f', 'center');
+    if (players.length < G.min) T('Mindestens ' + G.min + ' Spieler nötig', W / 2, y + 6, 13, '#9a917f', 'center', '500');
   }
-  if (msg) U(msg, W / 2, y + 28, 17, '#a39c8f', 'center');
+  if (msg) T(msg, W / 2, y + 28, 14, '#9a917f', 'center', '500');
 }
 function drawOver() {
   const { W, H } = K; if (now() < over.at) return;
-  window.__luxRaw(() => { ctx.fillStyle = 'rgba(8,7,6,.86)'; ctx.fillRect(0, 0, W, H); });
+  ctx.fillStyle = 'rgba(8,8,10,.82)'; ctx.fillRect(0, 0, W, H);
   const cw = 330, ch = 380, sc = Math.min(1, (W - 20) / cw, (H - 20) / ch);
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sc, sc);
-  K.flach(-165, -190, 330, 380, 4, '#151412'); K.linie(-164.5, -189.5, 329, 379, 4, '#3a352d');
+  ctx.fillStyle = '#14120f'; K.rr(-165, -190, 330, 380, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#d4af37'; ctx.fillRect(-28, -156, 56, 1);
   const w = over.winner, wins = Array.isArray(over.winners) ? over.winners : [];
   const title = wins.length > 1 ? (wins.some(x => x && x.id === me.id) ? 'Gewonnen (geteilt)' : wins.length + ' Gewinner') : w === me.id ? 'Gewonnen' : w ? nameOf(w) + ' gewinnt' : 'Unentschieden';
-  K.ut(title, 0, -142, 26, '#a39c8f', 'center', '400', 290);
-  K.ut(String(over.pts || 0), 0, -76, 68, '#ece5d8', 'center', '300', 290);
+  K.stxt(title.length > 18 ? title.slice(0, 17) + '…' : title, 0, -120, 30, '#f4ecd8');
+  K.stxt(String(over.pts || 0), 0, -58, 52, K.gold(-100, -50));
   let lines = (over.lines || []).slice(0, 10).map(l => String(l).slice(0, 44));
   if (over.startedAt) { const sec = Math.max(0, Math.round((performance.now() - over.startedAt) / 1000)); lines.push('Spielzeit: ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')); }
   let rw = null; try { if (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === G.id && Date.now() - LuxProgress.lastReward.at < 20000) rw = LuxProgress.lastReward; } catch (e) {}
   if (rw) lines.push('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : ''));
-  lines.slice(0, 8).forEach((l, i) => U(l, 0, -42 + i * 21, 17, '#a39c8f', 'center'));
+  lines.slice(0, 8).forEach((l, i) => T(l, 0, -22 + i * 22, 14, '#9a917f', 'center', '500'));
   ctx.restore();
   const by = H / 2 + 78;
-  if (isHost) { btn('Nochmal spielen', W / 2, by, 230, 50, startGame, { primary: true, size: 18 }); if (net) btn('Zur Lobby', W / 2, by + 58, 230, 46, toLobby, { size: 16 }); btn('Anderes Spiel', W / 2, by + (net ? 114 : 58), 230, 46, () => { leave(); location.href = 'games.html'; }, { size: 16 }); }
-  else { if (rematchAsked) U('Rematch angefragt – warte auf den Host …', W / 2, by + 4, 17, '#a39c8f', 'center'); else btn('Nochmal spielen', W / 2, by, 230, 50, () => CTL.rematch(), { primary: true, size: 18 }); btn('Anderes Spiel', W / 2, by + 58, 230, 46, () => { leave(); location.href = 'games.html'; }, { size: 16 }); }
+  if (isHost) { btn('Nochmal spielen', W / 2, by, 230, 50, startGame, { primary: true, size: 18 }); if (net) btn('Zur Lobby', W / 2, by + 58, 230, 46, toLobby, { size: 16 }); btn('Zurück zu den Spielen', W / 2, by + (net ? 114 : 58), 230, 46, () => { leave(); location.href = 'games.html'; }, { size: 16 }); }
+  else { if (rematchAsked) T('Rematch angefragt – warte auf den Host …', W / 2, by + 4, 15, '#9a917f', 'center', '500'); else btn('Nochmal spielen', W / 2, by, 230, 50, () => CTL.rematch(), { primary: true, size: 18 }); btn('Zurück zu den Spielen', W / 2, by + 58, 230, 46, () => { leave(); location.href = 'games.html'; }, { size: 16 }); }
 }
 function drawHostGone() {
   const { W, H } = K;
-  window.__luxRaw(() => { ctx.fillStyle = 'rgba(8,7,6,.86)'; ctx.fillRect(0, 0, W, H); });
-  K.flach(W / 2 - 165, H / 2 - 150, 330, 300, 4, '#151412'); K.linie(W / 2 - 164.5, H / 2 - 149.5, 329, 299, 4, '#3a352d');
-  K.ut('Host weg', W / 2, H / 2 - 84, 34, '#ece5d8', 'center', '300');
-  U('Der Host hat das Spiel verlassen.', W / 2, H / 2 - 40, 18, '#a39c8f', 'center');
-  U('Die Runde ist beendet.', W / 2, H / 2 - 14, 18, '#a39c8f', 'center');
-  btn('Anderes Spiel', W / 2, H / 2 + 60, 230, 50, () => { leave(); location.href = 'games.html'; }, { primary: true, size: 18 });
+  ctx.fillStyle = 'rgba(8,8,10,.85)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#14120f'; K.rr(W / 2 - 165, H / 2 - 150, 330, 300, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke();
+  K.stxt('Host weg', W / 2, H / 2 - 80, 30, '#f4ecd8');
+  T('Der Host hat das Spiel verlassen.', W / 2, H / 2 - 30, 15, '#9a917f', 'center', '500');
+  T('Die Runde ist beendet.', W / 2, H / 2 - 6, 15, '#9a917f', 'center', '500');
+  btn('Zurück zu den Spielen', W / 2, H / 2 + 60, 230, 50, () => { leave(); location.href = 'games.html'; }, { primary: true, size: 18 });
   btn('Zum Menü', W / 2, H / 2 + 120, 230, 46, () => leave(), { size: 16 });
 }
 function hostTick(dt) {
