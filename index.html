@@ -38,16 +38,19 @@
 <link rel="stylesheet" href="site.css?v=2dbb8e4d">
 <style>
   .hero{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:30px;padding:clamp(50px,9vw,110px) 0 clamp(10px,2vw,24px)}
+  .hero>.rv{position:relative;z-index:1}
   .hero h1{font-size:clamp(46px,7.6vw,96px);line-height:1;letter-spacing:-.01em;margin:0 0 26px}
   .hero h1 i{font-style:italic}
   .hero p{font-size:clamp(17px,2vw,20px);color:var(--mut);max-width:30em;line-height:1.6;margin:0 0 36px}
   .cta{display:flex;gap:12px;flex-wrap:wrap}
-  .stage{height:430px;perspective:1100px;display:flex;align-items:center;justify-content:center;position:relative}
-  .cube{--z:120px;width:240px;height:240px;position:relative;transform-style:preserve-3d;animation:spin 40s linear infinite}
-  .face{position:absolute;inset:0;border:1px solid rgba(212,175,55,.5);background:#1a1918;backface-visibility:hidden}
-  .face img{display:block;width:100%;height:100%;object-fit:cover}
-  .f1{transform:translateZ(var(--z))}.f2{transform:rotateY(180deg) translateZ(var(--z))}.f3{transform:rotateY(90deg) translateZ(var(--z))}.f4{transform:rotateY(-90deg) translateZ(var(--z))}.f5{transform:rotateX(90deg) translateZ(var(--z))}.f6{transform:rotateX(-90deg) translateZ(var(--z))}
-  @keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+  /* Würfel: Standbild, darüber legt wuerfel.js die 3D-Szene */
+  .stage{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;width:100%;height:430px;position:relative;display:block;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .stage:focus-visible{outline:2px solid var(--gl);outline-offset:-6px;border-radius:24px}
+  /* größer als die Bühne, damit der Würfel beim Wurf nicht am Rand abgeschnitten wird */
+  .stage img,.stage canvas{position:absolute;left:-10%;top:-24%;width:120%;height:126%;display:block;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 7%,#000 84%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 7%,#000 84%,transparent) intersect,linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+  .stage img{object-fit:contain;transition:opacity .5s}
+  .stage canvas{animation:da .5s both}.stage.lebt img{opacity:0}
+  @keyframes da{from{opacity:0}}
   .daily{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:clamp(24px,5vw,60px);align-items:center;overflow:hidden}
   .daily .shot{aspect-ratio:4/3;height:100%;width:100%}.daily>div{padding:28px 28px 28px 0}
   .daily h2{font-size:clamp(34px,5vw,52px);margin:0 0 10px}.daily p{color:var(--mut);margin:0 0 24px;line-height:1.6;max-width:30em}
@@ -59,7 +62,7 @@
   .pro{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;padding:clamp(28px,5vw,52px)}
   .pro ul{margin:0 0 26px;padding:0;list-style:none;color:var(--mut);line-height:2}.pro li:before{content:"–";color:var(--g);margin-right:10px}
   .price{font-family:var(--serif);font-size:56px;line-height:1}.price small{display:block;margin-top:8px;font-family:var(--sans);font-size:14px;line-height:1.4;color:var(--mut)}
-  @media(max-width:820px){.hero{grid-template-columns:1fr}.stage{height:300px}.cube{--z:85px;width:170px;height:170px}.pro{grid-template-columns:1fr;text-align:center}.cta{justify-content:center}}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.stage{height:320px}.pro{grid-template-columns:1fr;text-align:center}.cta{justify-content:center}}
 
   /* Kritzel-Party im Rampenlicht: Zeichenblatt mit sich selbst zeichnender Kritzelei (14-s-Schleife) */
   .spot{position:relative;display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(26px,5vw,64px);align-items:center;padding:clamp(28px,5vw,56px);overflow:hidden}
@@ -103,7 +106,6 @@
   @keyframes b3m{0%,52%{opacity:0;transform:translate(-50%,8px)}55%,64%{opacity:1;transform:translate(-50%,0)}68%,100%{opacity:0;transform:translate(-50%,0)}}
   @media(prefers-reduced-motion:reduce){.ink,.fillin,.pmask i,.bub,.pbar i{animation:none}.ink{stroke-dashoffset:0}.fillin{opacity:.9}.pmask i,.bub{opacity:1;transform:none}.b1,.b2{display:none}}
   @media(max-width:560px) and (prefers-reduced-motion:reduce){.b3{transform:translateX(-50%)}}
-  @media(prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-22deg) rotateY(35deg)}}
   /* ---- Handy & Tablet: ruhigere, kompaktere Startseite ---- */
   @media(max-width:820px){
     .hero{text-align:center;padding-top:24px}
@@ -119,8 +121,7 @@
   }
   @media(max-width:600px){
     .hero{gap:0;padding:8px 0 40px}
-    .stage{height:250px}
-    .cube{--z:74px;width:148px;height:148px}
+    .stage{height:270px}
     .hero h1{font-size:46px;margin-bottom:18px}
     .hero p:not(.eyebrow){font-size:16px;line-height:1.55;margin-bottom:28px}
     .hero .eyebrow{font-size:11px;margin-bottom:14px}
@@ -171,7 +172,7 @@
       <p>Das sagst du jetzt. Hier liegen <span id="n0">80</span> Spiele, von Schach bis Schweinewürfeln. Kostenlos, ohne Download, mit kurzer Werbung vor dem Start.</p>
       <div class="cta"><a class="btn p lg" href="games.html">Spiel aussuchen</a><a class="btn lg" id="rnd" href="games.html">Irgendeins, bitte</a></div>
     </div>
-    <div class="stage" aria-hidden="true"><div class="cube" id="cube"></div></div>
+    <button type="button" class="stage" id="wuerfel" aria-label="Würfeln"><img src="/icons/wuerfel.webp" alt="" width="860" height="860" decoding="async"></button>
   </div>
 
   <section id="auswahl">
@@ -258,11 +259,10 @@
 <footer id="ftr"></footer>
 <script>
 try {
-const { $, esc, CATN, card, cover, bild, nachBild } = LuxSite, by = id => CATALOG.find(g => g.id === id);
+const { $, esc, CATN, card, bild } = LuxSite, by = id => CATALOG.find(g => g.id === id);
 const DESC = { arcade: 'Schuld ist immer der Daumen.', puzzle: 'Sieht leicht aus. Das ist der Trick.', denken: 'Für Leute, die beim Einkaufen mitrechnen.', brett: 'Der Computer verliert, ohne beleidigt zu sein.', multi: 'Freundschaften halten das aus. Meistens.' };
 const SALON = { arcade: 'snake', puzzle: 'match3', denken: 'mastermind', brett: 'chess', multi: 'uno' };
 $('#n0').textContent = CATALOG.length; $('#all').textContent = 'Alle ' + CATALOG.length + ' Spiele ansehen';
-$('#cube').innerHTML = ['chess', 'uno', 'g2048', 'mines', 'sudoku', 'estate'].map((id, i) => `<div class="face f${i + 1}">${bild(by(id), true)}</div>`).join('');
 $('#cats').innerHTML = Object.keys(CATN).map((k, i) => `<a class="salon panel tilt rv" style="--d:${i * .05}s" href="kategorie/${k}.html"><span class="shot">${bild(by(SALON[k]))}</span><b>${CATN[k]}</b><span>${DESC[k]}</span><em>${CATALOG.filter(g => g.cat === k).length} Spiele</em></a>`).join('');
 const FEAT = ['tetris', 'snake', 'mines', 'g2048', 'chess', 'uno', 'wordle', 'connect4'];
 $('#feat').innerHTML = FEAT.map(by).filter(Boolean).map(card).join('');
@@ -272,6 +272,12 @@ const r = LuxProgress.rank(LuxProgress.load().xp);
 $('#ranks').innerHTML = LuxProgress.RANKS.map(([xp, n], i) => `<span class="${i === r.level ? 'on' : ''}">${n}, ${xp.toLocaleString('de-DE')} XP</span>`).join('');
 $('#rnd').onclick = e => { e.preventDefault(); location.href = 'spiele/' + CATALOG[Math.floor(Math.random() * CATALOG.length)].slug + '.html'; };
 } catch (e) { console.warn('Startseite konnte nicht vollständig geladen werden', e); }
+/* 3D-Würfel: erst holen, wenn die Seite steht und der Browser Luft hat. Bei reduzierter Bewegung oder Datensparen bleibt das Standbild. */
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !(navigator.connection && navigator.connection.saveData) && window.WebGL2RenderingContext) {
+  const hol = () => import('/wuerfel.js').then(m => m.starte(document.getElementById('wuerfel'))).catch(e => console.warn('3D-Würfel nicht verfügbar', e));
+  const bald = () => window.requestIdleCallback ? requestIdleCallback(hol, { timeout: 2500 }) : setTimeout(hol, 600);
+  if (document.readyState === 'complete') bald(); else addEventListener('load', bald);
+}
 </script>
 </body>
 </html>
