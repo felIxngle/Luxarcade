@@ -10,7 +10,8 @@ const CATN = { arcade: 'Arcade', puzzle: 'Puzzle', denken: 'Denkspiel', brett: '
 
 /* Mit Cover zeigt das Bild das gerenderte Objekt, ohne Cover die Münze mit dem Symbol. */
 const COVER = new Map(ctx.window.LUX_COVERS.map(c => [c[0], c[1].split('?')[0]]));
-const bild = id => `<img src="data:image/webp;base64,${fs.readFileSync(path.join(ROOT, decodeURIComponent(COVER.get(id)))).toString('base64')}">`;
+/* Unterseiten mit einem Cover, das es (noch) nicht gibt, zeigen das Symbol */
+const bild = id => !COVER.has(id) ? ctx.window.LuxIcons.icon(id) : `<img src="data:image/webp;base64,${fs.readFileSync(path.join(ROOT, decodeURIComponent(COVER.get(id)))).toString('base64')}">`;
 /* Unterseiten: Dateiname, Spiel mit dem gezeigten Cover, Titel, Zeile darüber, Zeile darunter */
 const SEITEN = [
   ['pro', 'quizroyale', 'Weniger Werbung geht nicht.', 'lux.arcade Pro', '1,99 € pro Monat oder 24,99 € einmalig'],
@@ -44,7 +45,7 @@ h1{font:400 ${title.length > 22 ? 64 : title.length > 14 ? 74 : 96}px/1.02 Didot
   fs.mkdirSync(path.join(ROOT, 'og'), { recursive: true });
   const nur = process.argv.slice(2), n = ctx.CATALOG.length; let z = 0;
   const shoot = async (name, ...inhalt) => { if (nur.length && !nur.includes(name)) return; await p.setContent(page(...inhalt)); await p.evaluate(() => Promise.all([...document.images].map(i => i.decode()))); await p.screenshot({ path: path.join(ROOT, 'og', name + '.jpg'), type: 'jpeg', quality: 82 }); z++; };
-  for (const g of ctx.CATALOG) await shoot(g.slug, COVER.has(g.id) ? bild(g.id) : ctx.window.LuxIcons.icon(g.id), g.title, CATN[g.cat], g.cat === 'multi' ? 'Online mit Freunden, kostenlos' : 'Kostenlos im Browser, ohne Download');
+  for (const g of ctx.CATALOG) await shoot(g.slug, bild(g.id), g.title, CATN[g.cat], g.cat === 'multi' ? 'Online mit Freunden, kostenlos' : 'Kostenlos im Browser, ohne Download');
   await shoot('site', bild('chess'), 'Nur noch eine Runde.', `${n} Spiele, kostenlos`, 'Von Schach bis Schweinewürfeln');
   for (const [name, id, titel, oben, unten] of SEITEN) await shoot(name, bild(id), titel, oben, unten);
   for (const [k, id, titel, unten] of KATEGORIEN) await shoot('kategorie-' + k, bild(id), titel, `${ctx.CATALOG.filter(g => g.cat === k).length} Spiele, kostenlos`, unten);

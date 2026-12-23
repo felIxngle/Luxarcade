@@ -51,5 +51,16 @@ window.LUX_COVERS = [
 ["invaders","/covers/invaders.webp?v=43aff392","Drei Untertassen aus Onyx und Messing über einer kleinen Elfenbeinkanone"],
 ["balloon","/covers/balloon.webp?v=a4fb7878","Drei Ballons in Elfenbein, Schwarz und Messing"],
 ["fruit","/covers/fruit.webp?v=4a8f0568","Aufgeschnittener schwarzer Apfel mit Fruchtfleisch aus Elfenbein"],
-["orbit","/covers/orbit.webp?v=62cab3f5","Schwarzer Planet mit zwei Messingbahnen und kleinen Monden"]
+["orbit","/covers/orbit.webp?v=62cab3f5","Schwarzer Planet mit zwei Messingbahnen und kleinen Monden"],
+["gravity","/covers/gravity.webp?v=9125d812","Kugelstoßpendel, eine Elfenbeinkugel schwingt aus"],
+["rhythm","/covers/rhythm.webp?v=7e0e9b16","Metronom aus Onyx mit Messingpendel"],
+["cps","/covers/cps.webp?v=a90a78e1","Handzähler aus Messing, das Zählwerk zeigt 0098"],
+["aim","/covers/aim.webp?v=20538648","Fadenkreuz aus Onyx und Messing, in der Mitte eine Elfenbeinkugel"],
+["stopwatch","/covers/stopwatch.webp?v=dd78618e","Stoppuhr mit Elfenbeinzifferblatt"],
+["maze","/covers/maze.webp?v=b11caed3","Labyrinth mit Messingwänden, darin eine Elfenbeinkugel"],
+["lunar","/covers/lunar.webp?v=f23fe8a8","Mondfähre aus Messing über einem Mond aus Elfenbein"],
+["darts","/covers/darts.webp?v=c7c0fde6","Dartscheibe mit drei Pfeilen"],
+["stroop","/covers/stroop.webp?v=205708f1","Das Wort ROT in grünen Buchstaben"],
+["quiz","/covers/quiz.webp?v=0318203d","Vier Antworttafeln A bis D, das C ist hell und steht vor"],
+["countdots","/covers/countdots.webp?v=c50c1ca0","Elfenbeintafel mit schwarzen Punkten unter einer Lupe"]
 ];
