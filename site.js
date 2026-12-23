@@ -77,19 +77,19 @@ function reveal(root) {
   els.forEach(e => io.observe(e));
 }
 const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
-/* Vorschaubild: gerendertes Cover (covers.js), sonst die Spielszene aus /previews. Beide sitzen im selben 4:3-Rahmen. */
+/* Vorschaubild: gerendertes Cover (covers.js). Hat ein neues Spiel noch keins, steht dort sein Symbol. */
 const COVER = new Map((window.LUX_COVERS || []).map(([id, src, alt], i) => [id, { src, alt, i }]));
 const cover = g => COVER.get(g.id) || null;
 const bild = (g, eager) => { const c = cover(g), l = eager ? '' : ' loading="lazy"';
   return c ? `<img src="${esc(c.src)}" alt=""${l} decoding="async" width="1000" height="1000">`
-    : `<img class="szene" src="/previews/${encodeURIComponent(g.slug)}.jpg" alt=""${l} decoding="async" width="640" height="400" onerror="this.parentNode.classList.add('none');this.remove()">`; };
+    : `<span class="ohne">${I.icon(g.id)}</span>`; };
 /* Spiele mit Cover zuerst, in der Reihenfolge aus tools/cover-texte.json, dann die neuen; der Rest bleibt in Katalogreihenfolge. */
 const nachBild = l => l.map((g, i) => [cover(g) ? cover(g).i : (g.isNew ? 500 : 1000) + i, g]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 /* „Spielen“ führt mit ?los=1 direkt in die Runde (kit.js, mp.js, rudelnacht/app.js). Sudoku startet ohnehin sofort, Lux Estate braucht seine eigene Auswahl. */
 const start = g => '/' + g.href + (/^(sudoku|estate)$/.test(g.id) ? '' : (g.href.includes('?') ? '&' : '?') + 'los=1');
 const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 8) * .03}s" href="/spiele/${encodeURIComponent(g.slug)}.html"><span class="shot">${bild(g)}${g.isNew ? '<span class="new">Neu</span>' : ''}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span class="cat">${esc(CATN[g.cat] || '')}</span>${laurels(g.id)}</div></a>`;
 const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
-window.LuxSite = { $, esc, CATN, card, coin, cover, bild, start, nachBild,  tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
+window.LuxSite = { $, esc, CATN, card, coin, cover, bild, start, nachBild, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
 const bootSite = () => { header(); footer(); tilt(); reveal(); };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootSite); else bootSite();
 })();

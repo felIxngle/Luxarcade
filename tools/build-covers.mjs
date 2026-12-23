@@ -1,4 +1,4 @@
-// lux.arcade – meldet die Cover-Bilder an. Jede Datei covers/<spiel>.webp ersetzt die Spielszene aus /previews als Vorschaubild.
+// lux.arcade – meldet die Cover-Bilder an. Jede Datei covers/<spiel>.webp ist das Vorschaubild des Spiels.
 // Aufruf nach dem Hineinkopieren neuer Bilder:  node tools/build-covers.mjs && node tools/build.mjs
 // Dateiname: interne ID, Adressname oder Titel des Spiels (chess.webp, schach.webp, steinschlag.webp, vier-gewinnt.webp).
 // Bildbeschreibung (alt) und Reihenfolge der Kacheln stehen in tools/cover-texte.json. Fehlt ein Text, gibt es einen einfachen Ersatz und einen Hinweis.
@@ -58,4 +58,4 @@ window.LUX_COVERS = [
 ${ids.map(id => { const c = da.get(id); return JSON.stringify([id, `/covers/${encodeURIComponent(c.f)}?v=${c.v}`, c.a]); }).join(',\n')}
 ];
 `);
-console.log(`${ids.length} Cover angemeldet, ${CATALOG.length - ids.length} Spiele behalten ihr Bild aus previews/`);
+console.log(`${ids.length} Cover angemeldet, ${CATALOG.length - ids.length} Spiele zeigen noch ihr Symbol`);

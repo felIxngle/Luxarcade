@@ -39,8 +39,7 @@ section{padding:clamp(60px,9vw,100px) 0 0}
 .card{display:flex;flex-direction:column;padding:0 20px 16px;color:inherit;text-decoration:none;position:relative;overflow:hidden}
 .shot{display:block;position:relative;overflow:hidden;background:#161514}
 .shot img{display:block;width:100%;height:100%;object-fit:cover}
-/* Spielszenen sind bunter und dunkler als die gerenderten Cover: etwas zurücknehmen, damit die Reihe ruhig bleibt */
-.shot img.szene{filter:saturate(.8)}
+.shot .ohne{position:absolute;inset:0;display:grid;place-items:center;color:var(--gd)}.shot .ohne .lx-ic{width:34%;height:34%}
 .card .shot{margin:0 -20px;aspect-ratio:4/3;border-bottom:1px solid rgba(212,175,55,.14)}
 .card .shot img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.card:hover .shot img{transform:scale(1.04)}
 .cat{font-size:13px;color:var(--mut)}
