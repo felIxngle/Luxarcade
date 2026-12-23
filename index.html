@@ -172,7 +172,7 @@
       <p>Das sagst du jetzt. Hier liegen <span id="n0">80</span> Spiele, von Schach bis Schweinewürfeln. Kostenlos, ohne Download, mit kurzer Werbung vor dem Start.</p>
       <div class="cta"><a class="btn p lg" href="games.html">Spiel aussuchen</a><a class="btn lg" id="rnd" href="games.html">Irgendeins, bitte</a></div>
     </div>
-    <button type="button" class="stage" id="wuerfel" aria-label="Würfeln"><img src="/icons/wuerfel.webp" alt="" width="860" height="860" decoding="async"></button>
+    <button type="button" class="stage" id="wuerfel" aria-label="Würfeln"><img src="/icons/wuerfel.webp?v=b86bcf35" alt="" width="860" height="860" decoding="async"></button>
   </div>
 
   <section id="auswahl">
@@ -274,7 +274,7 @@ $('#rnd').onclick = e => { e.preventDefault(); location.href = 'spiele/' + CATAL
 } catch (e) { console.warn('Startseite konnte nicht vollständig geladen werden', e); }
 /* 3D-Würfel: erst holen, wenn die Seite steht und der Browser Luft hat. Bei reduzierter Bewegung oder Datensparen bleibt das Standbild. */
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !(navigator.connection && navigator.connection.saveData) && window.WebGL2RenderingContext) {
-  const hol = () => import('/wuerfel.js').then(m => m.starte(document.getElementById('wuerfel'))).catch(e => console.warn('3D-Würfel nicht verfügbar', e));
+  const hol = () => import('/wuerfel.js?v=def3612e').then(m => m.starte(document.getElementById('wuerfel'))).catch(e => console.warn('3D-Würfel nicht verfügbar', e));
   const bald = () => window.requestIdleCallback ? requestIdleCallback(hol, { timeout: 2500 }) : setTimeout(hol, 600);
   if (document.readyState === 'complete') bald(); else addEventListener('load', bald);
 }

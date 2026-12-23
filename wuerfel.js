@@ -56,14 +56,18 @@ export function starte(buehne) {
   szene.add(w);
   const licht = new THREE.DirectionalLight('#fff1da', 1.6); licht.position.set(-4, 6, 5); szene.add(licht);
 
-  /* Boden: gespiegelter Würfel unter einer fast deckenden Fläche in der Seitenfarbe, dazu Lichtschein und Schatten */
-  const spiegel = w.clone(), unten = new THREE.Group(); unten.add(spiegel); unten.scale.y = -1; unten.position.y = 2 * BODEN; szene.add(unten);
+  /* Boden: Spiegelbild, das nach unten durchsichtig ausläuft, dazu Lichtschein und Schatten. Es gibt bewusst keine deckende
+     Bodenfläche: alles außer dem Würfel bleibt durchsichtig, sonst zeichnet sich die Zeichenfläche auf der Seite ab. */
+  const matt = new Map(), blass = m => { if (matt.has(m)) return matt.get(m); const k = m.clone(); k.transparent = true; matt.set(m, k);
+    k.onBeforeCompile = p => { p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying float vTief;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvTief = (modelMatrix * wp).y;');
+      p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTief;').replace('#include <opaque_fragment>', `diffuseColor.a *= .3 * (1. - smoothstep(0., 1.5, ${BODEN.toFixed(3)} - vTief));\n#include <opaque_fragment>`); };
+    return k; };
+  const spiegel = w.clone(); spiegel.traverse(o => { if (o.material) o.material = blass(o.material); });
+  const unten = new THREE.Group(); unten.add(spiegel); unten.scale.y = -1; unten.position.y = 2 * BODEN; szene.add(unten);
   const flaeche = (gr, stufen, extra) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), v = g.createRadialGradient(128, 128, 0, 128, 128, 128); stufen.forEach(([p, f]) => v.addColorStop(p, f)); g.fillStyle = v; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(gr, gr), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, ...extra })); m.rotation.x = -PI / 2; m.position.y = BODEN; szene.add(m); return m; };
-  const S = 'rgba(11,10,9,';
-  flaeche(40, [[0, S + '.8)'], [.05, S + '.86)'], [.11, S + '1)'], [1, S + '1)']]).renderOrder = 1;
-  const schein = flaeche(6, [[0, 'rgba(212,165,80,.17)'], [.4, 'rgba(212,165,80,.06)'], [1, 'rgba(212,165,80,0)']], { blending: THREE.AdditiveBlending }); schein.renderOrder = 2;
-  const schatten = flaeche(4.4, [[0, 'rgba(0,0,0,.95)'], [.38, 'rgba(0,0,0,.6)'], [1, 'rgba(0,0,0,0)']]); schatten.renderOrder = 3;
+  const schein = flaeche(5.2, [[0, 'rgba(212,165,80,.17)'], [.4, 'rgba(212,165,80,.06)'], [1, 'rgba(212,165,80,0)']], { blending: THREE.AdditiveBlending }); schein.renderOrder = -2;
+  const schatten = flaeche(4.4, [[0, 'rgba(0,0,0,.95)'], [.38, 'rgba(0,0,0,.6)'], [1, 'rgba(0,0,0,0)']]); schatten.renderOrder = -1;
 
   const mass = () => { const b = cv.clientWidth, h = cv.clientHeight; if (!b || !h) return; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, guete)); renderer.setSize(b, h, false); kamera.aspect = b / h; kamera.position.set(0, 3.2, 9); kamera.lookAt(0, .3, 0); kamera.fov = 31 * Math.max(1, .94 / kamera.aspect); kamera.updateProjectionMatrix(); };
 
