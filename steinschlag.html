@@ -7,14 +7,14 @@
 <title>Steinschlag – lux.arcade</title>
 <meta name="description" content="Steinschlag kostenlos im Browser spielen: Steine fallen, volle Reihen verschwinden. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/steinschlag.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -147,7 +147,7 @@ function plate(x, y, w, h, title, val, sub) {
 function preview(k, cx, cy, s) { const m = SH[k], w = m[0].length * s, h = m.length * s; if (L3) L3.shadow(cx, cy + h / 2 + s * .5, w * .6, s * .35, .45);
   m.forEach((row, j) => row.forEach((v, i) => { if (v) cell(cx - w / 2 + i * s, cy - h / 2 + j * s + Math.sin(K.frameNow / 500) * (RM() ? 0 : 1.5), s, COL[k]); })); }
 function game(now) {
-  const { W, H } = K, g = geo(), since = now - K.t0; g0 = g;
+  const { W } = K, g = geo(), since = now - K.t0; g0 = g;
   if (!over) {
     if (clearing) { if (now - clearing.t0 > 320) { const n = clearing.rows.length, lv0 = level; board = board.filter((_, y) => !clearing.rows.includes(y)); while (board.length < R) board.unshift(Array(C).fill(null));
       const pts = [0, 100, 300, 500, 800][n] * level; score += pts; lines += n; level = 1 + Math.floor(lines / 10); floaters.push({ t: ['', 'Single', 'Double', 'Triple', 'Vierer!'][n] + ' +' + pts, t0: now, big: n >= 4 }); clearing = null; spawn(); dropT = now;

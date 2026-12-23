@@ -7,14 +7,14 @@
 <title>Juwelen-Match – lux.arcade</title>
 <meta name="description" content="Juwelen-Match kostenlos im Browser spielen: Dreierketten bilden in 25 Zügen. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/match3.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -31,7 +31,7 @@
 const K = Kit, ctx = K.ctx, P = K.PAL, N = 8, MOVES = 25, KINDS = 6, PI = Math.PI;
 const JW = ['rubin', 'bernstein', 'smaragd', 'saphir', 'amethyst', 'tuerkis'].map(n => [P[n + 'Dark'], P[n], P[n + 'Light']]);
 const rnd = K.rnd, clamp = K.clamp;
-let board, busy = false, sel = null, drag = null, score = 0, moves = MOVES, best = 0, over = false, overAt = 0, hint = 0, lastMove = performance.now(), bestCombo = 0, gen = 0, pending = 0, CELL = 44, BX = 24, BY = 120, shake = 0;
+let board, busy = false, sel = null, drag = null, score = 0, moves = MOVES, best = 0, over = false, overAt = 0, hint = 0, lastMove = performance.now(), bestCombo = 0, gen = 0, pending = 0, CELL = 44, BX = 24, BY = 120;
 const waiters = [], shards = [];
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('m3-best')); } catch (e) {}

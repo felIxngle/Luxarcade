@@ -7,14 +7,14 @@
 <title>Snake – lux.arcade</title>
 <meta name="description" content="Snake kostenlos im Browser spielen: Äpfel fressen, nirgends anstoßen. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/snake.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -131,9 +131,9 @@ function game(now) {
 }
 /* Steuerkreuz für Touch (Hochformat): vier goldgefasste Onyx-Knöpfe */
 function pad(cx, cy, now) {
-  const d = 62, r = 30, dirs = [[0, -1, '▲'], [-1, 0, '◀'], [1, 0, '▶'], [0, 1, '▼']];
+  const d = 62, r = 30, dirs = [[0, -1], [-1, 0], [1, 0], [0, 1]];
   L3.shadow(cx, cy + d + 30, d * 1.4, 14, .35);
-  for (const [dx, dy, lab] of dirs) { const x = cx + dx * d, y = cy + dy * d, st = K.btnFx(x, y, r * 2, r * 2), on = dir && dir.x === dx && dir.y === dy;
+  for (const [dx, dy] of dirs) { const x = cx + dx * d, y = cy + dy * d, st = K.btnFx(x, y, r * 2, r * 2), on = dir && dir.x === dx && dir.y === dy;
     ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
     raw(() => { const b = ctx.createLinearGradient(0, -r, 0, r); b.addColorStop(0, '#f6e3a1'); b.addColorStop(.5, '#b08a2e'); b.addColorStop(1, '#6e5218'); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(0, 5, r + 2, 0, 7); ctx.fill(); ctx.fillStyle = b; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 7); ctx.fill();
       const f = ctx.createRadialGradient(-r * .3, -r * .4, 0, 0, 0, r); f.addColorStop(0, on ? '#2c4a3a' : '#34302a'); f.addColorStop(1, on ? '#0e2018' : '#0f0d0b'); ctx.fillStyle = f; ctx.beginPath(); ctx.arc(0, 0, r - 2, 0, 7); ctx.fill(); });

@@ -198,12 +198,12 @@ function create(THREE, canvas) {
   const POOLS = { laterne: [6.2, '#ffb648'], brunnen: [6, '#3f8fe0'], pavillon: [8.5, '#e8a640'], haus: [7.6, '#8a5a20'], villa: [10, '#8a5a20'], palast: [19, '#b4802c'], uhrturm: [11, '#8a6428'], turm: [9, '#7a5a2a'], juwel: [2, '#7a5cc0'], stand: [4.5, '#b87a2c'], auto: [6.4, '#ffd98a'] };
 
   /* ---------- Boden ---------- */
-  let groundMesh = null, groundE = 0;
+  let groundMesh = null;
   function buildGround(W) {
     if (groundMesh) return;
     const N = Math.min(2048, renderer.capabilities.maxTextureSize || 2048);
     let E = 0; const tex = canvasTex(N, N, g => { E = paintGround(g, N, W); });
-    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); groundE = E;
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     groundMesh = new THREE.Mesh(flat(E), own(cut(new THREE.MeshLambertMaterial({ map: tex })))); scene.add(groundMesh);
     /* Umland: dunkler Samt mit feinem Rautenmuster */
     const tile = canvasTex(128, 128, g => { g.fillStyle = '#17141d'; g.fillRect(0, 0, 128, 128); g.strokeStyle = 'rgba(212,175,55,.22)'; g.lineWidth = 2; g.beginPath(); g.moveTo(64, 0); g.lineTo(128, 64); g.lineTo(64, 128); g.lineTo(0, 64); g.closePath(); g.stroke(); g.fillStyle = 'rgba(246,227,161,.3)'; g.fillRect(61, 61, 6, 6); });
@@ -346,11 +346,11 @@ function create(THREE, canvas) {
   const feed = (slot, p) => { const v = holeViews[slot]; if (v) v.power = Math.min(1.4, v.power + p); };
 
   /* ---------- Kamera ---------- */
-  let aspect = 1, cw = 1, chh = 1;
+  let aspect = 1;
   const cam = { x: 0, z: 0, d: 50, init: false, shake: 0, st: 0 };
   const PITCH = 57 * PI / 180, T = Math.tan(20 * PI / 180);
   const wanted = R => Math.max((11.5 + R * 5) / 2 / (T * aspect), 19 + R * 4.6);
-  function resize(w, h, ratio) { cw = w; chh = h; aspect = w / h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = aspect; camera.updateProjectionMatrix(); }
+  function resize(w, h, ratio) { aspect = w / h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = aspect; camera.updateProjectionMatrix(); }
 
   function render(sim, dt, view) {
     /* view: {x, z, R, still, yaw, pitch, dist, mix: 0..1 Übergang von der Kamerafahrt zur Spielkamera, free: ohne Randbremse} */

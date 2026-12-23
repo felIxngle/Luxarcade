@@ -8,7 +8,7 @@
      Server-Autorität (Server-Funktion + Supabase Service-Key, RLS/serverseitige Score-Prüfung) – bewusst nicht gefakt. */
 (() => {
 'use strict';
-const K = Kit, M = Mini, { T, R, O, C, btn } = M, ctx = K.ctx;
+const K = Kit, M = Mini, { T, btn } = M, ctx = K.ctx;
 const MP = window.MP = { games: {}, add(g) { MP.games[g.id] = g; }, hot: (x, y, w, h, fn) => K.buttons.push({ x, y, w, h, action: fn }) };
 M.over = () => false;
 const BN = ['Ada', 'Max', 'Lia', 'Tom', 'Eva', 'Jan'];
@@ -17,7 +17,7 @@ let pendingAct = null, myHand = null, myHandSeq = -1, myDrawn = null, myDrawnSeq
 /* Nachrichten-Sequenzen (Replay/Dedup): jede gesendete Nachricht trägt eine streng
    steigende Nummer (_s). Der Host prüft sie pro Spieler-ID, Clients prüfen sie für
    Host-Nachrichten. Das ersetzt keine Authentifizierung (Absender-IDs im Broadcast
-   sind fälschbar, siehe SECURITY.md-Hinweis in mpquiz/mp.js-Kommentaren) – es macht
+   sind fälschbar, siehe Dateikopf) – es macht
    aber Replays und versehentliche Duplikate wirkungslos. */
 let sendSeq = -1, lastHostSeq = -1;
 const joinAttempts = []; // Zeitstempel fehlgeschlagener Beitrittsversuche (Client-Rate-Limit)
@@ -53,7 +53,6 @@ const send = o => { if (!net) return; sendSeq++; const m = Object.assign({ _s: s
   net.send(m); };
 // Eingehende Daten sind unvertrauenswürdig (jeder im Kanal kann senden): Form, Länge und Größe prüfen
 const okId = v => typeof v === 'string' && /^[a-z0-9]{1,16}$/.test(v);
-const okSeq = v => v === undefined || (Number.isInteger(v) && v >= 0 && v <= 1e9);
 const okPlayers = a => Array.isArray(a) && a.length >= 1 && a.length <= 12 && a.every(p => p && typeof p === 'object' && okId(p.id) && typeof p.name === 'string' && p.name.length <= 20 && !/[\u0000-\u001F\u007F]/.test(p.name) && typeof p.bot === 'boolean');
 const okState = s => s && typeof s === 'object' && !Array.isArray(s) && JSON.stringify(s).length < 30000;
 const okResult = r => r && typeof r === 'object' && !Array.isArray(r) && (r.winner === null || typeof r.winner === 'string') &&
@@ -261,7 +260,7 @@ function drawJoin() {
   M.kb(Math.max(320, K.H - 230), null, typeCode, true);
 }
 function drawWait() {
-  const W = K.W, t = now();
+  const t = now();
   title(150, 'Raum ' + code, 'Verbinde …');
   if (t - joinT > 1000) { joinT = t; send({ t: 'join', id: me.id, name: myName(), token: quizToken() }); } // Quiz Royale Rejoin: Token mitsenden
   if (t - joinAt > 9000 || !netOk) { msg = netOk ? 'Raum nicht gefunden' : msg; leave(true); }

@@ -7,14 +7,14 @@
 <title>2048 – lux.arcade</title>
 <meta name="description" content="2048 kostenlos im Browser spielen: Zahlen verschmelzen bis zur 2048. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/2048.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, ANIM = 120;
 const TC = { 2: '#efe6d2', 4: '#e8d5a0', 8: '#f5c45a', 16: '#d99a2b', 32: '#d4af37', 64: '#9c7a24', 128: '#b8283f', 256: '#7d4fb8', 512: '#2a5db0', 1024: '#1e8c5a', 2048: '#f6e3a1' };
-let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, winAt = 0, sw = null, moveGen = 0;
+let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, sw = null, moveGen = 0;
 const floaters = [];
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('g2048-best')); } catch (e) {}
@@ -70,7 +70,7 @@ function move(d) {
     merged.forEach(k => pops[k] = now);
     if (gain) { K.beep(500 + Math.min(600, gain * 4), 900 + Math.min(800, gain * 5), .15, 'triangle', .07); floaters.push({ t: '+' + gain, t0: now }); } else K.beep(380, 330, .05, 'sine', .04);
     if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('g2048-best', best); } catch (e) {} }
-    if (!won && grid.some(r => r.includes(2048))) { won = true; winOpen = true; winAt = now; K.beep(400, 1600, .6, 'sine', .1); }
+    if (!won && grid.some(r => r.includes(2048))) { won = true; winOpen = true; K.beep(400, 1600, .6, 'sine', .1); }
     spawn();
     if (!canMove() && !winOpen) { over = true; overAt = performance.now(); K.beep(300, 60, .9, 'sawtooth', .08); submit(); }
   }, ANIM);
@@ -127,7 +127,7 @@ function game(now) {
   K.txt('REKORD', W - 26, 30, 10, '#9a917f', 'right', '700'); K.txt(String(best), W - 26, 61, 28, '#f6e3a1', 'right');
   K.circle('⌂', W / 2 - 30, 34, () => { submit(); K.go('menu'); }); K.circle('↻', W / 2 + 30, 34, () => { submit(); newGame(); });
   K.txt('Wischen oder Pfeiltasten · gleiche Zahlen verschmelzen', W / 2, by0(g) - 30, 13, '#9a917f', 'center', '600');
-  const pad = 14; RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.drawImage(wells(g), g.bx, g.by, g.s, g.s); ctx.restore(); });
+  RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.drawImage(wells(g), g.bx, g.by, g.s, g.s); ctx.restore(); });
   const pos = (r, c) => [g.bx + 10 + c * (g.cell + 10), g.by + 10 + r * (g.cell + 10)];
   ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 400);
   if (anim) { const t = Math.min(1, (now - anim.t0) / ANIM), e = 1 - Math.pow(1 - t, 2);

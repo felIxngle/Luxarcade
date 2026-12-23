@@ -72,7 +72,7 @@ const REIHEN = { 4: [2, 2], 5: [2, 3], 6: [3, 3], 7: [3, 4], 8: [4, 4], 9: [3, 3
 function baue(d, n, f) { let i = 0; d.dataset.n = n; const L = REIHEN[n] || [n]; d.style.setProperty('--sp', Math.max(...L)); d.style.setProperty('--rh', L.length); setze(d, L.map(k => h('div.reihe', Array.from({ length: k }, () => f(i++))))); beob.disconnect(); beob.observe(d); }
 /* Schneehänge der Zeichnung genau unter die Häuserreihen legen */
 const beob = new ResizeObserver(() => legeHaenge());
-function legeHaenge() { const d = $('.dorf'); if (!d) return; const cv = $('#himmel').getBoundingClientRect(), l = [...d.querySelectorAll('.reihe')].map(r => { const b = r.getBoundingClientRect(), a = r.firstElementChild.getBoundingClientRect(), hh = r.querySelector('.haus').getBoundingClientRect(); return { y: hh.bottom - cv.top, rand: a.left - cv.left, o: hh.top }; }); if (!l.length || !cv.height) return; himmel.reihen(l, Math.max(.12, (l[0].y - (l[0].y - (l[0].o - cv.top)) * .42) / cv.height)); }
+function legeHaenge() { const d = $('.dorf'); if (!d) return; const cv = $('#himmel').getBoundingClientRect(), l = [...d.querySelectorAll('.reihe')].map(r => { const a = r.firstElementChild.getBoundingClientRect(), hh = r.querySelector('.haus').getBoundingClientRect(); return { y: hh.bottom - cv.top, rand: a.left - cv.left, o: hh.top }; }); if (!l.length || !cv.height) return; himmel.reihen(l, Math.max(.12, (l[0].y - (l[0].y - (l[0].o - cv.top)) * .42) / cv.height)); }
 
 function start(meldung) {
   raum = M = null; versuch++; wach.aus(); spielRefs = null; history.replaceState(null, '', location.pathname + (window.Net && Net.local ? '?local' : ''));
@@ -225,8 +225,8 @@ function baueChat(r, lebt) {
   setze(r.feld, r.chat.kopf, r.chat.feed, r.chat.spr, r.chat.los);
 }
 function fuelleChat(r, m, lebt) {
-  const c = r.chat, o = m.o, f = c.feed, unten = f.scrollHeight - f.scrollTop - f.clientHeight < 40, da = new Set([...f.children].map(x => +x.dataset.nr)); let neu = 0;
-  for (const e of m.chat) if (!da.has(e.i)) { const li = h('li' + (e.k === 'sys' ? '.sys' : '') + (e.p === m.platz ? '.ich' : '') + (e.g ? '.g' : ''), { 'data-nr': String(e.i) }, e.p >= 0 && h('b', nm(e.p)), h('span', e.x)); let vor = null; for (const x of f.children) if (+x.dataset.nr > e.i) { vor = x; break; } f.insertBefore(li, vor); neu++; if (e.p >= 0 && c.nr && !e.g) { const hs = r.dorf.querySelector(`.hs[data-i="${e.p}"]`); if (hs) { hs.classList.remove('spricht'); void hs.offsetWidth; hs.classList.add('spricht'); setTimeout(() => hs.classList.remove('spricht'), 2600); } } }
+  const c = r.chat, o = m.o, f = c.feed, unten = f.scrollHeight - f.scrollTop - f.clientHeight < 40, da = new Set([...f.children].map(x => +x.dataset.nr));
+  for (const e of m.chat) if (!da.has(e.i)) { const li = h('li' + (e.k === 'sys' ? '.sys' : '') + (e.p === m.platz ? '.ich' : '') + (e.g ? '.g' : ''), { 'data-nr': String(e.i) }, e.p >= 0 && h('b', nm(e.p)), h('span', e.x)); let vor = null; for (const x of f.children) if (+x.dataset.nr > e.i) { vor = x; break; } f.insertBefore(li, vor); if (e.p >= 0 && c.nr && !e.g) { const hs = r.dorf.querySelector(`.hs[data-i="${e.p}"]`); if (hs) { hs.classList.remove('spricht'); void hs.offsetWidth; hs.classList.add('spricht'); setTimeout(() => hs.classList.remove('spricht'), 2600); } } }
   const runter = () => { f.scrollTop = f.scrollHeight; }; if (!c.nr) { runter(); requestAnimationFrame(runter); } c.unten = unten || !c.nr; c.nr = 1;
   if (!lebt) {
     const alle = !!m.g.alle; gleiche(c.kopf, h('div', h('h2', 'Dein Licht ist aus.'), h('p', alle ? 'Du siehst jetzt alle Rollen. Verrate nichts.' : 'Du schaust weiter zu.')), m.solo && h('button.knopf.schmal', { an: () => raum.schneller(m.tempo > 1 ? 1 : 5) }, m.tempo > 1 ? 'Normal' : 'Schneller')); c.spr.hidden = true; c.los.hidden = !!m.solo; if (c.unten) f.scrollTop = f.scrollHeight; return;

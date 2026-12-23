@@ -7,14 +7,14 @@
 <title>Flappy – lux.arcade</title>
 <meta name="description" content="Flappy kostenlos im Browser spielen: Tippen, flattern, Röhren ausweichen. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/flap.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, L3 = window.Lux3D;
 
-let by, vy, pipes, score, best = 0, over, overAt, started, submitted, spawnT, lastT = 0, scroll = 0, flapT = -1e9, deadT = 0;
+let by, vy, pipes, score, best = 0, over, overAt, started, submitted, spawnT, lastT = 0, scroll = 0, flapT = -1e9;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('flap-best')); } catch (e) {}
 const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());

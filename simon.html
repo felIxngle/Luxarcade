@@ -7,14 +7,14 @@
 <title>Simon – lux.arcade</title>
 <meta name="description" content="Simon kostenlos im Browser spielen: Farben und Töne merken. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/simon.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -32,7 +32,7 @@ const raw = f => window.__luxRaw ? window.__luxRaw(f) : f();
 const sh = (c, f, a) => L3 ? L3.shade(c, f, a) : c;
 
 /* Juwelen-Tasten: Rubin, Bernstein, Smaragd, Saphir (oben links, oben rechts, unten links, unten rechts) */
-const PADS = ['#c62f48', '#e09a2b', '#1f9a62', '#2f6fd0'], NAMES = ['Rubin', 'Bernstein', 'Smaragd', 'Saphir'], TONES = [330, 415, 262, 494];
+const PADS = ['#c62f48', '#e09a2b', '#1f9a62', '#2f6fd0'], TONES = [330, 415, 262, 494];
 /* Winkelbereich je Taste (Canvas-Winkel, y nach unten) */
 const ANG = [[Math.PI, Math.PI * 1.5], [Math.PI * 1.5, TAU], [Math.PI * .5, Math.PI], [0, Math.PI * .5]];
 let seq, step, mode, lit = -1, score, best = 0, over, overAt, submitted, timers = [], showPaused = false;

@@ -77,7 +77,6 @@ export function neuesSpiel(spieler, cfg, now, rnd) {
 
 export const lebende = S => S.pl.map((_, i) => i).filter(i => S.pl[i].lebt);
 const rudel = S => lebende(S).filter(i => S.pl[i].rolle === 'graupelz');
-const mit = (S, rolle) => lebende(S).find(i => S.pl[i].rolle === rolle);
 const lebt = (S, t) => Number.isInteger(t) && t >= 0 && t < S.pl.length && S.pl[t].lebt;
 
 function eintrag(S, e) { e.i = ++S.chatNr; e.n = S.nacht; S.chat.push(e); if (S.chat.length > 400) S.chat.shift(); S.v++; return e; }

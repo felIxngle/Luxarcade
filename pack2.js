@@ -5,7 +5,6 @@ const M = Mini, K = M.K, ctx = M.ctx, { T, rnd, pick, hud } = M, end = (s, l) =>
 const PL = K.PAL, IV = PL.ivory, TX = PL.muted;
 const L = window.Lux3D, TAU = Math.PI * 2;
 const raw = f => (window.__luxRaw ? window.__luxRaw(f) : f());
-const LX = ['#c62f48', '#e09a2b', '#1f9a62', '#2f6fd0', '#8b5bd6', '#22a9b8'];
 const GOLD = '#d4af37', GOLDL = '#f6e3a1', GOLDD = '#9c7a24';
 const crect = (cx, cy, r, x, y, w, h) => { const nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h)); return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

@@ -20,10 +20,9 @@
   function emptyGrid() { return new Array(81).fill(0); }
   function rowOf(i) { return Math.floor(i / 9); }
   function colOf(i) { return i % 9; }
-  function boxOf(i) { return Math.floor(rowOf(i) / 3) * 3 + Math.floor(colOf(i) / 3); }
 
   function peers(i) {
-    var r = rowOf(i), c = colOf(i), b = boxOf(i), out = [], seen = {};
+    var r = rowOf(i), c = colOf(i), out = [], seen = {};
     var k, j;
     for (k = 0; k < 9; k++) { j = r * 9 + k; if (j !== i) { out.push(j); seen[j] = 1; } }
     for (k = 0; k < 9; k++) { j = k * 9 + c; if (j !== i && !seen[j]) { out.push(j); seen[j] = 1; } }

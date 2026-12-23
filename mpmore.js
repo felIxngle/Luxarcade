@@ -1,9 +1,7 @@
 /* Vier gewinnt (2 Spieler) und Blitz-Duell (2–6 Spieler, Reaktion). Der Host rechnet; jede Aktion wird streng geprüft (Typ, Spalte 0..6, nur der Spieler am Zug, Zeiten nur vom Host).  Darstellung: Lux3D – aufrechtes Gestell mit Juwel-Chips, Gameshow-Buzzer mit Lauflichtern. */
 (() => {
-const K = Kit, M = Mini, { T } = M, ctx = K.ctx, P = K.PAL, PI = Math.PI;
+const K = Kit, M = Mini, { T } = M, ctx = K.ctx, PI = Math.PI;
 const has = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
-const isObj = a => !!a && typeof a === 'object' && !Array.isArray(a);
-const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const BOT = Array.from(crypto.getRandomValues(new Uint8Array(12)), v => v.toString(36)).join('');
 const dia = (px, py, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(px, py - r); ctx.lineTo(px + r * .85, py); ctx.lineTo(px, py + r); ctx.lineTo(px - r * .85, py); ctx.closePath(); ctx.fill(); };
 const arc = (x, y, r, a, b, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, a, b); ctx.stroke(); };
@@ -12,51 +10,7 @@ const line = (b, r, c, v) => { for (const [dr, dc] of DIRS) { const L = [r * 7 +
 const slot = (b, c) => { for (let r = 5; r >= 0; r--) if (!b[r * 7 + c]) return r; return -1; };
 const okC4 = s => isObj(s) && Array.isArray(s.b) && s.b.length === 42 && s.b.every(v => v === 0 || v === 1 || v === 2) && Array.isArray(s.order) && s.order.length === 2 && s.order.every(v => typeof v === 'string' && v.length < 20) && (s.cur === 0 || s.cur === 1) && int(s.n, 0, 42) && int(s.last, -1, 41) && Array.isArray(s.line) && s.line.length <= 4 && s.line.every(v => int(v, 0, 41)) && (s.winner === null || typeof s.winner === 'string') && typeof s.draw === 'boolean' && (s.winner ? s.line.length >= 4 : s.line.length === 0) /* 5er-Reihe ist moeglich: line kann laenger als 4 sein */ && s.b.filter(Boolean).length === s.n;
 const A = { n: -1, fall: null, hover: 3, px: -1, armed: false, wt: 0 };
-/* ---- Darstellung: gemeinsame Helfer (Lux3D-Optik, Schilder, Sprites) ---- */
-const L3 = window.Lux3D, TAU = Math.PI * 2, PW = 196;
-const R = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
-const cl = t => t < 0 ? 0 : t > 1 ? 1 : t;
-const EO = t => 1 - Math.pow(1 - cl(t), 3);
-const EB = t => { t = cl(t); const c = 1.70158, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
-const RM = () => !!(K.fx && K.fx.reduced);
-const sh = (c, f, a = 1) => L3.shade(c, f, a);
-const rrp = (g, x, y, w, h, r) => { r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-const SPR = new Map();
-/* Offscreen-Sprite: einmal zeichnen, danach nur drawImage (Lux3D-Formen zeichnen dabei in den Sprite) */
-function spr(key, w, h, fn) {
-  const s = K.scale || 1, k = key + '|' + Math.round(w * 10) + 'x' + Math.round(h * 10) + '@' + s.toFixed(2); let c = SPR.get(k);
-  if (!c) { c = document.createElement('canvas'); c.__off = 1; c.width = Math.max(1, Math.ceil(w * s)); c.height = Math.max(1, Math.ceil(h * s)); const g = c.getContext('2d'); g.scale(s, s);
-    const old = K.ctx; K.ctx = g; try { R(() => fn(g, w, h)); } finally { K.ctx = old; } if (SPR.size > 120) SPR.clear(); SPR.set(k, c); }
-  return c;
-}
-const blit = (c, x, y, w, h) => ctx.drawImage(c, x, y, w, h);
-/* Layout: Brett mittig, Schilder links/rechts (Querformat) bzw. darüber (Hochformat) */
-function lay(x, cols, rows, o) {
-  const { W, H } = x, land = W > H * 1.15, pad = o.pad, PH = 60, top = 72, bot = o.bot || 60, et = o.top || 0, eb = o.under || 0;
-  const aw = land ? W - 2 * (PW + 40) : W - 22, ah = H - top - 14 - bot - (land ? 0 : PH + 16) - et - eb;
-  const cs = Math.max(10, Math.min(o.max, (aw - 2 * pad) / cols, (ah - 2 * pad) / rows)), bw = cs * cols, bh = cs * rows;
-  const block = bh + 2 * pad + bot + et + eb + (land ? 0 : PH + 16), yb = top + Math.max(0, (H - top - 14 - block) / 2);
-  const y0 = yb + (land ? 0 : PH + 16) + et + pad, x0 = (W - bw) / 2, sy = y0 + bh + pad + eb + 30;
-  const pl = land ? [{ x: x0 - pad - 30 - PW, y: y0 + bh / 2 - 38, w: PW, h: 76 }, { x: x0 + bw + pad + 30, y: y0 + bh / 2 - 38, w: PW, h: 76 }]
-    : [{ x: 12, y: yb, w: (W - 34) / 2, h: PH }, { x: W / 2 + 5, y: yb, w: (W - 34) / 2, h: PH }];
-  return { land, cs, x0, y0, bw, bh, pad, sy, pl, W, H };
-}
-/* Spieler-Schild mit Goldrahmen; aktiver Spieler leuchtet */
-function plate(x, p, o) {
-  const on = o.on, cy = p.y + p.h / 2, r = p.h / 2, k = RM() ? 1 : .75 + .25 * Math.sin(x.now / 320);
-  if (on) { ctx.save(); ctx.shadowColor = 'rgba(246,227,161,.9)'; ctx.shadowBlur = 22 * k; ctx.strokeStyle = `rgba(246,227,161,${.55 + .4 * k})`; ctx.lineWidth = 2.2; rrp(ctx, p.x - 3, p.y - 3, p.w + 6, p.h + 6, r + 3); ctx.stroke(); ctx.restore(); }
-  L3.plate(p.x, p.y, p.w, p.h, { r, fill: on ? 'rgba(58,48,30,.96)' : 'rgba(30,27,22,.94)', fill2: on ? 'rgba(24,20,13,.97)' : 'rgba(12,11,9,.95)' });
-  const ir = p.h * .29, cx = p.x + p.h * .52; o.icon(cx, cy, ir);
-  const tx = p.x + p.h * .96, room = p.w - p.h * .96 - (o.score != null ? 44 : 12), max = Math.max(4, Math.floor(room / 8.4));
-  let nm = String(o.name); if (nm.length > max) nm = nm.slice(0, max - 1) + '…';
-  T(nm, tx, cy + (o.sub || on ? 0 : 5), p.h > 64 ? 16 : 14, on ? '#f4ecd8' : '#cfc4ab', 'left', '600');
-  const sub = on ? (o.me ? 'DU BIST AM ZUG' : 'AM ZUG') : o.sub || '';
-  if (sub) T(sub, tx, cy + 15, 10, on ? '#f6e3a1' : '#8f8571', 'left', '700');
-  if (o.score != null) L3.text(String(o.score), p.x + p.w - r * .9, cy + 1, p.h > 64 ? 30 : 25, '#f6e3a1', { weight: 600 });
-}
-const status = (x, g, txt, mine) => { if (!txt) return; if (mine) L3.text(txt, x.W / 2, g.sy - 6, 24, '#f6e3a1', { weight: 400 }); else T(txt, x.W / 2, g.sy, 15, '#a99f8b', 'center', '600'); };
-const shadowSpr = r => spr('shd', r * 2.6, r * 1.4, (g, w, h) => { g.translate(w / 2, h / 2); g.scale(1, h / w); const q = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(.6, 'rgba(0,0,0,.25)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, w / 2, 0, TAU); g.fill(); });
-const shadowAt = (cx, cy, r, a = 1) => { const c = shadowSpr(Math.round(r)); ctx.save(); ctx.globalAlpha *= a; blit(c, cx - r * 1.3, cy - r * .7, r * 2.6, r * 1.4); ctx.restore(); };
+const { isObj, int, L3, TAU, R, cl, EO, EB, RM, sh, rrp, spr, blit, lay, plate, status, shadowAt } = MPBoard;
 
 const geoC4 = x => lay(x, 7, 6, { max: 70, pad: 16, top: 62, under: 34 });
 const colOf = (x, m) => { const g = geoC4(x), c = Math.floor((m.x - g.x0) / g.cs); return c >= 0 && c < 7 && m.y > g.y0 - g.pad - 90 && m.y < g.y0 + g.bh + g.pad + 40 ? c : -1; };
@@ -109,7 +63,7 @@ MP.add({ id: 'c4net', title: 'Vier gewinnt', desc: 'Vier Steine in eine Reihe.',
   down(x, m) { const c = colOf(x, m); A.armed = c >= 0; if (A.armed) A.hover = c; },
   up(x, m) { const c = colOf(x, m); if (A.armed && c >= 0) A.hover = c; if (A.armed && myTurn(x) && slot(x.s.b, A.hover) >= 0) x.act({ k: 'drop', c: A.hover }); A.armed = false; } });
 function drawC4(x, dt) {
-  const { W, s } = x, g = geoC4(x), now = x.now, cs = g.cs, x0 = g.x0, y0 = g.y0, hr = cs * .4, cr = hr * .97, mine = myTurn(x), over = !!(s.winner || s.draw), rd = RM();
+  const { s } = x, g = geoC4(x), now = x.now, cs = g.cs, x0 = g.x0, y0 = g.y0, hr = cs * .4, cr = hr * .97, mine = myTurn(x), over = !!(s.winner || s.draw), rd = RM();
   const cx = i => x0 + (i % 7 + .5) * cs, cy = i => y0 + ((i / 7 | 0) + .5) * cs, topY = y0 - g.pad - cs * .55;
   if (A.n < 0 || s.n < A.n) { A.n = s.n; A.fall = null; A.wt = 0; }
   else if (s.n !== A.n) { if (s.n === A.n + 1 && s.last >= 0) { const f = A.fall = { i: s.last, v: s.b[s.last], y: 0, pv: 0, hit: false, done: false }; K.tween(f, { y: 1 }, 420 + (s.last / 7 | 0) * 60, 'bounce', () => { f.done = true; }); K.beep(300, 200, .08, 'sine', .05); } A.n = s.n; }
@@ -170,7 +124,7 @@ const geoB = x => { const { W, H } = x, land = W > H * 1.15;
   if (land) { const pw = 440, sw = 250, l = (W - pw - 30 - sw) / 2; const ph = Math.min(H - 96, 500), py = 70 + Math.max(0, (H - 96 - ph) / 2); return { land, p: { x: l, y: py, w: pw, h: ph }, sb: { x: l + pw + 30, y: py + 12, w: sw, h: ph - 30 }, R: 84 }; }
   const ph = Math.min(470, H * .56); return { land, p: { x: 12, y: 68, w: W - 24, h: ph }, sb: { x: 18, y: 68 + ph + 28, w: W - 36, h: H - ph - 68 - 40 }, R: Math.min(88, (W - 24) * .22) }; };
 function drawB(x) {
-  const { W, s, me } = x, now = x.now, g = geoB(x), p = g.p, Rr = g.R, cx = p.x + p.w / 2, cy = p.y + (g.land ? 232 : 214), sig = s.round + s.phase, mine = has(s.locked, me), rd = RM();
+  const { s, me } = x, now = x.now, g = geoB(x), p = g.p, Rr = g.R, cx = p.x + p.w / 2, cy = p.y + (g.land ? 232 : 214), sig = s.round + s.phase, mine = has(s.locked, me), rd = RM();
   if (sig !== B.sig) { B.sig = sig; B.t0 = now; if (s.phase === 'go') { K.beep(520, 1100, .2, 'sine', .09); K.fx.burst(cx, cy, { n: 18, speed: 220, life: 700, size: .8, gravity: 0 }); }
     else if (s.phase === 'show') { K.beep(s.win === me ? 700 : 300, s.win === me ? 1400 : 200, .3, 'triangle', .08); if (s.win === me) K.fx.burst(cx, cy, { n: 26, speed: 260, life: 1000, size: .9, dir: -PI / 2, spread: 3, gravity: 260 }); } else if (s.phase === 'wait') K.beep(300, 300, .05, 'sine', .04); }
   if (mine && !B.lock) K.fx.shake(4, 220); B.lock = mine;

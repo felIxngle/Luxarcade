@@ -198,7 +198,7 @@ export async function kannZurueck(code) {
 export async function tritteBei({ code, fp, name, melde, ende }) {
   if (!K.moeglich()) throw new Error('krypto');
   const ident = await gastIdentitaet(code);
-  let phase = 'suche', hostPub = '', pruef = null, key = null, gk = null, zu = false, netz = 'ok', gestoert = false, wartet = '';
+  let phase = 'suche', pruef = null, key = null, gk = null, zu = false, netz = 'ok', gestoert = false, wartet = '';
   let c = {}, stand = null, priv = null, bis = 0, pt = 0, meld = new Map(), cp = 0, cg = 0, v = 0, pv = 0, schlange = [], anfang = jetzt(), hiUm = 0, frUm = 0, hoerte = jetzt(), fremd = false;
   const leer = () => { meld = new Map(); cp = cg = 0; };
   function modell() {
@@ -218,7 +218,7 @@ export async function tritteBei({ code, fp, name, melde, ende }) {
     if (m.t === 'ke') {
       if (key || m.an !== ident.id || !okPub(m.p) || !okPub(m.s)) return;
       if (fp && await K.fingerabdruck(code, m.p, m.s) !== fp) { fremd = true; return; } // nicht das Raumgerät aus dem Einladungslink
-      hostPub = m.p; pruef = await K.pruefSchluessel(m.s); key = await K.paarSchluessel(ident, m.p, code, m.p, ident.pub); phase = 'beitritt'; hiUm = 0; hoerte = jetzt(); return;
+      pruef = await K.pruefSchluessel(m.s); key = await K.paarSchluessel(ident, m.p, code, m.p, ident.pub); phase = 'beitritt'; hiUm = 0; hoerte = jetzt(); return;
     }
     if (!key) return;
     if (m.t === 'we') {

@@ -704,7 +704,7 @@ function step(P, N) {
   if (!P || N.order.join('|') !== P.order.join('|') || N.seq <= P.seq || N.jump) { if (N.jump || N.seq > 2 || N.winner) sync(N); else deal(N); return; }
   if (N.seq !== P.seq + 1) { sync(N); return; }
   prep(N);
-  const t0 = performance.now(), n = N.order.length, actor = P.order[P.cur], played = !!N.top && (N.top !== P.top || N.discLen === P.discLen + 1);
+  const t0 = performance.now(), actor = P.order[P.cur], played = !!N.top && (N.top !== P.top || N.discLen === P.discLen + 1);
   const pen = false, d = diffHand(N.mine);
   let tLand = 0, tEnd = 0;
   if (N.deckLen > P.deckLen + 1) { // neu gemischt
@@ -1041,7 +1041,7 @@ const CSS = `
 let root = null, tl = null, pl = null, awake = false, X = null, L = null, gen = 0, me = '', frames = 0;
 const E = {};
 let shown = null, q = [], lastSig = '', blockUntil = 0, snapS = null, snapQ = -1, overKey = null, overAt = 0, overBuilt = false, celebEnd = 0, lastHud = '';
-let spots = new Map(), dealerCards = [], shoeN = 0;
+let spots = new Map(), dealerCards = [];
 const timers = new Set(), temps = new Set();
 const mk = (tag, cls, par) => { const e = document.createElement(tag); if (cls) e.className = cls; if (par) par.appendChild(e); return e; };
 const tplC = {};

@@ -6,6 +6,7 @@ const enabled = !!(cfg.url && cfg.key && !/YOUR_/.test(cfg.url + cfg.key));
 const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Paare', g2048: '2048', snake: 'Snake', tetris: 'Steinschlag', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale', schlund: 'Goldschlund' };
 let sb = null, user = null, ready = null, proInfo = { pro: false };
 let lastFinish = { k: '', t: 0 }; // Idempotenz: derselbe Finish-Aufruf zählt nur einmal (3-s-Fenster)
+const kennt = g => typeof g === 'string' && Object.prototype.hasOwnProperty.call(GAMES, g); // nur eigene Einträge, nicht „toString“ & Co.
 const listeners = new Set();
 const PENDING = 'arcade-pending';
 
@@ -57,7 +58,7 @@ async function signupName(name, pw) {
 async function logout() { await ready; if (sb) { try { await sb.auth.signOut(); } catch (e) {} } user = null; emit(); }
 
 async function submit(game, score) {
-  if (typeof game !== 'string' || !(game in GAMES)) return 'skip';
+  if (!kennt(game)) return 'skip';
   score = Number.isFinite(+score) ? Math.floor(Math.max(0, Math.min(1e9, +score))) : 0;
   if (!(score > 0)) return 'skip';
   await ready;
@@ -75,7 +76,7 @@ function readPending() {
     const parsed = JSON.parse(raw);
     // Altes Format (einzelnes Objekt) abwärtskompatibel lesen
     const list = Array.isArray(parsed) ? parsed : [parsed];
-    return list.filter(p => p && typeof p.game === 'string' && (p.game in GAMES) && Number.isFinite(+p.score)).map(p => ({ id: typeof p.id === 'string' ? p.id.slice(0, 64) : p.game + ':' + p.score + ':' + Math.random().toString(36).slice(2, 8), game: p.game, score: Math.max(0, Math.min(1e9, Math.floor(+p.score))) })).filter(p => p.score > 0);
+    return list.filter(p => p && kennt(p.game) && Number.isFinite(+p.score)).map(p => ({ id: typeof p.id === 'string' ? p.id.slice(0, 64) : p.game + ':' + p.score + ':' + Math.random().toString(36).slice(2, 8), game: p.game, score: Math.max(0, Math.min(1e9, Math.floor(+p.score))) })).filter(p => p.score > 0);
   } catch (e) { return []; }
 }
 function writePending(list) {
@@ -86,7 +87,7 @@ function writePending(list) {
   } catch (e) {}
 }
 function queuePending(game, score) {
-  if (typeof game !== 'string' || !(game in GAMES)) return;
+  if (!kennt(game)) return;
   score = Number.isFinite(+score) ? Math.floor(Math.max(0, Math.min(1e9, +score))) : 0;
   if (!(score > 0)) return;
   const list = readPending();
@@ -109,7 +110,7 @@ async function flushPending() {
   } catch (e) {}
 }
 async function top(game, n = 20) {
-  if (typeof game !== 'string' || !(game in GAMES)) return null;
+  if (!kennt(game)) return null;
   n = Number.isFinite(+n) ? Math.max(1, Math.min(50, Math.floor(+n))) : 20;
   await ready;
   if (!sb) return null;
@@ -118,7 +119,6 @@ async function top(game, n = 20) {
     return error ? null : data;
   } catch (e) { return null; }
 }
-
 
 // ---------- Tags (Rollen/Titel neben dem Namen). Brauchen die RPC tags_for aus supabase/001_tags_admin.sql; ohne sie bleibt alles beim PRO-Abzeichen. ----------
 const tagCache = new Map();
@@ -154,14 +154,11 @@ css.textContent = `
 .ar-head h2{margin:0;font-size:24px}
 .ar-x{background:rgba(255,255,255,.12);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
 .ar-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 10px}
-.ar-tab{flex:1 0 22%;background:rgba(255,255,255,.08);border:0;color:#cfc8ff;font:700 13px inherit;font-family:inherit;padding:8px 4px;border-radius:12px;cursor:pointer;white-space:nowrap}
-.ar-tab.on{background:#f4f4f5;color:#0e0e11}
 .ar-sel{width:100%;background:#1c1c21;border:1px solid rgba(255,255,255,.18);color:#f4f4f5;font:600 15px inherit;font-family:inherit;padding:11px 12px;border-radius:12px;outline:none}
 .ar-list{overflow:auto;padding:4px 14px 14px;min-height:120px}
 .ar-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin-bottom:6px}
 .ar-row.me{background:rgba(255,255,255,.12);outline:1px solid rgba(255,255,255,.3)}
 .ar-rank{width:28px;text-align:center;font-weight:800;color:#ffd43b}
-.ar-av{width:30px;height:30px;border-radius:50%;background:#3a3080;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px}
 .ar-name{flex:1;min-width:0;font-weight:700}.ar-name .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .ar-tag{--tc:#d4af37;display:inline-block;font:700 10px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc);border:1px solid var(--tc);border-radius:99px;padding:3px 7px;background:rgba(255,255,255,.04)}
 .ar-score{font-weight:800;font-variant-numeric:tabular-nums}
@@ -170,11 +167,6 @@ css.textContent = `
 .ar-btn{background:#f4f4f5;color:#0e0e11;border:0;border-radius:24px;padding:11px 20px;font:800 15px system-ui,sans-serif;cursor:pointer}
 .ar-btn.alt{background:rgba(255,255,255,.14);color:#fff}
 .ar-me{font-size:13px;color:#cfc8ff;font-weight:600}
-`;
-document.head.appendChild(css);
-
-const css2 = document.createElement('style');
-css2.textContent = `
 .ar-form{padding:6px 20px 18px;display:flex;flex-direction:column;gap:10px}
 .ar-seg{display:flex;gap:6px}.ar-seg button{flex:1;background:rgba(255,255,255,.08);border:0;color:#a1a1aa;font:700 14px inherit;font-family:inherit;padding:10px;border-radius:12px;cursor:pointer}
 .ar-seg button.on{background:#f4f4f5;color:#0e0e11}
@@ -185,7 +177,7 @@ css2.textContent = `
 .ar-btn.wide{width:100%}
 .ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 `;
-document.head.appendChild(css2);
+document.head.appendChild(css);
 
 let toastEl, toastT;
 function toast(t) {
@@ -285,7 +277,7 @@ window.Arcade = {
   async client() { await ready; return sb; },
   // Praktisch für Spiele: Score senden und passende Meldung zeigen
   async finish(game, score) {
-    if (typeof game !== 'string' || !(game in GAMES)) return 'skip';
+    if (!kennt(game)) return 'skip';
     const s = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0;
     if (!(s > 0)) return 'skip';
     /* Idempotenz-Schlüssel ist bewusst nur das Spiel (nicht Spiel:Score): Wiederholte Finish-Aufrufe

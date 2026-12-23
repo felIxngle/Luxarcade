@@ -14,7 +14,7 @@
 (() => {
 'use strict';
 const E = KritzelEngine, C = KritzelCodec, P = KritzelPad, WD = KritzelWords, K = Kit;
-const CHUNK = 12000, SERIF = '"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,serif';
+const CHUNK = 12000;
 const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY_RE = /^\d{1,2}\.\d{1,2}$/;
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -656,7 +656,7 @@ function sleep() {
 }
 
 /* ---------- Lobby (eigene DOM-Ebene) ---------- */
-let lob = null, lobSig = '', lobUp = null;
+let lob = null, lobSig = '';
 const CFG_KEY = 'kritzel-cfg';
 function loadCfg() { try { const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); if (E.okCfg(c)) return c; } catch (e) {} return E.defCfg(); }
 function saveCfg(c) { try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {} }

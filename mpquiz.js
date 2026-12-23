@@ -216,7 +216,7 @@ body.hostgone .q3,body.hostgone .q3t{opacity:0!important;visibility:hidden}
 .q3-ti{position:absolute;left:0;right:0;top:0;height:var(--pt);display:flex;align-items:center;justify-content:center;padding-bottom:10px;font:400 var(--tf)/1 ${SERIF};letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(#fff4c8,#f6e3a1 35%,#d4af37 65%,#9c7a24);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.q3-sp{animation:none!important}.q3-a,.q3-qp,.q3-tm b{animation:none!important}}
 `;
-let root = null, tl = null, awake = false, X = null, frames = 0, gen = 0, lastKey = '', lastSc = '', overKey = null, overAt = 0, overBuilt = false;
+let root = null, tl = null, awake = false, X = null, frames = 0, gen = 0, lastKey = '', overKey = null, overAt = 0, overBuilt = false;
 const E = {}, timers = new Set(), temps = new Set(), shownSc = {};
 const mk = (tag, cls, par) => { const e = document.createElement(tag); if (cls) e.className = cls; if (par) par.appendChild(e); return e; };
 function later(ms, fn) { const g = gen; if (!(ms > 0)) { fn(); return; } const id = setTimeout(() => { timers.delete(id); if (g === gen && awake) fn(); }, ms); timers.add(id); }
@@ -251,7 +251,7 @@ function layout() {
   V('--bf', Math.round(cl(w * .06, 36, 76)) + 'px'); tl.style.setProperty('--bf', S.getPropertyValue('--bf')); tl.style.setProperty('--pf', S.getPropertyValue('--pf'));
   return { w, h, port, k };
 }
-let LY = null, LW = 0, LH = 0, LN = 0;
+let LW = 0, LH = 0, LN = 0;
 function pods(s) {
   const key = s.order.join('|'); if (E.podKey === key) return; E.podKey = key; E.pd.textContent = ''; E.pods.clear();
   s.order.forEach((id, i) => { const po = mk('div', 'q3-po' + (id === X.me ? ' me' : ''), E.pd); po.style.setProperty('--jc', DOTC[i % DOTC.length]);
@@ -312,7 +312,7 @@ function render(s, remain) {
   const tt = s.phase === 'ask' ? String(secs) : s.phase === 'reveal' ? 'NÄCHSTE' : 'ENDE'; if (E.tn.textContent !== tt) E.tn.textContent = tt;
 }
 function showOver(r, s) {
-  const rank = ranking(s), top = rank[0], ws = Array.isArray(r.winners) ? r.winners : [], iWon = ws.some(w => w && w.id === X.me) || r.winner === X.me;
+  const rank = ranking(s), ws = Array.isArray(r.winners) ? r.winners : [], iWon = ws.some(w => w && w.id === X.me) || r.winner === X.me;
   E.ovt.textContent = iWon ? (ws.length > 1 ? 'Geteilter Sieg' : 'Champion!') : r.winner ? String(s.names[r.winner] || '?').slice(0, 16) + ' gewinnt' : 'Unentschieden'; E.ovt.className = iWon ? 'gd' : '';
   E.ovr.textContent = ''; const MC = ['#d4af37', '#cfd3d8', '#c58b54'];
   rank.forEach(x => { const d = mk('div', 'rk' + (x.id === X.me ? ' me' : ''), E.ovr), i = mk('i', '', d); i.textContent = String(x.place); i.style.setProperty('--mc', MC[x.place - 1] || '#6f6656'); mk('span', '', d).textContent = x.name.slice(0, 16) + (x.id === X.me ? ' (du)' : ''); mk('b', '', d).textContent = x.score + ' Pkt'; });
@@ -331,7 +331,7 @@ function showOver(r, s) {
 function hideOver() { if (!E.ov) return; E.ov.classList.remove('vis', 'on'); overBuilt = false; }
 function frame(x, s, remain) {
   X = x; ensure(); if (!awake) { awake = true; root.style.display = tl.style.display = ''; frames = 0; lastKey = ''; } if (++frames === 2) root.classList.add('on');
-  const n = s.order.length; if (innerWidth !== LW || innerHeight !== LH || n !== LN) { LW = innerWidth; LH = innerHeight; LN = n; LY = layout(); }
+  const n = s.order.length; if (innerWidth !== LW || innerHeight !== LH || n !== LN) { LW = innerWidth; LH = innerHeight; LN = n; layout(); }
   const ti = 'Quiz Royale' + (x.code ? ' · ' + x.code : ''); if (E.ti.textContent !== ti) E.ti.textContent = ti;
   render(s, remain);
   const t = performance.now();
@@ -418,7 +418,7 @@ MP.add({
     return { winner: first.length === 1 ? first[0].id : null, winners: first.map(r => ({ id: r.id, pts: top })), pts: top, lines: rank.map(r => r.place + '. ' + r.name.slice(0, 12) + ' – ' + r.score + ' Punkte') };
   },
   draw(x, dt) {
-    const { W, H, s, me } = x;
+    const { s, me } = x;
     if (!okQ(s)) throw new Error('bad state');
     const q = curQ(s);
     if (!q) throw new Error('bad state');

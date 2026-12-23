@@ -7,14 +7,14 @@
 <title>Breakout – lux.arcade</title>
 <meta name="description" content="Breakout kostenlos im Browser spielen: Ball lenken, alle Steine zerstören. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/breakout.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -41,7 +41,7 @@ function buildBricks() {
   for (let r = 0; r < BR; r++) for (let c = 0; c < BC; c++) { if (level > 1 && (r + c) % (level > 2 ? 5 : 7) === 0 && r > 1) continue; bricks.push({ x: a.x0 + gap + c * (bw + gap), y: a.top + 30 + r * 26, w: bw, h: 22, r, alive: true, t: performance.now() + (r + c) * 40 }); bricksLeft++; }
 }
 function resetBall() { const a = area(); ball = { x: px, y: a.py - RAD - 8, vx: 0, vy: 0, stuck: true }; trail = []; }
-function newGame() { window.__luxRec = false; const a = area(); px = K.W / 2; lives = 3; level = 1; score = 0; over = false; submitted = false; fx = []; floaters = []; dying = []; buildBricks(); resetBall(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
+function newGame() { window.__luxRec = false; px = K.W / 2; lives = 3; level = 1; score = 0; over = false; submitted = false; fx = []; floaters = []; dying = []; buildBricks(); resetBall(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
 function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bo-best', best); } catch (e) {} } if (score > 0) Arcade.finish('breakout', score); }
 function launch() { if (!ball.stuck || over) return; const sp = 300 + level * 20, ang = (Math.random() - .5) * .6; ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.stuck = false; K.beep(500, 800, .08, 'triangle', .06); }
 function step(dt) {
@@ -125,7 +125,7 @@ function hud(now, a) {
   }
 }
 function game(now) {
-  const { W, H } = K, a = area(), since = now - K.t0, dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now;
+  const { W, H } = K, a = area(), dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now;
   if (!over) step(dt);
   /* Bühne: Saphir-Samttisch mit Goldrahmen; Innenfläche = Spielfeld */
   const rim = Math.max(8, Math.min(18, Math.min(a.pw + 32, H) * .028)), th = 16, sx = a.x0 - rim, sy = a.top - rim, sw = a.pw + 2 * rim, shh = H - 6 - th - sy;

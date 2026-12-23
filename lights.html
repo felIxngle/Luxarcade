@@ -7,14 +7,14 @@
 <title>Licht aus – lux.arcade</title>
 <meta name="description" content="Licht aus kostenlos im Browser spielen: Alle Felder dunkel schalten. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/lights.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -69,7 +69,7 @@ function crystal(on, size) {
 }
 const lv = Array.from({ length: N }, () => Array(N).fill(0)), rings = [];
 function game(now) {
-  const { W, H } = K, q = geo(), since = now - K.t0, L3 = window.Lux3D, dt = Math.min(.05, K.dt || .016), pad = Math.max(12, q.c * .22);
+  const { W } = K, q = geo(), since = now - K.t0, L3 = window.Lux3D, dt = Math.min(.05, K.dt || .016), pad = Math.max(12, q.c * .22);
   if (L3) RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); L3.stage({ mat: 'navy', x: q.x0 - pad, y: q.y0 - pad, w: q.s + 2 * pad, h: q.s + 2 * pad, r: 26 }); ctx.restore(); });
   const lit = g.reduce((a, r) => a + r.filter(Boolean).length, 0);
   if (L3) { const pw = Math.min(140, (W - 140) / 2 - 12); L3.plate(12, 10, pw, 62, { r: 14 }); L3.plate(W - 12 - pw, 10, pw, 62, { r: 14 });

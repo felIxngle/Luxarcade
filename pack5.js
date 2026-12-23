@@ -1,6 +1,6 @@
 (() => {
-const M = Mini, K = M.K, ctx = M.ctx, { T, R, O, C, CO, btn, rnd, pick, shuffle, P, hud } = M, end = (s, l) => M.end(s, l), rf = (a, b) => a + Math.random() * (b - a);
-const PL = K.PAL, IV = PL.ivory, GL = PL.gold, TX = PL.muted;
+const M = Mini, K = M.K, ctx = M.ctx, { rnd, pick, hud } = M, end = (s, l) => M.end(s, l), rf = (a, b) => a + Math.random() * (b - a);
+const PL = K.PAL, IV = PL.ivory;
 const L = window.Lux3D;
 const J = L ? L.PAL : { gold: '#d4af37', goldL: '#f6e3a1', goldD: '#9c7a24', rubin: '#c62f48', bernstein: '#e09a2b', smaragd: '#1f9a62', saphir: '#2f6fd0', amethyst: '#8b5bd6', tuerkis: '#22a9b8', perle: '#efe6d2', onyx: '#15130f', ivory: '#f4ecd8' };
 const LX = [J.rubin, J.bernstein, J.smaragd, J.saphir, J.amethyst, J.tuerkis];

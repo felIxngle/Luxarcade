@@ -4,7 +4,7 @@
 const P = CanvasRenderingContext2D.prototype;
 if (P.__depth) return; P.__depth = 1;
 const o = {}; ['fill', 'fillRect', 'beginPath', 'moveTo', 'lineTo', 'arcTo', 'arc', 'rect', 'roundRect', 'closePath', 'quadraticCurveTo', 'bezierCurveTo', 'ellipse'].forEach(n => { o[n] = P[n]; });
-/* Einheitliche Farbwelt (Werte aus PALETTE.md): jede Spielfarbe wird auf die Juwelen-Palette gezogen. Farbton -> Juwel, Helligkeit -> Rampe dunkel / Grundton / hell. Grautöne werden warm. */
+/* Einheitliche Farbwelt: jede Spielfarbe wird auf die Juwelen-Palette gezogen. Farbton -> Juwel, Helligkeit -> Rampe dunkel / Grundton / hell. Grautöne werden warm. */
 const J = { gold: ['#9c7a24', '#d4af37', '#f6e3a1'], rubin: ['#7a1526', '#b8283f', '#e0566a'], bernstein: ['#9a6a14', '#d99a2b', '#f5c45a'], smaragd: ['#0f5a39', '#1e8c5a', '#3cc489'], tuerkis: ['#12656f', '#1f9aa8', '#52c9d6'], saphir: ['#163a75', '#2a5db0', '#5b8ee0'], amethyst: ['#4f2c7d', '#7d4fb8', '#a982e0'] };
 const HUE = { gold: 48, rubin: 352, bernstein: 30, smaragd: 150, tuerkis: 185, saphir: 216, amethyst: 268 };
 const hx = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };

@@ -7,14 +7,14 @@
 <title>Schach gegen die KI – lux.arcade</title>
 <meta name="description" content="Schach kostenlos im Browser spielen: Gegen die KI, drei Stufen. Ohne Download, am Handy, Tablet und PC. Mit Bestenliste und Rängen.">
 <link rel="canonical" href="https://luxarcade.de/chess.html">
-<script src="core.js?v=5986c76f" data-head="static"></script>
+<script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=418b50c8">
-<script src="arcade.js?v=785ce5be"></script>
+<link rel="stylesheet" href="lux.css?v=9086c02e">
+<script src="arcade.js?v=c23a2b9d"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -154,9 +154,7 @@ function gameResult(st) {
 }
 
 // ======================= Spiel / UI =======================
-const GL = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' };
-const LIGHT = '#e9dfc4', DARK = '#5b4331';
-let st = startState(), level = K.savedLevel(1, 1, 3), sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, SQ = 44, BX = 24, BY = 150, best = 0, hist = [], chessGen = 0;
+let st = startState(), level = K.savedLevel(1, 1, 3), sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, best = 0, hist = [], chessGen = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 const loadBest = () => { try { best = cleanBest(localStorage.getItem('chess-best-' + level)); } catch (e) {} };
 loadBest();
@@ -169,11 +167,10 @@ function geo() { const { W, H } = K, key = W + 'x' + H; if (PJ.key === key) retu
   const relTop = Math.max(EDGE * CT / (DIST + EDGE * STt), (3.5 * CT + 1.4) / (DIST + 3.5 * STt)), relBot = (EDGE * CT + TH) / (DIST - EDGE * STt);
   const fov = Math.min(maxW / (2 * EDGE / (DIST - EDGE * STt)), maxH / (relTop + relBot));
   PJ = { fov, cx: W / 2, cy: top + fov * relTop + Math.max(0, maxH - fov * (relTop + relBot)) * .35, key, top };
-  PJ.bot = PJ.cy + fov * relBot; PJ.sNear = fov / (DIST - 3.5 * STt); SQ = PJ.sNear; }
+  PJ.bot = PJ.cy + fov * relBot; PJ.sNear = fov / (DIST - 3.5 * STt); }
 const pr = (X, Y) => { const zz = DIST - Y * STt, s = PJ.fov / zz; return { x: PJ.cx + X * s, y: PJ.cy + Y * CT * s, s }; };
 const unpr = (sx, sy) => { const u = sy - PJ.cy, Y = u * DIST / (PJ.fov * CT + u * STt), s = PJ.fov / (DIST - Y * STt); return { X: (sx - PJ.cx) / s, Y }; };
 const sqC = i => pr((i & 7) - 3.5, (i >> 3) - 3.5);
-const sq = i => sqC(i);
 function start() { window.__luxRec = false; chessGen++; K.audio(); st = startState(); hist = [posKey(st)]; sel = -1; targets = []; last = null; anim = null; thinking = false; result = null; capW = []; capB = []; submitted = false; K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
 function doMove(m) {
   const mover = st.b[m.from], cap = st.b[m.to] || (m.fl === 'ep' ? { c: opp(mover.c), p: 'P' } : null);
@@ -269,7 +266,7 @@ function quad(g, X0, Y0, X1, Y1) { const a = pr(X0, Y0), b = pr(X1, Y0), c = pr(
 function boardImg() {
   const { W, H } = K, S = K.scale || 1, key = PJ.key + '|' + S; if (BRD && brdKey === key) return BRD; brdKey = key;
   const cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil(W * S); cv.height = Math.ceil(H * S); const g = cv.getContext('2d'); g.scale(S, S);
-  raw(() => { const E = EDGE, nl = pr(-E, E), nr = pr(E, E), fl = pr(-E, -E), fr = pr(E, -E), thp = TH * nl.s;
+  raw(() => { const E = EDGE, nl = pr(-E, E), nr = pr(E, E), fl = pr(-E, -E), thp = TH * nl.s;
     /* Schatten */
     g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 40; g.shadowOffsetY = 24; g.fillStyle = '#000'; g.beginPath(); quad(g, -E, -E, E, E); g.fill(); g.restore();
     /* Vorderkante (Dicke) */

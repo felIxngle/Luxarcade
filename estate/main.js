@@ -312,7 +312,7 @@ function lobby() {
 function myDecision() { return state && R.actor(state) === me && !state.players[me].out && state.phase !== 'over'; }
 function render() {
   if (!state) return;
-  const st = state, cur = st.players[st.cur];
+  const st = state;
   $('round').textContent = st.maxRounds ? `Runde ${st.round}/${st.maxRounds}` : `Runde ${st.round}`;
   $('players').innerHTML = st.players.map((p, i) => `<div class="le-player${i === st.cur && st.phase !== 'over' ? ' on' : ''}${p.out ? ' out' : ''}" style="--c:${p.color}" data-p="${i}">${tokImg(p.token)}<div><b>${esc(p.bot ? p.name.replace(/\s*\([^)]*\)\s*$/, '') : p.name)}${i === me && mode && p.name !== 'Du' ? ' (du)' : ''}</b><span>${p.out ? 'bankrott' : fmt(p.cash)}${p.bot ? '<i class="bot">' + esc(LEVEL_NAMES[p.bot] || 'Bot') + '</i>' : ''}</span></div></div>`).join('');
   /* Am Zug */

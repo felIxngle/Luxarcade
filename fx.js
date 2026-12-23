@@ -1,5 +1,5 @@
 /* lux.arcade – Effekte & 3D-Helfer (Canvas 2D): Tweens, Partikel, Pop-Texte, Shake, Ripple, Zählwerke, Karte 3D, Würfel 3D.
-   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt. Dokumentation: ENGINE-API.md */
+   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt. */
 (() => {
 'use strict';
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -107,7 +107,7 @@ function init(K) {
     if (flat) { c.translate(-w / 2, -h / 2); c.save(); rrp(c, 0, 0, w, h, r); c.clip(); fn(c, w, h); c.restore(); c.strokeStyle = o.edge || 'rgba(0,0,0,.45)'; c.lineWidth = 1; rrp(c, .5, .5, w - 1, h - 1, r); c.stroke(); if (lift > 0) { c.strokeStyle = `rgba(246,227,161,${.35 * lift})`; rrp(c, 1, 1, w - 2, h - 2, r); c.stroke(); } }
     else {
       const key = o.key ? o.key + (front ? ':f' : ':b') : null, tex = texture(key, front ? 0 : 1, w, h, (g, ww, hh) => { rrp(g, 0, 0, ww, hh, r); g.clip(); fn(g, ww, hh); g.strokeStyle = o.edge || 'rgba(0,0,0,.45)'; g.lineWidth = 1; rrp(g, .5, .5, ww - 1, hh - 1, r); g.stroke(); }, o.dirty);
-      const F = w * 3.2, N = clamp(Math.ceil(w * Math.abs(cs) / 5), 6, 40), tw2 = tex.width / N, s = S(); let top0 = 0, bot0 = 0;
+      const F = w * 3.2, N = clamp(Math.ceil(w * Math.abs(cs) / 5), 6, 40), tw2 = tex.width / N; let top0 = 0, bot0 = 0;
       for (let i = 0; i <= N; i++) { const X = -w / 2 + w * i / N, z = X * sn, k = F / (F + z); XS[i] = X * cs * k; }
       c.imageSmoothingEnabled = true;
       for (let i = 0; i < N; i++) { const a = XS[i], b = XS[i + 1], xl = Math.min(a, b), dw = Math.abs(b - a) + .6, Xm = -w / 2 + w * (i + .5) / N, k = F / (F + Xm * sn), hh = h * k, si = front ? i : N - 1 - i;
@@ -120,7 +120,7 @@ function init(K) {
   const NRM = { 1: [0, 0, 1], 6: [0, 0, -1], 2: [1, 0, 0], 5: [-1, 0, 0], 3: [0, 1, 0], 4: [0, -1, 0] };
   const FACE_AXES = { 1: [[1, 0, 0], [0, 1, 0]], 6: [[-1, 0, 0], [0, 1, 0]], 2: [[0, 0, -1], [0, 1, 0]], 5: [[0, 0, 1], [0, 1, 0]], 3: [[1, 0, 0], [0, 0, -1]], 4: [[1, 0, 0], [0, 0, 1]] };
   const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
-  const rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }, ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; }, rz = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
+  const rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; }, ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
   const mm = (a, b) => { const o = new Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j]; return o; };
   const mv = (m, v) => [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]];
   const axisAngle = (ax, a) => { let [x, y, z] = ax; const l = Math.hypot(x, y, z) || 1; x /= l; y /= l; z /= l; const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; };

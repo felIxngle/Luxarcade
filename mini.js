@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const K = Kit, M = window.Mini = { games: {}, add(o) { M.games[o.id] = o; }, K, ctx: K.ctx };
-/* Juwelen-Palette (PALETTE.md): Rubin, Bernstein, Smaragd, Saphir, Amethyst, Türkis */
+/* Juwelen-Palette: Rubin, Bernstein, Smaragd, Saphir, Amethyst, Türkis */
 M.P = ['#e0566a', '#f5c45a', '#3cc489', '#5b8ee0', '#a982e0', '#52c9d6'];
 M.T = (t, x, y, s = 16, c = '#f4f4f5', a = 'center', w = '600') => K.txt(String(t), x, y, s, c, a, w);
 /* Exakte Farben (z. B. Farbmischen: rgb(r,g,b) ohne Alpha) werden nicht auf die Juwelen-Palette gezogen */
