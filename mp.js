@@ -148,7 +148,7 @@ function startGame() { st = G.init(pub(players), roomCfg); ui = {}; over = null;
 function hostRoom(online) {
   isHost = true; hostId = me.id; roomMax = 0; roomMax = maxP(); roomCfg = typeof G.defCfg === 'function' ? G.defCfg() : G.modes ? { mode: savedMode() } : null; players = [{ id: me.id, name: myName(), bot: false, seen: now() }]; msg = '';
   if (online) { code = newCode(); openNet(); K.go('lobby'); }
-  else { code = ''; while (players.length < maxP()) addBot(); startGame(); }
+  else { code = ''; const n = Math.max(G.min, Math.min(maxP(), G.solo || maxP())); while (players.length < n) addBot(); startGame(); }
 }
 function addBot() { const n = players.filter(p => p.bot).length; const suf = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(36)).join('').slice(0, 8); players.push({ id: 'bot' + suf, name: 'Bot ' + BN[n % BN.length], bot: true, seen: 0 }); }
 function joinRoom(c) {

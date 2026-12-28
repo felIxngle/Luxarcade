@@ -23,21 +23,26 @@
 <meta name="twitter:image" content="https://luxarcade.de/og/nim.jpg">
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"VideoGame","name":"Nim","description":"Wer den letzten Stab nimmt, gewinnt.","url":"https://luxarcade.de/spiele/nim.html","image":"https://luxarcade.de/og/nim.jpg","inLanguage":"de","genre":"Brettspiel","gamePlatform":["Webbrowser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Alle","isAccessibleForFree":true,"playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"lux.arcade","url":"https://luxarcade.de/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"lux.arcade","item":"https://luxarcade.de/"},{"@type":"ListItem","position":2,"name":"Spiele","item":"https://luxarcade.de/games.html"},{"@type":"ListItem","position":3,"name":"Nim","item":"https://luxarcade.de/spiele/nim.html"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wer gewinnt?","acceptedAnswer":{"@type":"Answer","text":"Wer den letzten Stab nimmt."}},{"@type":"Question","name":"Wie viele Stäbe darf ich nehmen?","acceptedAnswer":{"@type":"Answer","text":"Einen bis drei pro Zug."}},{"@type":"Question","name":"Gibt es eine sichere Strategie?","acceptedAnswer":{"@type":"Answer","text":"Ja: Immer ein Vielfaches von 4 zurücklassen."}}]}]</script>
 <script>window.LUX_GAME_ID = "nim";</script>
+<link rel="preload" as="image" href="/covers/nim.webp?v=e340582f" imagesrcset="/covers/480/nim.webp?v=7b34348a 480w, /covers/nim.webp?v=e340582f 1000w" imagesizes="(max-width:820px) 92vw, 460px" fetchpriority="high">
+<link rel="prefetch" as="script" href="/kit.js?v=cb2497ce">
+<link rel="prefetch" as="script" href="/lux3d.js?v=e74a7159">
+<link rel="prefetch" as="script" href="/mini.js?v=7d96d4ee">
+<link rel="prefetch" as="script" href="/pack4.js?v=44cf7017">
 <meta name="theme-color" content="#0b0a09">
-<script src="/core.js?v=951002ca" data-head="static"></script>
+<script src="/core.js?v=1ec27be4" data-head="static"></script>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="/lux.css?v=9086c02e">
-<script src="/arcade.js?v=c23a2b9d"></script>
+<link rel="stylesheet" href="/lux.css?v=8ead75b8">
+<script src="/arcade.js?v=3d14d7d0"></script>
 <script src="/ads.js?v=654f4ffd"></script>
-<script src="/catalog.js?v=e2a794b6"></script>
-<script src="/covers.js?v=8d3f638f"></script>
-<script src="/icons.js?v=4d50387c"></script>
-<script src="/site.js?v=0d43826f"></script>
-<link rel="stylesheet" href="/site.css?v=be443162">
+<script src="/catalog.js?v=dc0b0154"></script>
+<script src="/covers.js?v=7d1bb612"></script>
+<script src="/icons.js?v=f1453785"></script>
+<script src="/site.js?v=d5324cb8"></script>
+<link rel="stylesheet" href="/site.css?v=8f660e9b">
 <style>
   .crumb{margin:40px 0 0;font-size:14px;color:var(--mut)}.crumb a{text-decoration:none;color:var(--mut)}.crumb a:hover{color:var(--gl)}
   /* nur der Kopf der Spielseite – „.top“ steckt auch in jeder Spielkarte (dort entstanden sonst große Leerflächen) */
@@ -46,41 +51,56 @@
   .desc{font-size:clamp(17px,2vw,21px);color:var(--mut);line-height:1.6;margin:0 0 30px;max-width:30em}
   .chal{margin:0 0 18px;padding:12px 16px;border:1px solid rgba(212,175,55,.45);border-radius:14px;background:rgba(212,175,55,.07);color:#d8cfbb;font-size:15px;line-height:1.45;max-width:520px}.chal b{display:block;color:#f6e3a1;margin-bottom:2px}
   @media(max-width:820px){.chal{margin-left:auto;margin-right:auto}}
-  .top .shot{aspect-ratio:4/3}
-  .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  /* Bild als schwere Kachel: kippt zum Zeiger, das Motiv wandert dahinter gegenläufig (Tiefe) */
+  .kunst{--e:15px;--r:26px;position:relative;padding-bottom:var(--e);border-radius:var(--r);background:linear-gradient(100deg,#3a2c11,#a88430 20%,#5d4717 50%,#c9a240 80%,#3a2c11);box-shadow:inset 0 -1px 0 rgba(255,240,190,.6),0 50px 60px -20px rgba(0,0,0,.95),0 0 90px rgba(212,175,55,.1)}
+  .kunst .frame{position:relative;border-radius:var(--r);border-color:rgba(246,227,161,.5);box-shadow:0 1px 0 rgba(255,240,190,.55)}
+  .kunst .shot{aspect-ratio:1/.86}
+  .kunst .shot img{transform:scale(1.13) translate(calc(var(--px,0)*-7%),calc(var(--py,0)*-7%));transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .kunst .frame:after{content:"";position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,240,196,.2),rgba(255,240,196,.05) 26%,transparent 46%);transform:translate(calc(var(--px,-.25)*50%),calc(var(--py,-.3)*50%));transition:transform .28s;pointer-events:none}
+  .kunst.tilt.kipp{--ly:0px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  #play{--k:9px;padding:20px 34px;font-size:19px;border-radius:18px;position:relative;overflow:visible}
+  #play:before{content:"";border-left:14px solid #1a1408;border-top:9px solid transparent;border-bottom:9px solid transparent}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:26px 18px}
+  .lb li.muted:before{content:none!important}
   .box{padding:26px 28px}.box h2{font-size:24px;margin:0 0 16px}
   .how{margin:0;padding:0;list-style:none;color:var(--mut);line-height:1.7}.how li{display:flex;gap:12px;margin-bottom:8px}.how b{color:var(--g);font-family:var(--serif);font-weight:400;min-width:1.4em}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
-  .stats div{text-align:center;padding:14px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(212,175,55,.04)}.stats b{display:block;font:400 28px var(--serif);color:var(--gl)}.stats span{font-size:13px;color:var(--mut)}
+  .how b{flex:none;width:30px;height:30px;min-width:0;margin-top:-2px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#2a1f08;background:radial-gradient(circle at 34% 28%,#fff3c4,#e2bf5c 38%,#a88430);box-shadow:0 3px 0 #5a4313,0 6px 8px rgba(0,0,0,.5)}.how li{margin-bottom:14px!important}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:30px}
+  .stats div{text-align:center;padding:15px 6px 13px;border-radius:14px;background:linear-gradient(170deg,#2b261d,#15120d);box-shadow:inset 0 1px 0 rgba(246,227,161,.3),0 0 0 1px rgba(212,175,55,.28),0 6px 0 #5d4717,0 7px 0 rgba(246,227,161,.4),0 16px 16px -4px rgba(0,0,0,.7)}.stats b{display:block;font:400 28px var(--serif);color:var(--gl)}.stats span{font-size:13px;color:var(--mut)}
   .lr{list-style:none;margin:0;padding:0}.lr li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(212,175,55,.1);color:var(--mut);font-size:14px}.lr li.on{color:var(--ink)}
-  .lr i{width:12px;height:18px;border-radius:12px 0;border:1px solid rgba(212,175,55,.45);transform:rotate(-25deg);flex:none}.lr li.on i{background:var(--g)}
+  /* Lorbeeren: geprägte Münze, solange offen nur die leere Fassung */
+  .lr i{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:#0b0907;box-shadow:inset 0 3px 5px rgba(0,0,0,.9),0 0 0 1px rgba(212,175,55,.3),0 1px 0 rgba(246,227,161,.25)}
+  .lr i:before{content:"";width:9px;height:14px;border-radius:9px 0;transform:rotate(-25deg);border:1px solid rgba(212,175,55,.42)}
+  .lr li.on i{background:radial-gradient(circle at 34% 28%,#fff3c4,#e2bf5c 38%,#a88430);box-shadow:inset 0 0 0 2px rgba(255,246,208,.35),0 4px 0 #5a4313,0 8px 9px rgba(0,0,0,.5)}.lr li.on i:before{background:#5a4313;border-color:#3b2c0b}
+  .lr span.w{flex:1}.lr u{display:block;height:5px;margin-top:7px;border-radius:9px;background:#0b0907;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(246,227,161,.14);overflow:hidden;text-decoration:none}.lr u:before{content:"";display:block;height:100%;border-radius:9px;background:linear-gradient(#f6e3a1,#c79f30);transform:scaleX(var(--p));transform-origin:0 50%}
   .lb{list-style:none;margin:0;padding:0;counter-reset:r}.lb li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(212,175,55,.1);font-size:15px}
   .lb li:before{counter-increment:r;content:counter(r);font-family:var(--serif);color:var(--g);width:1.4em}
+  .lb li:not(.muted):nth-child(-n+3):before{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;color:#2a1f08;background:radial-gradient(circle at 34% 28%,#fff3c4,#e2bf5c 38%,#a88430);box-shadow:0 3px 0 #5a4313}.lb li:nth-child(2):before{background:radial-gradient(circle at 34% 28%,#fff,#d8d2c4 40%,#96907f)!important;box-shadow:0 3px 0 #59554a!important}.lb li:nth-child(3):before{background:radial-gradient(circle at 34% 28%,#ffe0bd,#c98a4b 42%,#8a5626)!important;box-shadow:0 3px 0 #50300f!important}
   .lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .sc{color:var(--gl);font-variant-numeric:tabular-nums}
   .seo-text{margin:56px 0 24px;padding:30px 32px;max-width:760px;border-top:1px solid var(--line);color:var(--mut);line-height:1.75}.seo-text h2{font-size:22px;color:var(--ink);margin:26px 0 10px}.seo-text h2:first-child{margin-top:0}.seo-text ul{margin:0;padding-left:20px}.seo-text li{margin-bottom:6px}.seo-text dt{color:var(--ink);margin-top:12px}.seo-text dd{margin:2px 0 0}
   .muted{color:var(--mut);font-size:14px}
-  .launch{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0a09;opacity:0;pointer-events:none;transition:opacity .35s}
-  .launch.on{opacity:1;pointer-events:auto}
-  .launch .coin{transform:scale(.6);transition:transform .7s cubic-bezier(.2,.8,.2,1)}.launch.on .coin{transform:scale(1.25)}
-  .launch.on .coin .in{animation:spinfast .9s cubic-bezier(.4,0,.2,1) forwards}
-  @keyframes spinfast{from{transform:rotateY(0)}to{transform:rotateY(720deg)}}
-  .launch p{position:absolute;bottom:18%;width:100%;text-align:center;font:400 22px var(--serif);color:var(--gl)}
-  @media(max-width:820px){#main>.top{grid-template-columns:1fr;text-align:center}#main>.top .frame{max-width:460px;width:100%;margin:0 auto}.desc{margin-left:auto;margin-right:auto}.cta{justify-content:center}.cols{grid-template-columns:1fr}}
+  /* Start: Das Bild löst sich, holt kurz Schwung und wird zum Spiel (eine halbe Sekunde, nur transform und opacity) */
+  .launch{position:fixed;inset:0;z-index:50;overflow:hidden;visibility:hidden;pointer-events:none}
+  .launch.on{visibility:visible;pointer-events:auto}
+  .launch:before{content:"";position:absolute;inset:0;background:#0b0a09;opacity:0}.launch.on:before{opacity:1;transition:opacity .3s}
+  .flug{position:absolute;overflow:hidden;border-radius:26px;background:#12100c;box-shadow:0 0 0 1px rgba(246,227,161,.5);will-change:transform}.flug .shot{height:100%}
+  .launch p{position:absolute;left:0;right:0;bottom:16%;margin:0;padding:0 24px;text-align:center;font:400 clamp(26px,5vw,44px) var(--serif);color:var(--gl)}
+  @media(max-width:820px){#main>.top{grid-template-columns:1fr;text-align:center}#main>.top .kunst{max-width:460px;width:100%;margin:0 auto}.desc{margin-left:auto;margin-right:auto}.cta{justify-content:center}.cols{grid-template-columns:1fr}}
   @media(max-width:600px){
     .crumb{margin-top:20px}
     #main>.top{padding:16px 0 32px;gap:20px}
-    #main>.top .frame{border-radius:18px}
+    #main>.top .kunst{--r:20px;--e:12px}.kunst .shot{aspect-ratio:4/3}
     #main>.top .eyebrow{justify-content:center}#main>.top .eyebrow:after{content:"";width:22px;height:1px;background:var(--g);flex:none}
     h1{font-size:44px;margin-bottom:12px}
     .desc{font-size:16px;line-height:1.55;margin-bottom:24px}
-    .cta{display:grid;grid-template-columns:1fr;gap:10px}.cta .btn{width:100%}
-    .cols{gap:12px}
+    .cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px 12px}.cta .btn{width:100%;padding-left:10px;padding-right:10px}.cta #play{grid-column:1/-1;min-height:62px}
+    .cols{gap:22px}
     .box{padding:20px 18px}.box h2{font-size:22px;margin-bottom:12px}
     .how li{gap:10px;font-size:15px;line-height:1.6}
     .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
     .stats div{padding:12px 4px;min-width:0}.stats b{font-size:24px}.stats span{font-size:12.5px}
-    section[style]{padding-top:12px!important}
+    section[style]{padding-top:22px!important}
   }
 </style>
 </head>
@@ -100,7 +120,7 @@
 <div class="launch" id="launch"></div>
 <footer id="ftr"></footer>
 <script>
-const { $, esc, CATN, card, coin, cover, bild, start } = LuxSite, I = LuxIcons;
+const { $, esc, CATN, card, cover, bild, start } = LuxSite;
 const LP = window.LuxProgress || { game: () => ({ plays: 0, best: 0, records: 0 }), laurels: () => [false, false, false], daily: () => null };
 const gid = window.LUX_GAME_ID || (window.LUX_ID || (x => x))(new URLSearchParams(location.search).get('g'));
 const g = CATALOG.find(x => x.id === gid);
@@ -108,7 +128,7 @@ if (!g) location.replace('/games.html');
 /* Alte Links (game.html?g=…) auf die Seite für Suchmaschinen umleiten */
 else if (!window.LUX_GAME_ID) location.replace('/spiele/' + g.slug + '.html' + location.hash);
 else {
-const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id, bots = g.cat === 'multi' && !/^(kritzel|estate)$/.test(g.id);
+const st = LP.game(g.id), lau = LP.laurels(st), daily = LP.daily() === g.id, bots = /^\/?(mp|rudelnacht)\.html/.test(g.href) && g.id !== 'kritzel';
 const beat = (() => { const n = parseInt(new URLSearchParams(location.search).get('beat'), 10); return n > 0 && n < 1e9 ? n : 0; })();
 const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).sort(() => Math.random() - .5).sort((a, b) => !!cover(b) - !!cover(a)).slice(0, 4);
 /* Anleitung und Fließtext (tools/game-texts.json) stehen schon fertig im HTML dieser Seite und werden hier nur übernommen. */
@@ -117,7 +137,7 @@ const play = beat ? 'Herausforderung annehmen' : bots ? 'Gegen Bots spielen' : g
 $('#main').innerHTML = `
   <div class="crumb rv"><a href="/games.html">Spiele</a> / <a href="/kategorie/${g.cat}.html">${CATN[g.cat]}</a></div>
   <div class="top">
-    <div class="rv frame"><span class="shot">${bild(g, true)}</span></div>
+    <div class="rv tilt kunst"><div class="frame vtc"><span class="shot">${bild(g, true)}</span></div></div>
     <div class="rv" style="--d:.08s">
       ${daily ? '<p class="eyebrow">Spiel des Tages, erste Runde +40 XP</p>' : ''}
       <h1>${esc(g.title)}</h1>
@@ -127,12 +147,12 @@ $('#main').innerHTML = `
     </div>
   </div>
   <div class="cols">
-    <div class="box panel rv"><h2>So spielst du</h2><ul class="how">${HOW.map((t, i) => `<li><b>${['I', 'II', 'III'][i]}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>
+    ${HOW.length ? `<div class="box panel rv"><h2>So spielst du</h2><ul class="how">${HOW.map((t, i) => `<li><b>${['I', 'II', 'III', 'IV', 'V', 'VI'][i] || i + 1}</b><span>${esc(t)}</span></li>`).join('')}</ul></div>` : ''}
     <div class="box panel rv" style="--d:.06s"><h2>Dein Fortschritt</h2>
       <div class="stats"><div><b>${st.best ? Number(st.best).toLocaleString('de-DE') : '–'}</b><span>Rekord</span></div><div><b>${st.plays}</b><span>Runden</span></div><div><b>${lau.filter(Boolean).length}/3</b><span>Lorbeeren</span></div></div>
-      <ul class="lr">${['Die erste Runde', 'Zehn Runden gespielt', 'Drei neue Rekorde'].map((t, i) => `<li class="${lau[i] ? 'on' : ''}"><i></i>${t}${i === 1 && !lau[1] ? ` <span class="muted">(${st.plays}/10)</span>` : ''}${i === 2 && !lau[2] ? ` <span class="muted">(${st.records || 0}/3)</span>` : ''}</li>`).join('')}</ul></div>
+      <ul class="lr">${[['Die erste Runde', st.plays, 1], ['Zehn Runden gespielt', st.plays, 10], ['Drei neue Rekorde', st.records || 0, 3]].map(([t, n, z], i) => `<li class="${lau[i] ? 'on' : ''}"><i></i><span class="w">${t}${!lau[i] && z > 1 ? ` <span class="muted">(${n}/${z})</span><u style="--p:${Math.min(1, n / z).toFixed(2)}"></u>` : ''}</span></li>`).join('')}</ul></div>
   </div>
-  <section style="padding-top:16px"><div class="box panel rv"><h2>Bestenliste</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
+  <section style="padding-top:26px"><div class="box panel rv"><h2>Bestenliste</h2><ol class="lb" id="lb"><li class="muted">Lädt …</li></ol></div></section>
   ${sim.length ? `<section><h2 class="rv" style="margin-bottom:24px">Aus demselben Salon</h2><div class="grid">${sim.map(card).join('')}</div></section>` : ''}`;
 if (seoHtml) $('#main').insertAdjacentHTML('beforeend', seoHtml);
 if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(async rows => {
@@ -143,8 +163,15 @@ if (window.Arcade && typeof Arcade.top === 'function') Arcade.top(g.id, 5).then(
 else $('#lb').innerHTML = '<li class="muted">Bestenliste gerade nicht erreichbar.</li>';
 let going = false;
 const go = url => { if (going) return; going = true;
-  const launch = () => { const L = $('#launch'); L.innerHTML = coin(I.icon(g.id), 200) + `<p>${esc(g.title)}</p>`;
-    requestAnimationFrame(() => L.classList.add('on')); setTimeout(() => { location.href = new URL(url, location.origin + '/').href; }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 50 : 950); };
+  const launch = () => { const L = $('#launch'), weg = () => { location.href = new URL(url, location.origin + '/').href; };
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || !L.animate) return weg();
+    let r = $('.kunst').getBoundingClientRect(); const W = innerWidth, H = innerHeight;
+    if (r.bottom < 40 || r.top > H - 40) { const k = Math.min(W * .7, 360); r = { left: (W - k) / 2, top: (H - k) / 2, width: k, height: k }; }
+    L.innerHTML = `<div class="flug" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px"><span class="shot">${bild(g, true)}</span></div><p>${esc(g.title)}</p>`; L.classList.add('on');
+    const x = W / 2 - r.left - r.width / 2, y = H / 2 - r.top - r.height / 2, s = Math.max(W / r.width, H / r.height) * 1.5;
+    L.firstChild.animate([{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.3,0,.3,1)' }, { transform: `translate(${x}px,${y}px) perspective(900px) rotateY(-16deg) rotateX(7deg) scale(.94)`, opacity: 1, offset: .44, easing: 'cubic-bezier(.6,0,.9,.5)' }, { transform: `translate(${x}px,${y}px) perspective(900px) rotateY(0deg) rotateX(0deg) scale(${s})`, opacity: 0 }], { duration: 560, fill: 'forwards' });
+    L.lastChild.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: 90, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    setTimeout(weg, 540); };
   /* Lade-Werbung: erst das Interstitial (PRO: kein Interstitial, altes Verhalten).
      carry:true markiert die Zielseite, damit sie kein zweites Mal wirbt. */
   try { if (window.LuxAds && typeof LuxAds.showOnce === 'function') { LuxAds.showOnce({ carry: true }).then(launch, launch); return; } } catch (e) {}

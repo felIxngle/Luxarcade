@@ -2039,5 +2039,304 @@
     "a": "Graupelz und Zuträger spielen für das Rudel. Türmerin, Laternenwache, Apothekerin und Dorfbewohner spielen für das Dorf. Welche dabei sind, hängt von der Zahl der Häuser ab."
    }
   ]
+ },
+ "dame": {
+  "how": [
+   "Zieh deine Steine schräg vorwärts über die dunklen Felder, per Tippen oder Ziehen.",
+   "Kannst du schlagen, musst du schlagen, und zwar so lange, wie es weitergeht.",
+   "Erreicht ein Stein die letzte Reihe, wird er zur Dame und zieht beliebig weit in alle Richtungen."
+  ],
+  "about": "Dame nach deutschen Regeln auf 64 Feldern: zwölf Steine pro Seite, Elfenbein beginnt. Du spielst gegen einen Bot oder per Raumcode gegen Freunde. Gewonnen hat, wer dem anderen alle Steine nimmt oder ihn festsetzt. Nach 40 Zügen (beide zusammen) ohne Schlag und ohne Steinzug ist es Remis.",
+  "tips": [
+   "Lass die hinterste Reihe so lange stehen, wie es geht: Dort kommt keine Dame durch.",
+   "Schlagzwang gilt auch für den anderen, also opfere einen Stein und hol dir zwei zurück.",
+   "Steine am Rand kann niemand überspringen, dafür haben sie auch nur einen Weg."
+  ],
+  "faq": [
+   {
+    "q": "Dürfen einfache Steine rückwärts schlagen?",
+    "a": "Nein, sie ziehen und schlagen nur vorwärts. Rückwärts darf nur die Dame."
+   },
+   {
+    "q": "Muss ich die längste Schlagkette nehmen?",
+    "a": "Nein, du wählst frei, welche Kette du schlägst. Eine angefangene Kette musst du aber zu Ende schlagen."
+   }
+  ]
+ },
+ "muehle": {
+  "how": [
+   "Setzt abwechselnd je neun Steine auf die Punkte des Bretts.",
+   "Danach ziehst du einen Stein pro Zug entlang der Linie auf den nächsten freien Punkt.",
+   "Drei eigene Steine auf einer Linie sind eine Mühle: Dafür nimmst du einen gegnerischen Stein vom Brett."
+  ],
+  "about": "Das klassische Mühlespiel mit 24 Punkten und neun Steinen pro Seite, gegen einen Bot oder online gegen Freunde. Wer nur noch drei Steine hat, darf auf jeden freien Punkt springen. Verloren hat, wer weniger als drei Steine besitzt oder nicht mehr ziehen kann. Bei dreimal derselben Stellung oder 50 Zügen (beide zusammen) ohne Mühle endet es Remis.",
+  "tips": [
+   "Besetz beim Setzen die Kreuzungen, dort hast du später die meisten Wege.",
+   "Eine Zwickmühle schließt mit jedem Zug eine neue Mühle, also bau darauf hin.",
+   "Halte deine Steine beweglich: Wer eingesperrt ist, verliert auch mit neun Steinen."
+  ],
+  "faq": [
+   {
+    "q": "Darf ich einen Stein aus einer gegnerischen Mühle nehmen?",
+    "a": "Nur wenn alle gegnerischen Steine in Mühlen stehen. Sonst sind sie dort geschützt."
+   },
+   {
+    "q": "Was passiert, wenn ich zwei Mühlen auf einmal schließe?",
+    "a": "Du nimmst trotzdem nur einen Stein. Schön ist es trotzdem."
+   }
+  ]
+ },
+ "schachnet": {
+  "how": [
+   "Tipp eine Figur an oder zieh sie direkt: Die erlaubten Felder leuchten auf.",
+   "Rochade, en passant und Umwandlung funktionieren wie auf dem echten Brett; für die Rochade ziehst du den König zwei Felder.",
+   "Setz den gegnerischen König matt, bevor deiner an der Reihe ist."
+  ],
+  "about": "Vollständiges Schach für zwei, gegen einen Bot oder per Raumcode gegen Freunde. Weiß beginnt, und deine Seite liegt immer unten. Remis gibt es bei Patt, dreimal derselben Stellung, 50 Zügen ohne Schlag und Bauernzug oder zu wenig Material. Eine Uhr gibt es nicht, nur den Blick des anderen.",
+  "tips": [
+   "Bring erst Springer und Läufer ins Spiel, dann die Dame.",
+   "Rochier früh: In der Mitte steht der König im Durchzug.",
+   "Schau vor jedem Zug, was der andere gerade droht. Das spart Türme."
+  ],
+  "faq": [
+   {
+    "q": "Kann ich beim Umwandeln wählen?",
+    "a": "Ja, sobald dein Bauer die letzte Reihe erreicht, suchst du dir Dame, Turm, Läufer oder Springer aus."
+   },
+   {
+    "q": "Gibt es eine Schachuhr?",
+    "a": "Nein, du kannst in Ruhe überlegen. Der Bot braucht meist nur eine gute Sekunde."
+   }
+  ]
+ },
+ "heimlauf": {
+  "how": [
+   "Tippe auf „Würfeln“ oder auf den Würfel in der Mitte; mit einer Sechs kommt eine Figur aus dem Haus und du würfelst gleich nochmal.",
+   "Tippe eine leuchtende Figur an, sie läuft genau die gewürfelten Felder im Uhrzeigersinn – wer auf einer fremden Figur landet, schickt sie nach Hause.",
+   "Nach einer Runde geht es in die eigene Zielgasse, und zwar mit genau passender Zahl; wer zuerst alle Figuren drin hat, gewinnt."
+  ],
+  "about": "Heimlauf ist ein Wettlauf aus der alten Pachisi-Familie für zwei bis vier Spieler, mit 40 Feldern, gedrechselten Figuren und einem Würfel ohne Mitleid. Es gibt zwei Spielarten: klassisch mit vier Figuren oder schnell mit zwei, von denen eine schon auf dem Startfeld steht. Freie Plätze übernehmen Bots, und wer mittendrin geht, wird ebenfalls von einem ersetzt.",
+  "tips": [
+   "Steht niemand von dir auf der Laufbahn, hast du bis zu drei Versuche für die Sechs.",
+   "Solange noch eine Figur im Haus wartet, muss dein Startfeld geräumt werden – plane das ein.",
+   "Ein Vorsprung von mehr als sechs Feldern ist Sicherheit, alles darunter ist Hoffnung."
+  ],
+  "faq": [
+   {
+    "q": "Muss ich schlagen, wenn ich kann?",
+    "a": "Nein. Pflicht ist nur, mit einer Sechs eine Figur herauszubringen und das Startfeld frei zu machen, solange noch jemand im Haus sitzt."
+   },
+   {
+    "q": "Darf ich in der Zielgasse überspringen?",
+    "a": "Nein, eigene Figuren in der Zielgasse werden nicht übersprungen. Auf der Laufbahn darfst du an allen vorbei."
+   }
+  ]
+ },
+ "backgammon": {
+  "how": [
+   "Würfle und tippe einen leuchtenden Stein an, dann das leuchtende Ziel; jede Zahl ist ein eigener Schritt, ein Pasch zählt viermal.",
+   "Auf Zungen mit zwei oder mehr fremden Steinen kommst du nicht, ein einzelner fremder Stein fliegt auf die Bar und muss erst wieder ins Spiel.",
+   "Sind alle deine Steine im Heimfeld, trägst du sie ab – wer zuerst alle fünfzehn los ist, gewinnt."
+  ],
+  "about": "Backgammon nach den üblichen Regeln für zwei, ohne Verdopplungswürfel: 24 Zungen, Bar, Abtragen und die Pflicht, möglichst beide Würfel zu nutzen. Wer gewinnt, bevor der andere einen einzigen Stein abgetragen hat, bekommt doppelte Punkte, im schlimmsten Fall sogar dreifache. Auf dem Handy liegt das Brett hochkant, damit der Daumen auch trifft.",
+  "tips": [
+   "Einzelne Steine sind Einladungen – stell sie möglichst zu zweit ab.",
+   "Mehrere besetzte Zungen hintereinander sind eine Mauer, und sechs davon kommt niemand vorbei.",
+   "Liegst du im Rennen vorn, geh dem Kontakt aus dem Weg; liegst du hinten, such ihn."
+  ],
+  "faq": [
+   {
+    "q": "Warum leuchtet nur ein bestimmter Stein?",
+    "a": "Du musst so viele Würfel nutzen wie möglich, und wenn nur einer geht, dann den höheren. Züge, die das verhindern, leuchten nicht."
+   },
+   {
+    "q": "Was zählt ein Gammon?",
+    "a": "Ein einfacher Sieg bringt 200 Punkte, ein Gammon 400. Steht dabei noch ein gegnerischer Stein auf der Bar oder in deinem Heimfeld, sind es 600."
+   }
+  ]
+ },
+ "fuenf": {
+  "how": [
+   "Ihr setzt abwechselnd je einen Stein auf einen freien Schnittpunkt; Onyx beginnt, und wer Onyx hat, entscheidet das Los.",
+   "Am Handy zeigt der erste Tipp eine Vorschau, der zweite oder der Knopf „Setzen“ macht ernst.",
+   "Wer zuerst fünf oder mehr Steine waagerecht, senkrecht oder schräg in einer Linie hat, gewinnt."
+  ],
+  "about": "Der Klassiker auf 15 mal 15 Punkten in der freien Regel: keine verbotenen Züge, fünf oder mehr in einer Reihe gewinnen. Klingt nach Tic-Tac-Toe, dauert aber länger und tut mehr weh. Der Bot sieht offene Dreier und Vierer und macht sie zu. Ist das Brett voll, endet es unentschieden.",
+  "tips": [
+   "Eine offene Drei musst du sofort beantworten, eine offene Vier ist schon verloren.",
+   "Baue zwei Drohungen auf einmal – abwehren lässt sich nur eine.",
+   "Die Mitte ist mehr wert als der Rand, dort laufen die meisten Linien zusammen."
+  ],
+  "faq": [
+   {
+    "q": "Zählen auch sechs in einer Reihe?",
+    "a": "Ja. Gespielt wird die freie Regel: fünf oder mehr gewinnen, und es gibt keine verbotenen Züge."
+   },
+   {
+    "q": "Wer fängt an?",
+    "a": "Das Los. Wer Onyx bekommt, setzt den ersten Stein – bei jeder neuen Partie wird neu gelost."
+   }
+  ]
+ },
+ "flotte": {
+  "how": [
+   "Stell zuerst deine fünf Schiffe auf: verschieben, drehen oder neu würfeln lassen, dann auf „Bereit“. Schiffe dürfen sich nicht berühren.",
+   "Ihr schießt abwechselnd auf das Raster des Gegenübers. Ein Treffer lässt dich nochmal schießen, Wasser gibt den Zug ab.",
+   "Ist ein Schiff versenkt, wird das Wasser ringsum automatisch markiert. Wer alle fünf Schiffe erwischt, gewinnt."
+  ],
+  "about": "Das Koordinatenspiel für zwei auf zehn mal zehn Feldern, mit Schiffen der Längen 5, 4, 3, 3 und 2. Deine Aufstellung sieht nur du; das Gegenüber bekommt bloß Treffer und Wasser zu sehen. Gegen den Bot oder gegen eine Person im selben Raum.",
+  "tips": [
+   "Schieß im Schachbrettmuster: Kein Schiff ist kürzer als zwei Felder.",
+   "Nach einem Treffer die Nachbarfelder prüfen, erst waagerecht oder senkrecht, dann in dieselbe Richtung weiter.",
+   "Stell nicht alles an den Rand, das ahnt jeder."
+  ],
+  "faq": [
+   {
+    "q": "Dürfen Schiffe nebeneinanderliegen?",
+    "a": "Nein. Auch über Eck darf sich nichts berühren."
+   },
+   {
+    "q": "Was passiert, wenn jemand beim Aufstellen abhaut?",
+    "a": "Dann übernimmt ein Bot mit der vorgeschlagenen Flotte."
+   }
+  ]
+ },
+ "domino": {
+  "how": [
+   "Leg einen Stein an eines der beiden Enden, wenn die Augenzahl passt. Passt er an beide, wählst du das Ende.",
+   "Passt nichts, ziehst du aus dem Vorrat. Ist der leer, wirst du übersprungen.",
+   "Wer seine Steine los ist, bekommt die Augen der anderen. Bei einer Blockade gewinnen die wenigsten Augen die Differenz. Ziel sind 50 Punkte, höchstens sieben Runden."
+  ],
+  "about": "Domino für zwei bis vier mit dem Doppel-Sechs-Satz: zu zweit sieben Steine auf die Hand, sonst fünf. Deine Steine sieht niemand sonst. Gegen Bots oder mit Freunden im Raum.",
+  "tips": [
+   "Werde hohe Steine früh los, sie kosten dich sonst viele Augen.",
+   "Behalte mehrere Zahlen auf der Hand, damit du anlegen kannst.",
+   "Merk dir, bei welchen Zahlen die anderen nachziehen mussten."
+  ],
+  "faq": [
+   {
+    "q": "Wann ist eine Runde blockiert?",
+    "a": "Wenn niemand mehr anlegen kann und der Vorrat leer ist."
+   },
+   {
+    "q": "Bis wie viele Punkte geht ein Spiel?",
+    "a": "Bis 50 Punkte oder spätestens nach sieben Runden."
+   }
+  ]
+ },
+ "kalaha": {
+  "how": [
+   "Tipp eine deiner sechs Mulden an. Die Steine werden einzeln reihum in die folgenden Mulden und in dein Kalaha gelegt, das fremde bleibt ausgelassen.",
+   "Landet der letzte Stein in deinem Kalaha, bist du nochmal dran. Landet er in einer deiner leeren Mulden und gegenüber liegt etwas, holst du dir alles.",
+   "Ist eine Seite leer, endet das Spiel. Wer mehr Steine im Kalaha hat, gewinnt."
+  ],
+  "about": "Eines der ältesten Brettspiele überhaupt, hier mit drei, vier oder sechs Steinen je Mulde. Kein Glück, nur Zählen. Der Bot rechnet ein paar Züge voraus.",
+  "tips": [
+   "Plane Züge, die im Kalaha enden – sie bringen dir einen Extrazug.",
+   "Zähle vor jedem Zug, wo der letzte Stein landet.",
+   "Lass deine Mulden nicht zu voll werden, sonst verschenkst du Steine an die andere Seite."
+  ],
+  "faq": [
+   {
+    "q": "Was passiert, wenn ich im fremden Bereich ende?",
+    "a": "Nichts Besonderes, der Zug wechselt. Schlagen kann man nur aus der eigenen leeren Mulde."
+   },
+   {
+    "q": "Gibt es eine kurze Variante?",
+    "a": "Ja, mit drei Steinen je Mulde."
+   }
+  ]
+ },
+ "bluff": {
+  "how": [
+   "Jeder würfelt fünf Würfel verdeckt unter dem Becher, und nur deine eigenen siehst du.",
+   "Reihum bietet ihr, wie viele Würfel einer Zahl insgesamt auf dem Tisch liegen; Einser zählen bei jeder Zahl mit, und jedes Gebot muss höher sein als das letzte.",
+   "Glaubst du dem Gebot nicht, rufst du „Lüge!“: Alle Becher gehen hoch, und wer falsch lag, verliert einen Würfel."
+  ],
+  "about": "Lügenwürfel ist ein Bluffspiel für 2 bis 6 Personen, gegen Freunde oder Bots. Geboten wird auf die Zahlen 2 bis 6, die Eins ist immer Joker. Wer keine Würfel mehr hat, schaut zu; wer als Letzter noch welche hat, gewinnt. Die Würfel der anderen bekommt dein Gerät erst, wenn die Becher hochgehen.",
+  "tips": [
+   "Rechne mit einem Drittel: Von allen fremden Würfeln passt im Schnitt jeder dritte zum Gebot, Joker inklusive.",
+   "Wechsle auf eine höhere Zahl, wenn du die Anzahl nicht erhöhen willst. Das ist auch ein gültiges Gebot.",
+   "Mit wenigen Würfeln weißt du wenig, also lass die anderen das Risiko erhöhen."
+  ],
+  "faq": [
+   {
+    "q": "Wann ist ein Gebot höher?",
+    "a": "Wenn die Anzahl steigt, dann mit beliebiger Zahl von 2 bis 6. Oder wenn die Anzahl gleich bleibt und die Zahl höher ist."
+   },
+   {
+    "q": "Was passiert, wenn genau so viele Würfel da sind wie geboten?",
+    "a": "Dann stimmt das Gebot, und wer „Lüge!“ gerufen hat, verliert einen Würfel. Mehr als geboten zählt ebenfalls als richtig."
+   }
+  ]
+ },
+ "wuerfel": {
+  "how": [
+   "Du hast bis zu drei Würfe pro Zug und kannst nach jedem Wurf Würfel antippen, um sie auf der Messingschiene zu halten.",
+   "Danach trägst du das Ergebnis in ein freies Feld ein; die möglichen Punkte stehen schon als Vorschau drin.",
+   "Wer nach der letzten Runde die höchste Summe hat, gewinnt."
+  ],
+  "about": "Fünf Würfel ist das klassische Würfelspiel mit Wertungsblatt für 2 bis 6 Personen, gegen Freunde oder Bots. Im Modus Voll füllst du in 13 Runden alle Felder, im Modus Kurz spielst du 6 Runden und wählst die Felder frei. Wer bei Einsern bis Sechsern zusammen mindestens 63 Punkte schafft, bekommt 35 Bonuspunkte. Alle Blätter sind offen, Neid inklusive.",
+  "tips": [
+   "Drei gleiche Zahlen in jedem oberen Feld ergeben genau 63 Punkte und damit den Bonus.",
+   "Opfere lieber die Einser oder die Chance als ein teures Feld.",
+   "Passt der erste Wurf schon, trag ihn sofort ein. Du musst nicht dreimal würfeln."
+  ],
+  "faq": [
+   {
+    "q": "Wie viele Punkte geben die festen Felder?",
+    "a": "Volles Haus 25, Kleine Straße 30, Große Straße 40 und Fünfling 50. Bei Dreierpasch, Viererpasch und Chance zählt die Summe aller fünf Würfel."
+   },
+   {
+    "q": "Was mache ich, wenn kein Feld passt?",
+    "a": "Dann trägst du in ein freies Feld eine Null ein. Das tut kurz weh und gehört dazu."
+   }
+  ]
+ },
+ "leiter": {
+  "how": [
+   "Du würfelst, und deine Figur hüpft Feld für Feld über das Brett von 1 bis 100.",
+   "Am Fuß einer Leiter kletterst du nach oben, auf einem Schlangenkopf rutschst du nach unten.",
+   "Mit einer Sechs darfst du nochmal würfeln, und wer zuerst genau auf der 100 landet, gewinnt."
+  ],
+  "about": "Das Leiterspiel ist ein reines Glücksspiel ohne Einsatz für 2 bis 6 Personen, gegen Freunde oder Bots. Auf dem Brett stehen acht Leitern und warten sieben Schlangen. Würfelst du am Ende zu viel, prallst du an der 100 ab und gehst die übrigen Schritte zurück. Eine Runde dauert nur ein paar Minuten.",
+  "tips": [
+   "Die Leiter von Feld 51 auf 72 ist kurz vor Schluss Gold wert, planen kannst du sie leider nicht.",
+   "Die Schlange auf der 99 wirft dich auf die 78 zurück. Freu dich also nicht zu früh.",
+   "Am Rechner würfelst du auch mit Leertaste oder Enter."
+  ],
+  "faq": [
+   {
+    "q": "Muss ich die 100 genau treffen?",
+    "a": "Ja. Würfelst du zu viel, zählst du von der 100 aus rückwärts weiter und landest dort, wo die Schritte aufgebraucht sind."
+   },
+   {
+    "q": "Können mehrere Figuren auf einem Feld stehen?",
+    "a": "Ja, niemand wird geschlagen. Die Figuren rücken einfach zusammen."
+   }
+  ]
+ },
+ "paarnet": {
+  "how": [
+   "Wer am Zug ist, deckt nacheinander zwei Karten auf.",
+   "Passen sie zusammen, gehört dir das Paar, und du darfst gleich nochmal.",
+   "Passen sie nicht, drehen sie sich wieder um, und die nächste Person ist dran; am Ende gewinnt, wer die meisten Paare hat."
+  ],
+  "about": "Paare online ist das bekannte Merkspiel für 2 bis 4 Personen, gegen Freunde oder Bots. Du wählst zwischen 24 und 30 Karten, die Motive sind Edelsteine, Kronen, Münzen und anderes Kleinod. Die Bots merken sich nur, was offen auf dem Tisch lag, und vergessen auch mal etwas. Bei Gleichstand teilt ihr euch den Sieg.",
+  "tips": [
+   "Deck zuerst eine unbekannte Karte auf. Kennst du ihr Gegenstück, holst du das Paar sicher.",
+   "Merk dir die Karten nach Reihen statt einzeln, dann bleibt mehr hängen.",
+   "Pass auch auf, wenn andere dran sind. Dort liegen die meisten Hinweise."
+  ],
+  "faq": [
+   {
+    "q": "Kann ich die Karten im Browser ausspähen?",
+    "a": "Nein, wenn du einem Raum beitrittst: Dein Gerät bekommt einen Kartenwert erst, wenn die Karte aufgedeckt wird. Nur beim Gerät, das den Raum eröffnet hat, liegt das gemischte Deck."
+   },
+   {
+    "q": "Wie gut sind die Bots?",
+    "a": "Mittelmäßig mit Absicht. Frisch gesehene Karten merken sie sich meistens, ältere vergessen sie nach und nach."
+   }
+  ]
  }
 }

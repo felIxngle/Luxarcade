@@ -5,16 +5,16 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Arcade</title>
-<script src="core.js?v=951002ca" data-head="static"></script>
+<script src="core.js?v=1ec27be4" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="lux.css?v=9086c02e">
-<script src="arcade.js?v=c23a2b9d"></script>
+<link rel="stylesheet" href="lux.css?v=8ead75b8">
+<script src="arcade.js?v=3d14d7d0"></script>
 <script src="ads.js?v=654f4ffd"></script>
-<script src="catalog.js?v=e2a794b6"></script>
+<script src="catalog.js?v=dc0b0154"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -27,16 +27,16 @@
 <div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
 <script>
 (() => {
-  const V = {}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
+  const V = {'pack1.js': '52c13aa7', 'pack2.js': '68d6a2ab', 'pack3.js': '30d598ee', 'pack4.js': '44cf7017', 'pack5.js': '887148e6'}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
   window.LUX_PACK = n => { const f = 'pack' + n + '.js'; return f + (V[f] ? '?v=' + V[f] : ''); };
   /* Paket des Spiels schon jetzt holen, nicht erst nach kit.js, lux3d.js und mini.js */
   const e = CATALOG.find(x => x.id === new URLSearchParams(location.search).get('g'));
   if (e && e.pack > 0 && e.pack < 9) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = LUX_PACK(e.pack); document.head.appendChild(l); }
 })();
 </script>
-<script src="kit.js?v=87c22af7"></script>
+<script src="kit.js?v=cb2497ce"></script>
 <script src="lux3d.js?v=e74a7159"></script>
-<script src="mini.js?v=3bf3cd56"></script>
+<script src="mini.js?v=7d96d4ee"></script>
 <script>
 (() => {
   const id = new URLSearchParams(location.search).get('g'), e = CATALOG.find(x => x.id === id);
