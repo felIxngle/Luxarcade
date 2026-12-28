@@ -389,9 +389,10 @@ MP.add({ id: 'hus', title: 'Hus', desc: 'Das Säspiel aus Namibia: säen, weiter
   result(s) { if (!okHus(s) || !s.done) return null; const a = husSum(s.b, 0), b = husSum(s.b, 1), stuck = !husMoves(s.b, s.cur).length; if (!stuck && a === b) return { winner: null, pts: 0, lines: [a + ' : ' + b + ' – Unentschieden'] }; const q = stuck ? 1 - s.cur : a > b ? 0 : 1; return { winner: s.order[q], pts: 100 + Math.abs(a - b) * 5, lines: [a + ' : ' + b + ' Steine'] }; },
   draw(x) { if (!okHus(x.s)) throw new Error('bad state'); R(() => drawHus(x)); },
   down(x, m) { const u = uiH(x); u.dn = true; u.hov = husAt(x, m); }, move(x, m) { uiH(x).hov = husAt(x, m); },
-  up(x, m) { const u = uiH(x), was = u.dn, i = husAt(x, m); u.dn = false; if (!K.ptr.on) u.hov = -1; if (!was || i < 0 || !myH(x)) return; if (x.s.b[seatK(x) * 16 + i] < 2) { K.beep(200, 150, .1, 'sine', .05); return; } u.sent = x.now; x.act({ k: 's', p: i }); } });
-const uiH = x => x.ui.h || (x.ui.h = { hov: -1, dn: false, n: -1, v: null, an: null, sent: 0, fin: 0 });
-const myH = x => { const u = uiH(x); return okHus(x.s) && !x.s.done && !x.over && x.s.order[x.s.cur] === x.me && !u.an && u.n === x.s.n && x.now - u.sent > 700; };
+  up(x, m) { const u = uiH(x), was = u.dn, i = husAt(x, m); u.dn = false; if (!K.ptr.on) u.hov = -1; if (was && u.an) { u.an.st = 25; u.an.t = Math.min(u.an.t, x.now); return; } /* Antippen = vorspulen */
+    if (!was || i < 0 || !myH(x)) return; if (x.s.b[seatK(x) * 16 + i] < 2) { K.beep(200, 150, .1, 'sine', .05); return; } u.sent = x.now; x.act({ k: 's', p: i }); } });
+const uiH = x => x.ui.h || (x.ui.h = { hov: -1, dn: false, n: -1, v: null, an: null, q: [], sent: 0, fin: 0 });
+const myH = x => { const u = uiH(x); return okHus(x.s) && !x.s.done && !x.over && x.s.order[x.s.cur] === x.me && !u.an && !u.q.length && u.n === x.s.n && x.now - u.sent > 700; };
 /* Lage relativ zum eigenen Sitz: 0–15 eigene, 16–31 fremde Mulden. Hochformat: Brett um 90° gedreht, eigene Hälfte links */
 const husGeo = x => { const { W, H } = x, land = landOf(x), top = 62 + 54 + 14, c = land ? Math.min(92, (W - 60) / 8.5, (H - 230) / 4.5) : Math.min(78, (H - top - 66) / 8.75, (W - 24) / 4.65), L = c * 8.65, T4 = c * 4.6, bw = land ? L : T4, bh = land ? T4 : L, X = (W - bw) / 2, Y = land ? Math.max(150, (H - bh) / 2 + 14) : top + Math.max(0, (H - top - 60 - bh) / 2), P = [], r = c * .43;
   for (let i = 0; i < 32; i++) { const mine = i < 16, j = i % 16, outer = j < 8, col = outer ? j : 15 - j, u = mine ? col : 7 - col, v = mine ? (outer ? 3 : 2) : (outer ? 0 : 1), along = (u + .825) * c, across = (v + .625) * c + (v > 1 ? c * .35 : 0);
@@ -400,16 +401,18 @@ const husGeo = x => { const { W, H } = x, land = landOf(x), top = 62 + 54 + 14, 
 const husAt = (x, m) => husGeo(x).P.findIndex((p, i) => i < 16 && Math.hypot(m.x - p.x, m.y - p.y) < p.rx + 4);
 function drawHus(x) { const s = x.s, u = uiH(x), g = husGeo(x), now = x.now, w = seatK(x), rd = RM(), r = Math.max(4, Math.round(g.c * .12)), pos = i => g.P[(i - w * 16 + 32) % 32];
   if (!u.v) { u.v = s.b.slice(); u.n = s.n; }
-  if (u.n !== s.n) { if (s.n - u.n === 1 && s.mv && !rd) { const ev = []; husSow(s.pb, s.mv[0], s.mv[1], s.streng, ev); u.v = s.pb.slice(); u.an = { ev, k: 0, t: now + 60, st: Math.max(35, Math.min(170, 4200 / ev.length)), at: -1, hand: 0, cap: [] }; } else { u.an = null; u.v = s.b.slice(); } u.n = s.n; }
+  /* Züge nacheinander abspielen: Kommt der nächste, während noch gesät wird, wartet er (sonst springt das Brett). */
+  if (u.n !== s.n) { if (s.n - u.n === 1 && s.mv && !rd) u.q.push({ pb: s.pb, mv: s.mv, b: s.b, streng: s.streng }); else { u.q = []; u.an = null; u.v = s.b.slice(); } u.n = s.n; }
+  if (!u.an && u.q.length) { const m = u.q.shift(), ev = []; husSow(m.pb, m.mv[0], m.mv[1], m.streng, ev); u.v = m.pb.slice(); u.an = { ev, k: 0, t: now + 250, st: Math.max(70, Math.min(220, 6500 / ev.length)), at: -1, hand: 0, b: m.b, w: m.mv[0], got: 0 }; }
   const A = u.an; if (A) { let steps = 0; while (A.k < A.ev.length && A.t <= now && steps++ < 40) { const e = A.ev[A.k++]; A.at = e.p;
         if (e.t === 'lift') { u.v[e.p] = 0; A.hand = e.n; A.t += A.st; K.beep(440, 560, .04, 'triangle', .04); }
         else if (e.t === 'drop') { u.v[e.p]++; A.hand = e.hand; A.t += A.st; K.beep(620 + Math.min(12, u.v[e.p]) * 30, 420, .03, 'triangle', .04); }
-        else { for (const q of e.from) { u.v[q] = 0; const p = pos(q); K.fx.burst(p.x, p.y, { n: 8, speed: 90, life: 500, size: .5, gravity: 90, kinds: [1, 2] }); } A.cap = e.from; A.hand = e.hand; A.t += Math.max(260, A.st * 3); K.beep(880, 1320, .12, 'sine', .07); } }
-    if (A.k >= A.ev.length && A.t <= now) { u.an = null; u.v = s.b.slice(); } }
+        else { for (const q of e.from) { u.v[q] = 0; const p = pos(q); K.fx.burst(p.x, p.y, { n: 8, speed: 90, life: 500, size: .5, gravity: 90, kinds: [1, 2] }); } A.got += e.hand; A.hand = e.hand; A.t += Math.max(600, A.st * 4); K.beep(880, 1320, .12, 'sine', .07); } }
+    if (A.k >= A.ev.length && A.t <= now) { u.an = null; u.v = A.b.slice(); } }
   L3.stage({ mat: 'walnut', x: g.X, y: g.Y, w: g.bw, h: g.bh, r: g.c * .4 }); blit(carve(g, 'hbrett' + (g.land ? 'q' : 'h')), g.X, g.Y, g.bw, g.bh);
   /* Trennfuge zwischen den beiden Hälften */
   ctx.fillStyle = 'rgba(246,227,161,.35)'; if (g.land) ctx.fillRect(g.X + 12, g.Y + g.c * 2.17, g.bw - 24, 2); else ctx.fillRect(g.X + g.bw - g.c * 2.18, g.Y + 12, 2, g.bh - 24);
-  const mine = myH(x), idle = !s.done && !u.an, k = rd ? .6 : .5 + .5 * Math.sin(now / 260);
+  const mine = myH(x), idle = !s.done && !u.an && !u.q.length, k = rd ? .6 : .5 + .5 * Math.sin(now / 260);
   [w, 1 - w].forEach((q, i) => plate(x, g.pl[i], { name: x.nm(s.order[q]), on: idle && s.cur === q, me: q === w, score: husSum(u.v, q), sub: i ? 'GEGENÜBER' : g.land ? 'UNTERE HÄLFTE' : 'LINKE HÄLFTE', icon: (cx, cy, z) => { const c = gemSpr(q ? 2 : 0, Math.round(z * .8)), d = Math.round(z * .8) * 2.8; blit(c, cx - d / 2, cy - d / 2, d, d); } }));
   for (let i = 0; i < 32; i++) { const p = pos(i), n = u.v[i], own = (i >> 4) === w, j = (i - w * 16 + 32) % 32;
     if (mine && own && n >= 2) { ctx.strokeStyle = `rgba(246,227,161,${u.hov === j ? 1 : .3 + .4 * k})`; ctx.lineWidth = u.hov === j ? 3 : 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.rx + 2.5, 0, TAU); ctx.stroke(); }
@@ -417,7 +420,7 @@ function drawHus(x) { const s = x.s, u = uiH(x), g = husGeo(x), now = x.now, w =
     const shown = Math.min(n, 14); for (let z = 0; z < shown; z++) { const q = spot(p, z, shown, r, i); blit(gemSpr((i * 5 + z * 7) % 6, r), q[0] - r * 1.4, q[1] - r * 1.4, r * 2.8, r * 2.8); }
     if (n > 2) { ctx.fillStyle = 'rgba(10,6,2,.82)'; ctx.beginPath(); ctx.arc(p.x + p.rx * .66, p.y + p.ry * .66, 9, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6e3a1'; ctx.font = `700 11px ${K.FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), p.x + p.rx * .66, p.y + p.ry * .66 + .5); ctx.textBaseline = 'alphabetic'; } }
   if (u.an && u.an.at >= 0 && u.an.hand) { const p = pos(u.an.at), y = p.y - p.ry - 14; ctx.fillStyle = '#f6e3a1'; rrp(ctx, p.x - 17, y - 11, 34, 22, 11); ctx.fill(); ctx.fillStyle = '#1a1408'; ctx.font = `700 13px ${K.FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(u.an.hand), p.x, y + .5); ctx.textBaseline = 'alphabetic'; }
-  if (s.done) { if (!u.an && !u.fin) { u.fin = 1; if (husSum(s.b, w) > husSum(s.b, 1 - w)) K.fx.burst(x.W / 2, g.Y + g.bh / 2, { n: 34, speed: 260, life: 1100, size: .9, dir: -Math.PI / 2, spread: 2.8, gravity: 260 }); } }
-  else status(x, { sy: g.sy }, u.an ? '' : s.cur === w ? 'Du bist dran – wähl eine Mulde' : String(x.nm(s.order[s.cur])) + ' ist dran', s.cur === w); }
+  if (s.done && !u.an) { if (!u.fin) { u.fin = 1; if (husSum(s.b, w) > husSum(s.b, 1 - w)) K.fx.burst(x.W / 2, g.Y + g.bh / 2, { n: 34, speed: 260, life: 1100, size: .9, dir: -Math.PI / 2, spread: 2.8, gravity: 260 }); } }
+  else status(x, { sy: g.sy }, u.an ? (u.an.w === w ? 'Du säst' : String(x.nm(s.order[u.an.w])) + ' sät') + (u.an.got ? ' – ' + u.an.got + ' geschlagen!' : u.an.st > 25 ? ' … antippen: schneller' : ' …') : s.cur === w ? 'Du bist dran – wähl eine Mulde' : String(x.nm(s.order[s.cur])) + ' ist dran', s.cur === w); }
 }
 })();
