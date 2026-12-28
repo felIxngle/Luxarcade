@@ -1,7 +1,7 @@
 /* Spielekatalog: [id, Titel, Kategorie, Beschreibung, Paket (0 = eigene Seite)]
    Die Nummer eines Spiels ist sein Platz in dieser Liste. Neue Spiele deshalb immer hinten anhängen. */
 /* Trägt das Schild „Neu“. Alte Einträge hier wieder herausnehmen. */
-const NEU = new Set(['dame', 'muehle', 'schachnet', 'heimlauf', 'backgammon', 'fuenf', 'flotte', 'domino', 'kalaha', 'leiter', 'bluff', 'wuerfel', 'paarnet']);
+const NEU = new Set(['dame', 'muehle', 'schachnet', 'heimlauf', 'backgammon', 'fuenf', 'flotte', 'domino', 'kalaha', 'leiter', 'bluff', 'wuerfel', 'paarnet', 'hus']);
 const CATALOG = [
 ['tetris','Steinschlag','arcade','Steine fallen. Volle Reihen verschwinden.',0],['snake','Snake','arcade','Äpfel fressen, nirgends anstoßen.',0],['breakout','Breakout','arcade','Ball lenken, alle Steine zerstören.',0],['flap','Flappy','arcade','Tippen, flattern, Röhren ausweichen.',0],['reaction','Reaktion','arcade','Fünf Runden, so schnell du kannst.',0],
 ['blocks','Block Puzzle','puzzle','Teile ablegen, Reihen und Spalten räumen.',0],['match3','Juwelen-Match','puzzle','Dreierketten bilden in 25 Zügen.',0],['g2048','2048','puzzle','Zahlen verschmelzen bis zur 2048.',0],['lights','Licht aus','puzzle','Alle Felder dunkel schalten.',0],['slide','Schiebepuzzle','puzzle','Zahlen von 1 bis 15 sortieren.',0],
@@ -16,7 +16,7 @@ const CATALOG = [
 ['rudelnacht','Rudelnacht','multi','Das Werwolf-Spiel im Bergdorf: geheime Rollen, zwölf Nächte, ein Rudel. Mit Freunden oder gegen Bots.',0],
 ['dame','Dame','brett','Schräg ziehen, springen müssen, Dame werden.',9],['muehle','Mühle','brett','Drei in einer Reihe, und dem anderen fehlt ein Stein.',9],['schachnet','Schach online','brett','Volle Regeln, echter Gegner. Ausreden nicht enthalten.',9],
 ['heimlauf','Heimlauf','brett','Vier Figuren, ein Würfel, keine Freunde mehr.',9],['backgammon','Backgammon','brett','Würfelglück, das wie Können aussieht.',9],['fuenf','Fünf in einer Reihe','brett','Klingt nach Kindergarten. Ist es nicht.',9],
-['flotte','Flottenduell','brett','Schiffe verstecken, Koordinaten raten, Wasser treffen.',9],['domino','Domino','brett','Anlegen, was passt. Ziehen, was nicht passt.',9],['kalaha','Kalaha','brett','Steine säen, Steine ernten, Mulde für Mulde.',9],['leiter','Leiterspiel','brett','Hundert Felder. Kurz vor dem Ziel wohnt eine Schlange.',9],
+['flotte','Flottenduell','brett','Schiffe verstecken, Koordinaten raten, Wasser treffen.',9],['domino','Domino','brett','Anlegen, was passt. Ziehen, was nicht passt.',9],['kalaha','Kalaha','brett','Steine säen, Steine ernten, Mulde für Mulde.',9],['hus','Hus','brett','Das Säspiel aus Namibia auf vier Reihen: säen, weiterziehen, schlagen.',9],['leiter','Leiterspiel','brett','Hundert Felder. Kurz vor dem Ziel wohnt eine Schlange.',9],
 ['bluff','Lügenwürfel','multi','Fünf Würfel unter dem Becher und ein ehrliches Gesicht.',9],['wuerfel','Fünf Würfel','multi','Drei Würfe, dreizehn Felder, eine Chance.',9],['paarnet','Paare online','multi','Zwei gleiche finden, bevor es die anderen tun.',9]
 ].map(([id, title, cat, desc, pack], i) => { const slug = (window.LUX_SLUG || {})[id] || id; return { id, slug, title, cat, desc, pack, num: i + 1, isNew: NEU.has(id), mp: pack === 9 || cat === 'multi' || id === 'schlund', href: pack === 9 ? 'mp.html?g=' + slug : pack ? 'play.html?g=' + id : (id === 'g2048' ? '2048' : slug) + '.html' }; });
 /* Bestenlisten-Tabs brauchen die Spieltitel auch für Pack-Spiele. Falls arcade.js noch nicht gelaufen ist,

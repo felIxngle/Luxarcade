@@ -840,6 +840,21 @@ def kalaha():
     return dict(zoom=.98, hoehe=36, ziel=(0, 0, .2))
 
 
+def hus():
+    o, m, e = mats()
+    b = email('bernstein')
+    mu = [(-1.225 + .35 * i, y) for i in range(8) for y in (-.62, -.22, .22, .62)]
+    t = [platte(o, rundeck(3.05, 1.8, .3, 16), .3, (0, 0, .22), f=.05, loecher=[kreis(.14, x, y) for x, y in mu]), platte(o, rundeck(2.95, 1.7, .28, 16), .06, (0, 0, .05), f=.015), platte(m, rundeck(3.08, 1.83, .31, 16), .028, (0, 0, .16), f=.007)]
+    t += [ring(m, .145, .011, (x, y, .37)) for x, y in mu]
+    k = (e, m, b, e, b)
+    for i, (x, y) in enumerate(mu):
+        for j in range((2, 3, 2, 0, 2, 5, 2, 1)[(i * 5 + i // 4) % 8]):
+            a = 2.4 * j + i; d = .055 if j else .012
+            t.append(kugel(k[(i + j) % 5], .075, (x + d * math.cos(a), y + d * math.sin(a), .325 + .05 * (j // 3) + .016 * j), (1, 1, .82), n=28))
+    gruppe(t, dreh=(0, 0, 18))
+    return dict(zoom=.98, hoehe=38, ziel=(0, 0, .2))
+
+
 def leiter():
     o, m, e = mats()
     g = email('smaragd')

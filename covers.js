@@ -52,6 +52,7 @@ window.LUX_COVERS = [
 ["kalaha","/covers/kalaha.webp?v=fcfcfd28","Schwarzes Muldenbrett mit Messingrändern und Kugeln aus Elfenbein, Messing und Bernstein","d06c56cb"],
 ["fuenf","/covers/fuenf.webp?v=6c607f9e","Fünf Elfenbeinsteine in einer schrägen Reihe auf einem schwarzen Brett","b69781ed"],
 ["paarnet","/covers/paarnet.webp?v=464a827b","Zwei gleiche Elfenbeinkarten mit Messingstern und violettem Stein","7220d9b6"],
+["hus","/covers/hus.webp?v=dcc0d07b","Holzbrett mit vier Reihen Mulden und glänzenden Spielsteinen","5a455a62"],
 ["breakout","/covers/breakout.webp?v=45b778fc","Mauer aus Onyx-, Messing- und Elfenbeinsteinen mit Lücke, darunter Ball und Messingschläger","d45a5e1c"],
 ["flap","/covers/flap.webp?v=134a9986","Elfenbeinvogel mit Messingflügeln fliegt über zwei schwarze Säulen","446caf42"],
 ["reaction","/covers/reaction.webp?v=969a6396","Tischglocke aus Messing mit Elfenbeinknopf","b77e04f0"],

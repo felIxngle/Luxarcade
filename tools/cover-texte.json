@@ -51,7 +51,8 @@
   "leiter",
   "kalaha",
   "fuenf",
-  "paarnet"
+  "paarnet",
+  "hus"
  ],
  "alt": {
   "chess": "Springer aus schwarzem Onyx mit Messingringen",
@@ -146,6 +147,7 @@
   "leiter": "Grüne Schlange windet sich um eine Messingleiter",
   "bluff": "Schwarzer Würfelbecher hebt sich von fünf Würfeln",
   "wuerfel": "Fünf gestapelte Würfel, alle zeigen oben die Sechs",
-  "paarnet": "Zwei gleiche Elfenbeinkarten mit Messingstern und violettem Stein"
+  "paarnet": "Zwei gleiche Elfenbeinkarten mit Messingstern und violettem Stein",
+  "hus": "Holzbrett mit vier Reihen Mulden und glänzenden Spielsteinen"
  }
 }

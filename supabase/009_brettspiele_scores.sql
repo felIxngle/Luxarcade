@@ -1,4 +1,4 @@
--- Noch nicht ausgeführt (Stand 25.12.2026): vor dem Livegang der 13 neuen Spiele laufen lassen, sonst lehnt submit_score ihre Punkte ab.
+-- Ausgeführt am 28.12.2026.
 -- Nur Ergänzung: bestehende Punkte und Spiele bleiben unverändert. Mehrfaches Ausführen schadet nicht.
 do $$
 declare d text;
