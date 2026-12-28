@@ -46,7 +46,7 @@ function plate(x, p, o) {
   if (sub) T(sub, tx, cy + 15, 10, on ? '#f6e3a1' : '#8f8571', 'left', '700');
   if (o.score != null) L3.text(String(o.score), p.x + p.w - r * .9, cy + 1, p.h > 64 ? 30 : 25, '#f6e3a1', { weight: 600 });
 }
-const status = (x, g, txt, mine) => { if (!txt) return; if (mine) L3.text(txt, x.W / 2, g.sy - 6, 24, '#f6e3a1', { weight: 400 }); else T(txt, x.W / 2, g.sy, 15, '#a99f8b', 'center', '600'); };
+const status = (x, g, txt, mine) => { if (!txt) return; const fit = (size, font) => { ctx.save(); ctx.font = `${font} ${size}px ${K.FONT}`; const w = ctx.measureText(txt).width; ctx.restore(); return Math.max(11, Math.floor(size * Math.min(1, (x.W - 24) / (w * 1.08 || 1)))); }; if (mine) L3.text(txt, x.W / 2, g.sy - 6, fit(24, '400'), '#f6e3a1', { weight: 400 }); else T(txt, x.W / 2, g.sy, fit(15, '600'), '#a99f8b', 'center', '600'); };
 const shadowSpr = r => spr('shd', r * 2.6, r * 1.4, (g, w, h) => { g.translate(w / 2, h / 2); g.scale(1, h / w); const q = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); q.addColorStop(0, 'rgba(0,0,0,.55)'); q.addColorStop(.6, 'rgba(0,0,0,.25)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, w / 2, 0, TAU); g.fill(); });
 const shadowAt = (cx, cy, r, a = 1) => { const c = shadowSpr(Math.round(r)); ctx.save(); ctx.globalAlpha *= a; blit(c, cx - r * 1.3, cy - r * .7, r * 2.6, r * 1.4); ctx.restore(); };
 return { isObj, int, L3, TAU, R, cl, EO, EB, RM, sh, rrp, spr, blit, lay, plate, status, shadowAt };

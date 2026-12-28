@@ -8,7 +8,7 @@
 <script>
 /* Jedes Spiel lädt nur sein eigenes Paket. Steht im Kopf, damit das Paket zugleich mit den übrigen Skripten kommt. Neue Spiele hier eintragen, die Prüfsummen (?v=) setzt tools/build.mjs. */
 window.MP_PAKET = (function () {
-  const V = {'mpuno.js': 'db42f821', 'mpcards.js': 'e36355fd', 'mpboard.js': '03e9022a', 'mpmore.js': 'b0da5dd6', 'mpquiz.js': 'c0052dd2', 'mpnew.js': 'bab92e7c', 'mpbrett1.js': '3f9ccb6e', 'mpbrett2.js': 'ff2ffc0a', 'mpbrett3.js': '22d9582f', 'mpparty1.js': '915b9f45', 'kritzel/words.js': '7397c374', 'kritzel/codec.js': 'f41d317f', 'kritzel/engine.js': '02d3a8e8', 'kritzel/pad.js': '8a403b43', 'kritzel/game.js': 'c62bc5eb', 'meme/engine.js': 'f4d5ed7a', 'meme/scenes.js': '27f130fb', 'meme/game.js': '81dac445'}; // Prüfsummen der nachgeladenen Dateien, trägt tools/build.mjs ein
+  const V = {'mpuno.js': 'db42f821', 'mpcards.js': 'e36355fd', 'mpboard.js': '44be015f', 'mpmore.js': 'b0da5dd6', 'mpquiz.js': 'c0052dd2', 'mpnew.js': 'bab92e7c', 'mpbrett1.js': '3f9ccb6e', 'mpbrett2.js': 'ff2ffc0a', 'mpbrett3.js': '22d9582f', 'mpparty1.js': '915b9f45', 'kritzel/words.js': '7397c374', 'kritzel/codec.js': 'f41d317f', 'kritzel/engine.js': '02d3a8e8', 'kritzel/pad.js': '8a403b43', 'kritzel/game.js': 'c62bc5eb', 'meme/engine.js': 'f4d5ed7a', 'meme/scenes.js': '27f130fb', 'meme/game.js': '81dac445'}; // Prüfsummen der nachgeladenen Dateien, trägt tools/build.mjs ein
   const PAKET = [
     ['uno', 'mpuno.js'],
     ['maumau blackjack', 'mpcards.js'],
@@ -33,7 +33,7 @@ MP_PAKET(new URLSearchParams(location.search).get('g')).forEach(f => { const l =
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="lux.css?v=8ead75b8">
-<script src="arcade.js?v=3d14d7d0"></script>
+<script src="arcade.js?v=08f28a41"></script>
 <script src="ads.js?v=654f4ffd"></script>
 <script src="catalog.js?v=3de3dad2"></script>
 <style>

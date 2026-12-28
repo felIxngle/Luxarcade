@@ -12,10 +12,9 @@ const PENDING = 'arcade-pending';
 
 function profile() {
   if (!user) return null;
-  const m = user.user_metadata || {};
   const a = user.app_metadata || {};
-  const name = a.username || m.full_name || m.name || 'Spieler';
-  return { id: user.id, name, avatar: m.avatar_url || m.picture || '', pro: !!proInfo.pro, label: (proInfo.pro ? '(PRO) ' : '') + name };
+  const name = a.username || 'Spieler'; // nie den Klarnamen von Google/Apple öffentlich zeigen
+  return { id: user.id, name, avatar: '', pro: !!proInfo.pro, label: (proInfo.pro ? '(PRO) ' : '') + name };
 }
 function emit() { listeners.forEach(f => { try { f(profile()); } catch (e) {} }); }
 
@@ -38,8 +37,8 @@ async function init() {
     sb = createClient(cfg.url, cfg.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
     const { data } = await sb.auth.getSession();
     user = data.session ? data.session.user : null;
-    sb.auth.onAuthStateChange((_e, s) => { const was = user && user.id; user = s ? s.user : null; if (!user) proInfo = { pro: false }; emit(); if (user) { flushPending(); if (was !== user.id) loadPro(); } });
-    emit(); if (user) { flushPending(); loadPro(); }
+    sb.auth.onAuthStateChange((_e, s) => { const was = user && user.id; user = s ? s.user : null; if (!user) proInfo = { pro: false }; emit(); if (user) { flushPending(); if (was !== user.id) { loadPro(); setTimeout(brauchtName, 0); } } });
+    emit(); if (user) { flushPending(); loadPro(); setTimeout(brauchtName, 0); }
   } catch (e) { console.warn('Supabase konnte nicht geladen werden', e); sb = null; }
 }
 async function loadPro() {
@@ -68,6 +67,36 @@ async function signupName(name, pw) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) return j.error || 'Konto konnte nicht erstellt werden.';
   return loginName(name, pw);
+}
+let anbieter = null;
+const provider = () => anbieter || (anbieter = fetch(cfg.url + '/auth/v1/settings', { headers: { apikey: cfg.key } }).then(r => r.ok ? r.json() : null).then(j => ['google', 'apple'].filter(p => j && j.external && j.external[p] === true)).catch(() => { anbieter = null; return []; }));
+async function loginMit(p) {
+  await lade();
+  if (!sb) return 'Online-Modus ist nicht erreichbar.';
+  const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname + location.search } });
+  return error ? 'Anmeldung nicht möglich. Bitte später erneut versuchen.' : '';
+}
+/* Konto über Google/Apple: einmal einen Benutzernamen wählen, sonst gibt es keine Bestenliste */
+let nameModal = null;
+function brauchtName() {
+  if (!user || nameModal) return;
+  const a = user.app_metadata || {};
+  if (a.username || a.provider === 'email' || !a.provider) return;
+  const box = nameModal = document.createElement('div'); box.className = 'ar-modal'; box.style.zIndex = 100001;
+  box.innerHTML = `<div class="ar-card"><div class="ar-head"><h2>Dein Spielername</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
+    <form class="ar-form"><label class="ar-sr" for="ar-name">Benutzername</label><input class="ar-in" id="ar-name" placeholder="Benutzername" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" required>
+    <div class="ar-hint">So stehst du in der Bestenliste. 3–20 Zeichen: Buchstaben, Zahlen, _ . -</div><div class="ar-err"></div><button class="ar-btn wide" type="submit">Speichern</button></form></div>`;
+  document.body.appendChild(box);
+  const f = box.querySelector('form'), inp = box.querySelector('input'), err = box.querySelector('.ar-err'), zu = () => { box.remove(); nameModal = null; };
+  box.querySelector('.ar-x').onclick = zu;
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent = ''; const name = inp.value.trim();
+    if (!/^[A-Za-z0-9_.-]{3,20}$/.test(name)) { err.textContent = 'Benutzername: 3–20 Zeichen aus Buchstaben, Zahlen, _ . -'; return; }
+    const { data, error } = await sb.rpc('claim_username', { p_name: name });
+    if (error || (data !== 'ok' && data !== 'have')) { err.textContent = data === 'taken' ? 'Dieser Benutzername ist schon vergeben.' : data === 'reserved' ? 'Dieser Benutzername ist nicht erlaubt.' : 'Speichern hat nicht geklappt.'; return; }
+    await sb.auth.refreshSession(); zu(); toast('Willkommen, ' + name); flushPending();
+  };
+  setTimeout(() => inp.focus(), 50);
 }
 async function logout() { await bereit(); if (sb) { try { await sb.auth.signOut(); } catch (e) {} } user = null; emit(); }
 
@@ -192,6 +221,9 @@ css.textContent = `
 .ar-err{color:#f0868b;font-size:14px;font-weight:600;min-height:18px}
 .ar-hint{color:#8b8b94;font-size:12.5px;line-height:1.45}
 .ar-btn.wide{width:100%}
+.ar-social{display:flex;flex-direction:column;gap:8px}.ar-social[hidden]{display:none}
+.ar-oder{display:flex;align-items:center;gap:10px;color:#8b8b94;font-size:12.5px}.ar-oder::before,.ar-oder::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.12)}
+.ar-card .ar-social button.ar-btn{display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:none;text-shadow:none}.ar-card .ar-social button.ar-google{background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0}.ar-card .ar-social button.ar-apple{background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)}
 .ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 `;
 document.head.appendChild(css);
@@ -204,6 +236,9 @@ function toast(t) {
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+const ZEICHEN = {
+  google: '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.7c-.6 3-2.3 5.500-4.8 7.200l7.700 6c4.500-4.200 6.900-10.300 6.900-17.600z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.100.8-4.600l-7.900-6.200C1 16.400 0 20.100 0 24s1 7.600 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.100 1.400-4.900 2.300-8.200 2.300-6.3 0-11.600-4.200-13.500-9.9l-7.900 6.2C6.5 42.6 14.6 48 24 48z"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16.4 12.8c0-2.3 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.1-2.8.9-3.500.9s-1.800-.8-3-.8c-1.500 0-3 .9-3.700 2.300-1.6 2.8-.4 6.900 1.100 9.100.8 1.100 1.700 2.300 2.900 2.300 1.200-.1 1.600-.7 3-.7s1.800.7 3 .7 2-1.100 2.800-2.200c.900-1.300 1.200-2.500 1.300-2.600-.1 0-2.5-1-2.5-3.7zM14.100 6c.6-.8 1.100-1.800.9-2.900-.9 0-2.1.6-2.8 1.4-.6.7-1.100 1.800-1 2.800 1.100.1 2.2-.5 2.900-1.300z"/></svg>' };
 let authModal = null;
 function login(mode) {
   mode = mode === 'up' ? 'up' : 'in';
@@ -219,6 +254,7 @@ function login(mode) {
       <input class="ar-in" id="ar-pw" name="password" type="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password" maxlength="72" required>
       <div class="ar-hint" id="arh"></div><div class="ar-err" id="are"></div>
       <button class="ar-btn wide" type="submit" id="ars">Anmelden</button>
+      <div class="ar-social" hidden></div>
     </form></div>`;
   document.body.appendChild(authModal);
   const f = authModal.querySelector('form'), err = authModal.querySelector('#are'), hint = authModal.querySelector('#arh'), sub = authModal.querySelector('#ars');
@@ -245,6 +281,9 @@ function login(mode) {
     close(); toast('Angemeldet als ' + name);
   };
   setMode(mode);
+  if (enabled) provider().then(liste => { const box = authModal && authModal.querySelector('.ar-social'); if (!box || !liste.length) return; box.hidden = false;
+    box.innerHTML = '<div class="ar-oder">oder</div>' + liste.map(p => `<button type="button" class="ar-btn wide ar-${p}" data-p="${p}">${ZEICHEN[p]}<span>Mit ${p === 'google' ? 'Google' : 'Apple'} anmelden</span></button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = async () => { err.textContent = await loginMit(b.dataset.p); }); });
   setTimeout(() => f.username.focus(), 50);
 }
 

@@ -64,6 +64,10 @@ Deno.serve(async (req: Request) => {
   await admin.from("signup_attempts").insert({ ip });
   await admin.from("signup_attempts").delete().lt("created_at", new Date(Date.now() - 86400_000).toISOString());
 
+  // Auch Namen sperren, die ein Google-/Apple-Konto gewählt hat (supabase/011_social_login.sql)
+  const { data: vergeben } = await admin.rpc("username_taken", { p_name: username });
+  if (vergeben === true) return send(409, { error: "Dieser Benutzername ist schon vergeben." });
+
   const { error } = await admin.auth.admin.createUser({
     email: `${username.toLowerCase()}@spieler.arcade.invalid`,
     password,

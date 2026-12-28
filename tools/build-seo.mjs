@@ -115,8 +115,8 @@ for (const g of CATALOG.filter(x => x.pack === 0)) {
   write(f, s); touched++;
 }
 
-const main = ['', 'games.html', 'erfolge.html', 'pro.html', 'faq.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
-const prio = p => p === '' ? '1.0' : p === 'games.html' ? '0.9' : p.startsWith('spiele/') ? '0.8' : p.endsWith('.html') && ['erfolge.html', 'pro.html', 'faq.html'].includes(p) ? '0.6' : '0.3';
+const main = ['', 'minispiele.html', 'spiele-zu-zweit.html', 'games.html', 'erfolge.html', 'pro.html', 'faq.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
+const prio = p => p === '' ? '1.0' : ['games.html', 'minispiele.html', 'spiele-zu-zweit.html'].includes(p) ? '0.9' : p.startsWith('spiele/') ? '0.8' : p.endsWith('.html') && ['erfolge.html', 'pro.html', 'faq.html'].includes(p) ? '0.6' : '0.3';
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${main.concat(pages).map(p => `  <url><loc>${SITE}/${p}</loc><lastmod>${today}</lastmod><priority>${prio(p)}</priority></url>`).join('\n')}
@@ -187,4 +187,50 @@ console.log(`${catPages.length} Kategorie-Seiten`);
   s = /<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/.test(s) ? s.replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/, tag) : s.replace('<script src="core.js"', tag + '\n<script src="core.js"');
   write('faq.html', s);
   console.log(`FAQ: ${qa.length} Fragen als strukturierte Daten`);
+}
+
+// Spielezahl auf den festen Seiten aktuell halten
+for (const f of ['index.html', 'games.html', 'faq.html']) { const s = read(f), n = s.replace(/\b9\d(?=(?: kostenlose)?(?: Online-)? ?Spiele)|(?<=<span id="n0">)\d+/g, String(CATALOG.length)); if (n !== s) write(f, n); }
+
+// Ratgeber-Seiten für häufige Suchanfragen. Kopf und Stil kommen aus faq.html.
+{
+  const shell = read('faq.html'), N = CATALOG.length;
+  const link = id => { const g = CATALOG.find(x => x.id === id); if (!g) throw new Error('Spiel fehlt: ' + id); return `<a href="spiele/${g.slug}.html">${esc(g.title)}</a>`; };
+  const list = ids => `<ul>${ids.map(id => { const g = CATALOG.find(x => x.id === id); return `<li>${link(id)} – ${esc(g.desc)}</li>`; }).join('')}</ul>`;
+  const SEITEN = [
+    { f: 'minispiele.html', title: `Minispiele online: ${N} kostenlose Minigames ohne Download | lux.arcade`, h1: 'Minispiele online',
+      desc: `${N} Minispiele kostenlos im Browser: Arcade, Puzzle, Denk- und Brettspiele. Ohne Download und ohne Anmeldung, am Handy und PC.`,
+      lead: `${N} Minigames, die sofort starten. Kein Download, keine Anmeldung, am Handy genauso wie am PC.`,
+      teile: [['Für zwei Minuten Pause', 'Kurze Runden, eine Regel, sofort verstanden.', ['snake', 'g2048', 'flap', 'reaction', 'whack', 'stack']],
+        ['Zum Knobeln', 'Ohne Zeitdruck: hier zählt der nächste gute Zug.', ['sudoku', 'mines', 'slide', 'watersort', 'wordle', 'hanoi']],
+        ['Klassiker', 'Die Spiele, die jeder kennt.', ['chess', 'tetris', 'breakout', 'connect4', 'memory', 'simon']]],
+      faq: [['Sind die Minispiele wirklich kostenlos?', 'Ja. Alle Spiele sind kostenlos, vor dem Start kann eine kurze Werbung laufen.'], ['Brauche ich ein Konto?', 'Nein. Ein Konto brauchst du nur, wenn deine Punkte in der Bestenliste stehen sollen.'], ['Laufen die Spiele auf dem Handy?', 'Ja, alle Spiele laufen im Browser auf iPhone, Android, Tablet und PC.']] },
+    { f: 'spiele-zu-zweit.html', title: 'Spiele zu zweit online – kostenlos mit Freunden | lux.arcade', h1: 'Spiele zu zweit',
+      desc: 'Online zu zweit spielen: Schach, Dame, Mühle, Kalaha, Hus und mehr. Raum öffnen, Code verschicken, losspielen. Kostenlos und ohne Download.',
+      lead: 'Raum öffnen, Code verschicken, losspielen. Jeder am eigenen Handy, ohne App.',
+      teile: [['Brettspiele', 'Ruhige Duelle mit Nachdenken.', ['schachnet', 'dame', 'muehle', 'backgammon', 'fuenf', 'kalaha', 'hus', 'flotte']],
+        ['Karten, Würfel und Runden', 'Lauter, schneller, gern auch zu mehr als zweit.', ['uno', 'maumau', 'domino', 'wuerfel', 'bluff', 'quizroyale']]],
+      faq: [['Wie spiele ich online mit einem Freund?', 'Spiel öffnen, „Raum erstellen“ wählen und den Raumcode oder Link verschicken.'], ['Und wenn gerade niemand Zeit hat?', 'In fast allen Mehrspieler-Spielen springen Bots ein.'], ['Muss mein Freund etwas installieren?', 'Nein, der Browser reicht.']] },
+  ];
+  for (const p of SEITEN) {
+    const url = `${SITE}/${p.f}`;
+    const ld = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: p.h1, description: p.desc, url, inLanguage: 'de' },
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+    const html = shell
+      .replace(/<title>[^<]*<\/title>/, `<title>${esc(p.title)}</title>\n<link rel="canonical" href="${url}">`)
+      .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(p.desc)}`)
+      .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(p.title)}`)
+      .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(p.desc)}`)
+      .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`)
+      .replace(/(content=")https:\/\/luxarcade\.de\/og\/faq\.jpg/g, `$1${SITE}/og/site.jpg`)
+      .replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
+      .replace(/<main class="wrap">[\s\S]*<\/main>/, `<main class="wrap">
+  <div class="hero"><h1>${esc(p.h1)}</h1><p>${esc(p.lead)}</p></div>
+  <section class="faq">${p.teile.map(([h, t, ids]) => `<details open><summary>${esc(h)}</summary><p>${esc(t)}</p>${list(ids)}</details>`).join('')}
+  ${p.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+  <div class="more"><a class="btn p" href="games.html">Alle ${N} Spiele</a></div>
+</main>`);
+    write(p.f, html);
+  }
+  console.log(`${SEITEN.length} Ratgeber-Seiten`);
 }
