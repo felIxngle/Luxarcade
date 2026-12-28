@@ -400,7 +400,7 @@ const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 light
 const NEUE = 'dame muehle schachnet heimlauf backgammon fuenf flotte domino kalaha leiter bluff wuerfel paarnet hus'.split(' ');
 const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund', 'rudelnacht'], NEUE);
 const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme rudelnacht'.split(' ').concat(NEUE);
-const RANKS = [[0, 'Novize'], [120, 'Bronze'], [360, 'Silber'], [800, 'Gold'], [1600, 'Platin'], [3200, 'Diamant'], [6400, 'Legende']];
+const RANKS = [[0, 'Novize'], [600, 'Bronze'], [1800, 'Silber'], [4500, 'Gold'], [9500, 'Platin'], [17500, 'Diamant'], [30000, 'Legende']];
 // Sicherheit: localStorage ist änderbar (Konsole, Fremdskripte) und wird teils per innerHTML angezeigt. Darum nur Zahlen und sichere Spiel-IDs übernehmen.
 const num = (v, max = 1e9) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
 const clean = d => { const o = { xp: 0, games: {} }; if (!d || typeof d !== 'object') d = {}; o.xp = num(d.xp, 1e8);
@@ -448,8 +448,8 @@ const ACH = [
   ['s30', 'Monatsserie', 'Spiele 30 Tage in Folge.', d => d.streak.best >= 30],
   ['m5', 'Gesellig', 'Spiele 5 Mehrspieler-Partien.', (d, s) => s.multi >= 5],
   ['qall', 'Tagwerk', 'Erledige alle Tagesaufgaben eines Tages.', d => !!(d.quests && d.quests.all)],
-  ['gold', 'Goldrang', 'Erreiche den Rang Gold.', d => d.xp >= 800],
-  ['legend', 'Legende', 'Erreiche den höchsten Rang.', d => d.xp >= 6400]];
+  ['gold', 'Goldrang', 'Erreiche den Rang Gold.', d => d.xp >= RANKS[3][0]],
+  ['legend', 'Legende', 'Erreiche den höchsten Rang.', d => d.xp >= RANKS[6][0]]];
 const ACH_IDS = ACH.map(a => a[0]), ACH_XP = 50;
 function stats(d) { let plays = 0, records = 0, full = 0, variety = 0, multi = 0;
   Object.keys(d.games).forEach(k => { const g = d.games[k]; if (!IDS.includes(k)) return; plays += g.plays; records += g.records; if (g.plays) variety++; if (laurels(g).every(Boolean)) full++; if (MULTI.includes(k)) multi += g.plays; });

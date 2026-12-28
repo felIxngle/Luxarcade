@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
   const { data: ud, error: ue } = await admin.auth.getUser(jwt);
   if (ue || !ud?.user) return fail("Bitte melde dich an.", 401);
   const user = ud.user, uid = user.id;
-  const name = String(user.app_metadata?.username || user.user_metadata?.full_name || user.user_metadata?.name || "Spieler").slice(0, 24);
+  const name = String(user.app_metadata?.username || "Spieler").slice(0, 24); // nie Klarnamen aus Google/Apple zeigen
 
   let body: any;
   try { body = await req.json(); } catch { return fail("Ungültige Anfrage"); }

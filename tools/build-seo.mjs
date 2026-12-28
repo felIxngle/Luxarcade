@@ -94,6 +94,7 @@ for (const g of CATALOG) {
   <h2>So spielst du ${esc(g.title)}</h2>
   <ul class="how">${howOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
   ${textOf(g)}
+  ${JSON.parse(read('tools/ratgeber.json')).filter(r => r.spiel === g.id).map(r => `<p><a href="${r.f}">Ratgeber: ${esc(r.titel)}</a></p>`).join('')}
   <h2>Ähnliche Spiele</h2>
   <ul>${sim.map(x => `<li><a href="spiele/${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul>
 </article></main>`;
@@ -110,12 +111,16 @@ for (const g of CATALOG) {
 let touched = 0;
 for (const g of CATALOG.filter(x => x.pack === 0)) {
   const f = g.href; if (!fs.existsSync(path.join(ROOT, f))) continue;
-  let s = read(f); if (/<meta name="description"/.test(s)) continue;
-  s = s.replace(/(<title>[^<]*<\/title>)/, `$1\n<meta name="description" content="${esc(descOf(g))}">\n<link rel="canonical" href="${SITE}/${f}">`);
+  let s = read(f);
+  /* snake.html und spiele/snake.html sind dasselbe Spiel: Für Google zählt nur die Seite mit Anleitung. */
+  const eins = s.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITE}/spiele/${g.slug}.html">`);
+  if (/<meta name="description"/.test(s)) { if (eins !== s) write(f, eins); continue; }
+  s = s.replace(/(<title>[^<]*<\/title>)/, `$1\n<meta name="description" content="${esc(descOf(g))}">\n<link rel="canonical" href="${SITE}/spiele/${g.slug}.html">`);
   write(f, s); touched++;
 }
 
-const main = ['', 'minispiele.html', 'spiele-zu-zweit.html', 'games.html', 'erfolge.html', 'pro.html', 'faq.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
+const RATGEBER = JSON.parse(read('tools/ratgeber.json'));
+const main = [...RATGEBER.map(r => r.f), 'ratgeber.html', 'ueber.html', '', 'minispiele.html', 'spiele-zu-zweit.html', 'games.html', 'erfolge.html', 'pro.html', 'faq.html', 'impressum.html', 'datenschutz.html', 'agb.html', 'widerruf.html'];
 const prio = p => p === '' ? '1.0' : ['games.html', 'minispiele.html', 'spiele-zu-zweit.html'].includes(p) ? '0.9' : p.startsWith('spiele/') ? '0.8' : p.endsWith('.html') && ['erfolge.html', 'pro.html', 'faq.html'].includes(p) ? '0.6' : '0.3';
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -233,4 +238,32 @@ for (const f of ['index.html', 'games.html', 'faq.html']) { const s = read(f), n
     write(p.f, html);
   }
   console.log(`${SEITEN.length} Ratgeber-Seiten`);
+}
+
+// Ratgeber-Artikel (tools/ratgeber.json), ihre Übersicht und „Über lux.arcade“
+{
+  const shell = read('faq.html');
+  const seite = (f, title, desc, ld, main) => write(f, shell
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>\n<link rel="canonical" href="${SITE}/${f}">`)
+    .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(desc)}`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
+    .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(desc)}`)
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${SITE}/${f}`)
+    .replace(/(content=")https:\/\/luxarcade\.de\/og\/faq\.jpg/g, `$1${SITE}/og/site.jpg`)
+    .replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
+    .replace(/<main class="wrap">[\s\S]*<\/main>/, `<main class="wrap">${main}</main>`));
+  const text = (kopf, lead, teile, ende) => `\n  <div class="hero"><h1>${esc(kopf)}</h1><p>${esc(lead)}</p></div>\n  <article class="faq">${teile.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join('')}</article>\n  <div class="more">${ende}</div>\n`;
+  for (const r of RATGEBER) { const g = CATALOG.find(x => x.id === r.spiel); if (!g) throw new Error('Spiel fehlt: ' + r.spiel);
+    seite(r.f, `${r.titel} | lux.arcade`, r.desc, { '@context': 'https://schema.org', '@type': 'Article', headline: r.titel, description: r.desc, inLanguage: 'de', mainEntityOfPage: `${SITE}/${r.f}`, author: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/ueber.html' } },
+      text(r.titel, r.lead, r.abschnitte, `<a class="btn p" href="spiele/${g.slug}.html">${esc(g.title)} spielen</a> <a class="btn" href="ratgeber.html">Alle Ratgeber</a>`)); }
+  seite('ratgeber.html', 'Spiele-Ratgeber: Regeln und Strategien | lux.arcade', 'Regeln und Strategien zu Sudoku, Mühle, Kalaha, Hus, Vier gewinnt und Minesweeper.', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ratgeber' },
+    `\n  <div class="hero"><h1>Ratgeber</h1><p>Regeln und Strategien zu Spielen, die mehr sind als Tippen.</p></div>\n  <section class="faq">${RATGEBER.map(r => `<h2><a href="${r.f}">${esc(r.titel)}</a></h2><p>${esc(r.lead)}</p>`).join('')}</section>\n`);
+  seite('ueber.html', 'Über lux.arcade – wer dahintersteckt', 'Was lux.arcade ist, wer die Seite betreibt, wie sie sich finanziert und wie du uns erreichst.', { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'Über lux.arcade' },
+    text('Über lux.arcade', 'Eine deutschsprachige Spielesammlung für den Browser.', [
+      ['Was du hier findest', `${CATALOG.length} Spiele aus den Bereichen Arcade, Puzzle, Denken, Brett und Mehrspieler. Alles läuft direkt im Browser, am Handy, Tablet und PC. Zu jedem Spiel gibt es eine eigene Seite mit Anleitung, Tipps und häufigen Fragen.`],
+      ['Wer dahintersteckt', 'lux.arcade wird von Felix Nägele betrieben. Die vollständigen Angaben stehen im Impressum.'],
+      ['Wie sich die Seite finanziert', 'Die Spiele sind kostenlos. Vor einem Start kann eine als Anzeige gekennzeichnete Einblendung laufen. Wer Pro nutzt, sieht sie nicht.'],
+      ['Deine Daten', 'Spielen geht ohne Konto. Dein Fortschritt bleibt in deinem Browser. Nur wenn du ein Konto anlegst, erscheinen Benutzername und Punktzahl in der Bestenliste. Details stehen in der Datenschutzerklärung.'],
+      ['Kontakt', 'Fehler gefunden oder einen Spielwunsch? Schreib an info@getatmo.tech.']], `<a class="btn p" href="impressum.html">Impressum</a> <a class="btn" href="datenschutz.html">Datenschutz</a>`));
+  console.log(`${RATGEBER.length} Artikel, Übersicht und Über-Seite`);
 }

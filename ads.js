@@ -97,24 +97,8 @@ const ADAPTERS = {
       const req = new google.ima.AdsRequest(); req.adTagUrl = cfg.adTagUrl; loader.requestAds(req);
     }).catch(() => {});
   } },
-  adsense: cfg => !cfg.publisherId || !(cfg.adSlot || AS.h5) ? null : cfg.adSlot ? { google: true, maxSec: 0, run(slot) {
-    /* Normaler AdSense-Anzeigenblock im Interstitial. Bleibt er leer, kommt die Hauswerbung zurück. */
-    const keep = slot.innerHTML;
-    slot.innerHTML = '';
-    const ins = document.createElement('ins');
-    ins.className = 'adsbygoogle';
-    ins.style.cssText = 'display:block;min-height:250px;width:100%';
-    ins.setAttribute('data-ad-client', cfg.publisherId);
-    ins.setAttribute('data-ad-slot', cfg.adSlot);
-    ins.setAttribute('data-ad-format', 'auto');
-    ins.setAttribute('data-full-width-responsive', 'true');
-    slot.appendChild(ins);
-    try { const n = slot.parentNode.querySelector('.lux-ad-note'); if (n) n.textContent = 'Anzeige – bereitgestellt von Google AdSense.'; } catch (e) {}
-    const back = () => { try { if (ins.isConnected && (ins.getAttribute('data-ad-status') === 'unfilled' || !ins.querySelector('iframe'))) slot.innerHTML = keep; } catch (e) {} };
-    loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.publisherId), { crossorigin: 'anonymous' })
-      .then(() => { (window.adsbygoogle = window.adsbygoogle || []).push({}); setTimeout(back, 2500); })
-      .catch(() => { slot.innerHTML = keep; });
-  } } : { google: true, maxSec: 15, run(slot, done) {
+  /* Keine normalen AdSense-Anzeigenblöcke im Ladefenster: Google erlaubt sie dort nicht. Vor Spielen nur das H5-Games-Format (config.js h5: true, braucht Freischaltung). */
+  adsense: cfg => !cfg.publisherId || !AS.h5 ? null : { google: true, maxSec: 15, run(slot, done) {
     loadScript('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(cfg.publisherId), { crossorigin: 'anonymous' }).then(() => {
       window.adsbygoogle = window.adsbygoogle || []; window.adBreak = window.adConfig = o => window.adsbygoogle.push(o);
       window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });

@@ -41,7 +41,7 @@ function footer() {
   const f = $('#ftr'); if (!f) return; f.className = 'ftr wrap';
   /* Kompakt: oben Marke + Hauptnavigation, unten Impressum/Datenschutz direkt (gesetzlich „unmittelbar erreichbar“), der Rest gebündelt unter „Rechtliches“ */
   f.innerHTML = `<div class="frow"><div class="fid">${brand()}<span class="ftag">Morgen ist auch noch ein Highscore.</span></div>
-    <nav class="fmain" aria-label="Entdecken"><a href="/games.html">Spiele</a><a href="/minispiele.html">Minispiele</a><a href="/spiele-zu-zweit.html">Zu zweit</a><a href="/erfolge.html">Erfolge</a><a href="/pro.html">Pro</a><a href="/faq.html">FAQ</a><a href="#" id="finst" hidden>App installieren</a></nav></div>
+    <nav class="fmain" aria-label="Entdecken"><a href="/games.html">Spiele</a><a href="/minispiele.html">Minispiele</a><a href="/spiele-zu-zweit.html">Zu zweit</a><a href="/ratgeber.html">Ratgeber</a><a href="/ueber.html">Über uns</a><a href="/erfolge.html">Erfolge</a><a href="/pro.html">Pro</a><a href="/faq.html">FAQ</a><a href="#" id="finst" hidden>App installieren</a></nav></div>
     <div class="frow fbot"><span>© ${new Date().getFullYear()} lux.arcade</span>
     <nav class="flegal" aria-label="Rechtliches"><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a>
     <details class="fmore"><summary>Rechtliches</summary><div class="fpop"><a href="/agb.html">AGB</a><a href="/widerruf.html">Widerrufsbelehrung</a><a href="#" id="fcs">Datenschutz-Einstellungen</a></div></details></nav></div>`;
