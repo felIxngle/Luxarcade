@@ -57,7 +57,7 @@
   .cell.given .val{color:#1a1408;text-shadow:0 1px 0 rgba(255,255,255,.6);transform:translateY(-1px)}
   /* eigene Ziffern: graviertes Gold auf einem Onyx-Chip */
   .cell.user::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#3a352d,#17140f 70%);box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.75),inset 0 1px 2px rgba(255,240,200,.25),0 3px 6px rgba(0,0,0,.55);z-index:1}
-  .cell.user .val{background:linear-gradient(180deg,#fff1c0,#e3c063 50%,#9c7a24);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7));font-size:clamp(16px,4.6vw,27px)}
+  .cell.user .val{color:#ffe9ac;font-weight:700;text-shadow:0 1px 2px #000;font-size:clamp(17px,4.9vw,28px)}
   .cell .notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font:600 clamp(7px,1.7vw,11px) var(--sans);color:#e9d79a;opacity:.85;pointer-events:none;z-index:2}
   .cell .notes span{display:grid;place-items:center}
   .cell.peer{background:rgba(246,227,161,.07)}
@@ -66,10 +66,10 @@
   .cell.sel{background:rgba(246,227,161,.24);box-shadow:inset 0 0 0 2px var(--gl),inset 0 0 14px rgba(246,227,161,.45);z-index:2}
   .cell.err{background:rgba(198,47,72,.55);animation:shake .38s}
   .cell.err.user::before{box-shadow:inset 0 0 0 2px #ff8fa0,0 0 14px rgba(198,47,72,.8)}
-  .cell.pop .val,.cell.pop::before{animation:pop .34s cubic-bezier(.3,1.6,.5,1)}
+  .cell.pop .val,.cell.pop::before{animation:pop .36s ease-out}
   .cell.done::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.65) 50%,transparent 70%);background-size:250% 100%;animation:sweep .7s ease-out both;animation-delay:var(--d,0ms)}
   .cell:focus-visible{outline:2px solid var(--gl);outline-offset:-2px;z-index:5}
-  @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
+  @keyframes pop{0%{transform:translateY(-70%) scale(1.5);opacity:.2}55%{transform:translateY(4%) scale(.94,.9);opacity:1}78%{transform:translateY(-7%) scale(1.03)}100%{transform:none}}
   @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   @keyframes sweep{0%{background-position:120% 0;opacity:1}100%{background-position:-60% 0;opacity:0}}
   /* Zahlenwahl: Elfenbein-Tasten mit Restanzeige */
@@ -95,7 +95,19 @@
   .win p{color:var(--mut);line-height:1.6;margin:0 0 8px}
   .win .score{font:400 52px var(--serif);color:var(--gl);margin:8px 0 18px}
   .win .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  @media(max-width:420px){.stats div{min-width:82px;padding:8px 10px}.pad{gap:4px}.pad button{min-height:48px;border-radius:10px}}
+  .pad .pn{display:none}
+  .pad.notes button[data-n]{background:radial-gradient(circle at 30% 20%,#3b352b,#221e17 60%,#17140f);color:#f6e3a1;font-size:clamp(16px,3.6vw,21px);box-shadow:inset 0 0 0 1px rgba(212,175,55,.6),0 1px 0 #6e5418,0 4px 0 #3a2a0c,0 8px 14px rgba(0,0,0,.5)}
+  .pad button.hot{transform:translateY(3px)}
+  .fly{position:fixed;left:0;top:0;z-index:65;pointer-events:none;display:grid;place-items:center;border-radius:50%;font:400 24px var(--serif);color:#f6e3a1;background:radial-gradient(circle at 32% 28%,#3a352d,#17140f 70%);box-shadow:inset 0 0 0 1.5px rgba(212,175,55,.85),0 14px 18px rgba(0,0,0,.5)}
+  /* Telefon: Kopf knapp, damit Brett und Zahlen zusammen auf den Schirm passen */
+  @media(max-width:899px){.crumb{margin-top:12px}.game-head{padding:8px 0 0}.game-head h1{font-size:36px;margin:0}.game-head p{display:none}.diff{margin:10px 0 8px}.stats{margin:8px 0 14px}.stats div{padding:6px 14px}.stats b{font-size:20px}.stage{gap:16px}}
+  @media(max-width:520px){.stats{gap:8px;flex-wrap:nowrap}.stats div{min-width:0;flex:1;padding:5px 6px}.stats span{font-size:12px}
+    .pad{grid-template-columns:repeat(5,1fr);gap:9px 7px}.pad button{min-height:50px;border-radius:12px;font-size:25px}.pad button i{font-size:11px;right:8px}.pad .pn{display:block;font:600 13px var(--sans);color:#f6e3a1;background:linear-gradient(#2b2721,#15130f);box-shadow:inset 0 0 0 1px rgba(212,175,55,.5),0 4px 0 #0b0a09,0 8px 14px rgba(0,0,0,.5)}.pad .pn[aria-pressed="true"]{color:#1a1408;background:var(--g)}#btn-notes{display:none}.actions .btn{min-width:96px}}
+  /* Desktop: Brett links, Bedienung rechts, alles ohne Scrollen */
+  @media(min-width:900px){main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto auto auto 1fr auto;column-gap:56px;align-items:start}
+    .crumb{grid-column:1/-1;margin:18px 0 6px}.stage{display:contents}.table3d{grid-column:1;grid-row:2/7;justify-self:end;width:min(100%,640px,calc(100vh - 190px));min-width:420px}
+    .game-head{grid-column:2;text-align:left;padding:6px 0 0}.game-head h1{font-size:50px}.game-head p{font-size:14px;margin:0}.diff{grid-column:2;justify-content:flex-start;margin:16px 0 0}.diff button{padding:10px 18px}.stats{grid-column:2;flex-wrap:nowrap;margin:14px 0 16px}.stats div{min-width:0;flex:1;padding:9px 6px}
+    .pad{grid-column:2;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.pad button{min-height:56px;font-size:27px}.pad button i{font-size:11px;right:8px;bottom:5px}.actions{grid-column:2;width:100%;margin-top:20px;gap:8px}.actions .btn{min-width:46%}.hint{grid-column:1/-1;justify-self:center;margin-top:34px;max-width:760px}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -200,7 +212,7 @@ for (let i = 0; i < 81; i++) {
   b.type = 'button';
   b.className = 'cell';
   b.setAttribute('role', 'gridcell');
-  b.setAttribute('aria-label', 'Zelle ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1));
+  b.setAttribute('aria-label', 'Zeile ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1));
   b.innerHTML = '<span class="notes">' + Array.from({ length: 9 }, () => '<span></span>').join('') + '</span><span class="val"></span>';
   b.addEventListener('click', () => { select(i); b.focus({ preventScroll: true }); });
   boardEl.appendChild(b);
@@ -209,10 +221,18 @@ for (let i = 0; i < 81; i++) {
 for (let n = 1; n <= 9; n++) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.innerHTML = n + '<i></i>';
+  b.dataset.n = n; b.innerHTML = n + '<i></i>';
   b.setAttribute('aria-label', 'Zahl ' + n + ' eingeben');
-  b.addEventListener('click', () => enterNumber(n));
+  b.addEventListener('click', () => { const s = selected, had = state && state.values[s]; enterNumber(n); if (state && !notesMode && state.values[s] === n && had !== n) fly(b, cells[s], n); });
   padEl.appendChild(b);
+}
+/* Notizen-Taste direkt im Zahlenfeld (nur Telefon) */
+const pn = document.createElement('button'); pn.type = 'button'; pn.className = 'pn'; pn.textContent = 'Notiz'; pn.setAttribute('aria-label', 'Notizen umschalten'); pn.addEventListener('click', () => { notesMode = !notesMode; render(); }); padEl.appendChild(pn);
+/* Zahl fliegt vom Zahlenfeld aufs Brett */
+function fly(from, to, n) {
+  if (reduced || !from.animate) return; const a = from.getBoundingClientRect(), z = to.getBoundingClientRect(), s = z.width * .8, d = document.createElement('div'); d.className = 'fly'; d.textContent = n; d.style.width = d.style.height = s + 'px'; document.body.appendChild(d);
+  const x0 = a.left + a.width / 2 - s / 2, y0 = a.top + a.height / 2 - s / 2, x1 = z.left + z.width / 2 - s / 2, y1 = z.top + z.height / 2 - s / 2;
+  d.animate([{ transform: `translate(${x0}px,${y0}px) scale(1)`, opacity: .9 }, { transform: `translate(${(x0 + x1) / 2}px,${(y0 + y1) / 2 - 26}px) scale(1.5)`, opacity: 1, offset: .55 }, { transform: `translate(${x1}px,${y1}px) scale(1)`, opacity: .2 }], { duration: 210, easing: 'cubic-bezier(.3,.1,.4,1)' }).onfinish = () => d.remove(); setTimeout(() => d.remove(), 400);
 }
 
 function pushUndo() {
@@ -236,10 +256,11 @@ function render() {
     const noteSpans = el.querySelectorAll('.notes span');
     const notes = state.notes[i] || [];
     for (let n = 0; n < 9; n++) noteSpans[n].textContent = (!v && notes.includes(n + 1)) ? (n + 1) : '';
-    el.setAttribute('aria-label', 'Zelle ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1) + (v ? ', ' + v : ', leer') + (state.given[i] ? ', vorgegeben' : ''));
+    el.setAttribute('aria-label', 'Zeile ' + (Math.floor(i / 9) + 1) + ', Spalte ' + (i % 9 + 1) + (v ? ', ' + v : ', leer') + (state.given[i] ? ', vorgegeben' : ''));
   }
   const cnt = Array(10).fill(0); state.values.forEach(v => { if (v) cnt[v]++; });
-  padEl.querySelectorAll('button').forEach((b, k) => { const left = Math.max(0, 9 - cnt[k + 1]); b.querySelector('i').textContent = left || ''; b.classList.toggle('full', !left); });
+  padEl.classList.toggle('notes', notesMode); pn.setAttribute('aria-pressed', String(notesMode));
+  padEl.querySelectorAll('button[data-n]').forEach((b, k) => { const left = Math.max(0, 9 - cnt[k + 1]); b.querySelector('i').textContent = left || ''; b.classList.toggle('full', !left); });
   $('#st-fill').textContent = filled + '/81';
   $('#st-err').textContent = state.mistakes;
   $('#st-time').textContent = fmt(state.elapsedMs);
@@ -320,7 +341,7 @@ function undo() {
   render(); persist();
 }
 
-function showWin(score, submitScore) {
+function showWin(score, submitScore, sent) {
   $('#win-time').textContent = 'Deine Zeit: ' + fmt(state.elapsedMs) + (state.mistakes ? ' · ' + state.mistakes + ' Fehler' : ' · fehlerfrei');
   $('#win-diff').textContent = 'Schwierigkeit: ' + S.DIFFICULTY[state.difficulty].name;
   $('#win-score').textContent = score.toLocaleString('de-DE');
@@ -328,7 +349,7 @@ function showWin(score, submitScore) {
   if (submitScore) confetti();
   const xpEl = document.querySelector('#win-xp');
   let rw = null;
-  if (submitScore && window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
+  if (submitScore && !sent && window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
   if (submitScore) rw = (window.LuxProgress && LuxProgress.lastReward && LuxProgress.lastReward.game === 'sudoku') ? LuxProgress.lastReward : null;
   if (xpEl) xpEl.textContent = rw ? ('+' + rw.gain + ' XP' + (rw.laurels ? ' · +' + rw.laurels + (rw.laurels === 1 ? ' Lorbeer' : ' Lorbeeren') : '')) : '';
   $('#win-new').focus();
@@ -342,7 +363,10 @@ function checkWin() {
   const score = S.scoreFor(state.difficulty, seconds);
   state.submitted = true;
   persist();
-  showWin(score, true);
+  /* Punkte sofort sichern, dann läuft ein Lichtring vom letzten Feld über das Brett */
+  if (window.Arcade && typeof Arcade.finish === 'function') Arcade.finish('sudoku', score);
+  const cur = state; if (!reduced) cells.forEach((el, j) => { const d = Math.hypot(Math.floor(j / 9) - Math.floor(selected / 9), j % 9 - selected % 9); el.classList.remove('done', 'pop'); void el.offsetWidth; el.style.setProperty('--d', Math.round(d * 85) + 'ms'); el.classList.add('done'); setTimeout(() => el.classList.remove('done'), 2000); });
+  setTimeout(() => { if (won && state === cur) showWin(score, true, true); }, reduced ? 200 : 1500);
 }
 
 function newPuzzle(difficulty, keepSave) {

@@ -6,7 +6,23 @@ const K = Kit, M = Mini, { T } = M, ctx = K.ctx;
 const BOT = Array.from(crypto.getRandomValues(new Uint8Array(12)), v => v.toString(36)).join('');
 const botOk = (pl, pid, a) => { const q = Array.isArray(pl) ? pl.find(p => p && p.id === pid) : null; return !!q && (!q.bot || a.bt === BOT); };
 const okOrder = o => Array.isArray(o) && o.length === 2 && o.every(v => typeof v === 'string' && v.length > 0 && v.length < 20);
-const { isObj, int, L3, TAU, R, cl, EO, EB, RM, sh, rrp, spr, blit, plate, status, shadowAt } = MPBoard;
+const { isObj, int, L3, TAU, R, cl, EO, EB, RM, sh, rrp, spr, blit, status, shadowAt } = MPBoard;
+/* Schilder mit Punktzahl: kurzer Zusatz „AM ZUG“, damit nichts in die Zahl läuft; die Zahl springt, wenn sie sich ändert */
+const PS = new Map();
+function plate(x, p, o) {
+  const key = x.s.order.join() + o.name + p.x, was = PS.get(key); if (PS.size > 12) PS.clear();
+  if (!was || was.v !== o.score) PS.set(key, { v: o.score, t: was && o.score > was.v ? x.now : -1e9 });
+  MPBoard.plate(x, p, Object.assign({}, o, { me: false, sub: o.me ? 'DU' : '' }));
+  const u = RM() ? 1 : (x.now - PS.get(key).t) / 700; if (u < 1) { const cx = p.x + p.w - p.h * .45, cy = p.y + p.h / 2; L3.glow(cx, cy, p.h * .7 * (1 - u * .4), '#f6e3a1', .75 * (1 - u)); ctx.strokeStyle = `rgba(246,227,161,${1 - u})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, p.h * (.3 + .35 * EO(u)), 0, TAU); ctx.stroke(); }
+}
+/* Rückmeldung, wenn etwas nicht geht: roter Ring am Feld, Ton, kurzer Hinweis unter dem Brett */
+const NO = { t: -1e9, x: 0, y: 0, r: 0, txt: '' };
+const deny = (x, px, py, r, txt) => { if (x.over || x.now - NO.t < 250) return; NO.t = x.now; NO.x = px; NO.y = py; NO.r = r; NO.txt = txt; K.beep(240, 170, .11, 'sine', .05); };
+function drawNo(x, g) {
+  const u = (x.now - NO.t) / 1500; if (u < 0 || u >= 1) return; const k = RM() ? 0 : Math.sin(u * 60) * 5 * Math.max(0, 1 - u * 4), a = cl((1 - u) * 3), r = NO.r;
+  if (r) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#e0566a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(NO.x + k, NO.y, r, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(NO.x + k - r * .42, NO.y - r * .42); ctx.lineTo(NO.x + k + r * .42, NO.y + r * .42); ctx.moveTo(NO.x + k + r * .42, NO.y - r * .42); ctx.lineTo(NO.x + k - r * .42, NO.y + r * .42); ctx.stroke(); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = a; const w = Math.min(x.W - 24, 46 + NO.txt.length * 8), y = g.sy - 24; L3.plate(x.W / 2 - w / 2, y, w, 36, { r: 18, label: NO.txt, size: 14, color: '#ffc9d0', fill: 'rgba(64,20,28,.97)', fill2: 'rgba(30,9,13,.98)' }); ctx.restore();
+}
 const lay = (x, cols, rows, o) => MPBoard.lay(x, cols, rows, Object.assign({ luft: 12 }, o));
 
 /* ---------------- Reversi ---------------- */
@@ -78,7 +94,8 @@ MP.add({ id: 'reversi', title: 'Reversi', desc: 'Steine einschließen und umdreh
     const w = a > b ? 0 : 1; return { winner: s.order[w], pts: 100 + Math.abs(a - b) * 10, lines: [a + ' : ' + b + ' Steine'] }; },
   draw(x) { const s = x.s; if (!okRv(s)) throw new Error('bad state'); R(() => drawRv(x)); },
   move(x, m) { RA.hover = cellRv(x, m); },
-  up(x, m) { const i = cellRv(x, m); if (i >= 0 && myRv(x) && flips(x.s.b, i, x.s.cur + 1).length) x.act({ k: 'put', i }); } });
+  up(x, m) { const i = cellRv(x, m); if (i < 0 || !okRv(x.s) || x.s.done || x.over) return; if (myRv(x) && flips(x.s.b, i, x.s.cur + 1).length) { NO.t = -1e9; x.act({ k: 'put', i }); return; }
+    const g = geoRv(x); deny(x, g.x0 + (i % N + .5) * g.cs, g.y0 + ((i / N | 0) + .5) * g.cs, g.cs * .36, !myRv(x) ? 'Du bist noch nicht dran' : x.s.b[i] ? 'Hier liegt schon ein Stein' : 'Hier drehst du keinen Stein um'); } });
 function drawRv(x) {
   const { W, s } = x, g = geoRv(x), cs = g.cs, x0 = g.x0, y0 = g.y0, mine = myRv(x), v = s.cur + 1, now = x.now, rd = RM(), sr = cs * .4;
   if (RA.n !== s.last) { RA.n = s.last; RA.t = now; RA.fb = 0; if (s.last >= 0) K.beep(420, 260, .06, 'sine', .04); }
@@ -94,15 +111,23 @@ function drawRv(x) {
       if (i === RA.hover) stoneAt(px, py, sr, v, { a: .5, shadow: false });
       else { ctx.strokeStyle = `rgba(246,227,161,${.28 + .25 * k})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(px, py, cs * (.13 + .03 * k), 0, TAU); ctx.stroke(); } }); }
   let flipping = false;
+  /* Start: die vier Steine fallen nacheinander aufs Filz; Ende: Steine werden gezählt und wippen als Welle */
+  if (s.last < 0 && !RA.open) { RA.open = true; RA.t0 = now; RA.kn = 0; } else if (s.last >= 0) RA.open = false;
+  const intro = rd || s.last >= 0 ? 1e9 : now - RA.t0, outro = s.done && !rd ? now - RA.t - 900 : -1; let ord = 0;
   for (let i = 0; i < 64; i++) if (s.b[i]) { const px = x0 + (i % N + .5) * cs, py = y0 + ((i / N | 0) + .5) * cs;
     if (i === s.last && age < 300) { const u = EO(age / 300); stoneAt(px, py, sr, s.b[i], { lift: (1 - u) * cs * .9, sc: 1.18 - .18 * u, a: cl(age / 90) }); if (age > 230 && !RA.fb) { RA.fb = 1; K.fx.burst(px, py, { n: 8, speed: 90, life: 450, size: .5, gravity: 60 }); } continue; }
     if (s.fl.includes(i) && age < fT(i) + 430) { const u = cl((age - fT(i)) / 430); if (u > 0 && u < 1) flipping = true;
       stoneAt(px, py, sr, u < .5 ? 3 - s.b[i] : s.b[i], { lift: Math.sin(u * Math.PI) * sr * 1.1, sx: Math.abs(Math.cos(u * Math.PI)) }); continue; }
+    if (intro < 1300) { const u = cl((intro - 180 - ord++ * 170) / 420); if (u > 0) stoneAt(px, py, sr, s.b[i], { lift: (1 - K.fx.EASE.bounce(u)) * cs * 1.7, a: cl(u * 5) }); if (u > .36 && !(RA.kn & (1 << ord))) { RA.kn |= 1 << ord; K.beep(400 - ord * 20, 240, .06, 'sine', .04); } continue; }
+    if (outro >= 0) { const w = s.b[i] === (a1 >= a2 ? 1 : 2) ? Math.max(0, Math.sin((outro - (i % N + (i / N | 0)) * 60) / 190)) * Math.exp(-outro / 2400) : 0; stoneAt(px, py, sr, s.b[i], { lift: w * cs * .28 }); continue; }
     stoneAt(px, py, sr, s.b[i]);
     if (i === s.last) { ctx.fillStyle = s.b[i] === 1 ? '#f6e3a1' : '#15130f'; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(px, py - 1, Math.max(2.5, cs * .05), 0, TAU); ctx.fill(); ctx.globalAlpha = 1; } }
   if (flipping && !RA.snd) { RA.snd = 1; K.beep(620, 880, .05, 'triangle', .025); } else if (!flipping) RA.snd = 0;
   if (s.done && !RA.done) { RA.done = true; K.fx.burst(W / 2, y0 + g.bh / 2, { n: 34, speed: 260, life: 1100, size: .9, dir: -Math.PI / 2, spread: 2.8, gravity: 260 }); } else if (!s.done) RA.done = false;
-  if (!s.done) status(x, g, s.pass ? String(x.nm(s.order[1 - s.cur])) + ' muss aussetzen' : mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine && !s.pass);
+  if (s.last >= 0) RA.kn = 0;
+  if (s.fl.length && age > 260 && age < 1400 && s.last >= 0 && !rd) { const u = cl((age - 260) / 1100), px = x0 + (lc + .5) * cs, py = y0 + (lr + .5) * cs - cs * (.55 + .5 * EO(u)); ctx.save(); ctx.globalAlpha = cl((1 - u) * 2.5); L3.text('+' + (s.fl.length + 1), Math.max(x0 + 20, Math.min(x0 + g.bw - 20, px)), lr ? py : y0 + cs * (1.3 + .3 * EO(u)), Math.min(34, cs * .7), '#f6e3a1', { weight: 700 }); ctx.restore(); }
+  drawNo(x, g);
+  if (!s.done && x.now - NO.t > 1500) status(x, g, s.pass ? String(x.nm(s.order[1 - s.cur])) + ' muss aussetzen' : mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine && !s.pass);
 }
 
 /* ---------------- Tic-Tac-Toe online ---------------- */
@@ -167,10 +192,13 @@ MP.add({ id: 'tttnet', title: 'Tic-Tac-Toe', desc: 'Drei in einer Reihe – wer 
     const w = a > b ? 0 : 1; return { winner: s.order[w], pts: 150 + Math.abs(a - b) * 50, lines: [a + ' : ' + b + ' Runden'] }; },
   draw(x) { if (!okT(x.s)) throw new Error('bad state'); R(() => drawT(x)); },
   move(x, m) { TA.hover = cellT(x, m); },
-  up(x, m) { const i = cellT(x, m); if (i >= 0 && myT(x) && !x.s.b[i]) x.act({ k: 'put', i }); } });
+  up(x, m) { const i = cellT(x, m); if (i < 0 || !okT(x.s) || x.s.done || x.s.rw !== null || x.over) return; if (myT(x) && !x.s.b[i]) { NO.t = -1e9; x.act({ k: 'put', i }); return; }
+    const g = geoT(x); deny(x, g.x0 + (i % 3 + .5) * g.cs, g.y0 + ((i / 3 | 0) + .5) * g.cs, g.cs * .34, !myT(x) ? 'Du bist noch nicht dran' : 'Das Feld ist schon besetzt'); } });
 function drawT(x) {
   const { W, s } = x, g = geoT(x), cs = g.cs, x0 = g.x0, y0 = g.y0, mine = myT(x), now = x.now, rd = RM();
   if (TA.rw !== s.rw) { TA.rw = s.rw; TA.t = now; TA.fb = false; if (s.rw) K.beep(660, 520, .12, 'sine', .05); }
+  /* Rundenwechsel: Figuren der alten Runde hüpfen vom Brett, dann steht das Rundenschild kurz im Bild */
+  if (TA.round !== s.round) { TA.old = !rd && TA.round && s.round > TA.round ? TA.prev.slice() : null; TA.round = s.round; TA.rt = now; }
   for (let i = 0; i < 9; i++) { if (s.b[i] && !TA.prev[i]) { TA.pt[i] = now; K.beep(s.b[i] === 1 ? 330 : 440, 200, .06, 'sine', .04); } TA.prev[i] = s.b[i]; }
   L3.stage({ mat: 'walnut', x: x0 - g.pad, y: y0 - g.pad, w: g.bw + 2 * g.pad, h: g.bh + 2 * g.pad, r: 24 });
   blit(gridT(g), x0 - 10, y0 - 10, g.bw + 20, g.bh + 20);
@@ -179,15 +207,18 @@ function drawT(x) {
   if (mine && TA.hover >= 0 && !s.b[TA.hover]) { const i = TA.hover; ctx.fillStyle = 'rgba(246,227,161,.08)'; rrp(ctx, x0 + (i % 3) * cs + cs * .1, y0 + (i / 3 | 0) * cs + cs * .1, cs * .8, cs * .8, 12); ctx.fill(); pieceAt(s.cur + 1, x0 + (i % 3 + .5) * cs, y0 + ((i / 3 | 0) + .5) * cs, cs, { a: .32 }); }
   for (let i = 0; i < 9; i++) if (s.b[i]) { const px = x0 + (i % 3 + .5) * cs, py = y0 + ((i / 3 | 0) + .5) * cs, u = rd ? 1 : cl((now - TA.pt[i]) / 380);
     if (wl && wl.includes(i)) L3.glow(px, py, cs * .55, s.b[i] === 1 ? '#e0566a' : '#5b8ee0', .35 * k);
-    pieceAt(s.b[i], px, py, cs, { sc: .35 + .65 * EB(u), lift: (1 - EO(u)) * cs * .3, a: cl(u * 3) }); }
+    pieceAt(s.b[i], px, py, cs, { sc: 1.5 - .5 * EO(u), lift: (1 - K.fx.EASE.bounce(u)) * cs * .8, a: cl(u * 4) }); if (u > .36 && u < .6 && TA.dust !== TA.pt[i]) { TA.dust = TA.pt[i]; K.beep(170, 100, .07, 'sine', .06); K.fx.burst(px, py + cs * .25, { n: 8, speed: 90, life: 420, size: .5, gravity: 60 }); } }
+  if (TA.old) { const e = now - TA.rt; if (e > 900) TA.old = null; else TA.old.forEach((v, i) => { if (!v) return; const u = cl((e - i * 45) / 420); if (u < 1) pieceAt(v, x0 + (i % 3 + .5) * cs, y0 + ((i / 3 | 0) + .5) * cs, cs, { lift: EO(u) * cs * .9, a: 1 - u, sc: 1 + u * .25 }); }); }
+  if (!rd && now - TA.rt < 1500 && s.rw === null && !s.done) { const u = (now - TA.rt) / 1500, sc = u < .18 ? EB(u / .18) : 1; ctx.save(); ctx.globalAlpha = cl((1 - u) * 4); ctx.translate(W / 2, y0 + g.bh / 2); ctx.scale(sc, sc); L3.plate(-96, -30, 192, 60, { r: 30, label: 'Runde ' + s.round, size: 26, color: '#f6e3a1' }); ctx.restore(); }
   if (wl) { const p = i => [x0 + (i % 3 + .5) * cs, y0 + ((i / 3 | 0) + .5) * cs], q = rd ? 1 : EO((now - TA.t - 150) / 360), a = p(wl[0]), z = p(wl[2]);
     if (q > 0) L3.beam(a[0], a[1], a[0] + (z[0] - a[0]) * q, a[1] + (z[1] - a[1]) * q, '#f6e3a1', 6);
     if (q >= 1 && !TA.fb) { TA.fb = true; wl.forEach(i => K.fx.burst(...p(i), { n: 8, speed: 140, life: 700, size: .7, gravity: 120 })); } }
+  drawNo(x, g);
   if (s.rw !== null && !s.done) {
     status(x, g, s.rw ? (s.order[s.rw - 1] === x.me ? 'Du gewinnst die Runde' : String(x.nm(s.order[s.rw - 1])) + ' gewinnt die Runde') : 'Unentschieden', true);
     if (s.order[s.start] === x.me) K.button('Nächste Runde', W / 2, g.sy + 46, 200, 46, () => x.act({ k: 'next' }), { primary: true });
     else T('Warte auf ' + String(x.nm(s.order[s.start])) + ' …', W / 2, g.sy + 34, 14, '#8f8571', 'center', '500');
-  } else if (!s.done) { status(x, g, mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine); T('Runde ' + s.round + ' · zwei Siege gewinnen', W / 2, g.sy + 30, 12, '#8f8571', 'center', '600'); }
+  } else if (!s.done && x.now - NO.t > 1500) { status(x, g, mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine); T('Runde ' + s.round + ' · zwei Siege gewinnen', W / 2, g.sy + 30, 12, '#8f8571', 'center', '600'); }
 }
 
 /* ---------------- Käsekästchen ---------------- */
@@ -251,7 +282,9 @@ MP.add({ id: 'boxes', title: 'Käsekästchen', desc: 'Striche ziehen, Kästchen 
     return { winner: s.order[a > b ? 0 : 1], pts: 100 + Math.abs(a - b) * 20, lines: [a + ' : ' + b + ' Kästchen'] }; },
   draw(x) { if (!okDb(x.s)) throw new Error('bad state'); R(() => drawDb(x)); },
   move(x, m) { DA.hover = edgeAt(x, m); },
-  up(x, m) { const i = edgeAt(x, m); if (i >= 0 && myDb(x)) x.act({ k: 'put', i }); } });
+  up(x, m) { const i = edgeAt(x, m); if (!okDb(x.s) || x.s.done || x.over) return; if (i >= 0 && myDb(x)) { NO.t = -1e9; x.act({ k: 'put', i }); DA.hover = -1; return; }
+    const g = geoDb(x); if (m.x < g.x0 - g.pad || m.x > g.x0 + g.bw + g.pad || m.y < g.y0 - g.pad || m.y > g.y0 + g.bh + g.pad) return;
+    deny(x, m.x, m.y, 16, !myDb(x) ? 'Du bist noch nicht dran' : 'Tippe auf einen freien Strich'); } });
 function drawDb(x) {
   const { W, s } = x, g = geoDb(x), cs = g.cs, mine = myDb(x), filled = s.e.filter(Boolean).length, now = x.now, rd = RM(), t = Math.max(6, cs * .095);
   if (filled < DA.n) { DA.pe.fill(0); DA.pb.fill(0); }
@@ -272,6 +305,7 @@ function drawDb(x) {
   const sr = Math.max(4.5, cs * .075), st = studSpr(Math.round(sr * 2) / 2);
   for (let r = 0; r <= DB; r++) for (let c = 0; c <= DB; c++) blit(st, g.x0 + c * cs - sr * 1.5, g.y0 + r * cs - sr * 1.35, sr * 3, sr * 3);
   if (s.done && !DA.done) { DA.done = true; K.fx.burst(W / 2, g.y0 + g.bh / 2, { n: 34, speed: 260, life: 1100, size: .9, dir: -Math.PI / 2, spread: 2.8, gravity: 260 }); } else if (!s.done) DA.done = false;
-  if (!s.done) status(x, g, mine ? 'Du bist dran – zieh einen Strich' : String(x.nm(s.order[s.cur])) + ' ist dran', mine);
+  drawNo(x, g);
+  if (!s.done && x.now - NO.t > 1500) status(x, g, mine ? 'Du bist dran – zieh einen Strich' : String(x.nm(s.order[s.cur])) + ' ist dran', mine);
 }
 })();

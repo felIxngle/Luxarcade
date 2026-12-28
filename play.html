@@ -25,6 +25,15 @@
 <body>
 <canvas id="c"></canvas>
 <div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
+<script>
+(() => {
+  const V = {}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
+  window.LUX_PACK = n => { const f = 'pack' + n + '.js'; return f + (V[f] ? '?v=' + V[f] : ''); };
+  /* Paket des Spiels schon jetzt holen, nicht erst nach kit.js, lux3d.js und mini.js */
+  const e = CATALOG.find(x => x.id === new URLSearchParams(location.search).get('g'));
+  if (e && e.pack > 0 && e.pack < 9) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = LUX_PACK(e.pack); document.head.appendChild(l); }
+})();
+</script>
 <script src="kit.js?v=87c22af7"></script>
 <script src="lux3d.js?v=e74a7159"></script>
 <script src="mini.js?v=3bf3cd56"></script>
@@ -37,7 +46,7 @@
   const boot = () => {
   let started = false, failed = false;
   const fail = () => { if (failed) return; failed = true; const m = document.getElementById('loaderr'); if (m) m.classList.add('on'); setTimeout(() => location.replace('games.html'), 1800); };
-  const s = document.createElement('script'); s.src = 'pack' + e.pack + '.js';
+  const s = document.createElement('script'); s.src = LUX_PACK(e.pack);
   s.onload = () => { const g = Mini.games[id]; if (!g) { location.replace('games.html'); return; } g.title = e.title; g.desc = e.desc; try { Mini.boot(id); started = true; } catch (err) { console.warn(err); fail(); } };
   s.onerror = fail;
   /* Falls das Paket hängt (kein onload/onerror) oder der Start wirft: nicht ewig auf schwarzem Canvas stehen bleiben */

@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx;
 const LV = [{ n: 7, m: 6, name: 'Leicht' }, { n: 9, m: 10, name: 'Mittel' }, { n: 12, m: 22, name: 'Schwer' }];
-let lvl = K.savedLevel(0, 0, 2), cells, started, startAt, endAt, over, won, overAt, score = 0, best = 0, flagMode = false, first, hold, submitted, kx = 0, ky = 0;
+let lvl = K.savedLevel(0, 0, 2), cells, started, startAt, endAt, over, won, overAt, score = 0, best = 0, flagMode = false, first, hold, submitted, kx = 0, ky = 0, kbd = false, org = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 const loadBest = () => { try { best = cleanBest(localStorage.getItem('mines-best-' + lvl)); } catch (e) {} };
 loadBest();
@@ -50,19 +50,21 @@ function reveal(i) {
   if (first) { first = false; started = true; startAt = performance.now(); seed(i); }
   const now = performance.now();
   if (c.m) { c.open = true; lose(i); return; }
-  const st = [i]; let n = 0;
-  while (st.length) { const j = st.pop(), d = cells[j]; if (d.open || d.flag) continue; d.open = true; d.t = now + n * 12; n++; if (d.adj === 0) nb(j).forEach(k => { if (!cells[k].open) st.push(k); }); }
-  K.beep(500 + Math.min(n, 20) * 15, 560 + Math.min(n, 20) * 20, .05, 'sine', .05);
+  org = i; const st = [i]; let n = 0;
+  while (st.length) { const j = st.pop(), d = cells[j]; if (d.open || d.flag) continue; d.open = true; { const w = N(), dx = j % w - i % w, dy = Math.floor(j / w) - Math.floor(i / w), l = Math.hypot(dx, dy); d.t = now + l * 46; d.dx = l ? dx / l : 0; d.dy = l ? dy / l : -1; } n++; if (d.adj === 0) nb(j).forEach(k => { if (!cells[k].open) st.push(k); }); }
+  for (let k = 0, m = Math.min(6, 1 + Math.floor(n / 4)); k < m; k++) K.beep(500 + k * 80, 560 + k * 90, .06, 'sine', .045, k * .05);
   if (cells.filter(x => x.open).length === cells.length - LV[lvl].m) win();
 }
-function lose(i) { over = true; won = false; endAt = performance.now(); overAt = endAt + 900; cells[i].boom = true; try { const g = geo(); K.fx.shake(8, 400); K.fx.burst(g.bx + (i % g.n + .5) * g.c, g.by + (Math.floor(i / g.n) + .5) * g.c, { n: 24, speed: 220, life: 800, size: 1, gravity: 160 }); } catch (e) {} K.beep(150, 40, .7, 'sawtooth', .12); }
+/* Abstand zum Auslöser: daraus wird jede Welle (Aufdecken, Kettenreaktion, Sieg) */
+const dist = j => { const w = N(); return Math.hypot(j % w - org % w, Math.floor(j / w) - Math.floor(org / w)); };
+function lose(i) { over = true; won = false; endAt = performance.now(); overAt = endAt + (K.fx.reduced ? 900 : 2100); cells[i].boom = true; org = i; cells.forEach((c, j) => { c.bt = j === i || K.fx.reduced ? 0 : endAt + 280 + dist(j) * 95; }); try { const g = geo(); K.fx.shake(8, 400); K.fx.burst(g.bx + (i % g.n + .5) * g.c, g.by + (Math.floor(i / g.n) + .5) * g.c, { n: 24, speed: 220, life: 800, size: 1, gravity: 160 }); } catch (e) {} K.beep(150, 40, .7, 'sawtooth', .12); }
 function win() {
-  over = won = true; endAt = performance.now(); overAt = endAt + 700; const sec = (endAt - startAt) / 1000;
+  over = won = true; endAt = performance.now(); overAt = endAt + (K.fx.reduced ? 700 : 1900); cells.forEach((c, j) => { if (c.m && !c.flag) { c.flag = true; c.ft = endAt + 200 + dist(j) * 60; } }); const sec = (endAt - startAt) / 1000;
   score = (lvl + 1) * 500 + Math.max(0, Math.round(600 - sec * 3)); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('mines-best-' + lvl, best); } catch (e) {} }
   K.beep(500, 1600, .6, 'sine', .1); if (!submitted) { submitted = true; Arcade.finish('mines', score); }
 }
-function flag(i) { const c = cells[i]; if (over || c.open) return; if (!c.flag && cells.filter(x => x.flag).length >= LV[lvl].m) { K.beep(200, 150, .06, 'square', .04); return; } c.flag = !c.flag; K.beep(c.flag ? 700 : 400, c.flag ? 800 : 350, .05, 'triangle', .05); }
-function geo() { const { W, H } = K, n = N(), c = Math.floor(Math.min((W - 52) / n, (H - 300) / n, 68)); return { n, c, bx: (W - c * n) / 2, by: 118 }; }
+function flag(i) { const c = cells[i]; if (over || c.open) return; if (!c.flag && cells.filter(x => x.flag).length >= LV[lvl].m) { K.beep(200, 150, .06, 'square', .04); return; } c.flag = !c.flag; c.ft = performance.now(); if (K.fx.haptic) K.fx.haptic(8); K.beep(c.flag ? 700 : 400, c.flag ? 800 : 350, .05, 'triangle', .05); }
+function geo() { const { W, H } = K, n = N(), c = Math.floor(K.land ? Math.min((W - 440) / n, (H - 164) / n, 70) : Math.min((W - 44) / n, (H - 300) / n, 72)), B = c * n; return { n, c, bx: (W - B) / 2, by: K.land ? 96 + Math.max(14, (H - 96 - B) / 2 - 8) : Math.max(118, 96 + (H - 96 - 130 - B) / 2) }; }
 const at = m => { const g = geo(), x = Math.floor((m.x - g.bx) / g.c), y = Math.floor((m.y - g.by) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
 const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
 const PI = Math.PI, TAU = PI * 2, LX = -.6, LY = -.8, clamp = K.clamp;
@@ -124,13 +126,13 @@ const SPR = new Map();
 function spr(key, w, h, draw) { const k = key + '|' + Math.round(w) + '|' + K.scale; let e = SPR.get(k); if (e) return e; if (SPR.size > 80) SPR.clear();
   const s = K.scale, cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil(w * s); cv.height = Math.ceil(h * s); const g = cv.getContext('2d'); RAW(() => { g.scale(s, s); draw(g); }); e = { cv, w, h }; SPR.set(k, e); return e; }
 /* erhabenes Feld (Onyx mit Goldkante) */
-const raised = c => spr('up', c, c, g => { const m = c * .05, w = c - 2 * m, d = Math.max(2, c * .08), r = c * .16;
+const raised = (c, v) => spr('up' + v, c, c, g => { const m = c * .035, w = c - 2 * m, d = Math.max(2, c * .08), r = c * .16;
   g.fillStyle = 'rgba(0,0,0,.55)'; rrg(g, m + 1, m + d, w, w - d, r); g.fill();
-  const sg = g.createLinearGradient(0, m + w - d * 2, 0, m + w); sg.addColorStop(0, '#5a4518'); sg.addColorStop(1, '#2a1f0a'); g.fillStyle = sg; rrg(g, m, m + d * .5, w, w - d * .5, r); g.fill();
-  const tg = g.createLinearGradient(m, m, m + w * .4, m + w); tg.addColorStop(0, '#3a3428'); tg.addColorStop(.5, '#221e17'); tg.addColorStop(1, '#16130e'); g.fillStyle = tg; rrg(g, m, m, w, w - d, r); g.fill();
-  const ig = g.createLinearGradient(0, m, 0, m + w); ig.addColorStop(0, 'rgba(255,240,200,.16)'); ig.addColorStop(.5, 'rgba(255,240,200,0)'); g.fillStyle = ig; rrg(g, m + c * .06, m + c * .06, w - c * .12, w - d - c * .12, r * .7); g.fill();
-  g.strokeStyle = 'rgba(212,175,55,.55)'; g.lineWidth = 1; rrg(g, m + .5, m + .5, w - 1, w - d - 1, r); g.stroke();
-  g.fillStyle = 'rgba(212,175,55,.5)'; g.beginPath(); g.arc(c / 2, (c - d) / 2, c * .045, 0, TAU); g.fill(); });
+  const sg = g.createLinearGradient(0, m + w - d * 2, 0, m + w); sg.addColorStop(0, '#a9822e'); sg.addColorStop(1, '#3d2d0e'); g.fillStyle = sg; rrg(g, m, m + d * .5, w, w - d * .5, r); g.fill();
+  const tg = g.createLinearGradient(m, m, m + w * .4, m + w); tg.addColorStop(0, v ? '#8b7f69' : '#75694f'); tg.addColorStop(.42, v ? '#564c3c' : '#463c2c'); tg.addColorStop(1, v ? '#352d21' : '#2a2318'); g.fillStyle = tg; rrg(g, m, m, w, w - d, r); g.fill();
+  const ig = g.createLinearGradient(0, m, 0, m + w); ig.addColorStop(0, 'rgba(255,244,214,.34)'); ig.addColorStop(.5, 'rgba(255,240,200,0)'); g.fillStyle = ig; rrg(g, m + c * .06, m + c * .06, w - c * .12, w - d - c * .12, r * .7); g.fill();
+  g.strokeStyle = 'rgba(236,204,110,.8)'; g.lineWidth = 1; rrg(g, m + .5, m + .5, w - 1, w - d - 1, r); g.stroke();
+  const hs = g.createRadialGradient(m + w * .28, m + w * .2, 0, m + w * .28, m + w * .2, w * .55); hs.addColorStop(0, 'rgba(255,250,232,.3)'); hs.addColorStop(1, 'rgba(255,250,232,0)'); g.fillStyle = hs; rrg(g, m, m, w, w - d, r); g.fill(); });
 /* aufgedeckte Mulde im Filz */
 const sunk = (c, boom) => spr(boom ? 'boom' : 'dn', c, c, g => { const m = c * .05, w = c - 2 * m, r = c * .14;
   const f = g.createLinearGradient(0, m, 0, m + w); if (boom) { f.addColorStop(0, '#4a0a14'); f.addColorStop(1, '#8a1a2c'); } else { f.addColorStop(0, '#0b2418'); f.addColorStop(1, '#174a33'); } g.fillStyle = f; rrg(g, m, m, w, w, r); g.fill();
@@ -152,26 +154,36 @@ function game(now) {
   K.txt('MINEN', 26, 30, 10, '#9a917f', 'left', '700'); K.txt(String(Math.max(0, LV[lvl].m - flags)), 26, 61, 28, '#f4ecd8', 'left');
   K.txt('ZEIT', W - 26, 30, 10, '#9a917f', 'right', '700'); K.txt(String(Math.floor(sec)), W - 26, 61, 28, '#f6e3a1', 'right');
   K.circle('⌂', W / 2 - 30, 36, () => K.go('menu')); K.circle('↻', W / 2 + 30, 36, newGame);
-  const up = raised(g.c), dn = sunk(g.c, false), bm = sunk(g.c, true), red = K.fx.reduced;
+  const u0 = raised(g.c, 0), u1 = raised(g.c, 1), dn = sunk(g.c, false), bm = sunk(g.c, true), red = K.fx.reduced, h2 = g.c / 2, back = K.fx.EASE.back, cl = K.clamp, land = K.land;
   RAW(() => {
-    for (let i = 0; i < cells.length; i++) {
-      const c = cells[i], x = g.bx + (i % g.n) * g.c, y = g.by + Math.floor(i / g.n) * g.c, e = K.ease((since - 40 - ((i % g.n) + Math.floor(i / g.n)) * 22) / 300); if (e <= 0) continue;
-      const showMine = over && !won && c.m, opened = c.open && now >= c.t, sinkT = opened && !red ? Math.min(1, (now - c.t) / 200) : 1;
+    /* zwei Durchgänge: erst Boden und liegende Steine, dann die abhebenden Platten darüber */
+    for (let pass = 0; pass < 2; pass++) for (let i = 0; i < cells.length; i++) {
+      const c = cells[i], gx = i % g.n, gy = Math.floor(i / g.n), x = g.bx + gx * g.c, y = g.by + gy * g.c, e = K.ease((since - 40 - (gx + gy) * 22) / 300); if (e <= 0) continue;
+      const showMine = over && !won && c.m && now >= (c.bt || 0), opened = c.open && now >= c.t, s = !opened ? 0 : red ? 1 : Math.min(1, (now - c.t) / 340), up = (gx + gy) % 2 ? u1 : u0, held = hold && !hold.done && hold.i === i && !over && !c.open;
       ctx.globalAlpha = e;
-      if (opened || showMine) { ctx.drawImage(c.boom ? bm.cv : dn.cv, x, y, g.c, g.c);
-        if (sinkT < 1) { const s = 1 - sinkT * .25; ctx.globalAlpha = e * (1 - sinkT); ctx.drawImage(up.cv, x + g.c * (1 - s) / 2, y + g.c * (1 - s) / 2 + sinkT * g.c * .06, g.c * s, g.c * s); ctx.globalAlpha = e; } }
-      else ctx.drawImage(up.cv, x, y, g.c, g.c);
-      if (showMine && !c.flag) { const ms = mineSpr(g.c); if (c.boom && L3) L3.glow(x + g.c / 2, y + g.c / 2, g.c, '#e0566a', .5 + .3 * Math.sin(now / 120)); ctx.drawImage(ms.cv, x + g.c / 2 - ms.w / 2, y + g.c / 2 - ms.h / 2, ms.w, ms.h); }
-      else if (c.flag) { const f = flagSpr(g.c, over && !won && !c.m); ctx.drawImage(f.cv, x, y - g.c * .04, g.c, g.c); }
-      else if (opened && c.adj && sinkT > .4) { const n = numSpr(c.adj, g.c); ctx.drawImage(n.cv, x, y, g.c, g.c); }
-      ctx.globalAlpha = 1;
+      if (pass) { /* Platte kippt vom Auslöser weg und fliegt ab */
+        if (opened && s < 1 && !c.m) { ctx.save(); ctx.translate(x + h2 + c.dx * s * g.c * .5, y + h2 + c.dy * s * g.c * .3 - Math.sin(PI * s * .8) * g.c * .55); ctx.rotate((c.dx || .3) * s * .9); ctx.scale(1 - s * .45, (1 - s * .45) * Math.cos(s * 1.35)); ctx.globalAlpha = e * (1 - s * s); ctx.drawImage(up.cv, -h2, -h2, g.c, g.c); ctx.restore(); }
+        continue; }
+      if (opened || showMine) { ctx.drawImage(c.boom ? bm.cv : dn.cv, x, y, g.c, g.c); if (s < 1 && opened && !c.m) { ctx.fillStyle = `rgba(246,227,161,${.3 * (1 - s)})`; ctx.fillRect(x + 2, y + 2, g.c - 4, g.c - 4); } }
+      else if (held) { const z = g.c * .93; ctx.drawImage(up.cv, x + (g.c - z) / 2, y + (g.c - z) / 2 + g.c * .04, z, z); }
+      else { const lift = (1 - e) * g.c * .5; ctx.drawImage(up.cv, x, y - lift, g.c, g.c); }
+      if (showMine && !c.flag) { const ms = mineSpr(g.c), q = red || !c.bt ? 1 : cl((now - c.bt) / 280, 0, 1), k = red ? 1 : Math.max(.01, back(q)); if (!c.fb) { c.fb = 1; if (c.bt) { K.fx.burst(x + h2, y + h2, { n: 6, speed: 110, life: 480, size: .6, gravity: 120 }); K.beep(170 - dist(i) * 5, 60, .16, 'triangle', .05); } }
+        if (c.boom && L3) L3.glow(x + h2, y + h2, g.c, '#e0566a', .5 + .3 * Math.sin(now / 120)); ctx.drawImage(ms.cv, x + h2 - ms.w * k / 2, y + h2 - ms.h * k / 2, ms.w * k, ms.h * k); }
+      else if (c.flag) { const f = flagSpr(g.c, over && !won && !c.m), q = red || !c.ft ? 1 : cl((now - c.ft) / 420, 0, 1); if (q > 0) { ctx.globalAlpha = e * Math.min(1, q * 5); ctx.drawImage(f.cv, x, y - g.c * .04 - (1 - K.bounce(q)) * g.c * .95, g.c, g.c); ctx.globalAlpha = e; } }
+      else if (opened && c.adj && !c.m) { const q = red ? 1 : cl((now - c.t - 90) / 260, 0, 1); if (q > 0) { const n = numSpr(c.adj, g.c), k = red ? 1 : Math.max(.01, back(q)) * g.c; const z = red ? g.c : k; ctx.drawImage(n.cv, x + h2 - z / 2, y + h2 - z / 2, z, z); } }
+      /* Siegeswelle */
+      if (won && !red) { const w = (now - endAt - 80 - dist(i) * 60) / 460; if (w > 0 && w < 1) { ctx.fillStyle = `rgba(255,241,192,${.55 * Math.sin(PI * w)})`; ctx.fillRect(x + 1, y + 1, g.c - 2, g.c - 2); } }
     }
-    if (!over) { ctx.strokeStyle = 'rgba(246,227,161,.9)'; ctx.lineWidth = 2; K.rr(g.bx + kx * g.c + 2, g.by + ky * g.c + 2, g.c - 4, g.c - 4, g.c * .16); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    /* langes Drücken: Goldring läuft bis zur Flagge */
+    if (hold && !hold.done && !over && hold.t0 && !cells[hold.i].open) { const q = (now - hold.t0 - 90) / 290; if (q > 0) { const x = g.bx + (hold.i % g.n + .5) * g.c, y = g.by + (Math.floor(hold.i / g.n) + .5) * g.c; ctx.lineCap = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(x, y, g.c * .62, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#f6e3a1'; ctx.beginPath(); ctx.arc(x, y, g.c * .62, -PI / 2, -PI / 2 + TAU * Math.min(1, q)); ctx.stroke(); ctx.lineCap = 'butt'; } }
+    if (!over && kbd) { ctx.strokeStyle = 'rgba(246,227,161,.95)'; ctx.lineWidth = 2.5; K.rr(g.bx + kx * g.c + 2, g.by + ky * g.c + 2, g.c - 4, g.c - 4, g.c * .16); ctx.stroke(); }
   });
-  const by2 = g.by + BW + pad + 16;
-  K.button(flagMode ? 'Modus: Flagge setzen' : 'Modus: Aufdecken', W / 2, by2 + 26, Math.min(300, W - 80), 48, () => { flagMode = !flagMode; }, { size: 17, primary: flagMode });
-  K.txt('Lang drücken oder Rechtsklick = Flagge', W / 2, by2 + 72, 12, '#9a917f', 'center', '600');
-  if (!('ontouchstart' in window)) K.txt('Pfeiltasten: Feld wählen · Leertaste: aufdecken · X: Flagge', W / 2, by2 + 92, 12, '#9a917f', 'center', '600');
+  const by2 = g.by + BW + pad + 16, touch = 'ontouchstart' in window, tog = () => { flagMode = !flagMode; };
+  if (land) { const sx = g.bx + BW + pad + (W - g.bx - BW - pad) / 2, sy = g.by + BW / 2; K.button(flagMode ? 'Modus: Flagge' : 'Modus: Aufdecken', sx, sy, Math.min(210, W - g.bx - BW - pad - 24), 52, tog, { size: 17, primary: flagMode });
+    (touch ? ['Lang drücken = Flagge'] : ['Rechtsklick = Flagge', 'Pfeile und Leertaste, X = Flagge']).forEach((l, k) => K.txt(l, sx, sy + 52 + k * 20, 12, '#9a917f', 'center', '600')); }
+  else { K.button(flagMode ? 'Modus: Flagge setzen' : 'Modus: Aufdecken', W / 2, by2 + 30, Math.min(300, W - 80), 52, tog, { size: 17, primary: flagMode });
+    K.txt(touch ? 'Lang drücken setzt eine Flagge' : 'Rechtsklick = Flagge · Pfeile, Leertaste, X', W / 2, by2 + 78, 13, '#9a917f', 'center', '600'); }
   if (over && now > overAt) K.over(now, { at: overAt, title: won ? 'Geräumt!' : 'Boom!', big: won ? score : 0, accent: won ? '#1e8c5a' : '#b8283f', again: newGame, game: 'mines',
     time: (now - K.t0) / 1000, lines: [won ? (window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best) : 'Diesmal keine Punkte', `${LV[lvl].name} · ${sec.toFixed(1)} s`] });
 }
@@ -181,11 +193,11 @@ K.run(now => {
     extra: [{ label: () => 'Stufe: ' + LV[lvl].name + ' ▸', fn: () => { lvl = K.saveLevel((lvl + 1) % 3); loadBest(); } }] });
   else game(now);
 }, {
-  down(m, e) { if (e && e.button === 2) return; const i = at(m); if (i < 0) return; hold = { i, t: setTimeout(() => { if (hold) { flag(i); hold.done = true; try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} } }, 380) }; },
+  down(m, e) { if (e && e.button === 2) return; kbd = false; const i = at(m); if (i < 0) return; hold = { i, t0: performance.now(), t: setTimeout(() => { if (hold) { flag(i); hold.done = true; try { navigator.vibrate && navigator.vibrate(20); } catch (e) {} } }, 380) }; },
   up(m) { if (!hold) return; clearTimeout(hold.t); const h = hold; hold = null; if (h.done || at(m) !== h.i) return; if (flagMode) flag(h.i); else reveal(h.i); },
   key(e) {
-    if (e.code === 'Enter' || e.code === 'Space') { if (K.scene === 'menu') newGame(); else if (over) newGame(); else if (K.scene === 'play') { e.preventDefault(); reveal(ky * N() + kx); } return; }
-    if (K.scene !== 'play' || over) return;
+    if (e.code === 'Enter' || e.code === 'Space') { if (K.scene === 'menu') newGame(); else if (over) newGame(); else if (K.scene === 'play') { e.preventDefault(); kbd = true; reveal(ky * N() + kx); } return; }
+    if (K.scene !== 'play' || over) return; if (/^Arrow/.test(e.code)) kbd = true;
     if (e.code === 'KeyF') flagMode = !flagMode;
     else if (e.code === 'KeyX') flag(ky * N() + kx);
     else if (e.code === 'ArrowLeft') { e.preventDefault(); kx = Math.max(0, kx - 1); }

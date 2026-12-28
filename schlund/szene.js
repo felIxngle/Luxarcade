@@ -347,11 +347,17 @@ function create(THREE, canvas) {
 
   /* ---------- Kamera ---------- */
   let aspect = 1;
-  const cam = { x: 0, z: 0, d: 50, init: false, shake: 0, st: 0 };
+  const cam = { x: 0, z: 0, d: 50, init: false, shake: 0, st: 0, lx: 0, lz: 0, kick: 0 };
   const PITCH = 57 * PI / 180, T = Math.tan(20 * PI / 180);
   const wanted = R => Math.max((11.5 + R * 5) / 2 / (T * aspect), 19 + R * 4.6);
   function resize(w, h, ratio) { aspect = w / h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); camera.aspect = aspect; camera.updateProjectionMatrix(); }
 
+  /* Angezeigter Radius: federt dem echten nach, dadurch schwillt das Loch bei jedem Bissen sichtbar an (die Regeln rechnen mit h.R) */
+  function springR(v, h, dt, still) {
+    if (v.r === undefined || !h.alive || still || Math.abs(h.R - v.r) > h.R * .8) { v.r = h.R; v.vr = 0; return h.R; }
+    const n = dt > .02 ? 3 : 1, s = dt / n; for (let i = 0; i < n; i++) { v.vr += ((h.R - v.r) * 150 - v.vr * 14) * s; v.r += v.vr * s; }
+    return v.r;
+  }
   function render(sim, dt, view) {
     /* view: {x, z, R, still, yaw, pitch, dist, mix: 0..1 Übergang von der Kamerafahrt zur Spielkamera, free: ohne Randbremse} */
     timeU.value = view.still ? 0 : timeU.value + dt; if (look !== lookOf(sim)) buildHoles(sim);
@@ -366,7 +372,7 @@ function create(THREE, canvas) {
     const U = holeU.value;
     for (let i = 0; i < 6; i++) U[i].z = 0;
     holeViews.forEach(v => {
-      const h = sim.holes[v.n], R = h.R, show = h.alive || h.wait > 2.2;
+      const h = sim.holes[v.n], show = h.alive || h.wait > 2.2, R = springR(v, h, dt, view.still);
       v.g.visible = show; if (!show) return;
       v.g.position.set(h.x, 0, h.z); v.g.scale.set(R, Math.max(.55, Math.min(1.6, R * .55)), R);
       v.well.scale.y = (6 + R * 2.2) / v.g.scale.y; v.halo.scale.y = 1;
@@ -380,11 +386,13 @@ function create(THREE, canvas) {
 
     const d = view.dist || wanted(view.R);
     /* am Stadtrand bleibt die Kamera etwas stehen, damit nicht das halbe Bild leer ist */
-    const lx = view.free ? 999 : half - d * .1, lz = view.free ? 999 : half - d * .2, vx = Math.max(-lx, Math.min(lx, view.x)), vz = Math.max(-lz, Math.min(lz, view.z));
+    const lx = view.free ? 999 : half - d * .1, lz = view.free ? 999 : half - d * .2, vx = Math.max(-lx, Math.min(lx, view.x + cam.lx)), vz = Math.max(-lz, Math.min(lz, view.z + cam.lz));
+    /* Vorausblick: die Kamera zieht weich ein Stück in Laufrichtung, damit vorn mehr Stadt zu sehen ist */
+    { const k = 1 - Math.exp(-dt * 2.4), m = 1.6 + view.R * .55, ax = view.free || view.still ? 0 : (view.vx || 0) * .32, az = view.free || view.still ? 0 : (view.vz || 0) * .32; cam.lx += (Math.max(-m, Math.min(m, ax)) - cam.lx) * k; cam.lz += (Math.max(-m, Math.min(m, az)) - cam.lz) * k; cam.kick *= Math.exp(-dt * 3.2); }
     if (!cam.init || view.free) { cam.x = vx; cam.z = vz; cam.d = d; cam.init = true; }
     else { const k = 1 - Math.exp(-dt * 7); cam.x += (vx - cam.x) * k; cam.z += (vz - cam.z) * k; cam.d += (d - cam.d) * (1 - Math.exp(-dt * 2.4)); }
     /* Anflug zu Beginn (mix 0 → 1): aus der Schräge über die Dächer hinunter zum eigenen Loch */
-    const mix = view.mix === undefined ? 1 : view.mix, yaw = (view.yaw || 0) + (1 - mix) * .95, pit = (view.pitch || PITCH) + (1 - mix) * (.5 - PITCH), dd = cam.d + (1 - mix) * 46, hor = Math.cos(pit) * dd;
+    const mix = view.mix === undefined ? 1 : view.mix, yaw = (view.yaw || 0) + (1 - mix) * .95, pit = (view.pitch || PITCH) + (1 - mix) * (.5 - PITCH), dd = cam.d * (1 + (view.still ? 0 : cam.kick * .11)) + (1 - mix) * 46, hor = Math.cos(pit) * dd;
     let jx = 0, jy = 0; if (cam.shake > .001) { cam.st += dt * 38; jx = Math.sin(cam.st) * cam.shake * dd * .012; jy = Math.sin(cam.st * 1.37 + 1) * cam.shake * dd * .012; cam.shake *= Math.exp(-dt * 7); if (view.still) jx = jy = 0; }
     camera.position.set(cam.x + Math.sin(yaw) * hor + jx, Math.sin(pit) * dd + jy, cam.z + Math.cos(yaw) * hor);
     camera.lookAt(cam.x + jx, jy, cam.z); camera.updateMatrixWorld();
@@ -399,7 +407,7 @@ function create(THREE, canvas) {
 
   function dispose() { meshes.forEach(m => m.dispose()); if (shadows) shadows.dispose(); if (pools) pools.dispose(); holeOwned.forEach(x => x.dispose()); owned.forEach(x => x.dispose && x.dispose()); renderer.dispose(); }
 
-  return { load, render, resize, project, burst, suck, wave, feed, shake: a => { cam.shake = Math.min(1, Math.max(cam.shake, a)); }, dispose, renderer, info: () => renderer.info.render };
+  return { load, render, resize, project, punch: a => { cam.kick = a; }, burst, suck, wave, feed, shake: a => { cam.shake = Math.min(1, Math.max(cam.shake, a)); }, dispose, renderer, info: () => renderer.info.render };
 }
 window.SchlundSzene = { create };
 })();

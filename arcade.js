@@ -4,7 +4,7 @@
 const cfg = window.ARCADE_CONFIG || {};
 const enabled = !!(cfg.url && cfg.key && !/YOUR_/.test(cfg.url + cfg.key));
 const GAMES = { blocks: 'Block Puzzle', match3: 'Juwelen-Match', chess: 'Schach', memory: 'Paare', g2048: '2048', snake: 'Snake', tetris: 'Steinschlag', mines: 'Minesweeper', sudoku: 'Sudoku', connect4: 'Vier gewinnt', breakout: 'Breakout', flap: 'Flappy', simon: 'Simon', reaction: 'Reaktion', lights: 'Licht aus', slide: 'Schiebepuzzle', maumau: 'Mau-Mau', blackjack: 'Blackjack', quizroyale: 'Quiz Royale', schlund: 'Goldschlund' };
-let sb = null, user = null, ready = null, proInfo = { pro: false };
+let sb = null, user = null, laden = null, proInfo = { pro: false };
 let lastFinish = { k: '', t: 0 }; // Idempotenz: derselbe Finish-Aufruf zählt nur einmal (3-s-Fenster)
 const kennt = g => typeof g === 'string' && Object.prototype.hasOwnProperty.call(GAMES, g); // nur eigene Einträge, nicht „toString“ & Co.
 const listeners = new Set();
@@ -19,6 +19,18 @@ function profile() {
 }
 function emit() { listeners.forEach(f => { try { f(profile()); } catch (e) {} }); }
 
+/* Die Supabase-Bibliothek (227 KB) kommt erst, wenn sie gebraucht wird: sofort bei gespeicherter Anmeldung oder Rückkehr vom Login,
+   sonst bei Anmelden, client() und Ähnlichem. Bestenliste, Tags und Einstellungen lesen Gäste direkt über die REST-Schnittstelle.
+   bereit() ersetzt das frühere „ready“: ohne gespeicherte Anmeldung steht sofort fest, dass niemand angemeldet ist. */
+const SITZUNG = (() => { try { return 'sb-' + new URL(cfg.url).hostname.split('.')[0] + '-auth-token'; } catch (e) { return ''; } })();
+const gastSicher = () => { if (laden) return false; if (!enabled) return true; try { return !(SITZUNG && localStorage.getItem(SITZUNG)) && !/[?&#](code|access_token|refresh_token|error|error_code|error_description)=/.test(location.search + location.hash); } catch (e) { return true; } };
+const lade = () => laden || (laden = init());
+const bereit = () => gastSicher() ? Promise.resolve() : lade();
+const KOPF = { 'Content-Type': 'application/json', apikey: cfg.key, Authorization: 'Bearer ' + cfg.key };
+async function rest(weg, daten) {
+  const r = await fetch(cfg.url + '/rest/v1/' + weg, daten ? { method: 'POST', headers: KOPF, body: JSON.stringify(daten) } : { headers: KOPF });
+  return r.ok ? { data: await r.json(), error: null } : { data: null, error: { message: 'HTTP ' + r.status } };
+}
 async function init() {
   if (!enabled) return;
   try {
@@ -35,18 +47,20 @@ async function loadPro() {
   try { const { data, error } = await sb.rpc('my_pro'); if (!error && data && typeof data === 'object') { proInfo = { pro: !!data.pro, until: typeof data.until === 'string' ? data.until : undefined, discord: typeof data.discord === 'string' ? data.discord : undefined, waitlist: !!data.waitlist }; emit(); } } catch (e) {}
   return proInfo;
 }
-async function proInterest() { await ready; if (!sb) return 'offline'; if (!user) return 'login'; try { const { error } = await sb.rpc('pro_interest'); if (!error) { proInfo.waitlist = true; emit(); } return error ? 'error' : 'ok'; } catch (e) { return 'error'; } }
-ready = init();
+async function proInterest() { if (gastSicher()) return enabled ? 'login' : 'offline'; await lade(); if (!sb) return 'offline'; if (!user) return 'login'; try { const { error } = await sb.rpc('pro_interest'); if (!error) { proInfo.waitlist = true; emit(); } return error ? 'error' : 'ok'; } catch (e) { return 'error'; } }
+if (!gastSicher()) lade();
+/* Anmeldung in einem anderen Tab: hier nachladen, sonst bliebe dieser Tab beim Gast */
+addEventListener('storage', e => { if (SITZUNG && e.key === SITZUNG && e.newValue && !laden) lade(); });
 
 const mail = n => n.toLowerCase() + '@spieler.arcade.invalid';
 async function loginName(name, pw) {
-  await ready;
+  await lade();
   if (!sb) return 'Online-Modus ist nicht erreichbar.';
   const { error } = await sb.auth.signInWithPassword({ email: mail(name), password: pw });
   return error ? 'Benutzername oder Passwort stimmt nicht.' : '';
 }
 async function signupName(name, pw) {
-  await ready;
+  await lade();
   if (!sb) return 'Online-Modus ist nicht erreichbar.';
   let r;
   try { r = await fetch(cfg.url + '/functions/v1/signup', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.key }, body: JSON.stringify({ username: name, password: pw }) }); }
@@ -55,14 +69,16 @@ async function signupName(name, pw) {
   if (!r.ok) return j.error || 'Konto konnte nicht erstellt werden.';
   return loginName(name, pw);
 }
-async function logout() { await ready; if (sb) { try { await sb.auth.signOut(); } catch (e) {} } user = null; emit(); }
+async function logout() { await bereit(); if (sb) { try { await sb.auth.signOut(); } catch (e) {} } user = null; emit(); }
 
 async function submit(game, score) {
   if (!kennt(game)) return 'skip';
   score = Number.isFinite(+score) ? Math.floor(Math.max(0, Math.min(1e9, +score))) : 0;
   if (!(score > 0)) return 'skip';
-  await ready;
-  if (!enabled || !sb) return 'offline';
+  if (!enabled) return 'offline';
+  if (gastSicher()) { queuePending(game, score); return 'login'; }
+  await lade();
+  if (!sb) return 'offline';
   if (!user) { queuePending(game, score); return 'login'; }
   try {
     const { data, error } = await sb.rpc('submit_score', { p_game: game, p_score: score });
@@ -112,9 +128,10 @@ async function flushPending() {
 async function top(game, n = 20) {
   if (!kennt(game)) return null;
   n = Number.isFinite(+n) ? Math.max(1, Math.min(50, Math.floor(+n))) : 20;
-  await ready;
-  if (!sb) return null;
+  await bereit();
+  if (!enabled || (laden && !sb)) return null;
   try {
+    if (!sb) { const { data, error } = await rest(`leaderboard?select=user_id,display_name,score,pro&game=eq.${encodeURIComponent(game)}&order=score.desc&limit=${n}`); return error ? null : data; }
     const { data, error } = await sb.from('leaderboard').select('user_id,display_name,score,pro').eq('game', game).order('score', { ascending: false }).limit(n);
     return error ? null : data;
   } catch (e) { return null; }
@@ -124,21 +141,21 @@ async function top(game, n = 20) {
 const tagCache = new Map();
 const HEX = /^#[0-9a-fA-F]{6}$/;
 async function tagsFor(ids) {
-  await ready; const out = {};
+  await bereit(); const out = {};
   const want = [...new Set((ids || []).filter(Boolean))].slice(0, 100);
-  if (!sb || !want.length) return out;
+  if (!enabled || (laden && !sb) || !want.length) return out;
   const miss = want.filter(id => { const c = tagCache.get(id); return !c || Date.now() - c.t > 60000; });
   if (miss.length) {
-    try { const { data, error } = await sb.rpc('tags_for', { p_ids: miss });
+    try { const { data, error } = await (sb ? sb.rpc('tags_for', { p_ids: miss }) : rest('rpc/tags_for', { p_ids: miss }));
       if (!error && Array.isArray(data)) { miss.forEach(id => tagCache.set(id, { t: Date.now(), tags: [] })); data.forEach(r => { const c = tagCache.get(r.user_id); if (c) c.tags.push({ tag: String(r.tag), label: String(r.label || r.tag), color: HEX.test(r.color) ? r.color : '#d4af37' }); }); } } catch (e) {}
   }
   want.forEach(id => { const c = tagCache.get(id); if (c) out[id] = c.tags; });
   return out;
 }
 const tagChips = list => (list || []).map(t => `<b class="ar-tag" style="--tc:${HEX.test(t.color) ? t.color : '#d4af37'}">${esc(t.label)}</b>`).join('');
-async function publicSettings() { await ready; if (!sb) return null; try { const { data, error } = await sb.rpc('public_settings'); return error ? null : data; } catch (e) { return null; } }
-async function isAdmin() { await ready; if (!sb || !user) return false; try { const { data, error } = await sb.rpc('is_admin'); return !error && data === true; } catch (e) { return false; } }
-async function rpc(name, args) { await ready; if (!sb) return { error: { message: 'offline' } }; if (!user) return { error: { message: 'login' } }; return sb.rpc(name, args || {}); }
+async function publicSettings() { await bereit(); if (!enabled || (laden && !sb)) return null; try { const { data, error } = await (sb ? sb.rpc('public_settings') : rest('rpc/public_settings', {})); return error ? null : data; } catch (e) { return null; } }
+async function isAdmin() { await bereit(); if (!sb || !user) return false; try { const { data, error } = await sb.rpc('is_admin'); return !error && data === true; } catch (e) { return false; } }
+async function rpc(name, args) { if (enabled && gastSicher()) return { error: { message: 'login' } }; await bereit(); if (!sb) return { error: { message: 'offline' } }; if (!user) return { error: { message: 'login' } }; return sb.rpc(name, args || {}); }
 
 // ---------- UI: Toast + Bestenlisten-Fenster ----------
 const css = document.createElement('style');
@@ -190,6 +207,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 let authModal = null;
 function login(mode) {
   mode = mode === 'up' ? 'up' : 'in';
+  if (enabled) lade(); // während des Tippens schon holen
   if (authModal) authModal.remove();
   authModal = document.createElement('div'); authModal.className = 'ar-modal'; authModal.style.zIndex = 100000;
   authModal.innerHTML = `<div class="ar-card"><div class="ar-head"><h2>Konto</h2><button class="ar-x" aria-label="Schließen">✕</button></div>
@@ -267,14 +285,23 @@ async function openBoard(game = 'blocks') {
 }
 function closeBoard() { if (modal) { modal._cleanup && modal._cleanup(); modal.remove(); modal = null; } }
 
+/* Seiten vorab holen, sobald der Zeiger kurz auf einem Link ruht oder der Finger ihn berührt (nur das HTML; Browser ohne Speculation Rules überspringen das) */
+try {
+  if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && !(navigator.connection && navigator.connection.saveData)) {
+    const sr = document.createElement('script'); sr.type = 'speculationrules';
+    sr.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin*' } }] }, eagerness: 'moderate' }] });
+    document.head.appendChild(sr);
+  }
+} catch (e) {}
+
 window.Arcade = {
   enabled, GAMES,
   user: profile, login, logout, submit, top, openBoard, closeBoard, toast,
   tagsFor, tagChips, isAdmin, rpc, publicSettings,
-  pro: () => proInfo, loadPro: async () => { await ready; return loadPro(); }, proInterest,
-  onAuth(f) { listeners.add(f); ready.then(() => f(profile())); },
+  pro: () => proInfo, loadPro: async () => { await bereit(); return loadPro(); }, proInterest,
+  onAuth(f) { listeners.add(f); bereit().then(() => f(profile())); },
   /* Supabase-Client für Seiten mit eigener Online-Logik (z. B. Lux Estate) */
-  async client() { await ready; return sb; },
+  async client() { await lade(); return sb; },
   // Praktisch für Spiele: Score senden und passende Meldung zeigen
   async finish(game, score) {
     if (!kennt(game)) return 'skip';

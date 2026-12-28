@@ -119,7 +119,7 @@ if (RMQ) { const f = e => { RM = e.matches; }; if (RMQ.addEventListener) RMQ.add
 const D = ms => RM ? 0 : ms;
 const SND = {
   card: () => K.beep(1500, 420, .05, 'triangle', .03), draw: () => K.beep(520, 880, .05, 'sine', .025), deal: () => K.beep(1200, 700, .02, 'triangle', .014),
-  no: () => K.beep(260, 190, .1, 'sine', .035), flip: () => { K.beep(330, 990, .22, 'sine', .04); K.beep(990, 440, .3, 'triangle', .03, .18); }, hit: () => K.beep(700, 300, .14, 'triangle', .03),
+  no: () => K.beep(260, 190, .1, 'sine', .035), turn: () => { K.beep(587, 587, .09, 'sine', .03); K.beep(880, 880, .14, 'sine', .028, .09); }, flip: () => { K.beep(330, 990, .22, 'sine', .04); K.beep(990, 440, .3, 'triangle', .03, .18); }, hit: () => K.beep(700, 300, .14, 'triangle', .03),
   uno: () => { K.beep(784, 1046, .16, 'sine', .045); K.beep(1046, 1568, .32, 'sine', .04, .12); },
   win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => K.beep(f, f * 1.003, .4, 'sine', .04, i * .1))
 };
@@ -147,6 +147,9 @@ const CSS = `
 .u3-tb::before{content:"";position:absolute;left:7%;right:7%;top:9%;bottom:9%;border-radius:inherit;border:1px solid rgba(212,175,55,.14)}
 .u3-tb::after{content:"lux";position:absolute;left:0;right:0;bottom:11%;text-align:center;font:italic 400 var(--lg)/1 ${SERIF};color:rgba(212,175,55,.075);letter-spacing:.04em}
 .u3-glow{position:absolute;left:0;top:0;z-index:2;border-radius:50%;background:radial-gradient(circle,var(--gc) 0%,rgba(0,0,0,0) 66%);opacity:.5;transform-origin:50% 50%}
+.u3-beam{position:absolute;left:0;top:0;z-index:2;transform-origin:50% 100%;background:conic-gradient(from -26deg at 50% 100%,rgba(246,227,161,0) 0deg,rgba(246,227,161,.1) 13deg,rgba(255,240,190,.27) 26deg,rgba(246,227,161,.1) 39deg,rgba(246,227,161,0) 52deg);-webkit-mask-image:radial-gradient(circle at 50% 100%,rgba(0,0,0,0) 20%,#000 48%,rgba(0,0,0,.5) 74%,rgba(0,0,0,0) 98%);mask-image:radial-gradient(circle at 50% 100%,rgba(0,0,0,0) 20%,#000 48%,rgba(0,0,0,.5) 74%,rgba(0,0,0,0) 98%);opacity:0;transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .4s;pointer-events:none}
+.u3-beam.on{opacity:1}
+.u3-hint{padding:.62em 1.15em;border-radius:1.4em;font:600 14px/1.2 ${SANS};color:#fff3cf;background:linear-gradient(#3a2c16,#1d150a);box-shadow:0 0 0 1px rgba(246,227,161,.65),0 1px 0 rgba(255,246,208,.35) inset,0 3px 0 #0a0704,0 12px 26px rgba(0,0,0,.6)}
 .u3-ring{position:absolute;left:0;top:0;z-index:3;transform-origin:50% 50%;color:rgba(212,175,55,.42)}
 .u3-ring>i{position:absolute;left:0;top:0;width:100%;height:100%;animation:u3spin 30s linear infinite}
 .u3-ring.ccw>i{animation-direction:reverse}.u3-ring.ccw svg{transform:scaleX(-1)}
@@ -156,21 +159,22 @@ const CSS = `
 .u3-dl.base{box-shadow:0 1px 0 #8c7f62,0 2vmin 3vmin rgba(0,0,0,.55)}
 .uc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);font-size:calc(var(--cw)/5);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transform-origin:50% 50%;pointer-events:none}
 .uc>.f,.uc>.b,.u3-sb{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:.5em;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.uc>.f{overflow:hidden;background:var(--p,#1a1713);box-shadow:0 0 0 .03em rgba(243,235,221,.35),0 .3em .7em rgba(0,0,0,.45)}
+.uc>.f{overflow:hidden;background:linear-gradient(152deg,rgba(255,255,255,var(--gl,.09)) 0%,rgba(255,255,255,0) 40%,rgba(40,26,6,.16) 100%),var(--p,#1a1713);box-shadow:0 .04em 0 var(--e0,#5a5042),0 .15em 0 var(--e1,#2a241b),0 .19em 0 #0a0805,0 .45em .9em rgba(0,0,0,.5)}
+.uc>.f::before{content:"";position:absolute;left:.17em;top:.17em;right:.17em;bottom:.17em;border-radius:.38em;border:.045em solid rgba(190,150,54,.55);box-shadow:inset 0 0 0 .05em rgba(255,255,255,var(--gl,.09))}
 .uc>.f::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;transition:background-color .25s}
 .uc.dim>.f::after{background-color:rgba(9,8,6,.5)}
-.uc.ok>.f{box-shadow:0 0 0 .1em #d4af37,0 .3em .7em rgba(0,0,0,.45)}
+.uc.ok>.f{box-shadow:0 .04em 0 var(--e0,#5a5042),0 .15em 0 var(--e1,#2a241b),0 .06em 0 .09em #e9cf7a,0 0 .95em .12em rgba(212,175,55,.6),0 .45em .9em rgba(0,0,0,.45)}
 /* Eigenes Kartenbild: Elfenbein (Tag) bzw. Onyx (Nacht), jede Farbe hat eine eigene Grundform –
    Rubin Raute, Messing Sechseck, Tanne Quadrat, Tinte Kreis. So sind die Farben auch ohne Farbsehen unterscheidbar. */
 .cR{--m:#9e2233}.cY{--m:#7a5a0c}.cG{--m:#1f5c45}.cB{--m:#23458c}.cP{--m:#e0a0a8}.cT{--m:#9cc4b0}.cO{--m:#d4af37}.cL{--m:#a3b8e6}
-.cR,.cY,.cG,.cB{--p:#f3ebdd;--n:#f3ebdd}.cP,.cT,.cO,.cL,.cX,.cN{--p:#1a1713;--n:#0b0a09}.cX,.cN{--m:#f3ebdd}
-.uc .ov{position:absolute;left:50%;top:50%;width:3.7em;height:3.7em;margin:-1.85em 0 0 -1.85em;background:var(--m)}
-.cR .ov,.cP .ov{width:4.6em;height:4.6em;margin:-2.3em 0 0 -2.3em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.cY .ov,.cT .ov{width:4.2em;margin-left:-2.1em;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
-.cB .ov,.cL .ov{border-radius:50%}
+.cR,.cY,.cG,.cB{--p:#f3ebdd;--n:#fbf5e8;--gl:.75;--e0:#efe5cd;--e1:#a3957a;--ts:0 .035em 0 rgba(0,0,0,.45),0 .07em .1em rgba(0,0,0,.35)}.cP,.cT,.cO,.cL,.cX,.cN{--p:#1a1713;--n:#0b0a09}.cX,.cN{--m:#f3ebdd}
+.uc .ov{position:absolute;left:50%;top:50%;width:3.7em;height:3.7em;margin:-1.85em 0 0 -1.85em;background:conic-gradient(from 45deg,rgba(0,0,0,.2) 0 25%,rgba(0,0,0,.34) 0 50%,rgba(255,255,255,.07) 0 75%,rgba(255,255,255,.3) 0),var(--m)}
+.cR .ov,.cP .ov{width:4.6em;height:4.6em;margin:-2.3em 0 0 -2.3em;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:conic-gradient(rgba(255,255,255,.1) 0 25%,rgba(0,0,0,.32) 0 50%,rgba(0,0,0,.12) 0 75%,rgba(255,255,255,.32) 0),var(--m)}
+.cY .ov,.cT .ov{width:4.2em;margin-left:-2.1em;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:conic-gradient(from 32deg,rgba(255,255,255,.04) 0 16%,rgba(0,0,0,.2) 0 34%,rgba(0,0,0,.34) 0 50%,rgba(0,0,0,.12) 0 66%,rgba(255,255,255,.16) 0 84%,rgba(255,255,255,.32) 0),var(--m)}
+.cB .ov,.cL .ov{border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),rgba(255,255,255,.06) 36%,rgba(0,0,0,.05) 60%,rgba(0,0,0,.4) 100%),var(--m)}
 .cX .ov{width:4.5em;height:4.5em;margin:-2.25em 0 0 -2.25em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='%23c23a4d'/%3E%3Cpath d='M25.5 2h9L39 10l-4.5 8h-9L21 10Z' fill='%23a87c1c'/%3E%3Cpath d='M22 22h16v16H22Z' fill='%232c7d5e'/%3E%3Ccircle cx='10' cy='30' r='8.5' fill='%233a63b8'/%3E%3C/svg%3E") center/contain no-repeat}
 .cX.xd .ov{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M10 1 19 10 10 19 1 10Z' fill='%23e0a0a8'/%3E%3Cpath d='M25.5 2h9L39 10l-4.5 8h-9L21 10Z' fill='%239cc4b0'/%3E%3Cpath d='M22 22h16v16H22Z' fill='%23d4af37'/%3E%3Ccircle cx='10' cy='30' r='8.5' fill='%23a3b8e6'/%3E%3C/svg%3E")}
-.uc .v{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:800 2.6em/1 ${SERIF};color:var(--n);letter-spacing:-.03em;padding-bottom:.04em}
+.uc .v{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:800 2.6em/1 ${SERIF};color:var(--n);text-shadow:var(--ts,0 .03em 0 rgba(255,255,255,.25));letter-spacing:-.03em;padding-bottom:.04em}
 .uc .v.sm{font-size:2em}
 .uc .v svg{width:.8em;height:.8em}
 .uc .v.ul span,.uc .i.ul span{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.09em}
@@ -183,9 +187,8 @@ const CSS = `
 .uc .i.t{left:.32em;top:.24em}.uc .i.u{right:.32em;bottom:.24em;transform:rotate(180deg)}
 .uc .i svg{width:.82em;height:.82em}
 .uc>.b{transform:rotateY(180deg)}
-.u3-bk{overflow:hidden;background:#1a1713;box-shadow:0 0 0 .04em rgba(212,175,55,.7),0 .3em .7em rgba(0,0,0,.45)}
-.u3-bk::before{content:"";position:absolute;left:.35em;right:.35em;bottom:.45em;height:.28em;border-radius:.2em;background:#d4af37}
-.u3-bk::after{content:"lux";position:absolute;left:.3em;top:.25em;font:800 1.5em/1 ${SERIF};color:#d4af37}
+.u3-bk{overflow:hidden;background:repeating-linear-gradient(45deg,rgba(212,175,55,.13) 0 .04em,rgba(0,0,0,0) .04em .4em),repeating-linear-gradient(-45deg,rgba(212,175,55,.13) 0 .04em,rgba(0,0,0,0) .04em .4em),linear-gradient(155deg,#2c261c 0%,#15120d 55%,#0b0a09 100%);box-shadow:inset 0 0 0 .05em rgba(212,175,55,.75),inset 0 0 0 .2em rgba(11,10,9,.9),inset 0 0 0 .24em rgba(212,175,55,.4),0 .04em 0 #efe5cd,0 .13em 0 #a3957a,0 .4em .8em rgba(0,0,0,.45)}
+.u3-bk::after{content:"lux";position:absolute;left:50%;top:50%;width:2.3em;height:1.42em;margin:-.71em 0 0 -1.15em;border-radius:50%;border:.045em solid #d4af37;background:radial-gradient(ellipse,#241f17,#0b0a09 78%);box-shadow:0 0 0 .1em #0b0a09,0 0 0 .14em rgba(212,175,55,.55);font:italic 400 1.15em/1.28 ${SERIF};color:#ecd38c;text-align:center}
 .u3-seat{position:absolute;left:0;top:0;width:0;height:0;z-index:30}
 .u3-seat .halo{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(246,227,161,.34),rgba(212,175,55,.13) 45%,rgba(212,175,55,0) 70%);opacity:0;transition:opacity .45s}
 .u3-seat.on .halo{opacity:1;animation:u3pulse 1.9s ease-in-out infinite}
@@ -210,9 +213,9 @@ const CSS = `
 .u3-chip{position:absolute;z-index:350;display:none;padding:.28em .8em .28em .45em;border-radius:1em;background:rgba(11,10,9,.78);border:1px solid rgba(212,175,55,.38);font:600 var(--lf)/1.2 ${SANS};color:#efe6d2;white-space:nowrap}
 .u3-chip.on{display:block}
 .u3-chip i{display:inline-block;width:.95em;height:.95em;border-radius:50%;margin-right:.45em;vertical-align:-.12em;background:var(--gc);box-shadow:0 0 0 1.5px rgba(246,227,161,.65)}
-.u3-btn{position:absolute;z-index:360;display:none;height:46px;min-width:128px;padding:0 24px;border-radius:23px;border:0;pointer-events:auto;cursor:pointer;font:600 16px/46px ${SANS};color:#1a1408;background:#d4af37;transform:translateX(-50%)}
+.u3-btn{position:absolute;z-index:360;display:none;height:46px;min-width:128px;padding:0 24px;border-radius:23px;border:0;pointer-events:auto;cursor:pointer;font:600 16px/46px ${SANS};color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);box-shadow:0 1px 0 #fff6d0 inset,0 4px 0 #7a5f1c,0 12px 24px rgba(0,0,0,.5);transform:translateX(-50%)}
 .u3-btn.on{display:block}
-.u3-btn:active{transform:translateX(-50%) translateY(2px)}
+.u3-btn:active{transform:translateX(-50%) translateY(3px);box-shadow:0 1px 0 #fff6d0 inset,0 1px 0 #7a5f1c,0 6px 14px rgba(0,0,0,.45)}
 .u3-dk{position:absolute;z-index:340;border:0;padding:0;background:transparent;pointer-events:none;cursor:pointer;border-radius:10px}
 .u3-dk.on{pointer-events:auto}
 .u3-dk.glow{box-shadow:0 0 0 2px rgba(246,227,161,.55),0 0 26px rgba(212,175,55,.45);animation:u3pulse 1.6s ease-in-out infinite}
@@ -225,12 +228,14 @@ const CSS = `
 .u3-wh .rg{position:absolute;left:50%;width:var(--wd);height:var(--wd);margin-left:calc(var(--wd)/-2);margin-top:calc(var(--wd)/-2);opacity:0;transform:scale(.55) rotate(-70deg);transition:transform .5s cubic-bezier(.2,1.3,.35,1),opacity .3s}
 .u3-wh.vis .rg{opacity:1;transform:none}
 .u3-wh .rg::before{content:"";position:absolute;left:-7px;top:-7px;right:-7px;bottom:-7px;border-radius:50%;border:1px solid rgba(212,175,55,.5);box-shadow:0 0 40px rgba(212,175,55,.15)}
-.u3-wh .sg{position:absolute;width:calc(50% - 4px);height:calc(50% - 4px);border:0;padding:0;cursor:pointer;color:var(--n);background:var(--m);box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.u3-wh .sg{position:absolute;width:calc(50% - 4px);height:calc(50% - 4px);border:0;padding:0;cursor:pointer;color:var(--n);background:radial-gradient(circle at var(--ox) var(--oy),rgba(0,0,0,.5) 42%,rgba(0,0,0,0) 60%,rgba(255,255,255,.26) 86%,rgba(255,255,255,.04) 97%),repeating-conic-gradient(from 0deg at var(--ox) var(--oy),rgba(255,255,255,.17) 0 11.25deg,rgba(0,0,0,.13) 11.25deg 22.5deg),var(--m);box-shadow:inset 0 0 0 2px rgba(246,227,161,.8),inset 0 0 26px rgba(0,0,0,.35),0 7px 0 -1px rgba(0,0,0,.55),0 14px 30px rgba(0,0,0,.5);transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .2s}
+.u3-wh .sg.hv,.u3-wh .sg:focus-visible{filter:brightness(1.35) saturate(1.15)}
+.u3-wh .rg::after{content:"";position:absolute;left:-26px;top:-26px;right:-26px;bottom:-26px;border-radius:50%;background:conic-gradient(var(--w1),var(--w2),var(--w3),var(--w0),var(--w1));-webkit-mask-image:radial-gradient(closest-side,rgba(0,0,0,0) 80%,#000 88%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(closest-side,rgba(0,0,0,0) 80%,#000 88%,rgba(0,0,0,0) 100%);pointer-events:none;z-index:-1;animation:u3pulse 1.8s ease-in-out infinite}
 .u3-wh .sg span{position:absolute;left:var(--tx);top:var(--ty);transform:translate(-50%,-50%);font:800 calc(var(--wd)*.066)/1 ${SERIF};pointer-events:none}
-.u3-wh .q0{left:0;top:0;border-radius:100% 0 0 0;--ox:100%;--oy:100%;--tx:58%;--ty:58%;--hx:-6px;--hy:-6px}
-.u3-wh .q1{right:0;top:0;border-radius:0 100% 0 0;--ox:0;--oy:100%;--tx:42%;--ty:58%;--hx:6px;--hy:-6px}
-.u3-wh .q2{right:0;bottom:0;border-radius:0 0 100% 0;--ox:0;--oy:0;--tx:42%;--ty:42%;--hx:6px;--hy:6px}
-.u3-wh .q3{left:0;bottom:0;border-radius:0 0 0 100%;--ox:100%;--oy:0;--tx:58%;--ty:42%;--hx:-6px;--hy:6px}
+.u3-wh .q0{left:0;top:0;border-radius:100% 0 0 0;--ox:100%;--oy:100%;--tx:41%;--ty:45%;--hx:-6px;--hy:-6px}
+.u3-wh .q1{right:0;top:0;border-radius:0 100% 0 0;--ox:0;--oy:100%;--tx:59%;--ty:45%;--hx:6px;--hy:-6px}
+.u3-wh .q2{right:0;bottom:0;border-radius:0 0 100% 0;--ox:0;--oy:0;--tx:59%;--ty:55%;--hx:6px;--hy:6px}
+.u3-wh .q3{left:0;bottom:0;border-radius:0 0 0 100%;--ox:100%;--oy:0;--tx:41%;--ty:55%;--hx:-6px;--hy:6px}
 .u3-wh .sg.hv{transform:translate(var(--hx),var(--hy)) scale(1.035);box-shadow:inset 0 0 0 2px #f6e3a1,inset 0 0 22px rgba(0,0,0,.2),0 14px 34px rgba(0,0,0,.55),0 0 30px rgba(212,175,55,.35)}
 .u3-wh .sg:focus{outline:none}
 .u3-wh .sg:focus-visible{transform:translate(var(--hx),var(--hy)) scale(1.035);box-shadow:inset 0 0 0 2px #f6e3a1,inset 0 0 22px rgba(0,0,0,.2),0 14px 34px rgba(0,0,0,.55),0 0 30px rgba(212,175,55,.35)}
@@ -248,7 +253,7 @@ const CSS = `
 .u3-ov .ln{font:500 15px/1.6 ${SANS};color:#9a917f}
 .u3-ov .wt{margin-top:16px;font:500 15px/1.4 ${SANS};color:#9a917f}
 .u3-ov .bt{display:block;width:100%;height:48px;margin-top:12px;border-radius:14px;border:1px solid rgba(212,175,55,.28);background:linear-gradient(#2e2a23,#211e19);color:#efe6d2;font:600 16px/46px ${SANS};cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 3px 0 #0a0908}
-.u3-ov .bt.pri{margin-top:20px;background:#d4af37;color:#0b0a09;border:0;box-shadow:none}
+.u3-ov .bt.pri{margin-top:20px;background:linear-gradient(#f6e3a1,#d4af37 55%,#b08d2c);color:#1a1408;border:0;box-shadow:0 1px 0 #fff6d0 inset,0 3px 0 #7a5f1c,0 10px 22px rgba(0,0,0,.45)}
 .u3-ov .bt:active{transform:translateY(2px)}
 .u3-fx{position:absolute;left:0;top:0;z-index:700;pointer-events:none;white-space:nowrap}
 .u3-bn{font:800 var(--bf)/1 ${SERIF};letter-spacing:-.02em;color:#d4af37;text-shadow:0 .06em .2em rgba(0,0,0,.8)}
@@ -262,7 +267,7 @@ const CSS = `
 .u3-ur{position:absolute;z-index:695;pointer-events:none;border-radius:50%;border:2px solid rgba(246,227,161,.9);box-shadow:0 0 18px rgba(212,175,55,.6),inset 0 0 18px rgba(212,175,55,.45)}
 .u3-rays{position:absolute;z-index:650;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(246,227,161,.15) 0deg 2.2deg,rgba(246,227,161,0) 2.2deg 11deg);-webkit-mask-image:radial-gradient(circle,#000 12%,rgba(0,0,0,0) 68%);mask-image:radial-gradient(circle,#000 12%,rgba(0,0,0,0) 68%)}
 .u3-rp{position:absolute;left:0;top:0;z-index:4;border-radius:50%;border:3px solid var(--gc);box-shadow:0 0 30px var(--gc),inset 0 0 30px var(--gc);pointer-events:none}
-@media (prefers-reduced-motion:reduce){.u3-ring>i,.u3-seat.on .halo,.u3-dk.glow{animation:none}.u3-wh .rg{transition:opacity .15s}.u3-ov .pn{transition:none}}
+@media (prefers-reduced-motion:reduce){.u3-beam{transition:opacity .2s}.u3-wh .rg::after,.u3-ring>i,.u3-seat.on .halo,.u3-dk.glow{animation:none}.u3-wh .rg{transition:opacity .15s}.u3-ov .pn{transition:none}}
 `;
 let root = null, tl = null, awake = false, X = null, L = null, gen = 0, me = '';
 const E = {};
@@ -316,8 +321,8 @@ function ensure() {
   root = mk('div', 'u3', document.body); root.style.display = 'none';
   tl = mk('div', 'u3t', document.body); tl.style.display = 'none'; // Farbrad, Ergebnis und Effekte: eigene Ebene, immer über allen Karten
   E.tb = mk('div', 'u3-tb', root); E.glow = mk('div', 'u3-glow', root);
-  E.ring = mk('div', 'u3-ring', root); mk('i', '', E.ring).appendChild(icon('RING'));
-  E.dl = []; for (let i = 0; i < 7; i++) E.dl.push(mk('div', 'u3-dl' + (i ? '' : ' base'), root));
+  E.beam = mk('div', 'u3-beam', root); E.ring = mk('div', 'u3-ring', root); mk('i', '', E.ring).appendChild(icon('RING'));
+  E.dl = []; for (let i = 0; i < 12; i++) E.dl.push(mk('div', 'u3-dl' + (i ? '' : ' base'), root));
   E.dtop = cardEl(null); E.dtop.style.zIndex = 48;
   E.dk = mk('button', 'u3-dk', root); E.dk.type = 'button'; E.dk.setAttribute('aria-label', 'Karte ziehen');
   E.dkl = mk('div', 'u3-dkl', root); E.dkl.textContent = 'Ziehen';
@@ -396,6 +401,7 @@ function layout() {
   const gw = pw * 2.6, gz = (pileY - tcy) * Math.tan(tt * DEG);
   E.glow.style.width = E.glow.style.height = Math.round(gw) + 'px';
   E.glow.style.transform = 'translate3d(' + f1(L.discX - gw / 2) + 'px,' + f1(pileY - gw / 2) + 'px,' + f1(gz) + 'px) rotateX(' + tt + 'deg)';
+  const bl = Math.max(TW, TH) * .62, bz = (pileY - tcy) * Math.tan(tt * DEG); Object.assign(E.beam.style, { width: Math.round(bl * .72) + 'px', height: Math.round(bl) + 'px' }); L.bmT = 'translate3d(' + f1(w / 2 - bl * .36) + 'px,' + f1(pileY - bl) + 'px,' + f1(bz) + 'px) rotateX(' + tt + 'deg)'; E.beam.style.transform = L.bmT + ' rotateZ(' + f1(bmA) + 'deg)';
   const rr = gap + pw * .95; E.ring.style.width = E.ring.style.height = Math.round(rr * 2) + 'px';
   E.ring.style.transform = 'translate3d(' + f1(w / 2 - rr) + 'px,' + f1(pileY - rr) + 'px,' + f1(gz) + 'px) rotateX(' + tt + 'deg) scale(1,.62)';
   // Hand-Bereich, Statuszeile, Knöpfe
@@ -422,11 +428,11 @@ function seatSlots() {
 
 // ---- Stapel ----
 const onTable = (x, y, k) => { const t = L.tt * DEG; return { x, y: y - k * Math.sin(t), z: (y - L.tcy) * Math.tan(t) + k * Math.cos(t) }; };
-const deckTh = () => clamp(deckN * .16, 1.5, 12);
+const deckTh = () => clamp(deckN * .26, 1.5, 21); // Stapel schrumpft sichtbar mit jeder gezogenen Karte
 function deckPose(extra) { const o = onTable(L.deckX, L.pileY, deckTh() + (extra || 0)); return P3(o.x, o.y, o.z, L.tt, 0, 180, L.ps); }
 function pilePose(k, rz, ox, oy) { const o = onTable(L.discX + ox, L.pileY + oy, 1 + k * .9); return P3(o.x, o.y, o.z, L.tt, rz, 0, L.ps); }
 function updDeck() {
-  const th = deckTh(), n = deckN > 0 ? Math.max(1, Math.min(7, Math.ceil(th / 1.7))) : 0;
+  const th = deckTh(), n = deckN > 0 ? Math.max(1, Math.min(12, Math.ceil(th / 1.75))) : 0;
   E.dl.forEach((el, i) => { if (i >= n) { el.style.display = 'none'; return; } el.style.display = ''; const o = onTable(L.deckX, L.pileY, i * th / n); el.style.transform = 'translate3d(' + f1(o.x - L.cw / 2) + 'px,' + f1(o.y - L.ch / 2) + 'px,' + f1(o.z) + 'px) rotateX(' + L.tt + 'deg) scale(' + L.ps + ')'; });
   E.dtop.style.display = deckN > 0 ? '' : 'none'; place(E.dtop, deckPose());
   const Q = quad(deckPose()), xs = Q.map(p => p[0]), ys = Q.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
@@ -484,8 +490,8 @@ function fanCalc(n) {
 function rawAng(i) { return (i - (fan.n - 1) / 2) * fan.d - phi; }
 const hiddenAt = i => fan.scroll && Math.abs(rawAng(i)) > L.mh + 1e-4;
 function angOf(i) { let a = rawAng(i); if (fan.scroll && Math.abs(a) > L.mh) { const ex = Math.min(Math.abs(a) - L.mh, fan.d * 6); a = Math.sign(a) * (L.mh + ex * .14); } return a; }
-function handPose(i, mode) {
-  const a = angOf(i), lift = [0, L.ch * .07, L.ch * .3, L.ch * .44][mode], zl = [0, 6, 70, 110][mode], s = [1, 1, 1.1, 1.13][mode], straight = mode >= 2 ? .75 : 1;
+function handPose(i, mode, off) {
+  const a = angOf(i) + (off || 0), lift = [0, L.ch * .07, L.ch * .3, L.ch * .44][mode], zl = [0, 6, 70, 110][mode], s = [1, 1, 1.1, 1.13][mode], straight = mode >= 2 ? .75 : 1;
   const r = fan.R + lift, xp = L.w / 2 + r * Math.sin(a), yp = fan.pivotY - r * Math.cos(a), d = L.axisY - yp, t = L.ht * DEG;
   return P3(xp, L.axisY - d * Math.cos(t), -d * Math.sin(t) + zl, L.ht * (mode >= 2 ? .45 : 1), a / DEG * straight, 0, s);
 }
@@ -494,12 +500,14 @@ function myTurn() { const s = vis; return !!(s && X && s.order[s.cur] === me && 
 const playable = e => !!(vis && okSn(vis, e.c) && (!vis.drew || e.c === vis.drawn));
 const baseMode = e => myTurn() && playable(e) ? 1 : 0;
 function modeOf(e) { if ((pend && pend.k === e.k) || (pick && pick.k === e.k)) return 3; if (hov === e.k) return 2; return baseMode(e); }
+/* Fächer öffnet sich unter dem Finger: Nachbarn weichen zur Seite, nach außen abklingend (nur Anzeige, Treffer bleiben auf den Ruhelagen) */
+function spreadOf(i, hi) { if (hi < 0 || i === hi || !fan || fan.n < 3) return 0; const k = clamp((L.cw * 1.02 - fan.sp) / L.cw, 0, .62) * L.cw / fan.R, d = Math.abs(i - hi); return Math.sign(i - hi) * k * .72 * Math.exp(-(d - 1) * .75); }
 function layHand(dur) {
-  fanCalc(hand.length); const mt = myTurn();
+  fanCalc(hand.length); const mt = myTurn(), hi = hov ? hand.findIndex(e => e.k === hov) : -1;
   hand.forEach((e, i) => {
     e.i = i; const z = hov === e.k || (pend && pend.k === e.k) || (pick && pick.k === e.k) ? 330 : handZ(i); e.el.style.zIndex = z;
     const pl = playable(e); e.el.classList.toggle('dim', mt && !pl); e.el.classList.toggle('ok', mt && pl);
-    if (e.fly || e.drag) return; const p = handPose(i, modeOf(e)); if (!same(e.el._p, p)) go(e.el, p, dur);
+    if (e.fly || e.drag) return; const p = handPose(i, modeOf(e), spreadOf(i, hi)); if (!same(e.el._p, p)) go(e.el, p, dur);
   });
 }
 function setHov(k) { if (hov === k) return; hov = k; layHand(D(150)); E.hz.style.cursor = k && myTurn() && hand.some(e => e.k === k && playable(e)) ? 'pointer' : ''; }
@@ -551,10 +559,14 @@ function hzUp(e) {
 }
 function hzCancel() { if (!press) return; const de = hand.find(x => x.k === press.k); if (de) de.drag = false; press = null; setHov(null); layHand(D(200)); }
 function shake(e) { SND.no(); const p = e.el._p; if (!p || RM || e.fly) return; const a = Object.assign({}, p, { rz: p.rz + 4 }), b = Object.assign({}, p, { rz: p.rz - 4 }); go(e.el, p, 300, { from: p, mid: [{ p: a, o: .25 }, { p: b, o: .6 }], ease: 'linear' }); }
+function whyNot() { // Klartext, warum die Karte nicht passt
+  const s = vis, t = F(s.top), c = NAME[s.color]; if (s.drew) return 'Nur die gezogene Karte – oder passen'; if (s.stack) return t === 'X4' ? 'Nur +4 kontert' : 'Nur +2 oder +4 kontert';
+  return 'Passt nicht: ' + c + (t[0] === 'X' ? '' : ' oder ' + ({ S: 'Aussetzen', V: 'Richtungswechsel', D: '+2', E: '+1', P: '+5', A: 'Alle aussetzen', F: 'Wende' }[t[1]] || t[1])) + ' ist gefragt';
+}
 function tryPlay(k) {
   const e = hand.find(x => x.k === k); if (!e) return;
-  if (!canAct()) { if (vis && !myTurn()) shake(e); else layHand(D(200)); return; }
-  if (!playable(e)) { shake(e); layHand(D(200)); return; }
+  if (!canAct()) { if (vis && !myTurn()) { shake(e); if (!vis.winner && !dealing) hint('Du bist noch nicht dran'); } else layHand(D(200)); return; }
+  if (!playable(e)) { shake(e); hint(whyNot()); layHand(D(200)); return; }
   if (F(e.c)[0] === 'X') { openWheel(e); return; }
   pend = { k: e.k, t: performance.now() }; hov = null; layHand(D(160)); X.act({ k: 'play', c: e.c });
 }
@@ -574,7 +586,7 @@ function buildWheel() {
   hub.addEventListener('pointerdown', e => e.preventDefault());
 }
 const wheelPal = () => (vside ? 'PTOL' : 'RYGB').split('');
-function setWheel() { E.seg = {}; wheelPal().forEach((c, i) => { const b = E.segs[i]; b._c = c; b.className = 'sg q' + i + ' c' + c; b.setAttribute('aria-label', NAME[c]); b._sp.textContent = NAME[c]; E.seg[c] = b; }); }
+function setWheel() { E.seg = {}; wheelPal().forEach((c, i) => { E.rg.style.setProperty('--w' + i, JW[c]); const b = E.segs[i]; b._c = c; b.className = 'sg q' + i + ' c' + c; b.setAttribute('aria-label', NAME[c]); b._sp.textContent = NAME[c]; E.seg[c] = b; }); }
 function openWheel(e) {
   setWheel();
   pick = e; hov = null; wSel = -1; layHand(D(200));
@@ -620,6 +632,7 @@ function banner(text, x, y, sub, big, dur) {
   const el = fxEl('', x, y, 710); el.style.transform = 'translate(-50%,-50%)'; el.style.textAlign = 'center';
   const t = mk('div', 'u3-bn', el); t.textContent = text; if (big) t.style.fontSize = 'calc(var(--bf) * ' + big + ')';
   if (sub) { const s = mk('div', 'u3-sub', el); s.textContent = sub; s.style.marginTop = '.5em'; }
+  const hw = el.offsetWidth / 2 + 10; if (hw * 2 < L.w) el.style.left = Math.round(clamp(x, hw, L.w - hw)) + 'px'; // Schriftzug nie über den Rand
   anim(el, [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.55)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.08)', offset: .22 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .7 }, { opacity: 0, transform: 'translate(-50%,-62%) scale(1.02)' }], dur || 1350);
 }
 function iconFx(kind, x, y, size, spin) {
@@ -803,6 +816,7 @@ function step(P, N) {
 }
 
 // ---- Anzeige pro Bild ----
+let wasMt = false;
 function hud() {
   const s = vis; if (!s) return; const mt = myTurn(), anyOk = mt && hand.some(e => playable(e)), cur = s.order[s.cur];
   const stT = s.winner || dealing ? '' : mt ? 'Du bist dran' : cur ? String(X.nm(cur) || '?').slice(0, 18) + ' ist dran' : '';
@@ -817,8 +831,23 @@ function hud() {
   if (wild) { E.chipT.textContent = 'Farbe: ' + NAME[s.color]; const pr = proj(L.discX + L.pw * .55, L.pileY - L.ph * .5, 0); E.chip.style.left = Math.round(Math.min(L.w - 120, pr[0] + 6)) + 'px'; E.chip.style.top = Math.round(pr[1] - 10) + 'px'; }
   E.chip.classList.toggle('on', !!wild);
   E.side.textContent = vside ? 'Nachtseite' : 'Tagseite'; E.side.classList.toggle('on', s.mode === 'flip' && !dealing);
-  seats.forEach(st2 => st2.el.classList.toggle('on', cur === st2.id && !s.winner && !dealing));
+  seats.forEach(st2 => st2.el.classList.toggle('on', cur === st2.id && !s.winner && !dealing)); aim(s.winner || dealing ? null : cur);
+  if (mt && !wasMt) { SND.turn(); if (!RM && E.st.animate) E.st.animate([{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(.97)', opacity: 1, offset: .65 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); } wasMt = mt;
   layHand(D(220));
+}
+/* Hinweis, warum etwas gerade nicht geht: kleines Messingschild über der Hand */
+let hintAt = 0;
+function hint(t) {
+  const n = performance.now(); if (n - hintAt < 500) return; hintAt = n;
+  const el = fxEl('u3-hint', L.w / 2, L.apexY - L.ch * .5 - Math.max(30, L.ch * .3), 730); el.textContent = t; el.style.transform = 'translate(-50%,-50%)';
+  anim(el, [{ opacity: 0, transform: 'translate(-50%,-20%) scale(.86)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .12 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-70%) scale(.98)' }], 1700, { easing: 'ease-out' });
+}
+/* Lichtkegel auf dem Tisch: zeigt vom Stapel zum Spieler am Zug und dreht auf kürzestem Weg weiter */
+let bmA = 180;
+function aim(id) {
+  E.beam.classList.toggle('on', !!id); if (!id) return; let a = 180;
+  if (id !== me) { const s = seatOf(id); if (!s) return; a = Math.atan2(s.x - L.w / 2, -(s.y - L.pileY) / Math.cos(L.tt * DEG)) / DEG; }
+  bmA += ((a - bmA) % 360 + 540) % 360 - 180; E.beam.style.transform = L.bmT + ' rotateZ(' + f1(bmA) + 'deg)';
 }
 function wake() { if (awake) return; awake = true; root.style.display = tl.style.display = ''; frames = 0; }
 function frame(x, dt) {

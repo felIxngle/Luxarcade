@@ -30,18 +30,45 @@ luxarcade.de {
 		-Server
 	}
 
-	@assets path *.js *.css *.svg
+	# Adressen mit ?v=<Prüfsumme> (tools/build.mjs, tools/build-covers.mjs) ändern ihren Inhalt nie: ein Jahr, ohne Rückfrage.
+	# Alle übrigen Regeln schließen ?v= aus, damit sich nie zwei Cache-Regeln überschreiben.
+	@fest {
+		query v=*
+		path *.js *.css *.svg *.webp *.png *.jpg *.json *.woff2
+		not path /sw.js
+	}
+	header @fest Cache-Control "public, max-age=31536000, immutable"
+	@assets {
+		path *.js *.css *.svg
+		not path /sw.js
+		not query v=*
+	}
 	header @assets Cache-Control "public, max-age=300, stale-while-revalidate=86400"
-	@og path /og/*
+	@og {
+		path /og/*
+		not query v=*
+	}
 	header @og Cache-Control "public, max-age=604800"
-	@vendor path /vendor/*
+	@vendor {
+		path /vendor/*
+		not query v=*
+	}
 	header @vendor Cache-Control "public, max-age=604800"
-	@fonts path /fonts/*
+	@fonts {
+		path /fonts/*
+		not query v=*
+	}
 	header @fonts Cache-Control "public, max-age=2592000"
-	# Cover tragen den Inhalts-Hash in der Adresse (?v=…, tools/build-covers.mjs), dürfen also lange liegen bleiben.
-	@covers path /covers/*
+	# Cover ohne Prüfsumme (z. B. geteilte Bildadressen)
+	@covers {
+		path /covers/*
+		not query v=*
+	}
 	header @covers Cache-Control "public, max-age=2592000"
-	@icons path /icons/*
+	@icons {
+		path /icons/*
+		not query v=*
+	}
 	header @icons Cache-Control "public, max-age=604800"
 	@html path / *.html /sw.js /manifest.webmanifest
 	header @html Cache-Control "no-cache"
@@ -80,10 +107,13 @@ luxarcade.de {
 
 	# Echte 404-Seite mit Navigation statt Klartext. Andere Fehler behalten ihren Statuscode.
 	handle_errors 404 {
+		# Sonst bliebe ein Fehler unter ?v=… ein Jahr im Browser liegen.
+		header Cache-Control "no-store"
 		rewrite * /404.html
 		file_server
 	}
 	handle_errors {
+		header Cache-Control "no-store"
 		respond "{err.status_code} {err.status_text}"
 	}
 }

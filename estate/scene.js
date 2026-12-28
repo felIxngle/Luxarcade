@@ -4,9 +4,12 @@ import { OrbitControls, RoomEnvironment, RoundedBoxGeometry } from '../vendor/th
 import { BOARD, COLORS, fmt, edition } from './rules.js';
 import { buildToken, materials } from './tokens.js';
 
+const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
 const S = 20, C = 2.6, W = (S - 2 * C) / 9, H0 = 0.3; /* Brettgröße, Eckfeld, Feldbreite, Oberkante */
 const GOLD = '#d6ad55', CHAMP = '#f4d58a';
-const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeOut = t => 1 - Math.pow(1 - t, 3);
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, easeOut = t => 1 - Math.pow(1 - t, 3), clamp01 = t => t < 0 ? 0 : t > 1 ? 1 : t;
+const bounce = t => t < 0.55 ? (t / 0.55) * (t / 0.55) : t < 0.82 ? 1 - Math.sin((t - 0.55) / 0.27 * Math.PI) * 0.16 : 1 - Math.sin((t - 0.82) / 0.18 * Math.PI) * 0.04; /* fällt, prallt zweimal nach */
+const back = t => 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2); /* wächst mit kleinem Überschwung */
 
 /* Feldmitte und Ausrichtung (side 0 = unten/vorn, gegen den Uhrzeigersinn wie auf einem echten Brett) */
 function tileGeo(i) {
@@ -224,7 +227,13 @@ export function createScene(canvasEl, opts) {
     const m = new THREE.Mesh(new RoundedBoxGeometry(2.3, 0.28, 1.55, 2, 0.05), [mats[0], mats[0], topM, mats[0], mats[0], mats[0]]);
     m.position.set(x, H0 + 0.14, z); m.rotation.y = -Math.PI / 4; m.castShadow = true; m.receiveShadow = true; board.add(m); return m;
   }
-  deckMesh('FORTUNA', '#b38cff', -3.6, -0.6); deckMesh('TRESOR', '#5fd3a8', 0.6, 3.6);
+  const decks = [deckMesh('FORTUNA', '#b38cff', -3.6, -0.6), deckMesh('TRESOR', '#5fd3a8', 0.6, 3.6)];
+  /* gezogene Karte: hebt vom Stapel ab, dreht sich um und fliegt nach vorn weg */
+  const pulled = new THREE.Mesh(new RoundedBoxGeometry(2.24, 0.03, 1.5, 2, 0.012), decks[0].material); pulled.castShadow = true; pulled.visible = false; board.add(pulled);
+  function pullCard(k) {
+    if (RM) return Promise.resolve(); const D = decks[k]; pulled.material = D.material; pulled.visible = true; sound('step');
+    return anim(0.7, t => { const e = ease(t); pulled.position.set(D.position.x + (0 - D.position.x) * e * 0.55, D.position.y + 0.16 + Math.sin(t * Math.PI * 0.62) * 3, D.position.z + (3.4 - D.position.z) * e * 0.6); pulled.rotation.set(Math.sin(t * Math.PI) * 0.5, D.rotation.y * (1 - e), e * Math.PI); const s = t > 0.82 ? Math.max(0.01, 1 - (t - 0.82) / 0.18) : 1 + Math.sin(t * Math.PI) * 0.12; pulled.scale.set(s, 1, s); D.position.y = H0 + 0.14 + Math.sin(clamp01(t * 3) * Math.PI) * 0.05; }).then(() => { pulled.visible = false; D.position.y = H0 + 0.14; });
+  }
 
   /* Markierungen pro Feld: Besitz, Hypothek, Gebäude */
   const ownerBars = [], mortPlates = [], houses = [];
@@ -253,7 +262,26 @@ export function createScene(canvasEl, opts) {
       const ax = tg.side % 2 === 0 ? [1, 0] : [0, 1];
       m.position.set(cx + ax[0] * off, H0, cz + ax[1] * off); m.rotation.y = rot; m.scale.setScalar(lv === 5 ? 1 : 1); grp.add(m); last = m;
     });
-    if (animate && last) { last.position.y = H0 + 3; anim(0.55, t => { last.position.y = H0 + 3 * (1 - easeOut(t)) + Math.sin(t * Math.PI) * 0.05; }); sparkle(last.position.x, last.position.z, 0x6fe3a8); }
+    if (animate && last) {
+      if (lv === 5) { /* Hotel: vier Häuser rücken zusammen, daraus wächst der rote Bau */
+        const old = [0, 1, 2, 3].map(k => { const m = new THREE.Mesh(housePrism, houseMat), off = (k - 1.5) * 0.36; m.position.set(cx + (tg.side % 2 === 0 ? off : 0), H0, cz + (tg.side % 2 === 0 ? 0 : off)); m.rotation.y = rot; m.userData.x = m.position.x; m.userData.z = m.position.z; grp.add(m); return m; });
+        last.scale.setScalar(0.001);
+        anim(0.95, t => {
+          const a = ease(clamp01(t / 0.42)), b = clamp01((t - 0.36) / 0.64), g = Math.max(0.001, back(b));
+          for (const m of old) { m.visible = t < 0.44; m.position.x = m.userData.x + (cx - m.userData.x) * a; m.position.z = m.userData.z + (cz - m.userData.z) * a; m.position.y = H0 + Math.sin(a * Math.PI) * 0.35; }
+          last.scale.set(b > 0 ? 0.55 + 0.45 * g : 0.001, g, b > 0 ? 0.55 + 0.45 * g : 0.001);
+        }).then(() => { old.forEach(m => grp.remove(m)); last.scale.setScalar(1); });
+        dustAt(cx, cz, 1.5, 0.4); sparkle(cx, cz, 0xffb27a);
+      } else { /* Haus: fällt von oben, staucht sich beim Aufprall, die Nachbarn hüpfen mit */
+        const rest = grp.children.filter(m => m !== last), y0 = 3.2; let hit = false;
+        last.position.y = H0 + y0;
+        anim(0.8, t => {
+          last.position.y = H0 + y0 * (1 - bounce(t)); const q = t > 0.55 && t < 0.8 ? Math.sin((t - 0.55) / 0.25 * Math.PI) : 0; last.scale.set(1 + q * 0.16, 1 - q * 0.26, 1 + q * 0.16);
+          if (!hit && t > 0.54) { hit = true; dustAt(last.position.x, last.position.z, 0.9, 0); sparkle(last.position.x, last.position.z, 0x6fe3a8); }
+          const j = t > 0.55 ? Math.sin(clamp01((t - 0.55) / 0.3) * Math.PI) * 0.09 : 0; for (const m of rest) m.position.y = H0 + j;
+        }).then(() => { last.position.y = H0; last.scale.setScalar(1); });
+      }
+    }
     return last;
   }
 
@@ -272,25 +300,35 @@ export function createScene(canvasEl, opts) {
   const dice = [0, 1].map(k => { const m = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.66, 0.66, 4, 0.1), dieMats); m.castShadow = true; m.position.set(-0.6 + k * 1.2, H0 + 0.33, 1.6); board.add(m); return m; });
   const diceGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: glowTex('rgba(255,205,120,0.9)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5 }));
   diceGlow.rotation.x = -Math.PI / 2; diceGlow.position.set(0, H0 + 0.012, 1.6); board.add(diceGlow);
+  /* Kontaktschatten: weiche Flecken unter Würfeln und Figuren, wandern mit der Höhe nach rechts unten (Licht von links oben) */
+  const blobMat = new THREE.MeshBasicMaterial({ map: glowTex('rgba(0,0,0,0.85)'), transparent: true, depthWrite: false, opacity: 0.62 }), blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const blob = size => { const m = new THREE.Mesh(blobGeo, blobMat.clone()); m.userData.size = size; m.position.y = H0 + 0.0125; m.renderOrder = 1; board.add(m); return m; };
+  const setBlob = (m, x, h, z) => { const k = 1 / (1 + Math.max(0, h) * 0.55), w = m.userData.size * (1 + Math.max(0, h) * 0.28); m.position.x = x + h * 0.22; m.position.z = z - h * 0.18; m.scale.set(w, 1, w); m.material.opacity = 0.62 * k; };
+  const dieBlobs = [blob(1.25), blob(1.25)];
+  /* Staubring beim Aufprall: drei wiederverwendete Ringe */
+  const dusts = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(0.72, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf0d79c, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); m.visible = false; m.position.y = H0 + 0.02; board.add(m); return m; });
+  let dustN = 0;
+  function dustAt(x, z, size, delay) { if (RM) return; const m = dusts[dustN = (dustN + 1) % 3], id = m.userData.id = (m.userData.id || 0) + 1; m.position.x = x; m.position.z = z; anim(0.55 + delay, t => { if (m.userData.id !== id) return; const u = clamp01((t * (0.55 + delay) - delay) / 0.55); m.visible = u > 0 && u < 1; const r = size * (0.25 + 0.75 * easeOut(u)); m.scale.set(r, 1, r); m.material.opacity = 0.6 * (1 - u); }); }
+  let ringKick = 0, zoomTo = 1;
   const goldRing = new THREE.Mesh(new THREE.RingGeometry(1.35, 1.42, 64), new THREE.MeshBasicMaterial({ color: 0xf4d58a, transparent: true, opacity: 0.6, depthWrite: false })); goldRing.rotation.x = -Math.PI / 2; goldRing.position.set(0, H0 + 0.014, 1.6); board.add(goldRing);
   const qFor = (v, yaw) => { const qn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...FACE_N[v]), new THREE.Vector3(0, 1, 0)); return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiply(qn); };
   dice[0].quaternion.copy(qFor(5, 0.3)); dice[1].quaternion.copy(qFor(2, -0.2));
   function rollDice(d) {
     return new Promise(res => {
-      sound('dice');
+      sound('dice'); zoomTo = RM ? 1 : 1.07;
       const starts = dice.map((m, k) => ({ p: new THREE.Vector3(4.5 + k * 0.7, H0 + 3.5, 6.5), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)), axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), end: new THREE.Vector3(-0.62 + k * 1.24 + (Math.random() - 0.5) * 0.25, H0 + 0.33, 1.6 + (Math.random() - 0.5) * 0.4), qe: qFor(d[k], Math.random() * Math.PI * 2) }));
       fill.intensity = 40;
-      anim(1.25, t => {
-        dice.forEach((m, k) => {
-          const st = starts[k], e = easeOut(Math.min(1, t * 1.05));
-          m.position.lerpVectors(st.p, st.end, e);
-          const b = t < 0.45 ? 1 - Math.pow(t / 0.45, 2) : t < 0.75 ? Math.sin((t - 0.45) / 0.3 * Math.PI) * 0.28 : Math.sin((t - 0.75) / 0.25 * Math.PI) * 0.07;
-          m.position.y = st.end.y + Math.max(0, b) * (t < 0.45 ? 3.5 : 1);
-          const spin = Math.pow(1 - e, 2) * Math.PI * 6;
-          m.quaternion.copy(st.qe).multiply(new THREE.Quaternion().setFromAxisAngle(st.axis, spin));
-        });
+      const spinQ = new THREE.Quaternion(), hits = [0, 0];
+      anim(1.4, t => {
+        for (let k = 0; k < 2; k++) {
+          /* zweiter Würfel kommt einen Hauch später; drei Aufpraller mit abnehmender Höhe, dazwischen dreht er weiter */
+          const m = dice[k], st = starts[k], u = clamp01((t - k * 0.07) / 0.93), e = easeOut(u); m.position.lerpVectors(st.p, st.end, e);
+          const h = u < 0.36 ? (1 - Math.pow(u / 0.36, 2)) * 3.3 : u < 0.62 ? Math.sin((u - 0.36) / 0.26 * Math.PI) * 0.95 : u < 0.8 ? Math.sin((u - 0.62) / 0.18 * Math.PI) * 0.34 : u < 0.92 ? Math.sin((u - 0.8) / 0.12 * Math.PI) * 0.09 : 0;
+          m.position.y = st.end.y + h; const spin = Math.pow(1 - u, 1.8) * Math.PI * 7; m.quaternion.copy(st.qe).multiply(spinQ.setFromAxisAngle(st.axis, spin));
+          const n = u >= 0.8 ? 3 : u >= 0.62 ? 2 : u >= 0.36 ? 1 : 0; if (n > hits[k]) { hits[k] = n; if (n < 3) dustAt(m.position.x, m.position.z, n === 1 ? 1.1 : 0.7, 0); }
+        }
         diceGlow.material.opacity = 0.5 + Math.sin(t * Math.PI) * 0.5;
-      }).then(() => { fill.intensity = 18; res(); });
+      }).then(() => { fill.intensity = 18; ringKick = d && d[0] === d[1] ? 1.6 : 0.8; zoomTo = 1; if (d && d[0] === d[1]) sparkle(0, 1.6, 0xffe2a0); res(); });
     });
   }
 
@@ -309,14 +347,14 @@ export function createScene(canvasEl, opts) {
     return along ? [x + a, z + oz * b] : [x + ox * b, z + a];
   }
   function setPlayers(list) {
-    players.forEach(p => board.remove(p.root)); players.length = 0;
+    players.forEach(p => { board.remove(p.root, p.blob); p.blob.material.dispose(); }); players.length = 0;
     list.forEach((pl, i) => {
       const root = new THREE.Group(), token = buildToken(pl.token);
       const base = new THREE.Mesh(baseGeo, new THREE.MeshStandardMaterial({ color: pl.color, metalness: 0.7, roughness: 0.25, emissive: pl.color, emissiveIntensity: 0.25 })); base.position.y = 0.03; base.castShadow = true; base.receiveShadow = true;
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 48), new THREE.MeshBasicMaterial({ color: pl.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.012;
       token.position.y = 0.06; token.scale.setScalar(0.78);
       root.add(base, ring, token); board.add(root);
-      players.push({ root, token, ring, base, i, tile: 0, out: false });
+      players.push({ root, token, ring, base, blob: blob(1.5), i, tile: 0, out: false });
     });
   }
   function placeAll(state) {
@@ -330,11 +368,14 @@ export function createScene(canvasEl, opts) {
   function hopTo(P, from, to, n, jailed, dur) {
     const [x1, z1] = [P.root.position.x, P.root.position.z];
     const [x2, z2] = slot(P.i, to, players.length, jailed);
+    /* Bogen mit Vorlage: Figur lehnt sich in Laufrichtung, streckt sich im Flug und staucht sich beim Landen */
+    const far = dur > 0.4, dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz) || 1, lean = far ? 0.34 : 0.2;
     return anim(dur, t => {
-      const e = ease(t); P.root.position.x = x1 + (x2 - x1) * e; P.root.position.z = z1 + (z2 - z1) * e;
-      P.root.position.y = H0 + Math.sin(t * Math.PI) * (dur > 0.4 ? 2.2 : 0.55);
-      const sq = t > 0.85 ? 1 - Math.sin((t - 0.85) / 0.15 * Math.PI) * 0.12 : 1; P.token.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
-    }).then(() => { P.token.scale.setScalar(0.78); P.tile = to; faceInward(P, to); });
+      const e = far ? ease(t) : t * t * (3 - 2 * t), up = Math.sin(t * Math.PI), sq = t > 0.82 ? 1 - Math.sin((t - 0.82) / 0.18 * Math.PI) * 0.2 : 1 + up * 0.09;
+      P.root.position.x = x1 + dx * e; P.root.position.z = z1 + dz * e; P.root.position.y = H0 + up * (far ? 2.2 : 0.6);
+      P.root.rotation.x = dz / len * lean * up * Math.cos(t * Math.PI * 0.5); P.root.rotation.z = -dx / len * lean * up * Math.cos(t * Math.PI * 0.5);
+      P.token.scale.set(0.78 / Math.sqrt(sq), 0.78 * sq, 0.78 / Math.sqrt(sq));
+    }).then(() => { P.token.scale.setScalar(0.78); P.root.rotation.set(0, 0, 0); P.tile = to; faceInward(P, to); if (far) dustAt(x2, z2, 1.1, 0); });
   }
   async function walk(pi, from, to, n, jump) {
     const P = players[pi]; if (!P) return;
@@ -342,8 +383,11 @@ export function createScene(canvasEl, opts) {
     const dir = n < 0 ? -1 : 1, steps = Math.abs(n), dur = steps > 9 ? 0.13 : 0.17;
     let t = from;
     for (let s = 0; s < steps; s++) { const nx = (t + dir + 40) % 40; await hopTo(P, t, nx, dir, false, dur); if (s < steps - 1) sound('step'); t = nx; }
-    sound('land'); landingPulse(to);
+    sound('land'); landingPulse(to); dustAt(P.root.position.x, P.root.position.z, 0.95, 0); settle(P);
   }
+
+  /* nach dem letzten Schritt federt die Figur kurz aus */
+  function settle(P) { if (RM) return; anim(0.42, t => { const w = Math.sin(t * Math.PI * 3) * (1 - t) * 0.13; P.token.scale.set(0.78 * (1 + w * 0.5), 0.78 * (1 - w), 0.78 * (1 + w * 0.5)); }).then(() => P.token.scale.setScalar(0.78)); }
 
   /* Effekte */
   const fx = new THREE.Group(); scene.add(fx);
@@ -440,7 +484,7 @@ export function createScene(canvasEl, opts) {
         case 'move': focus(e.to, Math.min(1.6, 0.35 + Math.abs(e.n) * 0.15)); await walk(e.p, e.from, e.to, e.n, e.jump); break;
         case 'jail': { const P = players[e.p]; if (P) { sound('bad'); focus(10, 0.8); await hopTo(P, P.tile, 10, 0, true, 0.9); } break; }
         case 'free': { const P = players[e.p]; if (P) await hopTo(P, 10, 10, 0, false, 0.35); break; }
-        case 'buy': { const bar = ownerBars[e.t], pl = st.players[e.p]; bar.visible = true; bar.material.color.set(pl.color); bar.material.emissive.set(pl.color); bar.scale.set(0.01, 1, 0.01); anim(0.5, t => { const s = easeOut(t); bar.scale.set(s, 1, s); }); const tg = tileGeo(e.t); sparkle(tg.x, tg.z); sound('buy'); landingPulse(e.t); await wait(0.45); break; }
+        case 'buy': { const bar = ownerBars[e.t], pl = st.players[e.p]; bar.visible = true; bar.material.color.set(pl.color); bar.material.emissive.set(pl.color); bar.scale.set(0.01, 1, 0.01); anim(0.55, t => { const s = Math.max(0.01, back(t)); bar.scale.set(s, 1 + Math.sin(t * Math.PI) * 5, s); }).then(() => bar.scale.set(1, 1, 1)); const tg = tileGeo(e.t); sparkle(tg.x, tg.z); sound('buy'); landingPulse(e.t); await wait(0.45); break; }
         case 'build': setHouses(e.t, e.lv, !e.sold); houses[e.t].userData.lv = e.lv; sound(e.sold ? 'coin' : 'buy'); await wait(e.sold ? 0.2 : 0.55); break;
         case 'mort': mortPlates[e.t].visible = !!e.on; await wait(0.15); break;
         case 'pay': {
@@ -453,7 +497,8 @@ export function createScene(canvasEl, opts) {
         case 'trade': if (e.ok) { [...(e.give || []), ...(e.get || [])].forEach(t => { const o = st.own[t]; if (o >= 0) { ownerBars[t].material.color.set(st.players[o].color); ownerBars[t].material.emissive.set(st.players[o].color); } const tg = tileGeo(t); sparkle(tg.x, tg.z); }); sound('buy'); await wait(0.4); } break;
         case 'turn': setActive(e.p); { const P = players[e.p]; if (P && !P.out) focus(P.tile, 0.8); } break;
         case 'over': { setActive(-1); const P = players[e.p]; sound('win'); confetti(); if (P) { P.root.visible = true; await anim(2.2, t => { P.root.position.y = H0 + easeOut(Math.min(1, t * 2)) * 1.4; P.token.rotation.y += 0.05; }); } break; }
-        case 'card': case 'auction': case 'bid': case 'pass': case 'offer': case 'debt': break;
+        case 'card': pullCard(e.deck === 'fortune' ? 0 : 1); await wait(RM ? 0.05 : 0.45); break;
+        case 'auction': case 'bid': case 'pass': case 'offer': case 'debt': break;
       }
       if (hooks.after) hooks.after(e);
     }
@@ -462,14 +507,14 @@ export function createScene(canvasEl, opts) {
   const wait = s => anim(s, () => {});
 
   /* Kamera: ganzes Brett im freien Bereich zeigen */
-  let insets = { top: 0.12, bottom: 0.08, left: 0.08, right: 0.26 }, userMoved = false, introRunning = false;
+  let ratioCap = 1, insets = { top: 0.12, bottom: 0.08, left: 0.08, right: 0.26 }, userMoved = false, introRunning = false;
   const home = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   function fit() {
     const w = canvasEl.clientWidth || innerWidth, h = canvasEl.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 2 ? 2 : quality === 1 ? 1.6 : 1));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, quality === 2 ? 2 : quality === 1 ? 1.6 : ratioCap));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
-    const portrait = h > w;
+    camera.zoom = 1; const portrait = h > w;
     const polar = portrait ? 0.42 : 0.72; /* Winkel zur Senkrechten */
     const fx = 1 - insets.left - insets.right, fy = 1 - insets.top - insets.bottom;
     /* Abstand per Suche, bis alle Brettecken in den freien Bereich passen */
@@ -560,7 +605,7 @@ export function createScene(canvasEl, opts) {
   /* Hauptschleife mit einfacher Leistungsanpassung */
   /* Ruhemodus: Ohne Animation und ohne Kamera-Bewegung reichen 30 Bilder pro Sekunde für das sanfte Leuchten –
      das halbiert auf 60-Hz-Geräten (und mehr auf 120-Hz-Handys) die Rechenlast und schont den Akku. */
-  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, idleT = 0, acc = 0, busyUntil = 0;
+  let last = performance.now(), fpsAcc = 0, fpsN = 0, fpsChecked = false, slow = 0, idleT = 0, acc = 0, busyUntil = 0;
   const wake = () => { busyUntil = performance.now() + 500; };
   controls.addEventListener('change', wake);
   ['pointerdown', 'pointermove', 'wheel', 'touchstart'].forEach(ev => canvasEl.addEventListener(ev, wake, { passive: true }));
@@ -572,19 +617,22 @@ export function createScene(canvasEl, opts) {
     const dt = Math.min(0.1, acc); acc = 0;
     for (let k = anims.length - 1; k >= 0; k--) { const a = anims[k]; a.t += dt; const u = Math.min(1, a.t / a.dur); a.fn(u, dt); if (u >= 1) { anims.splice(k, 1); a.res(); } }
     idleT += dt;
+    if (Math.abs(camera.zoom - zoomTo) > 0.0005) camera.zoom += (zoomTo - camera.zoom) * (1 - Math.exp(-dt * 4));
+    for (let k = 0; k < 2; k++) { const d = dice[k].position; setBlob(dieBlobs[k], d.x, d.y - H0 - 0.33, d.z); }
     players.forEach(P => {
-      const on = P.i === active && !P.out;
+      const on = P.i === active && !P.out, rp = P.root.position; P.blob.visible = P.root.visible && rp.y > H0 - 0.2; if (P.blob.visible) setBlob(P.blob, rp.x, rp.y - H0, rp.z);
       P.ring.material.opacity += ((on ? 0.55 + Math.sin(idleT * 3) * 0.25 : 0) - P.ring.material.opacity) * 0.15;
       if (on && !anims.length) P.token.position.y = 0.06 + Math.abs(Math.sin(idleT * 2.2)) * 0.08; else P.token.position.y += (0.06 - P.token.position.y) * 0.3;
       const fl = P.token.userData.flame; if (fl) fl.scale.y = 0.8 + Math.random() * 0.5;
     });
     if (pulseT >= 0) { pulseT += dt; hlMat.opacity = Math.max(0, 0.55 * (1 - pulseT / 1.4)); if (pulseT > 1.4) { pulseT = -1; if (hlTile === pulseTile) hlMat.opacity = 0; } }
     else if (hlTile >= 0 && sticky) hlMat.opacity = 0.28 + Math.sin(idleT * 3) * 0.1;
-    goldRing.material.opacity = 0.35 + Math.sin(idleT * 1.5) * 0.15;
+    ringKick = Math.max(0, ringKick - dt * 1.4); goldRing.material.opacity = Math.min(1, 0.35 + Math.sin(idleT * 1.5) * 0.15 + ringKick * 0.6); const rk = 1 + Math.sin(Math.min(1, ringKick) * Math.PI) * 0.12; goldRing.scale.set(rk, rk, 1);
     if (!introRunning) controls.update();
     applyShift();
     renderer.render(scene, camera);
     if (!fpsChecked && idleT > 1.5) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { fpsChecked = true; const fps = fpsN / fpsAcc; if (fps < 32 && quality > 0) setQuality(quality - 1, true); } }
+    else if (fpsChecked && anims.length) { slow = dt > 1 / 27 ? slow + dt : Math.max(0, slow - dt * 2); if (slow > 5) { slow = 0; if (quality > 0) setQuality(quality - 1, true); else if (ratioCap > 0.75) { ratioCap = 0.75; fit(); } } } /* auch später im Spiel nachregeln */
   }
   let sticky = false;
   function select(i) { sticky = i >= 0; highlight(i); if (i >= 0) hlMat.opacity = 0.3; }

@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, ANIM = 120;
 const TC = { 2: '#efe6d2', 4: '#e8d5a0', 8: '#f5c45a', 16: '#d99a2b', 32: '#d4af37', 64: '#9c7a24', 128: '#b8283f', 256: '#7d4fb8', 512: '#2a5db0', 1024: '#1e8c5a', 2048: '#f6e3a1' };
-let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, sw = null, moveGen = 0;
+let grid, score = 0, shown = 0, best = 0, over = false, overAt = 0, anim = null, pops = {}, submitted = false, won = false, winOpen = false, sw = null, moveGen = 0, mpop = {}, nud = null, top = 0; const wish = [], chips = [];
 const floaters = [];
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('g2048-best')); } catch (e) {}
@@ -40,7 +40,7 @@ function spawn() {
   if (!free.length) return; const [r, c] = free[K.rnd(free.length)]; grid[r][c] = Math.random() < .9 ? 2 : 4; pops[r + ',' + c] = performance.now();
 }
 function newGame() {
-  window.__luxRec = false; moveGen++; grid = empty(); score = 0; shown = 0; over = false; anim = null; pops = {}; submitted = false; won = false; winOpen = false; floaters.length = 0; spawn(); spawn();
+  window.__luxRec = false; moveGen++; grid = empty(); score = 0; shown = 0; over = false; anim = null; pops = {}; submitted = false; won = false; winOpen = false; floaters.length = 0; wish.length = 0; chips.length = 0; mpop = {}; nud = null; top = 0; spawn(); spawn();
   K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
 const P = (d, i, j) => d === 0 ? [i, j] : d === 2 ? [i, 3 - j] : d === 1 ? [j, i] : [3 - j, i];
@@ -50,7 +50,8 @@ function canMove() {
 }
 function submit() { if (submitted || score <= 0) return; submitted = true; Arcade.finish('g2048', score); }
 function move(d) {
-  if (anim || over || winOpen || K.scene !== 'play') return;
+  if (over || winOpen || K.scene !== 'play') return;
+  if (anim) { if (wish.length < 2) wish.push(d); return; } /* Eingabepuffer: schnelle Wischer gehen nicht mehr verloren */
   const list = [], ng = empty(), merged = []; let moved = false, gain = 0;
   for (let i = 0; i < 4; i++) {
     const line = []; for (let j = 0; j < 4; j++) { const [r, c] = P(d, i, j); if (grid[r][c]) line.push({ v: grid[r][c], r, c }); }
@@ -61,18 +62,24 @@ function move(d) {
       else { list.push({ v: t.v, fr: t.r, fc: t.c, tr, tc }); ng[tr][tc] = t.v; if (tr !== t.r || tc !== t.c) moved = true; }
     }
   }
-  if (!moved) { K.beep(200, 150, .06, 'square', .03); return; }
-  anim = { list, t0: performance.now() };
+  if (!moved) { K.beep(200, 150, .06, 'square', .03); nud = { d, t0: performance.now(), no: 1 }; wish.length = 0; return; }
+  anim = { list, d, t0: performance.now() };
   const g0 = moveGen; // Neustart während der Animation darf das alte Ergebnis nicht mehr anwenden
   setTimeout(() => {
     if (g0 !== moveGen) return;
     grid = ng; anim = null; score += gain; const now = performance.now();
-    merged.forEach(k => pops[k] = now);
-    if (gain) { K.beep(500 + Math.min(600, gain * 4), 900 + Math.min(800, gain * 5), .15, 'triangle', .07); floaters.push({ t: '+' + gain, t0: now }); } else K.beep(380, 330, .05, 'sine', .04);
+    nud = { d, t0: now }; mpop = {}; const G = geo(); let hi = 0;
+    /* Verschmelzen: altes Material platzt ab, neues federt hervor; Tonhöhe steigt mit dem Wert */
+    merged.forEach((k, i) => { const [r, c] = k.split(',').map(Number), v = grid[r][c], lv = Math.log2(v), x = G.bx + 10 + (c + .5) * G.cell + c * 10, y = G.by + 10 + (r + .5) * G.cell + r * 10; mpop[k] = now; hi = Math.max(hi, v); const f = 196 * Math.pow(2, lv * 2 / 12); K.beep(f, f * 1.5, .16, 'triangle', .075, i * .05); K.beep(f * 2, f * 3, .1, 'sine', .035, .03 + i * .05);
+      K.fx.burst(x, y, { n: Math.min(14, 3 + lv), speed: 70 + lv * 16, life: 420 + lv * 24, size: .5 + lv * .03, gravity: 130 }); if (v >= 128 && K.fx.shock) K.fx.shock(x, y, { r: G.cell * (.8 + lv * .06), ms: 420, w: 6 });
+      if (!K.fx.reduced) for (let q = 0; q < 7 && chips.length < 70; q++) { const a = Math.random() * 7, s = 80 + Math.random() * 150; chips.push({ x: x + Math.cos(a) * G.cell * .4, y: y + Math.sin(a) * G.cell * .4, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, r: G.cell * (.04 + Math.random() * .06), a, va: (Math.random() - .5) * 16, l: 1, c: K.shade(TC[v / 2] || '#1e8c5a', .85 + Math.random() * .5) }); }
+      floaters.push({ t: '+' + v, t0: now + i * 60, x, y }); });
+    if (!gain) K.beep(320, 250, .05, 'sine', .045); else if (hi > top) { if (hi >= 128 && hi !== 2048) { floaters.push({ t: String(hi), t0: now + 120, big: true, x: K.W / 2, y: G.by + G.s / 2 }); K.beep(520, 1040, .3, 'triangle', .06, .12); if (hi >= 512 && K.fx.punch) K.fx.punch(.03, 240); } top = hi; }
     if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('g2048-best', best); } catch (e) {} }
     if (!won && grid.some(r => r.includes(2048))) { won = true; winOpen = true; K.beep(400, 1600, .6, 'sine', .1); }
     spawn();
     if (!canMove() && !winOpen) { over = true; overAt = performance.now(); K.beep(300, 60, .9, 'sawtooth', .08); submit(); }
+    if (wish.length && !over && !winOpen) move(wish.shift());
   }, ANIM);
 }
 function geo() { const { W, H } = K, s = Math.floor(Math.min(W - 40, H - 250, 560)), cell = (s - 5 * 10) / 4; return { s, cell, bx: (W - s) / 2, by: Math.max(120, (H - s) / 2 + 20) }; }
@@ -107,8 +114,8 @@ function tileSprite(v, size) {
   });
   e = { cv, W, H, pad }; SPR.set(key, e); return e;
 }
-function tile(v, x, y, size, scale = 1, glow = 0) {
-  const e = tileSprite(v, size); ctx.save(); ctx.translate(x + size / 2, y + size / 2); ctx.scale(scale, scale);
+function tile(v, x, y, size, scale = 1, glow = 0, sy = scale) {
+  const e = tileSprite(v, size); ctx.save(); ctx.translate(x + size / 2, y + size / 2); ctx.scale(scale, sy);
   if (glow > 0 && window.Lux3D) window.Lux3D.glow(0, 0, size * .95, TC[v] || '#f6e3a1', .5 * glow);
   ctx.drawImage(e.cv, -size / 2 - e.pad, -size / 2 - e.pad - (scale > 1 ? size * .04 : 0), e.W, e.H); ctx.restore();
 }
@@ -119,7 +126,9 @@ function wells(g) { const s = K.scale, key = g.s + '|' + s; if (WELL && WELL.key
     c.strokeStyle = 'rgba(255,225,170,.12)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + rr, y + g.cell - .5); c.lineTo(x + g.cell - rr, y + g.cell - .5); c.stroke(); c.strokeStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.moveTo(x + rr, y + .5); c.lineTo(x + g.cell - rr, y + .5); c.stroke(); } });
   WELL = { key, cv }; return cv; }
 function game(now) {
-  const { W, H } = K, g = geo(), since = now - K.t0;
+  const { W, H } = K, g = geo(), since = now - K.t0, dt = K.dt || .016;
+  /* Brett gibt in Zugrichtung nach, ein unmöglicher Zug rüttelt */
+  if (nud && !K.fx.reduced) { const u = (now - nud.t0) / (nud.no ? 260 : 200); if (u >= 1) nud = null; else { const a = nud.no ? Math.sin(u * 19) * 5 * (1 - u) : Math.sin(u * Math.PI) * 5 * (1 - u), s = [[-1, 0], [0, -1], [1, 0], [0, 1]][nud.d]; g.bx += s[0] * a; g.by += s[1] * a; } }
   RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); if (window.Lux3D) window.Lux3D.stage({ mat: 'walnut', x: g.bx - 14, y: g.by - 14, w: g.s + 28, h: g.s + 28, r: 24 }); ctx.restore(); });
   shown += (score - shown) * .2; if (Math.abs(score - shown) < .5) shown = score;
   const pw = Math.min(140, (W - 130) / 2 - 12); if (window.Lux3D) { window.Lux3D.plate(12, 10, pw, 62, { r: 14 }); window.Lux3D.plate(W - 12 - pw, 10, pw, 62, { r: 14 }); }
@@ -130,17 +139,21 @@ function game(now) {
   RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); ctx.drawImage(wells(g), g.bx, g.by, g.s, g.s); ctx.restore(); });
   const pos = (r, c) => [g.bx + 10 + c * (g.cell + 10), g.by + 10 + r * (g.cell + 10)];
   ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 400);
-  if (anim) { const t = Math.min(1, (now - anim.t0) / ANIM), e = 1 - Math.pow(1 - t, 2);
-    for (const a of anim.list) { const [fx, fy] = pos(a.fr, a.fc), [tx, ty] = pos(a.tr, a.tc); tile(a.v, fx + (tx - fx) * e, fy + (ty - fy) * e, g.cell); } }
+  if (anim) { const t = Math.min(1, (now - anim.t0) / ANIM), e = 1 - Math.pow(1 - t, 3), hz = anim.d % 2 === 0;
+    for (const a of anim.list) { const [fx, fy] = pos(a.fr, a.fc), [tx, ty] = pos(a.tr, a.tc); const far = K.fx.reduced ? 0 : Math.min(1, Math.hypot(tx - fx, ty - fy) / g.cell / 2) * .13 * Math.sin(t * Math.PI); tile(a.v, fx + (tx - fx) * e, fy + (ty - fy) * e, g.cell, hz ? 1 + far : 1 - far * .6, 0, hz ? 1 - far * .6 : 1 + far); } }
   else for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (grid[r][c]) {
-    const [x, y] = pos(r, c), p = pops[r + ',' + c]; let sc = 1; if (p) { const t = (now - p) / 260; if (t < 1) sc = t < .45 ? .3 + t / .45 * .9 : 1 + .2 * Math.sin((t - .45) / .55 * Math.PI) * (1 - t); }
+    const [x, y] = pos(r, c), mp = mpop[r + ',' + c], v = grid[r][c];
+    if (mp && now - mp < 340 && !K.fx.reduced) { const u = (now - mp) / 340, s = 1 + .24 * Math.exp(-u * 3.2) * Math.sin(u * 8.5), q = .07 * Math.exp(-u * 4) * Math.cos(u * 12); tile(v, x, y, g.cell, s + q, 1 - u, s - q); if (u < .3) { ctx.save(); ctx.globalAlpha *= 1 - u / .3; tile(v / 2, x, y, g.cell, s + q + u * .5, 0, s - q + u * .5); ctx.restore(); } continue; }
+    if (over) { const u = K.clamp((now - overAt - (r * 4 + c) * 45) / 240, 0, 1); tile(v, x, y, g.cell, 1 - .05 * u); if (u > 0) RAW(() => { ctx.fillStyle = `rgba(30,26,21,${.62 * u})`; rrg(ctx, x + g.cell * .025, y + g.cell * .02, g.cell * .95, g.cell * 1.02, g.cell * .16); ctx.fill(); }); continue; }
+    const p = pops[r + ',' + c]; let sc = 1; if (p) { const t = (now - p) / 260; if (t < 1) sc = t < .45 ? .3 + t / .45 * .9 : 1 + .2 * Math.sin((t - .45) / .55 * Math.PI) * (1 - t); }
     tile(grid[r][c], x, y, g.cell, sc, p && now - p < 420 && sc !== 1 ? 1 - (now - p) / 420 : 0); }
   ctx.restore();
-  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 900; if (t >= 1) { floaters.splice(i, 1); continue; }
-    ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(W / 2, g.by + g.s / 2 - t * 60); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineJoin = 'round';
-    ctx.font = `900 ${f.big ? 46 : 32}px ${K.FONT}`; ctx.textAlign = 'center'; ctx.strokeText(f.t, 0, 0); ctx.fillStyle = '#f6e3a1'; ctx.fillText(f.t, 0, 0); ctx.restore(); }
+  RAW(() => { for (let i = chips.length - 1; i >= 0; i--) { const q = chips[i]; q.l -= dt * 2; if (q.l <= 0) { chips.splice(i, 1); continue; } q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; ctx.save(); ctx.globalAlpha = Math.min(1, q.l * 1.8); ctx.translate(q.x, q.y); ctx.rotate(q.a); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r * .7, q.r * 2, q.r * 1.4); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(-q.r, -q.r * .7, q.r * 2, q.r * .35); ctx.restore(); } });
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / (f.big ? 1000 : 720); if (t < 0) continue; if (t >= 1) { floaters.splice(i, 1); continue; }
+    ctx.save(); ctx.globalAlpha = 1 - t * t; ctx.translate(f.x, f.y - g.cell * .3 - K.ease(t) * (f.big ? 60 : 38)); { const s = K.fx.reduced ? 1 : .7 + .3 * K.fx.EASE.back(Math.min(1, t * 4)); ctx.scale(s, s); } ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineJoin = 'round';
+    ctx.font = `900 ${f.big ? 64 : 24}px ${K.FONT}`; ctx.textAlign = 'center'; ctx.strokeText(f.t, 0, 0); ctx.fillStyle = '#f6e3a1'; ctx.fillText(f.t, 0, 0); ctx.restore(); }
   if (winOpen && !over) { ctx.fillStyle = 'rgba(8,8,10,.82)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#14120f'; K.rr(W / 2 - 165, H / 2 - 210, 330, 420, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke(); K.stxt('Geschafft!', W / 2, H / 2 - 136, 32, '#f4ecd8'); K.stxt('2048', W / 2, H / 2 - 74, 60, K.gold(H / 2 - 120, H / 2 - 70)); K.txt('Du hast 2048 erreicht!', W / 2, H / 2 - 42, 14, '#9a917f', 'center', '500'); K.txt('Punkte: ' + score, W / 2, H / 2 - 18, 14, '#9a917f', 'center', '500'); K.button('Weiterspielen', W / 2, H / 2 + 28, 230, 52, () => { winOpen = false; if (!canMove()) { over = true; overAt = performance.now(); submit(); } }, { primary: true, size: 18 }); K.button('Neu starten', W / 2, H / 2 + 92, 230, 46, () => { submit(); newGame(); }, { size: 16 }); K.button('Hauptmenü', W / 2, H / 2 + 148, 230, 46, () => { submit(); K.go('menu'); }, { size: 16 }); }
-  if (over) K.over(now, { at: overAt, title: 'Keine Züge mehr', big: score, accent: '#d4af37', again: newGame, game: 'g2048',
+  if (over && now > overAt + 1050) K.over(now, { at: overAt + 1050, title: 'Keine Züge mehr', big: score, accent: '#d4af37', again: newGame, game: 'g2048',
     time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best, 'Größtes Feld: ' + Math.max(...grid.flat())] });
 }
 const by0 = g => g.by;
@@ -158,8 +171,9 @@ K.run(now => {
   else game(now);
 }, {
   down(m) { sw = { x: m.x, y: m.y }; },
-  up(m) { if (!sw) return; const dx = m.x - sw.x, dy = m.y - sw.y; sw = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return; move(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); },
+  /* Zug löst schon während des Wischens aus, nicht erst beim Loslassen */
+  move(m) { if (!sw) return; const dx = m.x - sw.x, dy = m.y - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; sw = null; move(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 2) : (dy < 0 ? 1 : 3)); },
+  up() { sw = null; },
   key(e) {
     const map = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowRight: 2, KeyD: 2, ArrowDown: 3, KeyS: 3 };
     if (winOpen) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); winOpen = false; if (!canMove()) { over = true; overAt = performance.now(); submit(); } } return; }

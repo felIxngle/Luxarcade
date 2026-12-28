@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, PAIRS = 12, PL = K.PAL;
 const SYM = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'crown', 'moon', 'star', 'spade', 'club', 'sun'];
-let cards = [], first = -1, lock = false, moves = 0, startAt = 0, endAt = 0, over = false, overAt = 0, score = 0, best = 0, matched = 0, gid = 0;
+let cards = [], first = -1, lock = false, moves = 0, startAt = 0, endAt = 0, over = false, overAt = 0, score = 0, best = 0, matched = 0, gid = 0, kc = -1, finT = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('mem-best')); } catch (e) {}
 const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
@@ -126,16 +126,17 @@ function newGame() {
   window.__luxRec = false; gid++;
   const a = [...SYM, ...SYM].map(s => ({ s, f: 0, lift: 0, tilt: 0, face: false, done: false, sh: 0, tw: null, tt: null }));
   for (let i = a.length - 1; i > 0; i--) { const j = K.rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
-  cards = a; first = -1; lock = false; moves = 0; startAt = 0; endAt = 0; over = false; matched = 0; score = 0;
+  cards = a; kc = -1; finT = 0; first = -1; lock = false; moves = 0; startAt = 0; endAt = 0; over = false; matched = 0; score = 0;
   K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
 const quitScore = () => { if (!over && matched > 0 && matched < PAIRS) { const s = Math.max(0, matched * 60 - moves * 10); if (s > 0) { try { Arcade.finish('memory', s); } catch (e) {} } } };
 function geo() {
-  const { W, H } = K, cols = K.land ? 6 : 4, rows = 24 / cols, top = K.land ? 100 : 104, avail = H - top - 56;
-  const s = Math.floor(Math.min((W - 56) / cols, avail / rows)), gx = (W - cols * s) / 2, gy = top + (avail - rows * s) / 2;
-  return { cols, rows, s, gx, gy, w: s * .84, h: s * .92 };
+  const { W, H } = K, top = K.land ? 96 : 100, avail = H - top - 34; let b = null;
+  /* echtes Kartenformat, Raster so gewählt, dass die Karten möglichst groß werden */
+  for (const cols of K.land ? [6, 8] : [4]) { const rows = 24 / cols, cw = Math.min((W - (K.land ? 70 : 34)) / cols, avail / rows / 1.2), ch = Math.min(avail / rows, cw * 1.36); if (!b || cw * ch > b.cw * b.ch) b = { cols, rows, cw, ch }; }
+  b.gx = (W - b.cols * b.cw) / 2; b.gy = top + (avail - b.rows * b.ch) / 2; b.w = b.cw * .9; b.h = b.ch * .92; return b;
 }
-function centre(i) { const g = geo(); return { x: g.gx + (i % g.cols + .5) * g.s, y: g.gy + (Math.floor(i / g.cols) + .5) * g.s }; }
+function centre(i) { const g = geo(); return { x: g.gx + (i % g.cols + .5) * g.cw, y: g.gy + (Math.floor(i / g.cols) + .5) * g.ch }; }
 /* Umdrehen (350 ms) mit leichter Neigung zum Finger */
 function turn(c, to, m, i) {
   if (c.tw) c.tw.cancel(); if (c.tt) c.tt.cancel();
@@ -145,14 +146,14 @@ function turn(c, to, m, i) {
 function flip(i, m) {
   const c = cards[i]; if (lock || over || c.done || c.face) return;
   if (!startAt) startAt = performance.now();
-  c.face = true; turn(c, 1, m, i); K.beep(500 + i * 8, 560 + i * 8, .06, 'sine', .05);
+  c.face = true; if (K.fx.haptic) K.fx.haptic(6); turn(c, 1, m, i); K.beep(500 + i * 8, 560 + i * 8, .06, 'sine', .05);
   if (first < 0) { first = i; return; }
   moves++; const ai = first, a = cards[ai], b = c, bi = i, g = gid, hit = a.s === b.s; first = -1; lock = true;
   setTimeout(() => {
     if (g !== gid) return;
     if (hit) {
       a.done = b.done = true; matched++;
-      [[a, ai], [b, bi]].forEach(([k, n]) => { const p = centre(n); K.fx.burst(p.x, p.y, { n: 12, speed: 120, life: 700, size: .8, gravity: 80 }); k.lift = .9; K.tween(k, { lift: 0 }, 650, 'inout'); });
+      [[a, ai], [b, bi]].forEach(([k, n]) => { const p = centre(n); K.fx.burst(p.x, p.y, { n: 12, speed: 120, life: 700, size: .8, gravity: 80 }); k.lift = 0; k.hit = performance.now(); });
       const p = centre(bi); K.fx.pop('Paar', (p.x + centre(ai).x) / 2, (p.y + centre(ai).y) / 2 - 10, { size: 22, ms: 800 });
       K.beep(600, 1200, .25, 'triangle', .08); K.beep(800, 1500, .25, 'triangle', .06, .08);
       if (matched === PAIRS) finish(g);
@@ -169,26 +170,39 @@ function finish(g) {
   /* Score sofort sichern: Ein Neustart im 700-ms-Fenster vor dem Farewell darf den
      erspielten Score nicht mehr durch einen Teil-Score (quitScore) ersetzen. */
   Arcade.finish('memory', score);
-  setTimeout(() => { if (g !== gid) return; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); }, 700);
+  setTimeout(() => { if (g !== gid) return; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); }, K.fx.reduced ? 700 : 1700); finT = performance.now() + 450;
 }
+/* ruhende Karte samt Kante und Schatten als ein Bild – nur bewegte Karten rechnen in 3D */
+const IDL = new Map();
+function idle(c, gm) { const on = c.f > .5, k = 'mem-' + c.s + (c.done ? 'd' : ''), key = (on ? k : 'back') + '|' + gm.w.toFixed(1) + '|' + K.scale; let e = IDL.get(key); if (e) return e; if (IDL.size > 40) IDL.clear();
+  const p = 18, s = K.scale, cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil((gm.w + 2 * p) * s); cv.height = Math.ceil((gm.h + 2 * p) * s); const g = cv.getContext('2d'); g.scale(s, s);
+  K.withCtx(g, () => K.fx.card3d(g, p, p, gm.w, gm.h, { flip: on ? 1 : 0, lift: 0, r: gm.w * .1, key: k, face: face(c.s, c.done), back })); IDL.set(key, e = { cv, p }); return e; }
 function drawCard(c, x, y, gm, now) {
   let dx = 0; if (c.sh) { const t = (now - c.sh) / 380; if (t < 1) dx = Math.sin(t * 30) * 4 * (1 - t); else c.sh = 0; }
-  const lift = Math.max(c.lift, Math.sin(Math.PI * c.f) * .6);
-  K.fx.card3d(ctx, x + (gm.s - gm.w) / 2 + dx, y + (gm.s - gm.h) / 2, gm.w, gm.h, { flip: c.f, tilt: c.tilt, lift, r: gm.w * .1, key: 'mem-' + c.s + (c.done ? 'd' : ''), face: face(c.s, c.done), back });
+  const i = cards.indexOf(c), red = K.fx.reduced, hq = c.hit ? (now - c.hit) / 700 : 1, hop = !red && hq < 1 ? Math.sin(Math.PI * hq) : 0;
+  const over1 = K.ptr.on && !lock && !c.face && !c.done && K.ptr.x > x && K.ptr.x < x + gm.cw && K.ptr.y > y && K.ptr.y < y + gm.ch, fw = finT && !red ? (now - finT - (i % gm.cols + Math.floor(i / gm.cols)) * 70) / 460 : 1, wave = fw > 0 && fw < 1 ? Math.sin(Math.PI * fw) : 0;
+  c.hv = (c.hv || 0) + ((over1 || kc === i ? 1 : 0) - (c.hv || 0)) * (red ? 1 : Math.min(1, K.dt * 14));
+  const lift = Math.min(1, Math.max(hop, wave * .8, Math.sin(Math.PI * c.f) * .75, c.hv * .28)), cx = x + (gm.cw - gm.w) / 2 + dx, cy = y + (gm.ch - gm.h) / 2;
+  if (lift < .004 && !dx && !c.rot && Math.abs(c.tilt) < .004 && (c.f === 0 || c.f === 1)) { const e = idle(c, gm); ctx.drawImage(e.cv, cx - e.p, cy - e.p, gm.w + 2 * e.p, gm.h + 2 * e.p); }
+  else K.fx.card3d(ctx, cx, cy, gm.w, gm.h, { flip: c.f, tilt: c.tilt + hop * .35 * Math.sin(hq * 9), lift, rot: c.rot || 0, r: gm.w * .1, key: 'mem-' + c.s + (c.done ? 'd' : ''), face: face(c.s, c.done), back });
+  if (c.done && hq < 1 && !red) K.fx.shine(ctx, cx, cy - hop * gm.h * .06, gm.w, gm.h, gm.w * .1, hq);
+  if (wave > 0) K.fx.shine(ctx, cx, cy, gm.w, gm.h, gm.w * .1, fw);
+  if (kc === i && !over) { ctx.strokeStyle = '#8ab4f5'; ctx.lineWidth = 2.5; K.rr(cx - 3, cy - 3, gm.w + 6, gm.h + 6, gm.w * .12); ctx.stroke(); }
 }
 function game(now) {
   const { W } = K, since = now - K.t0, gm = geo();
   const sec = startAt ? ((over || endAt ? endAt : now) - startAt) / 1000 : 0;
-  const L3 = window.Lux3D, pad = Math.max(12, gm.s * .12);
-  if (L3) RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); L3.stage({ mat: 'felt', x: gm.gx - pad, y: gm.gy - pad, w: gm.cols * gm.s + 2 * pad, h: gm.rows * gm.s + 2 * pad, r: 26 }); ctx.restore(); });
+  const L3 = window.Lux3D, pad = Math.max(9, gm.cw * .1);
+  if (L3) RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); L3.stage({ mat: 'felt', x: gm.gx - pad, y: gm.gy - pad, w: gm.cols * gm.cw + 2 * pad, h: gm.rows * gm.ch + 2 * pad, r: 26 }); ctx.restore(); });
   const pw = Math.min(140, (W - 150) / 2 - 12); if (L3) { L3.plate(12, 8, pw, 58, { r: 14 }); L3.plate(W - 12 - pw, 8, pw, 58, { r: 14 }); }
   K.txt('ZÜGE', 26, 27, 10, PL.muted || '#9a917f', 'left', '700'); K.txt(String(moves), 26, 56, 26, PL.ivory || '#f4ecd8', 'left');
   K.txt('ZEIT', W - 26, 27, 10, PL.muted || '#9a917f', 'right', '700'); K.txt(Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0'), W - 26, 56, 26, PL.goldLight || '#f6e3a1', 'right');
   K.txt(`${matched}/${PAIRS}`, W / 2, 66, 16, PL.gold || '#d4af37', 'center', '700');
   K.circle('⌂', W / 2 - 30, 30, () => { quitScore(); K.go('menu'); }); K.circle('↻', W / 2 + 30, 30, () => { quitScore(); newGame(); });
   for (let i = 0; i < cards.length; i++) {
-    const r = Math.floor(i / gm.cols), c = i % gm.cols, e = K.ease((since - 80 - (r + c) * 45) / 350); if (e <= 0) continue;
-    ctx.save(); ctx.globalAlpha = e; drawCard(cards[i], gm.gx + c * gm.s, gm.gy + r * gm.s + (1 - e) * 24, gm, now); ctx.restore();
+    const r = Math.floor(i / gm.cols), c = i % gm.cols, e = K.ease((since - 80 - i * 26) / 430); if (e <= 0) continue; /* Karten werden vom Stapel ausgeteilt */
+    const tx = gm.gx + c * gm.cw, ty = gm.gy + r * gm.ch, u = K.fx.reduced ? 1 : e, k = cards[i]; k.rot = (1 - u) * (i % 2 ? .9 : -.9);
+    ctx.save(); ctx.globalAlpha = Math.min(1, e * 3); drawCard(k, tx + (W / 2 - gm.cw / 2 - tx) * (1 - u), ty + (K.H + 20 - ty) * (1 - u), gm, now); ctx.restore();
   }
   if (over) K.over(now, { at: overAt, title: 'Geschafft', big: score, accent: PL.gold, again: newGame, game: 'memory',
     time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, `${moves} Züge · ${sec.toFixed(1)} s`] });
@@ -198,9 +212,12 @@ K.run(now => {
   if (K.scene === 'menu') K.menu(now, { rows: ['PAARE'], pal: [], sub: '12 Paare · wenige Züge · schnell sein', play: newGame, game: 'memory', best: () => best });
   else game(now);
 }, {
-  down(m) { const gm = geo(), c = Math.floor((m.x - gm.gx) / gm.s), r = Math.floor((m.y - gm.gy) / gm.s);
+  down(m) { const gm = geo(), c = Math.floor((m.x - gm.gx) / gm.cw), r = Math.floor((m.y - gm.gy) / gm.ch); kc = -1;
     if (c < 0 || r < 0 || c >= gm.cols || r >= gm.rows) return; flip(r * gm.cols + c, m); },
-  key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) newGame(); else if (e.code === 'KeyR' && K.scene === 'play') { quitScore(); newGame(); } }
+  key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) newGame(); else if (e.code === 'KeyR' && K.scene === 'play') { quitScore(); newGame(); }
+    else if (K.scene === 'play') { const gm = geo(), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -gm.cols, ArrowDown: gm.cols }[e.code];
+      if (d) { e.preventDefault(); const n = kc < 0 ? 0 : kc + d; if (n >= 0 && n < cards.length) kc = n; }
+      else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); if (over) newGame(); else if (kc >= 0) flip(kc); } } }
 });
 })();
 </script>

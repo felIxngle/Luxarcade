@@ -665,3 +665,226 @@ def rudelnacht():
         for i in range(3):
             s = 1 - .24 * i; drehkoerper(m, [(0, 0), (.27 * s * h, 0), (.25 * s * h, .03), (0, .5 * h * s)], (x, y, z + .1 + .27 * h * i), f=.008)
     return dict(zoom=.98, hoehe=9, ziel=(.02, 0, 1.24), licht=1.05)
+
+
+# ---------- Paket D: Brettspiele und Mehrspieler (Dezember 2026) ----------
+AUGEN = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)], 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}
+
+
+def _wuerfel(k, auge, a, seiten, ort, dreh=(0, 0, 0)):
+    """Würfel mit Kante a auf ort (Unterseite); seiten: Augen oben, vorn, rechts, links."""
+    t, h, q = [quader(k, (a, a, a), r=a * .13)], a / 2, a * .265
+    for n, (lage, dehn) in zip(seiten, ((lambda u, v: (u, v, h), (1, 1, .3)), (lambda u, v: (u, -h, v), (1, .3, 1)), (lambda u, v: (h, u, v), (.3, 1, 1)), (lambda u, v: (-h, u, v), (.3, 1, 1)))):
+        t += [kugel(auge, a * (.13 if n == 1 else .095), lage(u * q, v * q), dehn, n=32) for u, v in AUGEN[n]]
+    return gruppe(t, (ort[0], ort[1], ort[2] + h), dreh)
+
+
+def _stein(k, r, h, ort=(0, 0, 0), dreh=(0, 0, 0)):
+    """Gedrehter Spielstein mit Rille und Messingreif."""
+    return gruppe([drehkoerper(k, [(0, 0), (r * .93, 0), (r, h * .14), (r, h * .86), (r * .93, h), (r * .78, h), (r * .74, h * .82), (r * .5, h * .82), (r * .46, h), (0, h)], f=.008), ring(M['m'], r * .62, h * .07, (0, 0, h * .84))], ort, dreh)
+
+
+def dame():
+    o, m, e = mats()
+    t = [quader(o, (2.7, 2.7, .2), (0, 0, .1), r=.05), quader(m, (2.73, 2.73, .025), (0, 0, .06), r=.008), platte(m, rundeck(2.34, 2.34, .02), .02, (0, 0, .2), f=.004)]
+    for x in range(4):
+        for y in range(4):
+            t.append(quader(e if (x + y) % 2 else o, (.56, .56, .05), (-.855 + .57 * x, -.855 + .57 * y, .21), r=.008))
+    def feld(x, y): return (-.855 + .57 * x, -.855 + .57 * y)
+    for x, y, k in ((3, 3, o), (1, 3, o), (3, 1, e), (0, 2, o)):
+        t.append(_stein(k, .235, .15, (*feld(x, y), .235)))
+    for i in range(2):
+        t.append(_stein(e, .235, .15, (*feld(1, 1), .235 + .152 * i)))
+    t.append(drehkoerper(m, [(0, 0), (.13, 0), (.15, .03), (.12, .06), (0, .06)], (*feld(1, 1), .53)))
+    for i in range(5):
+        a = RAD(72 * i); t += [drehkoerper(m, [(.045, 0), (.03, .1), (0, .17)], (feld(1, 1)[0] + .11 * math.cos(a), feld(1, 1)[1] + .11 * math.sin(a), .56)), kugel(e, .028, (feld(1, 1)[0] + .11 * math.cos(a), feld(1, 1)[1] + .11 * math.sin(a), .745), n=24)]
+    gruppe(t, dreh=(0, 0, 24))
+    return dict(zoom=1.0, hoehe=28, ziel=(0, 0, .3))
+
+
+def muehle():
+    o, m, e = mats()
+    t = [quader(o, (2.5, 2.5, .18), r=.06), quader(m, (2.53, 2.53, .025), (0, 0, -.03), r=.008)]
+    for s in (1.0, .68, .36):
+        t.append(rohr(m, [(-s, -s, .095), (s, -s, .095), (s, s, .095), (-s, s, .095)], .014, zu=True))
+    for x, y in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        t.append(rohr(m, [(x * .36, y * .36, .095), (x, y, .095)], .014))
+    for s in (1.0, .68, .36):
+        t += [kugel(m, .034, (x * s, y * s, .095), (1, 1, .6), n=24) for x in (-1, 0, 1) for y in (-1, 0, 1) if x or y]
+    t += [_stein(e, .165, .13, (x, -1.0, .1)) for x in (-1.0, 0, 1.0)]
+    t += [_stein(o, .165, .13, (x, y, .1)) for x, y in ((-.68, .68), (.68, 0), (0, .36), (1.0, 1.0))] + [_stein(e, .165, .13, (-.36, 0, .1))]
+    gruppe(t, (0, .1, 1.05), (50, 0, 22))
+    quader(m, (1.3, .24, .1), (.06, -.62, .05), (0, 0, 22), r=.03); quader(o, (1.1, .2, 1.0), (-.12, .42, .42), (-24, 0, 22), r=.05)
+    return dict(zoom=1.0, hoehe=16, ziel=(0, 0, 1.0))
+
+
+def _koenig(k, ort, dreh):
+    m = M['m']
+    p = kurve([(.5, 0), (.52, .1), (.47, .2), (.36, .27), (.3, .34)], 6) + kurve([(.3, .34), (.2, .62), (.165, 1.0), (.2, 1.28)], 8)[1:] + [(.33, 1.33), (.33, 1.39), (.22, 1.43)] + kurve([(.22, 1.43), (.29, 1.68), (.31, 1.78)], 5)[1:] + [(.24, 1.84), (0, 1.9)]
+    return gruppe([drehkoerper(k, [(0, 0)] + p), ring(m, .505, .022, (0, 0, .1)), ring(m, .335, .02, (0, 0, 1.36)), ring(m, .31, .016, (0, 0, 1.78)), quader(m, (.07, .06, .3), (0, 0, 2.03), r=.015), quader(m, (.21, .06, .07), (0, 0, 2.06), r=.015)], ort, dreh)
+
+
+def schachnet():
+    o, m, e = mats()
+    _koenig(o, (-.5, .42, 0), (0, 0, 14))
+    _koenig(e, (1.24, -.42, .52), (0, -96.8, 12))
+    return dict(zoom=1.02, hoehe=13, ziel=(.05, 0, 1.0))
+
+
+def _figur(k, ort, s=1.0):
+    return gruppe([drehkoerper(k, [(0, 0)] + kurve([(.3, 0), (.31, .06), (.26, .13), (.15, .42), (.1, .62)], 8) + [(.16, .66), (.16, .69), (0, .69)]), kugel(k, .185, (0, 0, .83)), ring(M['m'], .3, .018, (0, 0, .05)), ring(M['m'], .15, .014, (0, 0, .675))], ort, (0, 0, 0), s)
+
+
+def heimlauf():
+    o, m, e = mats()
+    g = email('smaragd')
+    t = [drehkoerper(o, [(0, 0), (1.5, 0), (1.56, .05), (1.56, .16), (1.5, .21), (0, .21)], f=.02, n=160), ring(m, 1.56, .018, (0, 0, .1))]
+    for i in range(16):
+        a = RAD(22.5 * i); t += [zylinder(e if i % 4 else m, .15, .035, (1.24 * math.cos(a), 1.24 * math.sin(a), .22), f=.01, n=48)]
+    for i in range(1, 4):
+        a = RAD(270); t.append(zylinder(g, .13, .035, ((1.24 - .33 * i) * math.cos(a), (1.24 - .33 * i) * math.sin(a), .22), f=.01, n=48))
+    for i, k in ((12, g), (3, o), (6, e), (15, m)):
+        a = RAD(22.5 * i); t.append(_figur(k, (1.24 * math.cos(a), 1.24 * math.sin(a), .235), 1.12 if k is g else .92))
+    t.append(_wuerfel(e, tinte(), .4, (6, 5, 3, 2), (.12, .34, .21), (0, 0, 28)))
+    gruppe(t, dreh=(0, 0, -24))
+    return dict(zoom=.98, hoehe=24, ziel=(0, 0, .5))
+
+
+def backgammon():
+    o, m, e = mats()
+    r = email('rot')
+    t = [quader(o, (3.0, 2.3, .16), (0, 0, .08), r=.04), quader(m, (3.03, 2.33, .022), (0, 0, .05), r=.007)]
+    for x, y, b, h in ((0, 1.08, 3.0, .14), (0, -1.08, 3.0, .14), (-1.43, 0, .14, 2.3), (1.43, 0, .14, 2.3)):
+        t += [quader(o, (b, h, .3), (x, y, .2), r=.03)]
+    t.append(platte(m, rundeck(2.72, 2.02, .01), .012, (0, 0, .155), f=.003, loecher=[rundeck(2.69, 1.99, .01)]))
+    for i in range(6):
+        x = -1.12 + .448 * i
+        for s in (-1, 1):
+            t.append(platte(r if (i + (s > 0)) % 2 else e, [(x - .19, s * .99), (x + .19, s * .99), (x, s * .16)][::s], .02, (0, 0, .168), f=.004))
+    def saeule(i, s, n, k):
+        t.extend(_stein(k, .2, .1, (-1.12 + .448 * i, s * (.77 - .41 * j), .18)) for j in range(n))
+    saeule(0, 1, 3, o); saeule(3, 1, 2, e); saeule(5, -1, 2, o); saeule(1, -1, 3, e); saeule(4, 1, 1, o)
+    t += [_wuerfel(e, tinte(), .27, (6, 4, 5, 2), (.32, -.1, .17), (0, 0, 20)), _wuerfel(e, tinte(), .27, (6, 5, 3, 4), (.75, .03, .17), (0, 0, -32))]
+    gruppe(t, dreh=(0, 0, 20))
+    return dict(zoom=.96, hoehe=34, ziel=(0, 0, .15))
+
+
+def fuenf():
+    o, m, e = mats()
+    t = [quader(o, (2.7, 2.7, .22), r=.05), quader(m, (2.73, 2.73, .025), (0, 0, -.04), r=.008)]
+    for i in range(6):
+        p = -1.1 + .44 * i
+        t += [quader(m, (2.24, .014, .012), (0, p, .112), r=.003), quader(m, (.014, 2.24, .012), (p, 0, .112), r=.003)]
+    def st(k, x, y): t.append(kugel(k, .2, (-1.1 + .44 * x, -1.1 + .44 * y, .19), (1, 1, .48)))
+    for i in range(5):
+        st(e, i, i)
+    for x, y in ((1, 0), (2, 1), (4, 2), (1, 3), (3, 4), (5, 5)):
+        st(o, x, y); t.append(ring(m, .198, .008, (-1.1 + .44 * x, -1.1 + .44 * y, .19)))
+    gruppe(t, (0, .1, 1.0), (44, 0, 20))
+    quader(m, (1.3, .24, .1), (.06, -.72, .05), (0, 0, 20), r=.03); quader(o, (1.1, .2, .9), (-.12, .4, .38), (-30, 0, 20), r=.05)
+    return dict(zoom=1.0, hoehe=18, ziel=(0, 0, .95))
+
+
+def flotte():
+    o, m, e = mats()
+    b = email('nacht')
+    t = [quader(b, (3.0, 2.0, .16), (0, 0, .08), r=.05), quader(m, (3.03, 2.03, .025), (0, 0, .04), r=.008)]
+    for i in range(1, 7):
+        t.append(quader(m, (.012, 2.0, .01), (-1.5 + 3.0 * i / 7, 0, .16), r=.002))
+    for i in range(1, 5):
+        t.append(quader(m, (3.0, .012, .01), (0, -1.0 + .4 * i, .16), r=.002))
+    rumpf = [p[:2] for p in kurve([(-1.2, -.2, 0), (-1.28, 0, 0), (-1.2, .2, 0), (-.5, .27, 0), (.4, .25, 0), (.95, .13, 0), (1.32, 0, 0), (.95, -.13, 0), (.4, -.25, 0), (-.5, -.27, 0)], 8, True)]
+    s = [platte(o, rumpf, .34, (0, 0, .3), f=.05), platte(m, [(x * 1.004, y * 1.012) for x, y in rumpf], .025, (0, 0, .34), f=.006), platte(e, [(x * .93, y * .84) for x, y in rumpf], .03, (0, 0, .48), f=.008)]
+    s += [quader(e, (.62, .3, .22), (-.12, 0, .6), r=.03), quader(o, (.36, .24, .2), (-.06, 0, .8), r=.03), quader(m, (.37, .25, .05), (-.05, 0, .82), r=.01), zylinder(o, .09, .4, (-.4, 0, .86), (0, -8, 0), f=.01), ring(m, .092, .014, (-.42, 0, 1.0), (0, -8, 0)), zylinder(m, .014, .62, (.02, 0, 1.18), f=0), quader(m, (.02, .3, .02), (.02, 0, 1.3), r=.004)]
+    for x, w in ((.5, 1), (.82, 1), (-.82, -1)):
+        s += [zylinder(m, .13, .06, (x, 0, .52), f=.01), drehkoerper(o, [(0, 0), (.13, 0), (.12, .09), (.07, .13), (0, .13)], (x, 0, .55))] + [zylinder(m, .017, .3, (x + .2 * w, y, .62), (0, 86 * w, 0), f=0) for y in (-.045, .045)]
+    t.append(gruppe(s, (-.05, .05, .03), (0, 0, 8), 1.02))
+    for x, y, k in ((.86, -.6, e), (.43, -.6, e), (-1.07, -.6, e), (-.64, .8, e), (1.28, .6, m)):
+        t += [zylinder(m, .025, .14, (x, y, .2), f=0), kugel(k, .085, (x, y, .3), n=32)]
+    gruppe(t, dreh=(0, 0, 22))
+    return dict(zoom=1.0, hoehe=22, ziel=(0, 0, .5))
+
+
+def domino():
+    o, m, e = mats()
+    ti = tinte()
+    def tafel(a, b):
+        t = [quader(e, (.8, .2, 1.6), (0, 0, .8), r=.05), quader(ti, (.6, .012, .016), (0, -.1, .8), r=.003), zylinder(m, .05, .03, (0, -.1, .8), (90, 0, 0), f=.008)]
+        for n, z in ((a, 1.2), (b, .4)):
+            t += [kugel(ti, .07, (.23 * u, -.1, z + .23 * v), (1, .3, 1), n=32) for u, v in AUGEN[n]]
+        return t
+    for i, (a, b, w, x) in enumerate(((6, 5, 0, 0), (5, 3, 0, .0), (3, 4, 17, .0), (4, 2, 36, .0))):
+        g = gruppe(tafel(a, b), dreh=(0, 0, 0))
+        g.matrix_world = Matrix.Rotation(RAD(-58), 4, 'Z') @ Matrix.Translation((0, 1.02 - .62 * i, 0)) @ Matrix.Rotation(RAD(w), 4, 'X')
+    return dict(zoom=1.06, hoehe=14, ziel=(-.1, 0, .72))
+
+
+def kalaha():
+    import random
+    o, m, e = mats()
+    b, r = email('bernstein'), random.Random(3)
+    mu = [(-.72 + .48 * i, y) for i in range(4) for y in (-.3, .3)]
+    end = [[(x + p[0], p[1]) for p in rundeck(.42, 1.0, .2)] for x in (-1.32, 1.32)]
+    t = [platte(o, rundeck(3.3, 1.5, .45, 16), .3, (0, 0, .22), f=.06, loecher=[kreis(.2, x, y) for x, y in mu] + end), platte(o, rundeck(3.2, 1.4, .42, 16), .06, (0, 0, .05), f=.015), platte(m, rundeck(3.33, 1.53, .46, 16), .028, (0, 0, .16), f=.007)]
+    t += [ring(m, .205, .014, (x, y, .37)) for x, y in mu]
+    t += [rohr(m, [(p[0] * 1.01, p[1] * 1.01, .37) for p in u], .013, zu=True) for u in end]
+    k = (e, m, b, e, b)
+    for i, (x, y) in enumerate(mu):
+        for j in range((4, 5, 3, 5, 0, 6, 4, 5)[i]):
+            a = 2.2 * j + i; d = .085 if j else .02
+            t.append(kugel(k[(i + j) % 5], .075, (x + d * math.cos(a), y + d * math.sin(a), .23 + .06 * (j // 3) + .02 * j), (1, 1, .82), n=32))
+    for s, n in ((-1.32, 9), (1.32, 13)):
+        for j in range(n):
+            t.append(kugel(k[j % 5], .08, (s + r.uniform(-.1, .1), r.uniform(-.36, .36), .22 + .03 * (j // 2)), (1, 1, .82), n=32))
+    gruppe(t, dreh=(0, 0, 18))
+    return dict(zoom=.98, hoehe=36, ziel=(0, 0, .2))
+
+
+def leiter():
+    o, m, e = mats()
+    g = email('smaragd')
+    t = [zylinder(m, .055, 2.5, (x, 0, 1.25), f=.015) for x in (-.42, .42)] + [zylinder(m, .036, .84, (0, 0, .28 + .36 * i), (0, 90, 0), f=0) for i in range(6)] + [kugel(e, .085, (x, 0, 2.52), n=32) for x in (-.42, .42)]
+    gruppe(t, (0, .05, .17), (-6, 0, 20))
+    p, n = [], 150
+    for i in range(n):
+        u = i / (n - 1); a = 2 * math.pi * 1.55 * u + 2.5; r = .62 * (1 - .12 * u)
+        p.append((r * math.cos(a), r * .74 * math.sin(a) - .0, .3 + 2.0 * u))
+    p += [(p[-1][0] + .16 * k, p[-1][1] - .15 * k, p[-1][2] + .05 * k - .05 * k * k) for k in (.5, 1, 1.5, 2)]
+    rad = [min(1, .12 + i / 38) for i in range(len(p))]
+    rohr(g, p, .125, radien=rad)
+    x, y, z = p[-1]
+    kopf = gruppe([kugel(g, .19, (.06, 0, 0), (1.45, .95, .74)), kugel(m, .042, (.16, -.135, .085), n=24), kugel(m, .042, (.16, .135, .085), n=24), rohr(m, [(.32, 0, -.02), (.46, 0, 0), (.55, -.05, .01)], .012), rohr(m, [(.46, 0, 0), (.55, .05, .01)], .012)], (x, y, z), (0, 10, -40))
+    for i in range(14, 145, 12):
+        a, b = Vector(p[i]), Vector(p[i + 1]); q = (b - a).to_track_quat('Z', 'Y').to_euler()
+        k = ring(m, .127 * rad[i], .009, tuple(a), n=48); k.rotation_euler = q
+    drehkoerper(o, [(0, 0), (.98, 0), (1.03, .05), (1.03, .14), (.94, .2), (0, .2)], f=.02, n=128); ring(m, 1.03, .018, (0, 0, .09))
+    return dict(zoom=.9, hoehe=13, ziel=(.05, 0, 1.3))
+
+
+def bluff():
+    o, m, e = mats()
+    ti = tinte()
+    b = [drehkoerper(o, [(.8, 0), (.84, .04), (.82, .1), (.66, 1.42), (.6, 1.5), (0, 1.5), (0, 1.42), (.56, 1.42), (.73, .1), (.76, .0), (.8, 0)], n=128), ring(m, .825, .03, (0, 0, .07)), ring(m, .745, .018, (0, 0, .78)), ring(m, .655, .024, (0, 0, 1.42)), drehkoerper(m, [(0, 1.5), (.3, 1.5), (.27, 1.53), (0, 1.54)])]
+    g = gruppe(b)
+    g.matrix_world = Matrix.Rotation(RAD(18), 4, 'Z') @ Matrix.Translation((-.28, .5, 0)) @ Matrix.Translation((0, .82, 0)) @ Matrix.Rotation(RAD(-31), 4, 'X') @ Matrix.Translation((0, -.82, 0))
+    for k, a, s, p, w in ((e, ti, (5, 1, 4, 3), (-.55, -.42, 0), 24), (e, ti, (1, 5, 3, 2), (.02, -.72, 0), -14), (o, m, (6, 4, 5, 3), (.52, -.3, 0), 36), (e, ti, (2, 6, 4, 1), (-.02, -.12, 0), 8), (e, ti, (3, 1, 5, 2), (1.02, -.78, 0), 52)):
+        _wuerfel(k, a, .42, s, p, (0, 0, w))
+    return dict(zoom=1.04, hoehe=17, ziel=(.08, 0, .72))
+
+
+def wuerfel():
+    o, m, e = mats()
+    ti = tinte()
+    for k, a, s, p, w in ((e, ti, (6, 5, 4, 3), (-.78, -.12, 0), 28), (o, m, (6, 4, 5, 2), (.08, -.42, 0), 12), (e, ti, (6, 3, 5, 4), (.92, .0, 0), 40), (m, o, (6, 5, 3, 4), (-.32, -.12, .74), 46), (e, ti, (6, 4, 5, 3), (.5, -.16, .74), 18)):
+        _wuerfel(k, a, .74, s, p, (0, 0, w))
+    return dict(zoom=1.06, hoehe=20, ziel=(.06, 0, .72))
+
+
+def paarnet():
+    o, m, e = mats()
+    v = email('violett')
+    for x, y, w in ((-.72, .16, 26), (.74, -.02, 8)):
+        t = [platte(e, rundeck(1.26, 1.62, .13), .09, f=.025), platte(m, rundeck(1.1, 1.46, .09), .014, (0, 0, .045), f=.003, loecher=[rundeck(1.07, 1.43, .08)]), platte(m, stern(.44, .19, 8), .05, (0, 0, .06), f=.012), drehkoerper(v, [(0, 0), (.2, 0), (.21, .03), (.13, .1), (0, .1)], (0, 0, .08), n=8)]
+        t += [platte(m, stern(.075, .03, 4), .02, (sx * .42, sy * .6, .05), f=.004) for sx in (-1, 1) for sy in (-1, 1)]
+        gruppe(t, (x, y, .95), (80, 0, w)); quader(m, (.6, .34, .1), (x, y - .02, .05), (0, 0, w), r=.025); quader(o, (.62, .36, .02), (x, y - .02, .02), (0, 0, w), r=.005)
+    return dict(zoom=1.06, hoehe=12, ziel=(0, 0, .92))

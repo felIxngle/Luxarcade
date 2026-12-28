@@ -23,12 +23,16 @@ M.bad = () => { M.beep(220, 110, .25, 'sawtooth', .07); };
 let hudText = ''; M.hud = s => { hudText = s; };
 M.grid = n => { const { W, H } = K, s = Math.max(80, Math.min(W - 40, H - 220, 480)), c = s / n; return { n, s, c, x0: (W - s) / 2, y0: Math.max(100, (H - s) / 2 + 10) }; };
 M.cell = (m, g) => { const x = Math.floor((m.x - g.x0) / g.c), y = Math.floor((m.y - g.y0) / g.c); return x >= 0 && y >= 0 && x < g.n && y < g.n ? y * g.n + x : -1; };
+/* Knopf: 3D-Kappe aus kit.js; dunkle, durchscheinende oder besondere Füllungen behalten die flache Zeichnung (Mulde/Glas) */
+const HEX6 = /^#[0-9a-f]{6}$/i, ART = new Map();
+const artOf = f => { let a = ART.get(f); if (a === undefined) { const c = typeof f === 'string' ? (window.__lux ? window.__lux(f) : f) : ''; a = ''; if (HEX6.test(c)) { const n = parseInt(c.slice(1), 16); if (((n >> 16) * .3 + ((n >> 8) & 255) * .59 + (n & 255) * .11) / 255 >= .12) a = c.toLowerCase() === '#d4af37' ? 'p' : c; } if (ART.size > 400) ART.clear(); ART.set(f, a); } return a; };
 M.btn = (label, x, y, w, h, fn, o = {}) => {
-  const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? 14 : o.r; ctx.save(); ctx.translate(x, y); if (st.sc !== 1) ctx.scale(st.sc, st.sc);
-  ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b2721'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill();
-  if (st.h > .02) { ctx.globalAlpha = st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, rad); ctx.stroke(); ctx.globalAlpha = 1; }
-  if (st.pulse > .01) { ctx.globalAlpha = st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = 1; }
-  K.txt(label, 0, (o.size || 18) * .35, o.size || 18, o.color || (o.primary ? '#1a1408' : '#efe6d2'), 'center', '600'); ctx.restore();
+  const ctx = K.ctx, st = K.btnFx(x, y, w, h), rad = o.r === undefined ? 14 : o.r, size = o.size || 18, art = K.btn3d ? (o.fill ? artOf(o.fill) : o.primary ? 'p' : 's') : ''; ctx.save(); ctx.translate(x, y); let oy = 0;
+  if (art) oy = K.btn3d(art, w, h, rad, st);
+  else { if (st.sc !== 1) ctx.scale(st.sc, st.sc); ctx.fillStyle = o.fill || (o.primary ? '#d4af37' : '#2b2721'); K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill();
+    if (st.h > .02) { ctx.globalAlpha = st.h * .7; ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.2; K.rr(-w / 2 + .5, -h / 2 + .5, w - 1, h - 1, rad); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (st.pulse > .01) { ctx.globalAlpha = st.pulse * .22; ctx.fillStyle = '#f6e3a1'; K.rr(-w / 2, -h / 2, w, h, rad); ctx.fill(); ctx.globalAlpha = 1; } }
+  K.txt(label, 0, oy + size * .35, size, o.color || (o.primary ? '#1a1408' : '#efe6d2'), 'center', '600'); ctx.restore();
   K.addBtn(x - w / 2, y - h / 2, w, h, () => { if (!M.over()) fn(); }, st);
 };
 const ROWS = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'];
@@ -53,11 +57,11 @@ M.boot = id => {
   const words = G.title.toUpperCase().split(' '), rows = G.title.length > 9 && words.length > 1 ? words : [G.title.toUpperCase()];
   K.run(now => {
     K.bg('', '', '', '#d4af37');
-    if (K.scene === 'menu') { K.typing = false; K.menu(now, { rows, pal: [], sub: G.desc || '', play: start, game: id, best: () => best }); return; }
+    if (K.scene === 'menu') { K.typing = false; K.menu(now, { rows, pal: [], sub: G.desc || '', hero: true, play: start, game: id, best: () => best }); return; }
     const dt = Math.min(.05, lastT ? (now - lastT) / 1000 : .016); lastT = now; hudText = '';
-    G.draw(now, dt);
+    G.draw(now, dt * (K.fx.timeScale || 1));
     K.circle('⌂', 34, 34, () => K.go('menu')); K.circle('↻', K.W - 34, 34, start);
-    if (hudText) K.txt(hudText, K.W / 2, 40, 18, '#efe6d2', 'center', '600');
+    if (hudText) K.badge(hudText, K.W / 2, 34, 18, K.W - 116);
     if (over && now > overAt) K.over(now, { at: overAt, title: typeof G.overTitle === 'function' ? G.overTitle() : (G.overTitle || 'Fertig'), big: score, accent: '#d4af37', again: start, game: id, record: !!M.lastRecord, time: M.elapsed(), lines: [M.lastRecord ? 'Neuer Rekord' : 'Rekord: ' + best, ...lines] });
   }, {
     down(m, e) { if (!over && G.down) G.down(m, e); }, move(m, e) { if (!over && G.move) G.move(m, e); }, up(m, e) { if (!over && G.up) G.up(m, e); },

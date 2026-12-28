@@ -31,19 +31,26 @@ const K = Kit, ctx = K.ctx, BC = 8, BR = 6, RAD = 8, L3 = window.Lux3D;
 /* Juwelenreihen: Rubin, Bernstein, Gold, Smaragd, Saphir, Amethyst */
 const ROWCOL = ['#c62f48', '#e09a2b', '#d4af37', '#1f9a62', '#2f6fd0', '#8b5bd6'];
 let bricks, ball, px, lives, level, score, best = 0, over, overAt, submitted, lastT = 0, keys = {}, fx = [], floaters = [], bricksLeft, dying = [], trail = [], padHit = 0;
+/* nur Optik: Serie ohne Schlägerkontakt (Tonhöhe), Schlägerneigung, Kugelstauchung, Herzverlust */
+let run = 0, tilt = 0, lpx = 0, hitT = -1e9, hitA = 0, lostT = -1e9, gk = '', ga = null;
+const PENT = [0, 2, 4, 7, 9], note = i => 440 * Math.pow(2, (PENT[i % 5] + 12 * Math.min(2, (i / 5) | 0)) / 12);
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('bo-best')); } catch (e) {}
 const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
 const RM = () => !!(K.fx && K.fx.reduced);
 const area = () => { const { W, H } = K, pw = Math.min(W - 24, 560); return { pw, x0: (W - pw) / 2, top: 100, bot: H - 24, py: H - 70, padW: Math.max(70, pw * .18) }; };
+/* Fenster gedreht oder verkleinert: Steine, Kugel und Schläger wandern mit (vorher blieben die Steine an der alten Stelle) */
+function refit(a) { const k = a.x0 + '|' + a.pw + '|' + a.py; if (k === gk) return; const o = ga; gk = k; ga = a; if (!o || !bricks) return; const gap = 4, bw = (a.pw - gap * (BC + 1)) / BC;
+  for (const b of bricks) { b.x = a.x0 + gap + b.c * (bw + gap); b.y = a.top + 30 + b.r * 26; b.w = bw; } px = a.x0 + (px - o.x0) / o.pw * a.pw; ball.x = a.x0 + (ball.x - o.x0) / o.pw * a.pw; ball.y = a.top + (ball.y - o.top) / (o.py - o.top) * (a.py - a.top); trail.length = 0; }
 function buildBricks() {
   const a = area(), gap = 4, bw = (a.pw - gap * (BC + 1)) / BC; bricks = []; bricksLeft = 0;
-  for (let r = 0; r < BR; r++) for (let c = 0; c < BC; c++) { if (level > 1 && (r + c) % (level > 2 ? 5 : 7) === 0 && r > 1) continue; bricks.push({ x: a.x0 + gap + c * (bw + gap), y: a.top + 30 + r * 26, w: bw, h: 22, r, alive: true, t: performance.now() + (r + c) * 40 }); bricksLeft++; }
+  for (let r = 0; r < BR; r++) for (let c = 0; c < BC; c++) { if (level > 1 && (r + c) % (level > 2 ? 5 : 7) === 0 && r > 1) continue; bricks.push({ x: a.x0 + gap + c * (bw + gap), y: a.top + 30 + r * 26, w: bw, h: 22, r, c, alive: true, j: -1e9, jx: 0, jy: 0, t: performance.now() + (BR - r) * 45 + c * 26 }); bricksLeft++; }
 }
-function resetBall() { const a = area(); ball = { x: px, y: a.py - RAD - 8, vx: 0, vy: 0, stuck: true }; trail = []; }
+function resetBall() { const a = area(); ball = { x: px, y: a.py - RAD - 8, vx: 0, vy: 0, stuck: true }; trail = []; run = 0; }
 function newGame() { window.__luxRec = false; px = K.W / 2; lives = 3; level = 1; score = 0; over = false; submitted = false; fx = []; floaters = []; dying = []; buildBricks(); resetBall(); K.audio(); K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
 function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bo-best', best); } catch (e) {} } if (score > 0) Arcade.finish('breakout', score); }
 function launch() { if (!ball.stuck || over) return; const sp = 300 + level * 20, ang = (Math.random() - .5) * .6; ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.stuck = false; K.beep(500, 800, .08, 'triangle', .06); }
+const knock = a => { hitT = performance.now(); hitA = a; };
 function step(dt) {
   const a = area(), pw = a.padW;
   if (keys.ArrowLeft || keys.KeyA) px -= 520 * dt; if (keys.ArrowRight || keys.KeyD) px += 520 * dt;
@@ -52,12 +59,13 @@ function step(dt) {
   const sub = 3, d = dt / sub;
   for (let s = 0; s < sub; s++) {
     ball.x += ball.vx * d; ball.y += ball.vy * d;
-    if (ball.x < a.x0 + RAD) { ball.x = a.x0 + RAD; ball.vx = Math.abs(ball.vx); K.beep(300, 320, .03, 'sine', .03); }
-    if (ball.x > a.x0 + a.pw - RAD) { ball.x = a.x0 + a.pw - RAD; ball.vx = -Math.abs(ball.vx); K.beep(300, 320, .03, 'sine', .03); }
-    if (ball.y < a.top + RAD) { ball.y = a.top + RAD; ball.vy = Math.abs(ball.vy); K.beep(320, 340, .03, 'sine', .03); }
+    if (ball.x < a.x0 + RAD) { ball.x = a.x0 + RAD; ball.vx = Math.abs(ball.vx); knock(0); K.beep(300, 320, .03, 'sine', .03); }
+    if (ball.x > a.x0 + a.pw - RAD) { ball.x = a.x0 + a.pw - RAD; ball.vx = -Math.abs(ball.vx); knock(0); K.beep(300, 320, .03, 'sine', .03); }
+    if (ball.y < a.top + RAD) { ball.y = a.top + RAD; ball.vy = Math.abs(ball.vy); knock(Math.PI / 2); K.beep(320, 340, .03, 'sine', .03); }
     if (ball.vy > 0 && ball.y + RAD >= a.py && ball.y - RAD <= a.py + 14 && Math.abs(ball.x - px) <= pw / 2 + RAD) {
       const rel = Math.max(-1, Math.min(1, (ball.x - px) / (pw / 2))), sp = Math.min(620, Math.hypot(ball.vx, ball.vy) * 1.006), ang = rel * 1.05;
-      ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.y = a.py - RAD; K.beep(420, 520, .05, 'triangle', .06); padHit = performance.now();
+      ball.vx = Math.sin(ang) * sp; ball.vy = -Math.cos(ang) * sp; ball.y = a.py - RAD; K.beep(420, 520, .05, 'triangle', .06); padHit = performance.now(); knock(Math.PI / 2); run = 0;
+      K.fx.burst(ball.x, a.py, { n: 4, speed: 90, life: 320, size: .45, gravity: 160, dir: -Math.PI / 2, spread: 2.2 });
     }
     for (const br of bricks) { if (!br.alive) continue;
       const nx = Math.max(br.x, Math.min(ball.x, br.x + br.w)), ny = Math.max(br.y, Math.min(ball.y, br.y + br.h)), dx = ball.x - nx, dy = ball.y - ny;
@@ -65,13 +73,16 @@ function step(dt) {
         br.alive = false; bricksLeft--; const pts = (BR - br.r) * 5 + 5; score += pts; const now = performance.now();
         if (Math.abs(dx) > Math.abs(dy)) ball.vx = dx > 0 ? Math.abs(ball.vx) : -Math.abs(ball.vx); else ball.vy = dy > 0 ? Math.abs(ball.vy) : -Math.abs(ball.vy);
         dying.push({ b: br, t0: now });
-        if (!RM()) for (let i = 0; i < 10; i++) fx.push({ x: br.x + br.w / 2 + (Math.random() - .5) * br.w * .6, y: br.y + br.h / 2, vx: (Math.random() - .5) * 280, vy: (Math.random() - .8) * 260, life: 1, col: ROWCOL[br.r], r: 2.5 + Math.random() * 3.5, rot: Math.random() * 7, vr: (Math.random() - .5) * 16 });
-        K.fx.shake(2, 90);
-        floaters.push({ x: br.x + br.w / 2, y: br.y, t: '+' + pts, t0: now }); K.beep(600 + (BR - br.r) * 80, 900 + (BR - br.r) * 90, .08, 'triangle', .07);
+        /* Der Stein zerspringt in acht Stücke seines eigenen Bildes, Nachbarn bekommen einen Stoß */
+        knock(Math.abs(dx) > Math.abs(dy) ? 0 : Math.PI / 2); run++;
+        if (!RM()) { const im = brickSpr(ROWCOL[br.r], br.w, br.h), pw2 = im.width / 4, ph2 = im.height / 2, w2 = br.w / 4, h2 = (br.h + DEP) / 2; if (fx.length < 120) for (let i = 0; i < 8; i++) { const cx = br.x + (i % 4 + .5) * w2, cy = br.y + ((i >> 2) + .5) * h2, ax = cx - ball.x, ay = cy - ball.y, l = Math.hypot(ax, ay) || 1, v = 70 + Math.random() * 150; fx.push({ im, sx: (i % 4) * pw2, sy: (i >> 2) * ph2, sw: pw2, sh: ph2, w: w2, h: h2, x: cx, y: cy, vx: ax / l * v + (Math.random() - .5) * 90, vy: ay / l * v - 70, life: 1, rot: 0, vr: (Math.random() - .5) * 15 }); }
+          for (const o of bricks) if (o.alive) { const ox = o.x + o.w / 2 - br.x - br.w / 2, oy = o.y - br.y, d2 = Math.hypot(ox, oy); if (d2 < 95) { o.j = now; o.jx = ox / d2 * (1 - d2 / 110) * 6; o.jy = oy / d2 * (1 - d2 / 110) * 6; } } }
+        K.fx.burst(ball.x, ball.y, { n: 3, speed: 110, life: 340, size: .5, gravity: 60 }); K.fx.shake(Math.min(3.5, 1.4 + run * .15), 90); if (run % 5 === 0) floaters.push({ x: br.x + br.w / 2, y: br.y + 34, t: run + ' in Serie', t0: now, mid: true });
+        floaters.push({ x: br.x + br.w / 2, y: br.y, t: '+' + pts, t0: now }); K.beep(note(run - 1), note(run - 1) * 1.5, .11, 'triangle', .07);
         if (!bricksLeft) { level++; score += 100 * (level - 1); floaters.push({ x: K.W / 2, y: a.top + 160, t: 'Level ' + level + '!', t0: now, big: true }); K.beep(400, 1600, .5, 'sine', .1); K.fx.celebrate(false, K.W / 2, a.top + 160); buildBricks(); resetBall(); return; }
         break; }
     }
-    if (ball.y - RAD > a.py + 40) { lives--; K.beep(250, 60, .4, 'sawtooth', .08); K.fx.flash(.12, 260); if (lives <= 0) { over = true; overAt = performance.now(); finish(); } else resetBall(); return; }
+    if (ball.y - RAD > a.py + 40) { lives--; lostT = performance.now(); K.beep(250, 60, .4, 'sawtooth', .08); K.fx.flash(.12, 260); if (lives <= 0) { over = true; overAt = performance.now(); finish(); } else resetBall(); return; }
   }
 }
 /* ---------- Sprites ---------- */
@@ -105,54 +116,66 @@ function paddleSpr(w) { const h = 14, d = 7; return mk('pad', w, h + d, g => {
   const cw = Math.min(16, w * .15); for (const x of [0, w - cw]) { const cg = g.createLinearGradient(0, 0, 0, h); cg.addColorStop(0, '#ffffff'); cg.addColorStop(.4, '#c9ced6'); cg.addColorStop(.75, '#6d737d'); cg.addColorStop(1, '#9aa1ab'); g.save(); rrp(g, 0, 0, w, h, 7); g.clip(); g.fillStyle = cg; g.fillRect(x, 0, cw, h); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x === 0 ? cw - 1 : x, 0, 1, h); g.restore(); }
   g.fillStyle = 'rgba(255,255,255,.55)'; rrp(g, cw + 2, 2, w - 2 * cw - 4, 3, 1.5); g.fill();
   g.strokeStyle = 'rgba(255,246,210,.6)'; g.lineWidth = 1; rrp(g, .5, .5, w - 1, h - 1, 7); g.stroke(); }); }
+/* Herzen: verlorenes Herz bläht sich auf und verblasst */
+function hearts(x, y, r, gap, now) { const u = (now - lostT) / 520; for (let i = 0; i < 3; i++) { const on = i < lives; L3.gem(x + (i - 1) * gap, y, r * (on && lives === 1 && !RM() ? 1 + .09 * Math.sin(now / 130) : 1), on ? '#c62f48' : '#3a3430', { cut: 'heart', shadow: false, sparkle: on });
+  if (i === lives && u < 1 && !RM()) { ctx.save(); ctx.globalAlpha = 1 - u; L3.gem(x + (i - 1) * gap, y - u * 8, r * (1 + u * 1.3), '#c62f48', { cut: 'heart', shadow: false, sparkle: false }); ctx.restore(); } } }
+/* Kugel als Sprite mit Lichthof; Schatten liegt versetzt auf dem Tisch */
+const ballSpr = () => mk('ball', 64, 64, g => K.withCtx(g, () => { L3.glow(32, 32, 30, '#f6e3a1', .4); L3.sphere(32, 32, RAD * 1.6, '#f4ecd8', { shadow: false }); }));
+const shSpr = () => mk('bsh', 40, 40, g => { const q = g.createRadialGradient(20, 20, 0, 20, 20, 20); q.addColorStop(0, 'rgba(0,0,0,.6)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 40, 40); });
 function hud(now, a) {
   const { W } = K;
   if (K.land && a.x0 > 210) {
     const pw = Math.min(170, a.x0 - 60), lx = a.x0 - 40 - pw, rx = a.x0 + a.pw + 40;
-    L3.plate(lx, a.top, pw, 92); K.txt('PUNKTE', lx + pw / 2, a.top + 22, 10, '#b8995a', 'center', '700'); L3.text(String(score), lx + pw / 2, a.top + 56, 34);
+    L3.plate(lx, a.top, pw, 92); K.txt('PUNKTE', lx + pw / 2, a.top + 22, 10, '#b8995a', 'center', '700'); L3.text(String(K.fx.count('bo', score, 300)), lx + pw / 2, a.top + 56, 34);
     L3.plate(lx, a.top + 106, pw, 66); K.txt('LEVEL', lx + pw / 2, a.top + 128, 10, '#b8995a', 'center', '700'); L3.text(String(level), lx + pw / 2, a.top + 152, 22);
     L3.plate(lx, a.top + 186, pw, 66); K.txt('REKORD', lx + pw / 2, a.top + 208, 10, '#b8995a', 'center', '700'); L3.text(String(Math.max(best, score)), lx + pw / 2, a.top + 232, 22);
     L3.plate(rx, a.top, pw, 92); K.txt('LEBEN', rx + pw / 2, a.top + 22, 10, '#b8995a', 'center', '700');
-    for (let i = 0; i < 3; i++) L3.gem(rx + pw / 2 + (i - 1) * 34, a.top + 58, 12, i < lives ? '#c62f48' : '#3a3430', { cut: 'heart', shadow: false, sparkle: i < lives });
+    hearts(rx + pw / 2, a.top + 58, 12, 34, now);
     K.txt('Maus / Finger bewegt', rx + pw / 2, a.top + 120, 11, '#8a826f', 'center', '600'); K.txt('Leertaste startet', rx + pw / 2, a.top + 138, 11, '#8a826f', 'center', '600');
     K.circle('⌂', 34, 34, () => { if (!over && score) finish(); K.go('menu'); });
   } else {
     const pw = Math.min(130, (W - 90) / 2 - 6);
-    L3.plate(12, 12, pw, 70); K.txt('PUNKTE', 12 + pw / 2, 30, 10, '#b8995a', 'center', '700'); L3.text(String(score), 12 + pw / 2, 56, 28);
+    L3.plate(12, 12, pw, 70); K.txt('PUNKTE', 12 + pw / 2, 30, 10, '#b8995a', 'center', '700'); L3.text(String(K.fx.count('bo', score, 300)), 12 + pw / 2, 56, 28);
     L3.plate(W - 12 - pw, 12, pw, 70); K.txt('LEBEN · LV ' + level, W - 12 - pw / 2, 30, 10, '#b8995a', 'center', '700');
-    for (let i = 0; i < 3; i++) L3.gem(W - 12 - pw / 2 + (i - 1) * 28, 57, 10, i < lives ? '#c62f48' : '#3a3430', { cut: 'heart', shadow: false, sparkle: i < lives });
+    hearts(W - 12 - pw / 2, 57, 10, 28, now);
     K.circle('⌂', W / 2, 40, () => { if (!over && score) finish(); K.go('menu'); });
   }
 }
 function game(now) {
-  const { W, H } = K, a = area(), dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now;
+  const { W, H } = K, a = area(), dt = Math.min(.033, lastT ? (now - lastT) / 1000 : .016); lastT = now; refit(a);
   if (!over) step(dt);
+  tilt += (Math.max(-.11, Math.min(.11, (px - lpx) / Math.max(.004, dt) / 5200)) - tilt) * Math.min(1, dt * 16); lpx = px;
   /* Bühne: Saphir-Samttisch mit Goldrahmen; Innenfläche = Spielfeld */
   const rim = Math.max(8, Math.min(18, Math.min(a.pw + 32, H) * .028)), th = 16, sx = a.x0 - rim, sy = a.top - rim, sw = a.pw + 2 * rim, shh = H - 6 - th - sy;
   L3.stage({ mat: 'navy', x: sx, y: sy, w: sw, h: shh, r: 22 });
   hud(now, a);
   const ix = a.x0, iy = a.top, iw = a.pw, ih = shh - 2 * rim;
   ctx.save(); ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
-  for (const br of bricks) { if (!br.alive) continue; const e = K.ease((now - br.t) / 300); if (e <= 0) continue; const img = brickSpr(ROWCOL[br.r], br.w, br.h);
-    ctx.save(); ctx.globalAlpha = e; ctx.translate(br.x + br.w / 2, br.y + br.h / 2 - (1 - e) * 20); ctx.scale(e, e); ctx.drawImage(img, -br.w / 2, -br.h / 2, br.w, br.h + DEP); ctx.restore(); }
-  for (let i = dying.length - 1; i >= 0; i--) { const d = dying[i], t = (now - d.t0) / 200; if (t >= 1 || RM()) { dying.splice(i, 1); continue; } const br = d.b, img = brickSpr(ROWCOL[br.r], br.w, br.h), s = 1 + t * .3;
-    ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(br.x + br.w / 2, br.y + br.h / 2); ctx.scale(s, s); ctx.drawImage(img, -br.w / 2, -br.h / 2, br.w, br.h + DEP);
+  for (const br of bricks) { if (!br.alive) continue; const eu = K.clamp((now - br.t) / 420, 0, 1), e = RM() ? 1 : K.fx.EASE.back(eu); if (eu <= 0 && !RM()) continue; const img = brickSpr(ROWCOL[br.r], br.w, br.h);
+    const jt = (now - br.j) / 260, jk = jt < 1 ? (1 - jt) * Math.cos(jt * 9) : 0;
+    /* Ende: Die Mauer bricht Reihe für Reihe weg */
+    let fy = 0, fr = 0; if (over && !RM()) { const q = Math.max(0, (now - overAt - (BR - 1 - br.r) * 70 - (br.c * 37 % 50)) / 620); if (q >= 1.3) continue; fy = q * q * H * .55; fr = q * (br.c % 2 ? 1 : -1) * 1.1; }
+    ctx.save(); ctx.globalAlpha = Math.min(1, eu * 2); ctx.translate(br.x + br.w / 2 + br.jx * jk, br.y + br.h / 2 - (1 - e) * 46 + br.jy * jk + fy); if (fr) ctx.rotate(fr); ctx.drawImage(img, -br.w / 2, -br.h / 2, br.w, br.h + DEP); ctx.restore(); }
+  for (let i = dying.length - 1; i >= 0; i--) { const d = dying[i], t = (now - d.t0) / 130; if (t >= 1 || RM()) { dying.splice(i, 1); continue; } const br = d.b, img = brickSpr(ROWCOL[br.r], br.w, br.h), s = 1 + t * .3;
+    ctx.save(); ctx.globalAlpha = 1 - t; ctx.translate(br.x + br.w / 2, br.y + br.h / 2); ctx.scale(s, s);
     raw(() => { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,245,220,${.8 * (1 - t)})`; rrp(ctx, -br.w / 2, -br.h / 2, br.w, br.h, 5); ctx.fill(); }); ctx.restore(); }
   /* Schläger */
   const pi = paddleSpr(a.padW), ph = now - padHit < 160 && !RM() ? 3 * Math.sin((now - padHit) / 160 * Math.PI) : 0;
-  L3.glow(px, a.py + 8, a.padW * .7, '#f6e3a1', .14 + ph * .05);
-  ctx.drawImage(pi, px - a.padW / 2, a.py + ph, a.padW, 21);
+  ctx.save(); ctx.globalAlpha = .5; ctx.drawImage(shSpr(), px - a.padW * .56, a.py + 14, a.padW * 1.16, 24); ctx.restore();
+  if (ph) L3.glow(px, a.py + 8, a.padW * .7, '#f6e3a1', ph * .09);
+  ctx.save(); ctx.translate(px, a.py + 7 + ph); if (!RM()) { ctx.rotate(tilt); ctx.scale(1 + ph * .018, 1 - ph * .06); } ctx.drawImage(pi, -a.padW / 2, -7, a.padW, 21); ctx.restore();
   /* Kugel mit Leuchtspur */
-  if (!ball.stuck && !RM()) { trail.push({ x: ball.x, y: ball.y }); if (trail.length > 10) trail.shift(); } else trail.length = 0;
-  trail.forEach((p, i) => L3.glow(p.x, p.y, RAD * (.6 + i / 10), '#f6e3a1', .05 + i * .022));
-  L3.sphere(ball.x, ball.y, RAD, '#f4ecd8', { glow: .35, lift: .6 });
+  if (!ball.stuck && !RM()) { trail.push({ x: ball.x, y: ball.y }); if (trail.length > 16) trail.shift(); } else trail.length = 0;
+  if (trail.length > 1) raw(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'butt'; ctx.strokeStyle = run >= 5 ? '#e09a2b' : '#d4af37'; for (let i = 1; i < trail.length; i++) { const k = i / trail.length; ctx.globalAlpha = k * k * .5; ctx.lineWidth = RAD * 1.75 * k; ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); } ctx.restore(); });
+  if (!over) { ctx.drawImage(shSpr(), ball.x - 6, ball.y + 1, 22, 18); const hu = (now - hitT) / 130, sq = RM() ? 0 : hu < 1 ? .3 * Math.sin(Math.PI * Math.min(1, hu + .3)) : 0, va = hu < 1 ? hitA : Math.atan2(ball.vy, ball.vx), sx2 = hu < 1 ? 1 - sq : ball.stuck || RM() ? 1 : 1.1;
+    ctx.save(); ctx.translate(ball.x, ball.y); ctx.rotate(va); ctx.scale(sx2, 1 / sx2); ctx.rotate(-va); const bz = 64 / 1.6; ctx.drawImage(ballSpr(), -bz / 2, -bz / 2, bz, bz); ctx.restore(); }
   /* Splitter */
   raw(() => { for (let i = fx.length - 1; i >= 0; i--) { const q = fx[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 700 * dt; q.rot += q.vr * dt; q.life -= dt * 1.6; if (q.life <= 0) { fx.splice(i, 1); continue; }
-    ctx.save(); ctx.globalAlpha = Math.min(1, q.life * 1.4); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = sh(q.col, 1.25); ctx.beginPath(); ctx.moveTo(0, -q.r * 1.5); ctx.lineTo(q.r, q.r * .7); ctx.lineTo(-q.r, q.r * .7); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(0, -q.r * 1.5); ctx.lineTo(q.r * .3, 0); ctx.lineTo(-q.r * .4, 0); ctx.fill(); ctx.restore(); } });
+    ctx.save(); ctx.globalAlpha = Math.min(1, q.life * 1.8); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.drawImage(q.im, q.sx, q.sy, q.sw, q.sh, -q.w / 2, -q.h / 2, q.w, q.h); ctx.restore(); } });
   ctx.restore();
-  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 800; if (t >= 1) { floaters.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - t; L3.text(f.t, f.x, f.y - t * 26, f.big ? 40 : 17, '#f6e3a1', { weight: 700 }); ctx.restore(); }
+  for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], t = (now - f.t0) / 800; if (t >= 1) { floaters.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - t; L3.text(f.t, Math.max(a.x0 + 40, Math.min(a.x0 + a.pw - 40, f.x)), f.y - K.ease(t) * 30, f.big ? 40 : f.mid ? 20 : 17, '#f6e3a1', { weight: 700 }); ctx.restore(); }
   if (ball.stuck && !over) { ctx.save(); ctx.globalAlpha = .75 + .25 * Math.sin(now / 300); K.txt('Tippen oder Leertaste zum Starten', W / 2, a.py - 60, 16, '#f4ecd8', 'center', '700'); ctx.restore(); }
-  if (over) K.over(now, { at: overAt, title: 'Game Over', big: score, accent: '#d4af37', again: newGame, game: 'breakout', time: (now - K.t0) / 1000, lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, `Level ${level}`] });
+  if (over && now > overAt + 1000) K.over(now, { at: overAt + 1000, title: 'Kugeln alle', big: score, accent: '#d4af37', again: newGame, game: 'breakout', time: (now - K.t0) / 1000, lines: [window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best, `Level ${level}`] });
 }
 /* Menü-Deko: kleine Juwelenwand mit Kugel und Goldschläger */
 function deco(now) {

@@ -275,3 +275,28 @@
 /* Auswertung wie ein Gespräch: Startsatz links, Tipps rechts, Bilder mittig und nicht breiter als nötig */
 .kz-chain:not(.strip) .kz-item.img{width:min(100%,560px);align-self:center}
 .kz-chain:not(.strip) .kz-item.txt:not(:first-child){align-self:flex-end;border-radius:18px 18px 6px 18px}
+
+/* ---------- Bewegung: Werkzeuge, Wortplättchen, Podest ---------- */
+.kz-sw{transition:transform .22s cubic-bezier(.3,1.7,.5,1),box-shadow .15s}
+.kz-sz,.kz-tb{transition:background .15s,border-color .15s,transform .12s;background:linear-gradient(180deg,#26211a,#16130f);box-shadow:inset 0 1px 0 rgba(255,240,200,.1),0 2px 5px rgba(0,0,0,.35)}
+.kz-sz:active,.kz-tb:active{transform:translateY(1px) scale(.96)}
+.kz-sz.on,.kz-tb.on{background:linear-gradient(180deg,#3a3122,#241e14);box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 0 0 1px rgba(246,227,161,.35),0 4px 12px rgba(212,175,55,.18)}
+.kz-sz.on i{background:var(--pinsel,var(--ivory));box-shadow:0 0 0 1.5px var(--gold2)}
+.kz-splash{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid;pointer-events:none;z-index:3;animation:kzSplash .5s ease-out both}
+@keyframes kzSplash{from{transform:scale(.3);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.kz-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;margin-top:12px;perspective:700px}
+.kz-tw{display:inline-flex;gap:3px;max-width:100%;flex-wrap:wrap;justify-content:center}
+.kz-tw i{font:600 21px/34px "Didot","Bodoni 72",Georgia,serif;min-width:25px;height:34px;padding:0 3px;box-sizing:border-box;text-align:center;border-radius:6px;color:#1a1408;background:linear-gradient(180deg,#fbf3dc,#e2cf9c);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 rgba(156,122,36,.45),0 3px 7px rgba(0,0,0,.4);transform-origin:50% 100%;animation:kzTile .42s cubic-bezier(.3,1.5,.5,1) var(--d,0s) both}
+@keyframes kzTile{0%{transform:rotateX(-100deg) translateY(-6px);opacity:0}45%{opacity:1}100%{transform:none;opacity:1}}
+.kz-gain{animation:kzIn .35s ease both}.kz-gain:nth-child(2){animation-delay:.08s}.kz-gain:nth-child(3){animation-delay:.16s}.kz-gain:nth-child(4){animation-delay:.24s}.kz-gain:nth-child(n+5){animation-delay:.32s}
+.kz-podium .kz-pod{clip-path:inset(-90px -20px 0 -20px)}
+.kz-podium .kz-col{animation:kzPod .75s cubic-bezier(.18,.9,.25,1) both}
+.kz-podium .kz-col i{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 12px 0 16px -12px rgba(255,255,255,.5),inset -12px 0 16px -12px rgba(0,0,0,.45)}
+.kz-podium .kz-col.p3{animation-delay:.1s}.kz-podium .kz-col.p2{animation-delay:.45s}.kz-podium .kz-col.p1{animation-delay:.85s}
+@keyframes kzPod{from{transform:translateY(105%)}to{transform:none}}
+.kz-podium .kz-crown{animation:kzCrown .6s cubic-bezier(.3,1.6,.5,1) 1.45s both,kzBob 2.6s ease-in-out 2.1s infinite}
+@keyframes kzCrown{from{transform:translateY(-46px) rotate(-24deg);opacity:0}to{transform:none;opacity:1}}
+.kz-chain:not(.strip) .kz-item.txt{animation:kzSay .42s cubic-bezier(.3,1.3,.5,1) both;transform-origin:12% 100%}
+.kz-chain:not(.strip) .kz-item.txt:not(:first-child){transform-origin:88% 100%}
+@keyframes kzSay{from{opacity:0;transform:translateY(16px) scale(.86)}}
+@media (prefers-reduced-motion:reduce){.kz-tw i,.kz-gain,.kz-podium .kz-col,.kz-podium .kz-crown,.kz-chain:not(.strip) .kz-item.txt,.kz-splash{animation:none}.kz-sw,.kz-sz,.kz-tb{transition:none}}

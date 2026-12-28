@@ -38,7 +38,20 @@
   "estate",
   "blackjack",
   "mastermind",
-  "rps"
+  "rps",
+  "dame",
+  "schachnet",
+  "backgammon",
+  "muehle",
+  "heimlauf",
+  "wuerfel",
+  "domino",
+  "bluff",
+  "flotte",
+  "leiter",
+  "kalaha",
+  "fuenf",
+  "paarnet"
  ],
  "alt": {
   "chess": "Springer aus schwarzem Onyx mit Messingringen",
@@ -120,6 +133,19 @@
   "kritzel": "Zeichenblock mit einer Kritzelei und schwarzem Bleistift",
   "meme": "Bild in einem Messingrahmen mit Sprechblase",
   "schlund": "Goldenes Loch verschluckt Hochhäuser einer kleinen Stadt",
-  "rudelnacht": "Heulender schwarzer Wolf vor einem Mond aus Elfenbein"
+  "rudelnacht": "Heulender schwarzer Wolf vor einem Mond aus Elfenbein",
+  "dame": "Damebrett aus Onyx und Elfenbein, ein Stein trägt eine kleine Messingkrone",
+  "muehle": "Schräg gestelltes Mühlebrett aus Onyx mit Messinglinien, drei Elfenbeinsteine in einer Reihe",
+  "schachnet": "Schwarzer König steht, der weiße liegt vor ihm",
+  "heimlauf": "Vier Spielfiguren auf einer runden Laufbahn, in der Mitte ein Würfel",
+  "backgammon": "Backgammonbrett mit roten und elfenbeinfarbenen Zacken, Steinen und zwei Würfeln",
+  "fuenf": "Fünf Elfenbeinsteine in einer schrägen Reihe auf einem schwarzen Brett",
+  "flotte": "Schwarzes Schlachtschiff auf einer blauen Seekarte mit Messingraster",
+  "domino": "Vier Dominosteine aus Elfenbein, zwei kippen gerade um",
+  "kalaha": "Schwarzes Muldenbrett mit Messingrändern und Kugeln aus Elfenbein, Messing und Bernstein",
+  "leiter": "Grüne Schlange windet sich um eine Messingleiter",
+  "bluff": "Schwarzer Würfelbecher hebt sich von fünf Würfeln",
+  "wuerfel": "Fünf gestapelte Würfel, alle zeigen oben die Sechs",
+  "paarnet": "Zwei gleiche Elfenbeinkarten mit Messingstern und violettem Stein"
  }
 }

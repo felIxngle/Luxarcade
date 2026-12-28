@@ -17,11 +17,11 @@ a{color:inherit}
 .ring{--p:0;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--g) calc(var(--p)*1turn),rgba(212,175,55,.15) 0);display:grid;place-items:center}.ring i{width:18px;height:18px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font:700 9px var(--sans);color:var(--gl);font-style:normal}
 .badge{display:inline-block;font:700 10px/1 var(--sans);letter-spacing:.12em;color:#1a1408;background:linear-gradient(var(--gl),var(--g));border-radius:5px;padding:3px 5px;vertical-align:2px}
 /* Knöpfe */
-.btn{font:600 15px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#1d1a15;box-shadow:inset 0 1px 0 rgba(246,227,161,.1),0 3px 0 #070605;transition:transform .15s,box-shadow .15s,border-color .15s}
-.btn:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.5)}.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 1px 0 #070605}
-.btn.p{color:#1a1408;border-color:#e9cf7c;background:linear-gradient(#e6c768,#cfa935);box-shadow:inset 0 1px 0 #f3e0a0,0 3px 0 #6e5418}
-.btn.p:active{box-shadow:inset 0 1px 0 #fff6d0,0 1px 0 #6e5418}
-.btn.sm{padding:9px 14px;font-size:13px;border-radius:11px}.btn.lg{padding:17px 30px;font-size:17px;border-radius:16px}
+.btn{font:600 15px var(--sans);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#262219,#191610);box-shadow:inset 0 1px 0 rgba(246,227,161,.16),0 var(--k) 0 #070605,0 calc(var(--k) + 1px) 0 rgba(212,175,55,.28),0 calc(var(--k) + 9px) 18px -4px rgba(0,0,0,.65);--k:5px;transition:transform .16s cubic-bezier(.2,1.5,.4,1),border-color .15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media(hover:hover){.btn:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.55)}}.btn:active{transform:translateY(calc(var(--k) - 1px));transition-duration:.05s;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 0 #070605,0 2px 0 rgba(212,175,55,.28)}
+.btn.p{color:#1a1408;border-color:#e9cf7c;background:linear-gradient(#f1d98c,#d9b64c 48%,#c79f30);box-shadow:inset 0 1px 0 #fff3c8,inset 0 -2px 0 rgba(110,84,24,.3),0 var(--k) 0 #6e5418,0 calc(var(--k) + 1px) 0 #3b2c0b,0 calc(var(--k) + 10px) 20px -4px rgba(0,0,0,.7)}
+.btn.p:active{box-shadow:inset 0 2px 4px rgba(110,84,24,.55),0 1px 0 #6e5418,0 2px 0 #3b2c0b}
+.btn.sm{--k:3px;padding:9px 14px;font-size:13px;border-radius:11px}.btn.lg{--k:7px;padding:17px 30px;font-size:17px;border-radius:16px}
 .btn .lx-ic{width:18px;height:18px}
 /* Typo */
 .eyebrow{font-size:14px;letter-spacing:.02em;color:var(--g);margin:0 0 18px;display:flex;align-items:center;gap:14px}.eyebrow:before{content:"";width:38px;height:1px;background:var(--g)}
@@ -31,23 +31,42 @@ h2{font-size:clamp(32px,4.4vw,50px);margin:0 0 12px}
 .lead{color:var(--mut);font-size:17px;margin:0 0 36px;max-width:36em;line-height:1.6}
 section{padding:clamp(60px,9vw,100px) 0 0}
 /* Flächen */
-.panel{border:1px solid var(--line);border-radius:20px;background:#15130f;box-shadow:inset 0 1px 0 rgba(246,227,161,.07),0 2px 0 #050404,0 12px 28px rgba(0,0,0,.4)}
-.tilt{transform-style:preserve-3d;transition:transform .25s ease,box-shadow .25s,border-color .25s;will-change:transform}
-.tilt:hover{border-color:rgba(212,175,55,.55);box-shadow:inset 0 1px 0 rgba(246,227,161,.12),0 2px 0 #050404,0 28px 50px rgba(0,0,0,.6)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-/* Spielkarte: Bild im 4:3-Rahmen, darunter Titel, ein Satz, Kategorie und Lorbeeren */
-.card{display:flex;flex-direction:column;padding:0 20px 16px;color:inherit;text-decoration:none;position:relative;overflow:hidden}
+.panel{border:1px solid var(--line);border-radius:20px;background:linear-gradient(168deg,#1a1711,#110f0b 70%);box-shadow:inset 0 1px 0 rgba(246,227,161,.14),0 6px 0 #0f0c07,0 7px 0 rgba(212,175,55,.34),0 26px 36px -8px rgba(0,0,0,.65)}
+.tilt.kipp{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px))}
+.vtc{view-transition-name:cover}
+.tilt{transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s}
+@media(hover:hover){.tilt:hover{--ly:-6px;border-color:rgba(212,175,55,.55)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px 18px}
+/* Spielkarte: eine Kachel aus Onyx auf dicker Messingkante. .card kippt zum Zeiger und trägt die Kante, .face ist die Oberseite und versinkt beim Drücken. Bewegt werden nur transform und opacity. */
+.card,.salon{--e:9px;--r:20px;display:flex;flex-direction:column;position:relative;padding:0 0 var(--e);border-radius:var(--r);color:inherit;text-decoration:none;background:linear-gradient(100deg,#2a200d,#705722 20%,#3f3012 52%,#80652a 80%,#2a200d);box-shadow:inset 0 -1px 0 rgba(255,232,160,.3),0 16px 26px -8px rgba(0,0,0,.75);-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.card:before,.salon:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 34px 46px -10px rgba(0,0,0,.9),0 0 26px rgba(212,175,55,.16);opacity:0;transition:opacity .25s;pointer-events:none}
+.face{flex:1;display:flex;flex-direction:column;padding:0 20px 16px;position:relative;overflow:hidden;border-radius:var(--r);border:1px solid rgba(212,175,55,.3);background:linear-gradient(168deg,#1f1b14,#12100c 62%);box-shadow:inset 0 1px 0 rgba(246,227,161,.2),0 1px 0 rgba(255,236,170,.4);transition:transform .34s cubic-bezier(.2,1.7,.4,1),border-color .25s}
+.card[hidden]{display:none}
+.grid .face{content-visibility:auto;contain-intrinsic-size:auto 338px}
+.card:active .face,.salon:active .face{transform:translateY(calc(var(--e) - 2px));transition-duration:.05s}.card:active .face:after,.salon:active .face:after{opacity:1}
+/* Licht: läuft dem Zeiger nach (--px/--py), dazu ein Streif über das Bild beim Erscheinen und beim Überfahren */
+.face:after{content:"";position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,240,196,.17),rgba(255,240,196,.05) 24%,transparent 44%);transform:translate(calc(var(--px,0)*50%),calc(var(--py,0)*50%));opacity:0;transition:opacity .3s;pointer-events:none}
+.card .shot:after,.salon .shot:after{content:"";position:absolute;inset:-10% 0;background:linear-gradient(104deg,transparent 30%,rgba(255,246,214,.05) 40%,rgba(255,246,214,.3) 50%,rgba(255,246,214,.05) 60%,transparent 70%);transform:translateX(-101%);pointer-events:none}
+.card.in .shot:after,.salon.in .shot:after{animation:streif 1s calc(var(--d,0s) + .2s) cubic-bezier(.4,.1,.3,1)}
+@media(hover:hover){.card:hover:before,.salon:hover:before,.card:hover .face:after,.salon:hover .face:after{opacity:1}.card:hover .face,.salon:hover .face{border-color:rgba(246,227,161,.55)}.card:hover .shot:after,.salon:hover .shot:after{animation:streif2 .75s cubic-bezier(.4,.1,.3,1)}}
+@keyframes streif{to{transform:translateX(101%)}}@keyframes streif2{to{transform:translateX(101%)}}
 .shot{display:block;position:relative;overflow:hidden;background:#161514}
 .shot img{display:block;width:100%;height:100%;object-fit:cover}
-.shot .ohne{position:absolute;inset:0;display:grid;place-items:center;color:var(--gd)}.shot .ohne .lx-ic{width:34%;height:34%}
-.card .shot{margin:0 -20px;aspect-ratio:4/3;border-bottom:1px solid rgba(212,175,55,.14)}
-.card .shot img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.card:hover .shot img{transform:scale(1.04)}
+/* Noch ohne Bild: Symbol als geprägte Messingplakette */
+.shot .ohne{position:absolute;inset:0;display:grid;place-items:center;color:#2a1f08;background:radial-gradient(ellipse at 50% 88%,rgba(212,175,55,.16),transparent 46%),radial-gradient(circle at 42% 30%,#2b2720,#141210 72%)}.shot .ohne:before{content:"";grid-area:1/1;height:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff3c4,#e2bf5c 30%,#b8902f 62%,#7a5c1a);box-shadow:inset 0 0 0 4px rgba(255,246,208,.3),inset 0 0 0 6px rgba(122,92,26,.55),0 7px 0 #5a4313,0 8px 0 rgba(246,227,161,.4),0 18px 22px rgba(0,0,0,.6)}.shot .ohne .lx-ic{grid-area:1/1;height:29%;width:auto;aspect-ratio:1;stroke-width:2.1;filter:drop-shadow(0 1px 0 rgba(255,246,208,.6))}
+.card .shot{margin:0 -20px;aspect-ratio:4/3;border-bottom:1px solid rgba(212,175,55,.2)}
+.card .shot img,.salon .shot img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}@media(hover:hover){.card:hover .shot img,.salon:hover .shot img{transform:scale(1.07) translate(calc(var(--px,0)*-2.4%),calc(var(--py,0)*-2.4%))}}
 .cat{font-size:13px;color:var(--mut)}
-.new{position:absolute;top:12px;left:12px;color:#1a1408;background:var(--g);font:700 11px/1 var(--sans);border-radius:6px;padding:5px 8px}
+/* Marken auf dem Bild: Messingschild „Neu“, dunkles Schild „Online“ mit grünem Stein, Lorbeerkranz bei drei von drei */
+.new,.onl{position:absolute;top:12px;font:700 11.5px/1 var(--sans);border-radius:7px;padding:6px 9px;z-index:1}
+.new{left:12px;color:#1a1408;background:linear-gradient(#f6e3a1,#d4af37);box-shadow:inset 0 1px 0 #fff6d4,0 2px 0 #6e5418,0 5px 9px rgba(0,0,0,.5)}
+.onl{right:12px;display:inline-flex;align-items:center;gap:6px;color:#f4ecd8;background:linear-gradient(#26221a,#15120e);box-shadow:inset 0 1px 0 rgba(246,227,161,.28),0 0 0 1px rgba(212,175,55,.3),0 3px 0 #050403,0 6px 10px rgba(0,0,0,.5)}
+.onl:before{content:"";width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c5ffe2,#3cc489 45%,#0f5a39)}
 .card h3{margin:16px 0 6px;font-size:24px;line-height:1.15}
 .card p{margin:0;color:var(--mut);font-size:14px;line-height:1.5;flex:1}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.laurels{display:inline-flex;gap:4px}.laurels i{width:9px;height:14px;border-radius:9px 0;border:1px solid rgba(212,175,55,.45);transform:rotate(-25deg)}.laurels i.on{background:var(--g);border-color:var(--g)}
+.laurels{display:inline-flex;gap:5px}.laurels i{width:10px;height:15px;border-radius:10px 0;border:1px solid rgba(212,175,55,.42);background:rgba(0,0,0,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transform:rotate(-25deg)}.laurels i.on{background:linear-gradient(135deg,#fff0b8,#d4af37 45%,#8a6a1e);border-color:#f0d680;box-shadow:0 2px 0 #4d3a10,0 3px 5px rgba(0,0,0,.5)}
+.card.voll{background:linear-gradient(100deg,#6e5418,#f0d680 20%,#a88430 52%,#f6e3a1 80%,#6e5418)}.card.voll .face{border-color:rgba(246,227,161,.6)}
 /* Großes Bild (Spielseite, Spiel des Tages) */
 .frame{overflow:hidden;border-radius:20px;border:1px solid var(--line);box-shadow:0 2px 0 #050404,0 12px 28px rgba(0,0,0,.4)}
 /* 3D-Medaille */
@@ -63,18 +82,24 @@ section{padding:clamp(60px,9vw,100px) 0 0}
 .coin:after{content:"";display:block;margin:18px auto 0;width:70%;height:18px;border-radius:50%;background:radial-gradient(rgba(212,175,55,.3),transparent 70%);filter:blur(5px)}
 @keyframes coin{0%{transform:rotateY(-25deg) rotateX(8deg)}45%{transform:rotateY(25deg) rotateX(-4deg)}50%{transform:rotateY(180deg)}55%{transform:rotateY(155deg)}95%{transform:rotateY(205deg)}100%{transform:rotateY(335deg)}}
 /* Einblenden */
-.rv{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
-.rv.in{opacity:1;transform:none}
+.rv{opacity:0;translate:0 22px;transition:opacity .45s ease var(--d,0s),translate .55s cubic-bezier(.2,.9,.25,1) var(--d,0s),transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s}
+.rv.in{opacity:1;translate:none}
 main,.hdr,.ftr{position:relative;z-index:1}
 /* Fuß */
 .ftr .brand{font-size:17px}.ftr .lx-logo{width:24px;height:24px}
-@media(prefers-reduced-motion:reduce){.coin .in{animation:none}.rv{opacity:1;transform:none;transition:none}.tilt{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.coin .in{animation:none}.rv{opacity:1;translate:none;transition:none}.tilt,.face,.btn,.card .shot img,.salon .shot img{transition:none}.tilt{transform:none!important}.shot:after{animation:none!important;display:none}html{scroll-behavior:auto}}
 @media(max-width:640px){.link span{display:none}.rank span{display:none}}
 
 /* Hover-Feinschliff */
 .ranks span{transition:transform .2s,border-color .2s,color .2s}.ranks span:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.5);color:var(--gl)}
 .ftr nav a{transition:color .2s}
-.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--gl);outline-offset:3px}
+.btn:focus-visible,a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gl);outline-offset:3px;border-radius:8px}
+.btn:focus-visible{outline-offset:4px;border-radius:14px}.btn.lg:focus-visible{border-radius:16px}.card:focus-visible,.salon:focus-visible{outline-width:3px;outline-offset:5px;border-radius:var(--r)}.card:focus-visible:before{opacity:1}
+/* Kopf: Rang als kleine Plakette, Links geben beim Drücken nach */
+.rank{background:linear-gradient(#211d15,#14110c);box-shadow:inset 0 1px 0 rgba(246,227,161,.16),0 3px 0 #070605,0 4px 0 rgba(212,175,55,.28);transition:transform .14s,border-color .2s}
+.link,.tabbar .lx-ic,.tabbar .ring,.ftr nav a{transition:transform .14s,color .2s}
+.link:active,.ftr nav a:active{transform:translateY(2px)}.rank:active{transform:translateY(3px);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}.tabbar a:active .lx-ic,.tabbar a:active .ring{transform:translateY(3px) scale(.92)}
+@media(hover:hover){.rank:hover{transform:translateY(-1px);border-color:rgba(212,175,55,.5)}}
 .ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ---- Stabilität: reservierter Platz für per JS eingefügten Kopf/Fuß (verhindert Layout-Sprünge, CLS) ---- */
 #hdr:not(.hdr){min-height:76px}
@@ -148,7 +173,7 @@ html,body{overflow-x:clip}
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;padding:2px max(8px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:rgba(12,11,9,.86);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.45)}
   .tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border-radius:10px;color:var(--mut);text-decoration:none;font:600 11px/1 var(--sans);-webkit-tap-highlight-color:transparent;transition:color .2s}
   .tabbar a .lx-ic{width:19px;height:19px}
-  .tabbar a.on{color:var(--gl)}
+  .tabbar a.on{color:var(--gl)}.tabbar a.on .lx-ic{filter:drop-shadow(0 2px 0 #6e5418)}
   .tabbar a.on:before{content:"";position:absolute;top:-3px;left:50%;width:22px;height:2px;border-radius:2px;background:var(--g);transform:translateX(-50%)}
   .tabbar a:active{background:rgba(212,175,55,.08)}
   .tabbar a:focus-visible{outline-offset:-3px}
@@ -171,15 +196,16 @@ html,body{overflow-x:clip}
   .btn.sm{min-height:44px}
   .panel{border-radius:18px}
   /* Spielkarten: zweispaltige Kacheln – Bild, Titel, Kategorie und Lorbeeren */
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  a.card{padding:0 14px 12px;border-radius:16px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  a.card{--e:8px;--r:16px}
+  a.card .face{padding:0 14px 12px}.grid .face{contain-intrinsic-size:auto 206px}
   a.card .shot{margin:0 -14px}
   a.card h3{margin:12px 0 0;font-size:18px;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;flex:1}
   a.card p{display:none}
   a.card .foot{margin-top:8px}
   a.card .cat{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  a.card .new{top:9px;left:9px;font-size:10.5px;padding:4px 7px}
-  .laurels{gap:3px}.laurels i{width:8px;height:12px}
+  a.card .new,a.card .onl{top:9px;font-size:11px;padding:5px 7px}a.card .new{left:9px}a.card .onl{right:9px}
+  .laurels{gap:4px}.laurels i{width:8px;height:12px}
   /* Rechtstexte */
   .doc h1{font-size:36px;margin:28px 0 14px}
   .doc h2{font-size:21px;margin:1.8em 0 .4em}

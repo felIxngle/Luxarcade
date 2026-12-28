@@ -5,6 +5,27 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mehrspieler – Arcade</title>
+<script>
+/* Jedes Spiel lädt nur sein eigenes Paket. Steht im Kopf, damit das Paket zugleich mit den übrigen Skripten kommt. Neue Spiele hier eintragen, die Prüfsummen (?v=) setzt tools/build.mjs. */
+window.MP_PAKET = (function () {
+  const V = {}; // Prüfsummen der nachgeladenen Dateien, trägt tools/build.mjs ein
+  const PAKET = [
+    ['uno', 'mpuno.js'],
+    ['maumau blackjack', 'mpcards.js'],
+    ['c4net blitz', 'mpboard.js mpmore.js'],
+    ['quizroyale', 'mpquiz.js'],
+    ['reversi tttnet boxes', 'mpboard.js mpnew.js'],
+    ['dame muehle schachnet', 'mpboard.js mpbrett1.js'],
+    ['heimlauf backgammon fuenf', 'mpboard.js mpbrett2.js'],
+    ['flotte domino kalaha', 'mpboard.js mpbrett3.js'],
+    ['bluff leiter paarnet wuerfel', 'mpboard.js mpparty1.js'],
+    ['kritzel', 'kritzel/words.js kritzel/codec.js kritzel/engine.js kritzel/pad.js kritzel/game.js'],
+    ['meme', 'meme/engine.js meme/scenes.js meme/game.js']
+  ];
+  return g => (PAKET.find(p => p[0].split(' ').includes(g)) || ['', ''])[1].split(' ').filter(Boolean).map(f => f + (V[f] ? '?v=' + V[f] : ''));
+})();
+MP_PAKET(new URLSearchParams(location.search).get('g')).forEach(f => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f; document.head.appendChild(l); });
+</script>
 <script src="core.js?v=951002ca" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -27,12 +48,6 @@
 <script src="mini.js?v=3bf3cd56"></script>
 <script src="net.js?v=358db5d8"></script>
 <script src="mp.js?v=783647e1"></script>
-<script src="mpuno.js?v=21fd70be"></script>
-<script src="mpcards.js?v=2c1ab514"></script>
-<script src="mpboard.js?v=03e9022a"></script>
-<script src="mpmore.js?v=de8334e8"></script>
-<script src="mpquiz.js?v=66624ba6"></script>
-<script src="mpnew.js?v=9c86bbe7"></script>
 <script>
 (function () {
   /* Lichterstadt ist in Lux Estate aufgegangen: alte Links sofort weiterleiten, noch vor der Lade-Werbung */
@@ -41,12 +56,11 @@
     document.body.innerHTML = '<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0a09;color:#f4ecd8;font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box"><h1 style="color:#d4af37;font-weight:400;margin:0">Mehrspieler konnte nicht geladen werden</h1><p style="color:#9a917f;margin:0;max-width:420px">Ein Teil der Seite (Spiel- oder Mehrspieler-Code) wurde nicht geladen. Bitte prüfe die Verbindung und lade die Seite neu.</p><a href="games.html" style="color:#1a1408;background:#d4af37;padding:12px 24px;border-radius:23px;text-decoration:none;font-family:system-ui,sans-serif;font-weight:600">Zurück zur Spieleübersicht</a></div>';
   }
   /* Lade-Werbung (ads.js): erst das einmalige Interstitial, dann der Mehrspieler-Boot. */
-  /* Kritzel-Party lädt seine Dateien nur, wenn es gespielt wird (die anderen Spiele bleiben schlank). */
-  /* Meme-Fabrik ebenso. */
+  /* Jedes Spiel lädt nur sein eigenes Paket, siehe Tabelle im Kopf */
   const gq = window.LUX_ID ? LUX_ID(new URLSearchParams(location.search).get('g')) : new URLSearchParams(location.search).get('g');
-  const extra = gq === 'kritzel' ? ['kritzel/words.js', 'kritzel/codec.js', 'kritzel/engine.js', 'kritzel/pad.js', 'kritzel/game.js']
-    : gq === 'meme' ? ['meme/engine.js', 'meme/scenes.js', 'meme/game.js'] : [];
-  const load = list => list.reduce((p, src) => p.then(() => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.body.appendChild(el); })), Promise.resolve());
+  const extra = MP_PAKET(gq);
+  /* async = false: alle Dateien laden gleichzeitig, laufen aber in der Reihenfolge der Tabelle */
+  const load = list => Promise.all(list.map(src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.async = false; el.onload = ok; el.onerror = no; document.body.appendChild(el); })));
   const start = () => {
     if (!window.Kit || !window.MP || typeof MP.boot !== 'function') { fail(); return; }
     try { MP.boot(); } catch (e) { console.warn(e); fail(); }

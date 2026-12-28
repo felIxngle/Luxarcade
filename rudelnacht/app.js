@@ -153,8 +153,24 @@ function spiel(m) {
   if (neu) { const alt = r.phase; r.phase = o.ph + o.n; gewaehlt = -1; gesendet = ''; const zeit = o.ph === 'ende' ? (o.s === 'dorf' ? 'morgen' : 'nacht') : ZEITVON[o.ph]; document.body.dataset.zeit = zeit; document.body.dataset.ph = o.ph; himmel.zeit(zeit); if (alt && KLANG[o.ph]) KLANG[o.ph](); if (alt && o.ph === 'nacht' && ichLebe() && navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} if (o.ph !== 'karten') { const k = $('dialog.karte'); if (k && k.dataset.erst) k.close(); } }
   r.netz.hidden = m.netz === 'ok'; r.wo.textContent = o.ph === 'nacht' || o.ph === 'morgen' || o.ph === 'tag' ? TITEL[o.ph] + ' ' + o.n : TITEL[o.ph]; r.wann.textContent = o.ph === 'karten' || o.ph === 'ende' ? 'Laternach' : o.ph === 'nacht' ? 'von zwölf' : 'nach Nacht ' + o.n + ' von zwölf';
   if (o.ph === 'ende') { ende(m, neu); return; }
-  haeuser(m); panel(m, neu); tickUhr();
+  const zettel = neu && o.ph === 'urteil' && o.u && !(m.tempo > 1) && !ruhig() ? o.u.v.map((t, i) => [i, t]).filter(([, t]) => t >= 0) : [], takt = Math.min(170, 1500 / (zettel.length || 1));
+  if (neu) { r.flug = zettel.length ? { n: {}, rest: zettel.length } : null; r.feld.style.setProperty('--warte', (zettel.length ? (zettel.length * takt + 700) / 1000 : .7).toFixed(2) + 's'); if (o.ph !== 'karten') akt(r, o); }
+  haeuser(m); panel(m, neu); tickUhr(); if (zettel.length) stimmflug(r, zettel, takt);
   if (o.ph === 'karten' && neu) zeigeKarte(true);
+}
+const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Kurzer Titel über dem Dorf, wenn die Tageszeit wechselt */
+const AKT = { nacht: 'Alle schlafen. Fast alle.', morgen: 'Wer fehlt?', tag: 'Jetzt wird geredet.', wahl: 'Jetzt wird abgestimmt.', urteil: 'Die Zettel werden gezählt.' };
+function akt(r, o) { document.querySelectorAll('.akt').forEach(e => e.remove()); if (!AKT[o.ph] || ruhig()) return; const e = h('div.akt', { 'aria-hidden': 'true' }, h('b', TITEL[o.ph] + (o.ph === 'wahl' || o.ph === 'urteil' ? '' : ' ' + o.n)), h('span', AKT[o.ph])); const b = r.dorf.getBoundingClientRect(); e.style.left = b.left + 'px'; e.style.top = b.top + 'px'; e.style.width = b.width + 'px'; document.body.append(e); setTimeout(() => e.remove(), 2700); }
+/* Stimmen fliegen als kleine Zettel von Haus zu Haus, dort zählt die Marke hoch. Erst danach geht das Licht aus. */
+function stimmflug(r, zettel, takt) {
+  const hs = [...r.dorf.querySelectorAll('.hs')], flug = r.flug, mitte = i => { const b = hs[i].querySelector('.haus').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height * .55]; }, ende = () => { if (r.flug === flug) { r.flug = null; if (spielRefs === r && M && M.o && M.o.ph === 'urteil') haeuser(M); } };
+  zettel.forEach(([i, t], k) => {
+    const [x1, y1] = mitte(i), [x2, y2] = mitte(t), dx = x2 - x1, dy = y2 - y1, hoch = 46 + Math.hypot(dx, dy) * .2, z = h('i.flugzettel', { 'aria-hidden': 'true' }); z.style.left = x1 + 'px'; z.style.top = y1 + 'px'; document.body.append(z);
+    const a = z.animate([{ transform: 'translate(-50%,-50%) scale(.2) rotate(-30deg)', opacity: 0 }, { transform: `translate(calc(-50% + ${dx * .5}px),calc(-50% + ${dy * .5 - hoch}px)) scale(1.15) rotate(8deg)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5) rotate(26deg)`, opacity: .9 }], { duration: 620, delay: k * takt, easing: 'cubic-bezier(.4,.1,.5,1)', fill: 'both' });
+    a.onfinish = () => { z.remove(); if (r.flug !== flug || spielRefs !== r) return; flug.n[t] = (flug.n[t] || 0) + 1; glocke(494 + flug.n[t] * 55, 0, .03, .5); if (!--flug.rest) ende(); else if (M && M.o && M.o.ph === 'urteil') haeuser(M); };
+  });
+  setTimeout(() => { document.querySelectorAll('.flugzettel').forEach(z => z.remove()); ende(); }, zettel.length * takt + 1600);
 }
 setInterval(() => tickUhr(), 250);
 function tickUhr() { const r = spielRefs; if (!r || !M || !M.o || M.o.ph === 'ende') return; const s = Math.max(0, M.bis - performance.now()), n = Math.ceil(s / 1000), t = Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0'); if (r.uhr.textContent !== t) r.uhr.textContent = t; r.uhr.classList.toggle('knapp', n <= 10 && ['nacht', 'tag', 'wahl'].includes(M.o.ph)); r.linie.style.transform = `scaleX(${Math.min(1, s / ((M.o.dauer || 1) / (M.tempo || 1))).toFixed(4)})`; }
@@ -168,16 +184,17 @@ function waehlbar(m, i) {
 function tippe(i) { const m = M; if (!m || !m.o) return; if (!waehlbar(m, i)) { if (m.o.ph === 'nacht' && m.g.r === 'wache' && i === m.g.lw && !m.g.f) hinweis('Dort stand deine Laterne schon letzte Nacht.'); return; } gewaehlt = gewaehlt === i ? -1 : i; haeuser(m); panel(m, false); }
 function haeuser(m) {
   const o = m.o, g = m.g, u = o.ph === 'urteil' ? o.u : null, stimmen = {}; if (u) u.v.forEach(t => { if (t >= 0) stimmen[t] = (stimmen[t] || 0) + 1; });
+  const flug = u ? spielRefs.flug : null; /* Zettel noch unterwegs: Ergebnis an den Häusern noch nicht zeigen */
   const neueTote = o.ph === 'morgen' && o.m ? o.m.tote : u && u.raus >= 0 ? [u.raus] : [];
   spielRefs.dorf.querySelectorAll('.hs').forEach((b, i) => {
-    const q = o.pl[i], kann = waehlbar(m, i), rolle = q.r || (g.alle && g.alle[i]) || '', rud = g.rudel && g.rudel.includes(i), seh = g.seh && g.seh[i] !== undefined ? g.seh[i] : -1;
-    b.className = 'hs' + (q.l ? '' : ' tot') + (q.x ? ' fort' : '') + (neueTote.includes(i) ? ' eben' : '') + (gewaehlt === i ? ' an' : '') + (i === m.platz ? ' ich' : '') + (kann ? ' kann' : '') + (g.z === i && o.ph === 'nacht' ? ' fest' : '') + (g.opfer === i ? ' gefahr' : '') + (g.fest === i ? ' gefahr' : '') + ((o.ok && o.ph === 'tag' && o.ok.includes(i)) || (o.ab && o.ab.includes(i)) ? ' da' : '');
+    const q = o.pl[i], offen = !!flug && u.raus === i, lebt = q.l || offen, kann = waehlbar(m, i), rolle = (offen ? '' : q.r) || (g.alle && g.alle[i]) || '', rud = g.rudel && g.rudel.includes(i), seh = g.seh && g.seh[i] !== undefined ? g.seh[i] : -1;
+    b.className = 'hs' + (lebt ? '' : ' tot') + (q.x ? ' fort' : '') + (neueTote.includes(i) && !offen ? ' eben' : '') + (b.classList.contains('spricht') ? ' spricht' : '') + (gewaehlt === i ? ' an' : '') + (i === m.platz ? ' ich' : '') + (kann ? ' kann' : '') + (g.z === i && o.ph === 'nacht' ? ' fest' : '') + (g.opfer === i ? ' gefahr' : '') + (g.fest === i ? ' gefahr' : '') + ((o.ok && o.ph === 'tag' && o.ok.includes(i)) || (o.ab && o.ab.includes(i)) ? ' da' : '');
     b.setAttribute('aria-pressed', String(gewaehlt === i)); b.setAttribute('aria-disabled', String(!kann));
     const z = rolle || (rud ? 'graupelz' : seh === 1 ? 'graupelz' : seh === 0 ? 'haken' : ''), nam = b.querySelector('.n'), zz = b.querySelector('.zz'); if (nam.textContent !== q.n) nam.textContent = q.n;
     if (zz.dataset.z !== z) { zz.dataset.z = z; zz.innerHTML = z ? ZEICHEN[z] : ''; zz.className = 'zz' + (z === 'graupelz' || z === 'zutraeger' ? ' boese' : ''); }
     const mk = b.querySelector('.marken'); let t = '';
-    if (u) t = stimmen[i] ? String(stimmen[i]) : ''; else if (o.ph === 'nacht' && g.wahl && g.fest < 0) t = Object.entries(g.wahl).filter(([p, t]) => t === i && +p !== m.platz).map(([p]) => nm(p)).join(', ');
-    if (mk.textContent !== t) { mk.textContent = t; } mk.classList.toggle('name', !u && !!t);
+    if (u) t = flug ? (flug.n[i] ? String(flug.n[i]) : '') : stimmen[i] ? String(stimmen[i]) : ''; else if (o.ph === 'nacht' && g.wahl && g.fest < 0) t = Object.entries(g.wahl).filter(([p, t]) => t === i && +p !== m.platz).map(([p]) => nm(p)).join(', ');
+    if (mk.textContent !== t) { mk.textContent = t; if (u && t) { mk.classList.remove('plopp'); void mk.offsetWidth; mk.classList.add('plopp'); } } mk.classList.toggle('name', !u && !!t);
     b.setAttribute('aria-label', [q.n, i === m.platz && 'du', q.x && 'gerade weg, ein Bot vertritt', q.l ? 'Licht an' : 'ausgeschieden', rolle && R.ROLLEN[rolle].name, !rolle && rud && 'im Rudel', !rolle && !rud && seh === 1 && 'Graupelz', seh === 0 && 'kein Graupelz', u && stimmen[i] && stimmen[i] + ' Stimmen'].filter(Boolean).join(', '));
   });
 }
@@ -214,7 +231,7 @@ const PANEL = {
   wahl(m) { const g = m.g, w = gewaehlt, ab = m.o.ab.length, alle = m.o.pl.filter(q => q.l).length, st = g.st !== undefined ? g.st : gesendet ? +gesendet : null; if (st !== null) return satz(st < 0 ? 'Du enthältst dich.' : 'Deine Stimme: ' + nm(st) + '.', ab + ' von ' + alle + ' haben abgestimmt.'); const los = t => { gesendet = String(t); tu({ k: 'stimme', t }); panel(M, false); haeuser(M); }; return [...satz('Wer soll vor das Tor?', 'Nachher sehen alle, wer wen gewählt hat.' + (ab ? ' ' + ab + ' von ' + alle + ' sind fertig.' : '')), h('div.reihe-k', gold(w >= 0 ? 'Für ' + nm(w) + ' stimmen' : 'Tipp auf ein Haus', () => los(w), w < 0), normal('Enthalten', () => los(-1)))]; },
   urteil(m) { const u = m.o.u; return [u.raus >= 0 ? aufgedeckt(u.raus, u.raus === m.platz ? 'Du musst vor das Tor.' : nm(u.raus) + ' muss vor das Tor.') : h('div', satz('Das Tor bleibt zu.', u.grund === 'gleich' ? 'Gleichstand. Heute geht niemand.' : 'Zu viele haben sich enthalten.')), stimmzettel(u.v)]; }
 };
-const aufgedeckt = (i, t) => { const r = M.o.pl[i].r; return h('div.fund.bild', h('span.r-bild', { svg: rollenbild(r) }), h('div', h('h2', t), h('p.rolle' + (R.ROLLEN[r].seite === 'rudel' ? '.boese' : ''), zeichen(r), R.ROLLEN[r].name))); };
+const aufgedeckt = (i, t) => { const r = M.o.pl[i].r; return h('div.fund.bild', h('span.wende', h('span.w-dreh', h('span.w-rueck', { svg: RUECKEN }), h('span.r-bild', { svg: rollenbild(r) }))), h('div', h('h2', t), h('p.rolle' + (R.ROLLEN[r].seite === 'rudel' ? '.boese' : ''), zeichen(r), R.ROLLEN[r].name))); };
 function stimmzettel(v) { const z = {}; v.forEach((t, i) => { if (t !== -2) (z[t] = z[t] || []).push(i); }); return h('ul.zettel', Object.keys(z).map(Number).sort((a, b) => (a < 0) - (b < 0) || z[b].length - z[a].length).map(t => h('li', h('b', t < 0 ? 'Enthalten' : nm(t)), h('span.striche', { 'aria-label': z[t].length + ' Stimmen' }, String(z[t].length)), h('span', z[t].map(nm).join(', '))))); }
 
 /* ---- Reden ---- */
@@ -242,9 +259,13 @@ function fuelleChat(r, m, lebt) {
 function zeigeKarte(erst) {
   const alt = $('dialog.karte'); if (alt) return; const g = M.g, r = g.r, R1 = R.ROLLEN[r], rudel = g.rudel ? leute(g.rudel) : [];
   const vorn = h('div.vorn', h('span.k-bild', { svg: rollenbild(r) }), h('div.k-text', h('small' + (R1.seite === 'rudel' ? '.boese' : ''), R1.seite === 'rudel' ? 'Du gewinnst mit dem Rudel' : 'Du gewinnst mit dem Dorf'), h('h2', R1.name), h('p', R1.text), rudel.length > 0 && h('p.k-rudel', zeichen('graupelz'), (r === 'zutraeger' ? (rudel.length > 1 ? 'Die Graupelze: ' : 'Der Graupelz: ') : 'Mit dir im Rudel: ') + liste(rudel))));
-  const k = h('button.karte3' + (karteOffen && !erst ? '.um' : ''), { 'aria-label': 'Karte umdrehen', an: () => { k.classList.toggle('um'); karteOffen = true; zu.textContent = k.classList.contains('um') ? (d.dataset.erst ? 'Verstanden' : 'Weglegen') : 'Umdrehen'; glocke(k.classList.contains('um') ? 440 : 330, 0, .05, 1); } }, h('div.dreh', h('div.hinten', { svg: RUECKEN }), vorn));
+  const k = h('button.karte3' + (karteOffen && !erst ? '.um' : ''), { 'aria-label': 'Karte umdrehen', an: () => { k.classList.toggle('um'); karteOffen = true; zu.textContent = k.classList.contains('um') ? (d.dataset.erst ? 'Verstanden' : 'Weglegen') : 'Umdrehen'; glocke(k.classList.contains('um') ? 440 : 330, 0, .05, 1); } }, h('div.neige', h('div.dreh', h('div.hinten', { svg: RUECKEN }), vorn)));
   const zu = h('button.knopf.gold', { an: () => { if (!k.classList.contains('um')) { k.click(); return; } d.close(); } }, 'Umdrehen'), d = h('dialog.karte', { 'aria-label': 'Deine Karte' }, k, zu); if (erst && M.o.ph === 'karten') d.dataset.erst = '1';
   d.addEventListener('close', () => { if (d.dataset.erst && karteOffen && M && M.o && M.o.ph === 'karten') tu({ k: 'bereit' }); d.remove(); }); d.addEventListener('click', e => { if (e.target === d && !d.dataset.erst) d.close(); }); document.body.append(d); d.showModal(); zu.focus({ preventScroll: true });
+  if (!ruhig()) { /* Karte neigt sich zum Finger oder Zeiger, ein Lichtstreif wandert mit */
+    let bild = 0, nx = 0, ny = 0; const neige = () => { bild = 0; k.style.setProperty('--ny', nx.toFixed(2) + 'deg'); k.style.setProperty('--nx', ny.toFixed(2) + 'deg'); k.style.setProperty('--gl', (50 + nx * 5).toFixed(0) + '%'); }, plan = () => { if (!bild) bild = requestAnimationFrame(neige); };
+    k.addEventListener('pointermove', e => { const b = k.getBoundingClientRect(); nx = Math.max(-1, Math.min(1, (e.clientX - b.left) / b.width * 2 - 1)) * 9; ny = -Math.max(-1, Math.min(1, (e.clientY - b.top) / b.height * 2 - 1)) * 7; plan(); }); ['pointerleave', 'pointerup', 'pointercancel'].forEach(t => k.addEventListener(t, () => { nx = ny = 0; plan(); }));
+  }
 }
 const RUECKEN = `<svg viewBox="0 0 300 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="440" fill="#121a30"/><g fill="none" stroke="#d4af37" stroke-width="1.5"><rect x="16" y="16" width="268" height="408" rx="12"/><circle cx="150" cy="206" r="84" opacity=".5"/><circle cx="150" cy="206" r="104" opacity=".22"/><circle cx="150" cy="206" r="124" opacity=".1"/></g><path d="M150 134v14M126 162q24-26 48 0z" fill="#d4af37" stroke="#d4af37" stroke-width="4"/><path d="M122 162h56v9h-56zM116 254h68v11h-68z" fill="#d4af37"/><path d="M128 171h44l6 83h-56z" fill="#ffe6a3"/><path d="M150 188c13 17 19 30 13 43-4 9-22 9-26 0-6-13 0-26 13-43z" fill="#ee9a30"/><path d="M128 171l-6 83M172 171l6 83M150 171v14M150 240v14" stroke="#8a6a1e" stroke-width="4" fill="none"/><g fill="#f3ebdd">${[[44, 52], [92, 88], [250, 64], [214, 104], [58, 330], [102, 376], [236, 350], [196, 392], [252, 300], [40, 270]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1 + i % 3 * .6}"/>`).join('')}</g></svg>`;
 

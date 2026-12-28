@@ -1,5 +1,15 @@
 /* lux.arcade – Effekte & 3D-Helfer (Canvas 2D): Tweens, Partikel, Pop-Texte, Shake, Ripple, Zählwerke, Karte 3D, Würfel 3D.
-   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt. */
+   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt.
+   Neue Helfer (alles aus Pools, bei „weniger Bewegung“ aus oder gedämpft):
+   fx.confetti(x, y, {n:40, up:420, spread:1.7, colors:[hex]})  – Papierstreifen in Gold und Juwelentönen, taumeln und fallen
+   fx.rain({n:60, colors})                                      – Konfetti von oben über die ganze Breite
+   fx.shock(x, y, {r:120, ms:520, color, w:10})                 – Schockwelle (Ring)
+   fx.trail({n:18, color, w:10, ms:320}) → {push(x, y), draw(ctx), clear()} – Leuchtspur: einmal anlegen, je Bild push + draw
+   fx.combo(text, x, y, {size:44, ms:1000, color})              – Kombo-Text mit federndem Auftritt
+   fx.rays(ctx, x, y, r, {a:.35, speed:.12})                    – drehende Lichtstrahlen, jedes Bild selbst hinter das Motiv zeichnen
+   fx.punch(k = .05, ms = 260, x, y)                            – Kamera-Stoß (kurzer Zoom um x/y, sonst Bildmitte), zeichnet kit.js
+   fx.slowmo(f = .35, ms = 420) / fx.timeScale                  – Zeitlupe: eigenes dt mit fx.timeScale malnehmen (Mini-Spiele bekommen dt schon verlangsamt)
+   fx.haptic(ms = 8)                                            – kurzer Vibrationsstoß, falls erlaubt */
 (() => {
 'use strict';
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -47,7 +57,7 @@ function init(K) {
   fx.sparkle = (x, y, w, h, n = 8) => fx.burst(x, y, { n, w, h, speed: 26, gravity: -10, life: 900, size: .9, kinds: [2, 3, 1] });
   fx.celebrate = (record, cx = K.W / 2, cy = K.H * .32) => { if (fx.reduced) return; const m = record ? 1 : .4;
     fx.burst(cx, cy, { n: Math.round(40 * m), speed: 300, life: 1200, size: .9, dir: -PI / 2, spread: 2.6, up: 40, gravity: 300 });
-    if (record) { setTimeout(() => fx.burst(cx - 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 160); setTimeout(() => fx.burst(cx + 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 300); fx.flash(.18, 420); }
+    if (record) { fx.shock(cx, cy, { r: 210, ms: 700, w: 14 }); fx.confetti(cx, cy + 10, { n: 46, up: 430, spread: 2.4 }); setTimeout(() => fx.rain({ n: 44 }), 260); setTimeout(() => fx.burst(cx - 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 160); setTimeout(() => fx.burst(cx + 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 300); fx.flash(.18, 420); }
     else fx.sparkle(cx, cy + 4, 300, 8, 10); };
   const stepParticles = (d) => { for (let i = pn - 1; i >= 0; i--) { pl[i] -= d * 1000; if (pl[i] <= 0) { pn--; if (i !== pn) { px[i] = px[pn]; py[i] = py[pn]; pvx[i] = pvx[pn]; pvy[i] = pvy[pn]; pl[i] = pl[pn]; pm[i] = pm[pn]; ps[i] = ps[pn]; pg[i] = pg[pn]; pk[i] = pk[pn]; pr[i] = pr[pn]; } continue; } pvy[i] += pg[i] * d; pvx[i] *= (1 - d * .9); px[i] += pvx[i] * d; py[i] += pvy[i] * d; pr[i] += d * 2; } };
   const drawParticles = c => { if (!pn) return; c.save(); c.globalCompositeOperation = 'lighter';
@@ -69,6 +79,42 @@ function init(K) {
   fx.ripple = (x, y, r = 30) => { if (fx.reduced) return; const q = rp.find(v => !v.on) || rp[0]; q.on = true; q.x = x; q.y = y; q.t0 = now; q.r = r; };
   const drawRipples = c => { for (let i = 0; i < NR; i++) { const q = rp[i]; if (!q.on) continue; const t = (now - q.t0) / 420; if (t >= 1) { q.on = false; continue; } c.globalAlpha = .45 * (1 - t); c.strokeStyle = '#f6e3a1'; c.lineWidth = 1.5; c.beginPath(); c.arc(q.x, q.y, 6 + EASE.out(t) * q.r, 0, TAU); c.stroke(); } c.globalAlpha = 1; };
 
+  /* ---------- Konfetti: Papierstreifen im Pool, gedreht über setTransform (kein save/restore je Stück) ---------- */
+  const NC = 170, fA = () => new Float32Array(NC), qx = fA(), qy = fA(), qvx = fA(), qvy = fA(), ql = fA(), qa = fA(), qs = fA(), qt = fA(), qu = fA(), qw = fA(), qh = fA(), qc = new Uint8Array(NC);
+  const CC = ['#f6e3a1', '#d4af37', '#e8c766', '#b8283f', '#1e8c5a', '#2a5db0', '#7d4fb8', '#f4ecd8', '#d99a2b'], CD = ['#b8995a', '#8a6a22', '#9c7a24', '#6d1424', '#0f5a39', '#163a75', '#4f2c7d', '#b5aa8e', '#8a5c10']; let qn = 0;
+  const cidx = c => { let i = CC.indexOf(c); if (i < 0 && typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) && CC.length < 60) { const k = hexRGB(c); i = CC.push(c) - 1; CD.push('rgb(' + (k[0] * .6 | 0) + ',' + (k[1] * .6 | 0) + ',' + (k[2] * .6 | 0) + ')'); } return Math.max(0, i); };
+  const conf = (x, y, vx, vy, col) => { const j = qn < NC ? qn++ : (Math.random() * NC) | 0; qx[j] = x; qy[j] = y; qvx[j] = vx; qvy[j] = vy; ql[j] = 2600 + Math.random() * 1200; qa[j] = Math.random() * TAU; qs[j] = (Math.random() - .5) * 5; qt[j] = Math.random() * TAU; qu[j] = 5 + Math.random() * 8; qw[j] = 4 + Math.random() * 4; qh[j] = 9 + Math.random() * 10; qc[j] = col; };
+  const pickC = o => Array.isArray(o.colors) && o.colors.length ? cidx(o.colors[(Math.random() * o.colors.length) | 0]) : (Math.random() < .45 ? (Math.random() * 3) | 0 : (Math.random() * 9) | 0);
+  fx.confetti = (x, y, o = {}) => { if (fx.reduced) return; const n = Math.min(NC, o.n || 40), up = o.up || 420, sp = o.spread === undefined ? 1.7 : o.spread; for (let i = 0; i < n; i++) { const a = -PI / 2 + (Math.random() - .5) * sp, v = up * (.45 + Math.random() * .75); conf(x, y, Math.cos(a) * v, Math.sin(a) * v, pickC(o)); } };
+  fx.rain = (o = {}) => { if (fx.reduced) return; const n = Math.min(NC, o.n || 60); for (let i = 0; i < n; i++) conf(Math.random() * K.W, -20 - Math.random() * K.H * .5, (Math.random() - .5) * 60, 60 + Math.random() * 90, pickC(o)); };
+  const stepConf = d => { for (let i = qn - 1; i >= 0; i--) { ql[i] -= d * 1000; if (ql[i] <= 0 || qy[i] > K.H + 30) { qn--; if (i !== qn) { qx[i] = qx[qn]; qy[i] = qy[qn]; qvx[i] = qvx[qn]; qvy[i] = qvy[qn]; ql[i] = ql[qn]; qa[i] = qa[qn]; qs[i] = qs[qn]; qt[i] = qt[qn]; qu[i] = qu[qn]; qw[i] = qw[qn]; qh[i] = qh[qn]; qc[i] = qc[qn]; } continue; }
+    qvy[i] += 430 * d; if (qvy[i] > 150) qvy[i] += (150 - qvy[i]) * Math.min(1, d * 5); qvx[i] *= 1 - d * 1.5; qt[i] += qu[i] * d; qa[i] += qs[i] * d; qx[i] += (qvx[i] + Math.sin(qt[i] * .6) * 34) * d; qy[i] += qvy[i] * d; } };
+  let oc = null; const drawConf0 = () => { const c = oc, s = S(); for (let i = 0; i < qn; i++) { const co = Math.cos(qa[i]) * s, si = Math.sin(qa[i]) * s, f = Math.cos(qt[i]), k = Math.abs(f) < .14 ? .14 : f; c.globalAlpha = ql[i] < 500 ? ql[i] / 500 : 1; c.fillStyle = f > 0 ? CC[qc[i]] : CD[qc[i]]; c.setTransform(co, si, -si * k, co * k, qx[i] * s, qy[i] * s); c.fillRect(-qw[i] / 2, -qh[i] / 2, qw[i], qh[i]); } c.globalAlpha = 1; c.setTransform(s, 0, 0, s, 0, 0); };
+  const drawConf = c => { if (!qn) return; oc = c; raw(drawConf0); };
+
+  /* ---------- Schockwelle, Kombo-Text, Lichtstrahlen, Leuchtspur ---------- */
+  const NS = 8, sw = []; for (let i = 0; i < NS; i++) sw.push({ on: false, x: 0, y: 0, t0: 0, d: 1, r: 0, w: 0, c: '' });
+  fx.shock = (x, y, o = {}) => { if (fx.reduced) return; const q = sw.find(v => !v.on) || sw[0]; q.on = true; q.x = x; q.y = y; q.t0 = now; q.d = o.ms || 520; q.r = o.r || 120; q.w = o.w || 10; q.c = o.color || '#f6e3a1'; };
+  const drawShock = c => { for (let i = 0; i < NS; i++) { const q = sw[i]; if (!q.on) continue; const t = (now - q.t0) / q.d; if (t >= 1) { q.on = false; continue; } const r = 4 + EASE.quart(t) * q.r, b = 1 - t; c.strokeStyle = q.c; c.globalAlpha = .22 * b; c.lineWidth = q.w * 2.2 * b + 1; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.stroke(); c.globalAlpha = .75 * b; c.lineWidth = q.w * .5 * b + .6; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.stroke(); } c.globalAlpha = 1; };
+  const NK = 6, kb = []; for (let i = 0; i < NK; i++) kb.push({ on: false, t: '', x: 0, y: 0, t0: 0, d: 1, s: 0, c: '' });
+  fx.combo = (text, x, y, o = {}) => { const q = kb.find(v => !v.on) || kb[0]; q.on = true; q.t = String(text); q.x = x; q.y = y; q.t0 = now; q.d = fx.reduced ? 600 : o.ms || 1000; q.s = o.size || 44; q.c = o.color || ''; };
+  const drawCombo = c => { for (let i = 0; i < NK; i++) { const q = kb[i]; if (!q.on) continue; const t = (now - q.t0) / q.d; if (t >= 1) { q.on = false; continue; } const e = fx.reduced ? 1 : Math.max(.01, EASE.elastic(clamp(t / .55, 0, 1)));
+    c.save(); c.globalAlpha = t > .75 ? (1 - t) * 4 : 1; c.translate(q.x, q.y); c.scale(e, e); c.font = '700 ' + q.s + 'px ' + K.SERIF; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = q.s * .16; c.strokeStyle = 'rgba(8,7,5,.7)'; c.strokeText(q.t, 0, q.s * .05); c.fillStyle = '#5e4513'; c.fillText(q.t, 0, q.s * .07); c.fillStyle = q.c || K.gold(-q.s * .75, 0); c.fillText(q.t, 0, 0); c.restore(); } };
+  let RAYS = null;
+  fx.rays = (c, x, y, r, o = {}) => { if (!RAYS) RAYS = mk(320, 320, (g, w) => { g.translate(w / 2, w / 2); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i % 2 ? .07 : .12), q = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); q.addColorStop(0, 'rgba(255,236,176,.85)'); q.addColorStop(.35, 'rgba(236,196,96,.4)'); q.addColorStop(1, 'rgba(212,175,55,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - b) * w / 2, Math.sin(a - b) * w / 2); g.lineTo(Math.cos(a + b) * w / 2, Math.sin(a + b) * w / 2); g.fill(); } });
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= o.a === undefined ? .35 : o.a; c.translate(x, y); if (!fx.reduced) c.rotate(now / 1000 * (o.speed === undefined ? .12 : o.speed)); c.drawImage(RAYS, -r, -r, r * 2, r * 2); c.restore(); };
+  fx.trail = (o = {}) => { const n = clamp(o.n || 18, 4, 64), X = new Float32Array(n), Y = new Float32Array(n), A = new Float64Array(n), life = o.ms || 320, w = o.w || 10, col = o.color || '#f6e3a1'; let at = 0, m = 0;
+    return { push(x, y) { if (fx.reduced) return; X[at] = x; Y[at] = y; A[at] = now; at = (at + 1) % n; if (m < n) m++; }, clear() { m = 0; },
+      draw(c = K.ctx) { if (m < 2 || fx.reduced) return; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = col; for (let k = 1; k < m; k++) { const a = (at - k + n) % n, b = (at - k - 1 + n * 2) % n, u = (now - A[b]) / life; if (u >= 1) break; const f = (1 - k / m) * (1 - u); c.globalAlpha = .55 * f; c.lineWidth = Math.max(.5, w * f); c.beginPath(); c.moveTo(X[a], Y[a]); c.lineTo(X[b], Y[b]); c.stroke(); } c.restore(); } }; };
+
+  /* ---------- Kamera-Stoß, Zeitlupe, Vibration ---------- */
+  let puA = 0, puT = 0, puD = 1, slF = 1, slT = 0, slD = 0;
+  fx.punch = (k = .05, ms = 260, x = K.W / 2, y = K.H / 2) => { if (fx.reduced) return; puA = clamp(k, -.2, .2); puT = now; puD = Math.max(1, ms); fx._px = x; fx._py = y; };
+  fx.punchScale = () => { if (!puA) return 0; const t = (now - puT) / puD; if (t >= 1) { puA = 0; return 0; } return puA * (1 - t) * (1 - t) * (1 - t); };
+  fx.slowmo = (f = .35, ms = 420) => { if (fx.reduced) return; slF = clamp(f, .05, 1); slT = now; slD = Math.min(3000, ms); };
+  Object.defineProperty(fx, 'timeScale', { get: () => { if (!slD) return 1; const t = (now - slT) / slD; if (t >= 1) { slD = 0; return 1; } return t < .65 ? slF : slF + (1 - slF) * (t - .65) / .35; } });
+  fx.haptic = (ms = 8) => { try { const a = navigator.userActivation; if (!K.muted && navigator.vibrate && a && a.hasBeenActive) navigator.vibrate(ms); } catch (e) {} };
+
   /* ---------- Zählwerk ---------- */
   const cnt = new Map();
   fx.count = (id, target, ms = 600) => { target = Number.isFinite(+target) ? +target : 0; let e = cnt.get(id); if (!e) { e = { cur: target, from: target, to: target, t0: now, ms }; if (cnt.size > 200) cnt.delete(cnt.keys().next().value); cnt.set(id, e); return target; }
@@ -79,10 +125,10 @@ function init(K) {
   fx.shine = (c, x, y, w, h, r, phase) => { if (fx.reduced || phase <= 0 || phase >= 1) return; c.save(); K.rr(x, y, w, h, r); c.clip(); const bw = h * 1.6; c.globalAlpha = Math.sin(phase * PI); c.drawImage(SHINE, x - bw + phase * (w + bw * 2), y, bw, h); c.restore(); };
 
   /* ---------- Frame-Hooks (von kit.js) ---------- */
-  fx.begin = (c, t) => { dt = Math.min(.05, Math.max(.001, (t - now) / 1000)); now = t; stepTween(t); stepParticles(dt); };
-  fx.clear = () => { pn = 0; pops.forEach(p => { p.on = false; }); rp.forEach(p => { p.on = false; }); shM = 0; flA = 0; tw.length = 0; };
+  fx.begin = (c, t) => { dt = Math.min(.05, Math.max(.001, (t - now) / 1000)); now = t; stepTween(t); stepParticles(dt); if (qn) stepConf(dt); };
+  fx.clear = () => { pn = 0; pops.forEach(p => { p.on = false; }); rp.forEach(p => { p.on = false; }); shM = 0; flA = 0; tw.length = 0; qn = 0; puA = 0; slD = 0; sw.forEach(p => { p.on = false; }); kb.forEach(p => { p.on = false; }); };
   fx.shakeOffset = () => { if (!shM) return null; const t = (now - shT0) / shD; if (t >= 1) { shM = 0; return null; } const a = shM * (1 - t) * (1 - t); fx._sx = Math.sin(t * 61) * a; fx._sy = Math.cos(t * 47) * a * .6; return true; };
-  fx.overlay = c => { drawRipples(c); drawParticles(c); drawPops(c); if (flA) { const t = (now - flT0) / flD; if (t >= 1) flA = 0; else { c.globalAlpha = flA * (1 - t); c.fillStyle = '#f6e3a1'; c.fillRect(0, 0, K.W, K.H); c.globalAlpha = 1; } } };
+  fx.overlay = c => { drawRipples(c); drawShock(c); drawParticles(c); drawConf(c); drawPops(c); drawCombo(c); if (flA) { const t = (now - flT0) / flD; if (t >= 1) flA = 0; else { c.globalAlpha = flA * (1 - t); c.fillStyle = '#f6e3a1'; c.fillRect(0, 0, K.W, K.H); c.globalAlpha = 1; } } };
   Object.defineProperty(fx, 'now', { get: () => now }); Object.defineProperty(fx, 'dt', { get: () => dt });
 
   /* =====================  3D-Helfer  ===================== */

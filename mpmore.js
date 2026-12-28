@@ -9,7 +9,7 @@ const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
 const line = (b, r, c, v) => { for (const [dr, dc] of DIRS) { const L = [r * 7 + c]; for (const sg of [1, -1]) for (let k = 1; k < 4; k++) { const rr = r + dr * k * sg, cc = c + dc * k * sg; if (rr < 0 || rr > 5 || cc < 0 || cc > 6 || b[rr * 7 + cc] !== v) break; L.push(rr * 7 + cc); } if (L.length >= 4) return L; } return null; };
 const slot = (b, c) => { for (let r = 5; r >= 0; r--) if (!b[r * 7 + c]) return r; return -1; };
 const okC4 = s => isObj(s) && Array.isArray(s.b) && s.b.length === 42 && s.b.every(v => v === 0 || v === 1 || v === 2) && Array.isArray(s.order) && s.order.length === 2 && s.order.every(v => typeof v === 'string' && v.length < 20) && (s.cur === 0 || s.cur === 1) && int(s.n, 0, 42) && int(s.last, -1, 41) && Array.isArray(s.line) && s.line.length <= 4 && s.line.every(v => int(v, 0, 41)) && (s.winner === null || typeof s.winner === 'string') && typeof s.draw === 'boolean' && (s.winner ? s.line.length >= 4 : s.line.length === 0) /* 5er-Reihe ist moeglich: line kann laenger als 4 sein */ && s.b.filter(Boolean).length === s.n;
-const A = { n: -1, fall: null, hover: 3, px: -1, armed: false, wt: 0 };
+const A = { n: -1, fall: null, hover: 3, px: -1, armed: false, wt: 0, noT: -1e9, noC: 0, noTxt: '', kn: 0 };
 const { isObj, int, L3, TAU, R, cl, EO, EB, RM, sh, rrp, spr, blit, lay, plate, status, shadowAt } = MPBoard;
 
 const geoC4 = x => lay(x, 7, 6, { max: 70, pad: 16, top: 62, under: 34 });
@@ -25,7 +25,7 @@ const chipSpr = (v, r) => spr('c4chip' + v, r * 2 + 4, r * 2 + 4, (g, w) => { co
   g.strokeStyle = 'rgba(246,227,161,.75)'; g.lineWidth = Math.max(1, r * .05); g.beginPath(); g.arc(c, c, r - r * .03, 0, TAU); g.stroke();
   L3.gem(c, c, r * .44, col, { cut: 'round', shadow: false, sparkle: false });
   const hl = g.createRadialGradient(c - r * .42, c - r * .5, 0, c - r * .42, c - r * .5, r * .6); hl.addColorStop(0, 'rgba(255,255,255,.5)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.beginPath(); g.arc(c, c, r, 0, TAU); g.fill(); });
-const chipAt = (cx, cy, r, v, a = 1) => { const c = chipSpr(v, Math.round(r)); ctx.save(); ctx.globalAlpha *= a; blit(c, cx - r - 2, cy - r - 2, r * 2 + 4, r * 2 + 4); ctx.restore(); };
+const chipAt = (cx, cy, r, v, a = 1, sq = 0, rot = 0) => { const c = chipSpr(v, Math.round(r)); ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy + r * sq); if (sq) ctx.scale(1 + sq * .7, 1 - sq); if (rot) ctx.rotate(rot); blit(c, -r - 2, -r - 2, r * 2 + 4, r * 2 + 4); ctx.restore(); };
 /* Gestell: Saphir-Lack mit Goldfasen um jedes Loch, Extrusion und Glanz – statisch als Sprite */
 const frameC4 = g => { const p = g.pad, cs = g.cs, w = g.bw + 2 * p, h = g.bh + 2 * p, d = Math.max(5, cs * .12), hr = cs * .4;
   return spr('c4frame', w + 4, h + d + 4, (c) => { c.translate(2, 2);
@@ -61,33 +61,38 @@ MP.add({ id: 'c4net', title: 'Vier gewinnt', desc: 'Vier Steine in eine Reihe.',
   draw(x, dt) { if (!okC4(x.s)) throw new Error('bad state'); R(() => drawC4(x, dt)); },
   move(x, m) { const c = colOf(x, m); if (c >= 0 && (A.armed || !K.ptr.down)) A.hover = c; },
   down(x, m) { const c = colOf(x, m); A.armed = c >= 0; if (A.armed) A.hover = c; },
-  up(x, m) { const c = colOf(x, m); if (A.armed && c >= 0) A.hover = c; if (A.armed && myTurn(x) && slot(x.s.b, A.hover) >= 0) x.act({ k: 'drop', c: A.hover }); A.armed = false; } });
+  up(x, m) { const c = colOf(x, m); if (A.armed && c >= 0) A.hover = c; if (A.armed && c >= 0 && okC4(x.s) && !x.over && !x.s.winner && !x.s.draw) { if (!myTurn(x)) no4(x, 'Du bist noch nicht dran'); else if (slot(x.s.b, A.hover) < 0) no4(x, 'Die Spalte ist voll'); else x.act({ k: 'drop', c: A.hover }); } A.armed = false; } });
+const no4 = (x, t) => { if (x.now - A.noT < 250) return; A.noT = x.now; A.noC = A.hover; A.noTxt = t; K.beep(240, 170, .11, 'sine', .05); };
 function drawC4(x, dt) {
   const { s } = x, g = geoC4(x), now = x.now, cs = g.cs, x0 = g.x0, y0 = g.y0, hr = cs * .4, cr = hr * .97, mine = myTurn(x), over = !!(s.winner || s.draw), rd = RM();
   const cx = i => x0 + (i % 7 + .5) * cs, cy = i => y0 + ((i / 7 | 0) + .5) * cs, topY = y0 - g.pad - cs * .55;
   if (A.n < 0 || s.n < A.n) { A.n = s.n; A.fall = null; A.wt = 0; }
   else if (s.n !== A.n) { if (s.n === A.n + 1 && s.last >= 0) { const f = A.fall = { i: s.last, v: s.b[s.last], y: 0, pv: 0, hit: false, done: false }; K.tween(f, { y: 1 }, 420 + (s.last / 7 | 0) * 60, 'bounce', () => { f.done = true; }); K.beep(300, 200, .08, 'sine', .05); } A.n = s.n; }
   const f = A.fall && !A.fall.done ? A.fall : null;
-  if (f && f.y < f.pv && f.pv > .9 && !f.hit) { f.hit = true; K.beep(160, 90, .1, 'sine', .08); K.fx.shake(2, 120); K.fx.burst(cx(f.i), cy(f.i) + hr * .8, { n: 7, speed: 80, life: 420, size: .55, gravity: 120, dir: -PI / 2, spread: 2.4 }); } if (f) f.pv = f.y;
+  if (f && f.y < f.pv && f.pv > .9 && !f.hit) { f.hit = true; A.ht = now; A.hi = f.i; if (K.fx.haptic) K.fx.haptic(10); K.beep(160, 90, .1, 'sine', .08); K.fx.shake(2, 120); K.fx.burst(cx(f.i), cy(f.i) + hr * .8, { n: 7, speed: 80, life: 420, size: .55, gravity: 120, dir: -PI / 2, spread: 2.4 }); } if (f) f.pv = f.y;
   L3.room();
   standC4(g);
   /* Rückwand hinter den Löchern (Tiefe), Spaltenlicht für die Auswahl */
   const bx = x0 - g.pad + 6, by = y0 - g.pad + 6, bw2 = g.bw + 2 * g.pad - 12, bh2 = g.bh + 2 * g.pad - 12;
   const bk = ctx.createLinearGradient(0, by, 0, by + bh2); bk.addColorStop(0, '#05070c'); bk.addColorStop(1, '#0c1220'); ctx.fillStyle = bk; rrp(ctx, bx, by, bw2, bh2, 14); ctx.fill();
   if (mine) { const k = rd ? .6 : .6 + .4 * Math.sin(now / 240), q = ctx.createLinearGradient(0, y0, 0, y0 + g.bh); q.addColorStop(0, `rgba(246,227,161,${.28 * k})`); q.addColorStop(1, `rgba(246,227,161,${.06 * k})`); ctx.fillStyle = q; ctx.fillRect(x0 + A.hover * cs + cs * .08, y0, cs * .84, g.bh); }
-  for (let i = 0; i < 42; i++) if (s.b[i] && !(f && f.i === i)) chipAt(cx(i), cy(i), cr, s.b[i]);
-  if (f) { const z = cy(f.i), yy = topY + (z - topY) * f.y; if (!rd && f.y < .85) chipAt(cx(f.i), yy - cs * .35, cr, f.v, .18); chipAt(cx(f.i), yy, cr, f.v); }
+  for (let i = 0; i < 42; i++) if (s.b[i] && !(f && f.i === i)) { const under = !rd && A.hi >= 0 && i % 7 === A.hi % 7 && i > A.hi && now - A.ht < 260; chipAt(cx(i), cy(i) + (under ? Math.sin((now - A.ht) / 16) * 1.6 * (1 - (now - A.ht) / 260) : 0), cr, s.b[i]); }
+  if (f) { const z = cy(f.i), yy = topY + (z - topY) * f.y; if (!rd && !f.hit) { chipAt(cx(f.i), yy - cs * .55, cr, f.v, .1); chipAt(cx(f.i), yy - cs * .3, cr, f.v, .2); } const q = f.hit ? cl(1 - (now - A.ht) / 170) : 0; chipAt(cx(f.i), yy, cr, f.v, 1, rd ? 0 : q * .16, rd || f.hit ? 0 : (1 - f.y) * (f.i % 2 ? 2.4 : -2.4)); }
   blit(frameC4(g), x0 - g.pad - 2, y0 - g.pad - 2, g.bw + 2 * g.pad + 4, g.bh + 2 * g.pad + Math.max(5, cs * .12) + 4);
+  const nu = (now - A.noT) / 1500; /* abgelehnt: Spalte glüht rot, der Stein schüttelt den Kopf */
+  if (nu >= 0 && nu < 1) { const a = cl((1 - nu) * 3); ctx.strokeStyle = `rgba(224,86,106,${.9 * a})`; ctx.lineWidth = 3; rrp(ctx, x0 + A.noC * cs + 3, y0 - 4, cs - 6, g.bh + 8, cs * .3); ctx.stroke(); }
   const tx = x0 + (A.hover + .5) * cs; A.px = A.px < 0 ? tx : A.px + (tx - A.px) * Math.min(1, dt * 16);
   if (mine && slot(s.b, A.hover) >= 0) { const bob = rd ? 0 : Math.sin(now / 220) * 3; shadowAt(A.px, y0 - g.pad + 2, cr * .8, .5); chipAt(A.px, topY + bob, cr, s.cur + 1);
     ctx.fillStyle = 'rgba(246,227,161,.8)'; ctx.beginPath(); ctx.moveTo(A.px - 6, topY + cr + 8 + bob); ctx.lineTo(A.px + 6, topY + cr + 8 + bob); ctx.lineTo(A.px, topY + cr + 15 + bob); ctx.closePath(); ctx.fill(); }
   s.order.forEach((id, i) => plate(x, g.pl[i], { name: x.nm(id), on: !over && s.cur === i, me: id === x.me, sub: id === x.me ? 'DU' : '', icon: (px, py, r) => chipAt(px, py, r * 1.05, i + 1) }));
-  if (s.winner && !f && s.line.length >= 4) { if (!A.wt) { A.wt = now; s.line.forEach(i => K.fx.burst(cx(i), cy(i), { n: 6, speed: 110, life: 700, size: .7, gravity: 40 })); K.beep(660, 990, .25, 'triangle', .06); }
+  if (s.winner && !f && s.line.length >= 4) { if (!A.wt) { A.wt = now; A.kn = 0; if (K.fx.punch) K.fx.punch(.03, 300); }
+    while (A.kn < s.line.length && (rd || now - A.wt > A.kn * 130)) { const i = s.line.slice().sort((p, q) => p % 7 - q % 7 || p - q)[A.kn]; K.fx.burst(cx(i), cy(i), { n: 8, speed: 120, life: 700, size: .7, gravity: 40 }); K.beep(520 * Math.pow(1.19, A.kn), 520 * Math.pow(1.19, A.kn), .14, 'triangle', .05); A.kn++; }
     const k = rd ? 1 : .6 + .4 * Math.sin((now - A.wt) / 170), a = Math.min(...s.line), z = Math.max(...s.line), q = rd ? 1 : EO((now - A.wt) / 420);
-    s.line.forEach(i => { L3.glow(cx(i), cy(i), hr * 1.6, '#f6e3a1', .35 * k); ctx.save(); ctx.strokeStyle = `rgba(246,227,161,${.6 + .4 * k})`; ctx.shadowColor = '#f6e3a1'; ctx.shadowBlur = 14 * k; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx(i), cy(i), hr + 1, 0, TAU); ctx.stroke(); ctx.restore(); });
+    s.line.slice().sort((p, r) => p % 7 - r % 7 || p - r).slice(0, A.kn).forEach(i => { L3.glow(cx(i), cy(i), hr * 1.6, '#f6e3a1', .35 * k); ctx.save(); ctx.strokeStyle = `rgba(246,227,161,${.6 + .4 * k})`; ctx.shadowColor = '#f6e3a1'; ctx.shadowBlur = 14 * k; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx(i), cy(i), hr + 1, 0, TAU); ctx.stroke(); ctx.restore(); });
     L3.beam(cx(a), cy(a), cx(a) + (cx(z) - cx(a)) * q, cy(a) + (cy(z) - cy(a)) * q, '#f6e3a1', 4); }
   else if (!s.winner) A.wt = 0;
-  if (!over) status(x, g, mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine);
+  if (nu >= 0 && nu < 1 && !over) { const w = 46 + A.noTxt.length * 8; ctx.save(); ctx.globalAlpha = cl((1 - nu) * 3); L3.plate(x.W / 2 - w / 2, g.sy - 24, w, 36, { r: 18, label: A.noTxt, size: 14, color: '#ffc9d0', fill: 'rgba(64,20,28,.97)', fill2: 'rgba(30,9,13,.98)' }); ctx.restore(); }
+  else if (!over) status(x, g, mine ? 'Du bist dran' : String(x.nm(s.order[s.cur])) + ' ist dran', mine);
 }
 
 /* ---------- Blitz-Duell ---------- */
@@ -125,9 +130,9 @@ const geoB = x => { const { W, H } = x, land = W > H * 1.15;
   const ph = Math.min(470, H * .56); return { land, p: { x: 12, y: 68, w: W - 24, h: ph }, sb: { x: 18, y: 68 + ph + 28, w: W - 36, h: H - ph - 68 - 40 }, R: Math.min(88, (W - 24) * .22) }; };
 function drawB(x) {
   const { s, me } = x, now = x.now, g = geoB(x), p = g.p, Rr = g.R, cx = p.x + p.w / 2, cy = p.y + (g.land ? 232 : 214), sig = s.round + s.phase, mine = has(s.locked, me), rd = RM();
-  if (sig !== B.sig) { B.sig = sig; B.t0 = now; if (s.phase === 'go') { K.beep(520, 1100, .2, 'sine', .09); K.fx.burst(cx, cy, { n: 18, speed: 220, life: 700, size: .8, gravity: 0 }); }
+  if (sig !== B.sig) { B.sig = sig; B.t0 = now; if (s.phase === 'go') { K.beep(520, 1100, .2, 'sine', .09); [-1, 1].forEach(d => K.fx.burst(cx + d * Rr * 1.12, cy, { n: 9, speed: 190, life: 600, size: .8, gravity: 0 })); if (K.fx.shock) K.fx.shock(cx, cy, { r: Rr * 2.1, ms: 480, color: '#9df0c4', w: 12 }); if (K.fx.haptic) K.fx.haptic(25); }
     else if (s.phase === 'show') { K.beep(s.win === me ? 700 : 300, s.win === me ? 1400 : 200, .3, 'triangle', .08); if (s.win === me) K.fx.burst(cx, cy, { n: 26, speed: 260, life: 1000, size: .9, dir: -PI / 2, spread: 3, gravity: 260 }); } else if (s.phase === 'wait') K.beep(300, 300, .05, 'sine', .04); }
-  if (mine && !B.lock) K.fx.shake(4, 220); B.lock = mine;
+  if (mine && !B.lock) { K.fx.shake(6, 260); K.beep(200, 90, .28, 'sawtooth', .035); if (K.fx.haptic) K.fx.haptic(40); } B.lock = mine;
   const t = now - B.t0, go = s.phase === 'go', show = s.phase === 'show' || s.phase === 'end', col = go ? BC.go : show ? (s.win === me ? BC.win : BC.show) : mine ? BC.early : BC.wait;
   const inner = L3.stage({ mat: 'velvet', x: p.x, y: p.y, w: p.w, h: p.h, r: 26 });
   /* Lauflicht-Rahmen am Bühnenrand */
@@ -146,6 +151,7 @@ function drawB(x) {
     ctx.fillStyle = on ? (go ? '#c8ffe2' : '#fff3c4') : 'rgba(90,70,30,.7)'; ctx.beginPath(); ctx.arc(bx, by, 4, 0, TAU); ctx.fill(); if (on) L3.glow(bx, by, 14, go ? '#3cc489' : '#f6e3a1', .5); }
   if (go && !rd) L3.glow(cx, cy, Rr * 2.4, '#3cc489', .55 * (1 - Math.min(.6, t / 1200)));
   else if (!show && !rd) L3.glow(cx, cy, Rr * 1.9, col, .16 + .08 * Math.sin(now / 300));
+  if (show && s.win === me && K.fx.rays && !rd) K.fx.rays(ctx, cx, cy, Rr * 2.1, { a: .3, speed: .15 });
   /* Buzzer: Goldfassung + gewölbte Kuppel */
   shadowAt(cx + 4, cy + Rr * .9, Rr * 1.15, .9);
   const bz = ctx.createLinearGradient(cx - Rr, cy - Rr, cx + Rr, cy + Rr); bz.addColorStop(0, '#fff1c0'); bz.addColorStop(.35, '#d4af37'); bz.addColorStop(.7, '#7a5a1c'); bz.addColorStop(1, '#c9a24a');
@@ -165,7 +171,7 @@ function drawB(x) {
   const my = cy + rb + 44;
   if (show && s.ms) L3.text(K.fx.count('bz-ms', s.ms, 450) + ' ms', cx, my, 30, '#f6e3a1', { weight: 600 });
   else T(go ? 'Tippe jetzt – irgendwo!' : mine ? 'Gesperrt bis zur nächsten Runde' : s.phase === 'wait' ? 'Tippe, sobald der Buzzer grün wird' : '', cx, my + 6, 14, '#e9dcc0', 'center', '600');
-  if (s.msg) { const mw = Math.min(p.w - 60, 340); L3.plate(cx - mw / 2, my + 30, mw, 38, { r: 19, label: s.msg.slice(0, 40), size: 15, color: '#f4ecd8' }); }
+  if (s.msg) { const mw = Math.min(p.w - 60, 340); ctx.save(); L3.plate(cx - mw / 2, my + 30, mw, 38, { r: 19, label: s.msg.slice(0, 40), size: 15, color: '#f4ecd8' }); ctx.restore(); } // save: die Beschriftung verstellt sonst die Grundlinie aller weiteren Texte
   /* Punktetafel */
   const sb = g.sb, n = s.order.length, cols = !g.land && n > 6 ? 2 : 1, per2 = Math.ceil(n / cols), rh = Math.max(30, Math.min(52, (sb.h - 30) / per2 - 8)), cw = (sb.w - (cols - 1) * 10) / cols;
   T('PUNKTETAFEL', sb.x + sb.w / 2, sb.y + 4, 11, '#b8995a', 'center', '700');

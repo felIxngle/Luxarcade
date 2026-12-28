@@ -189,7 +189,17 @@ P.fillRect = function (x, y, w, h) {
 /* ---- fx.js ---- */
 try {
 /* lux.arcade – Effekte & 3D-Helfer (Canvas 2D): Tweens, Partikel, Pop-Texte, Shake, Ripple, Zählwerke, Karte 3D, Würfel 3D.
-   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt. */
+   Wird von kit.js über LuxFX.init(K) eingebunden und als K.fx bereitgestellt.
+   Neue Helfer (alles aus Pools, bei „weniger Bewegung“ aus oder gedämpft):
+   fx.confetti(x, y, {n:40, up:420, spread:1.7, colors:[hex]})  – Papierstreifen in Gold und Juwelentönen, taumeln und fallen
+   fx.rain({n:60, colors})                                      – Konfetti von oben über die ganze Breite
+   fx.shock(x, y, {r:120, ms:520, color, w:10})                 – Schockwelle (Ring)
+   fx.trail({n:18, color, w:10, ms:320}) → {push(x, y), draw(ctx), clear()} – Leuchtspur: einmal anlegen, je Bild push + draw
+   fx.combo(text, x, y, {size:44, ms:1000, color})              – Kombo-Text mit federndem Auftritt
+   fx.rays(ctx, x, y, r, {a:.35, speed:.12})                    – drehende Lichtstrahlen, jedes Bild selbst hinter das Motiv zeichnen
+   fx.punch(k = .05, ms = 260, x, y)                            – Kamera-Stoß (kurzer Zoom um x/y, sonst Bildmitte), zeichnet kit.js
+   fx.slowmo(f = .35, ms = 420) / fx.timeScale                  – Zeitlupe: eigenes dt mit fx.timeScale malnehmen (Mini-Spiele bekommen dt schon verlangsamt)
+   fx.haptic(ms = 8)                                            – kurzer Vibrationsstoß, falls erlaubt */
 (() => {
 'use strict';
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -237,7 +247,7 @@ function init(K) {
   fx.sparkle = (x, y, w, h, n = 8) => fx.burst(x, y, { n, w, h, speed: 26, gravity: -10, life: 900, size: .9, kinds: [2, 3, 1] });
   fx.celebrate = (record, cx = K.W / 2, cy = K.H * .32) => { if (fx.reduced) return; const m = record ? 1 : .4;
     fx.burst(cx, cy, { n: Math.round(40 * m), speed: 300, life: 1200, size: .9, dir: -PI / 2, spread: 2.6, up: 40, gravity: 300 });
-    if (record) { setTimeout(() => fx.burst(cx - 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 160); setTimeout(() => fx.burst(cx + 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 300); fx.flash(.18, 420); }
+    if (record) { fx.shock(cx, cy, { r: 210, ms: 700, w: 14 }); fx.confetti(cx, cy + 10, { n: 46, up: 430, spread: 2.4 }); setTimeout(() => fx.rain({ n: 44 }), 260); setTimeout(() => fx.burst(cx - 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 160); setTimeout(() => fx.burst(cx + 150, cy + 30, { n: 16, speed: 240, life: 1000, size: .8, dir: -PI / 2, spread: 2, gravity: 300 }), 300); fx.flash(.18, 420); }
     else fx.sparkle(cx, cy + 4, 300, 8, 10); };
   const stepParticles = (d) => { for (let i = pn - 1; i >= 0; i--) { pl[i] -= d * 1000; if (pl[i] <= 0) { pn--; if (i !== pn) { px[i] = px[pn]; py[i] = py[pn]; pvx[i] = pvx[pn]; pvy[i] = pvy[pn]; pl[i] = pl[pn]; pm[i] = pm[pn]; ps[i] = ps[pn]; pg[i] = pg[pn]; pk[i] = pk[pn]; pr[i] = pr[pn]; } continue; } pvy[i] += pg[i] * d; pvx[i] *= (1 - d * .9); px[i] += pvx[i] * d; py[i] += pvy[i] * d; pr[i] += d * 2; } };
   const drawParticles = c => { if (!pn) return; c.save(); c.globalCompositeOperation = 'lighter';
@@ -259,6 +269,42 @@ function init(K) {
   fx.ripple = (x, y, r = 30) => { if (fx.reduced) return; const q = rp.find(v => !v.on) || rp[0]; q.on = true; q.x = x; q.y = y; q.t0 = now; q.r = r; };
   const drawRipples = c => { for (let i = 0; i < NR; i++) { const q = rp[i]; if (!q.on) continue; const t = (now - q.t0) / 420; if (t >= 1) { q.on = false; continue; } c.globalAlpha = .45 * (1 - t); c.strokeStyle = '#f6e3a1'; c.lineWidth = 1.5; c.beginPath(); c.arc(q.x, q.y, 6 + EASE.out(t) * q.r, 0, TAU); c.stroke(); } c.globalAlpha = 1; };
 
+  /* ---------- Konfetti: Papierstreifen im Pool, gedreht über setTransform (kein save/restore je Stück) ---------- */
+  const NC = 170, fA = () => new Float32Array(NC), qx = fA(), qy = fA(), qvx = fA(), qvy = fA(), ql = fA(), qa = fA(), qs = fA(), qt = fA(), qu = fA(), qw = fA(), qh = fA(), qc = new Uint8Array(NC);
+  const CC = ['#f6e3a1', '#d4af37', '#e8c766', '#b8283f', '#1e8c5a', '#2a5db0', '#7d4fb8', '#f4ecd8', '#d99a2b'], CD = ['#b8995a', '#8a6a22', '#9c7a24', '#6d1424', '#0f5a39', '#163a75', '#4f2c7d', '#b5aa8e', '#8a5c10']; let qn = 0;
+  const cidx = c => { let i = CC.indexOf(c); if (i < 0 && typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) && CC.length < 60) { const k = hexRGB(c); i = CC.push(c) - 1; CD.push('rgb(' + (k[0] * .6 | 0) + ',' + (k[1] * .6 | 0) + ',' + (k[2] * .6 | 0) + ')'); } return Math.max(0, i); };
+  const conf = (x, y, vx, vy, col) => { const j = qn < NC ? qn++ : (Math.random() * NC) | 0; qx[j] = x; qy[j] = y; qvx[j] = vx; qvy[j] = vy; ql[j] = 2600 + Math.random() * 1200; qa[j] = Math.random() * TAU; qs[j] = (Math.random() - .5) * 5; qt[j] = Math.random() * TAU; qu[j] = 5 + Math.random() * 8; qw[j] = 4 + Math.random() * 4; qh[j] = 9 + Math.random() * 10; qc[j] = col; };
+  const pickC = o => Array.isArray(o.colors) && o.colors.length ? cidx(o.colors[(Math.random() * o.colors.length) | 0]) : (Math.random() < .45 ? (Math.random() * 3) | 0 : (Math.random() * 9) | 0);
+  fx.confetti = (x, y, o = {}) => { if (fx.reduced) return; const n = Math.min(NC, o.n || 40), up = o.up || 420, sp = o.spread === undefined ? 1.7 : o.spread; for (let i = 0; i < n; i++) { const a = -PI / 2 + (Math.random() - .5) * sp, v = up * (.45 + Math.random() * .75); conf(x, y, Math.cos(a) * v, Math.sin(a) * v, pickC(o)); } };
+  fx.rain = (o = {}) => { if (fx.reduced) return; const n = Math.min(NC, o.n || 60); for (let i = 0; i < n; i++) conf(Math.random() * K.W, -20 - Math.random() * K.H * .5, (Math.random() - .5) * 60, 60 + Math.random() * 90, pickC(o)); };
+  const stepConf = d => { for (let i = qn - 1; i >= 0; i--) { ql[i] -= d * 1000; if (ql[i] <= 0 || qy[i] > K.H + 30) { qn--; if (i !== qn) { qx[i] = qx[qn]; qy[i] = qy[qn]; qvx[i] = qvx[qn]; qvy[i] = qvy[qn]; ql[i] = ql[qn]; qa[i] = qa[qn]; qs[i] = qs[qn]; qt[i] = qt[qn]; qu[i] = qu[qn]; qw[i] = qw[qn]; qh[i] = qh[qn]; qc[i] = qc[qn]; } continue; }
+    qvy[i] += 430 * d; if (qvy[i] > 150) qvy[i] += (150 - qvy[i]) * Math.min(1, d * 5); qvx[i] *= 1 - d * 1.5; qt[i] += qu[i] * d; qa[i] += qs[i] * d; qx[i] += (qvx[i] + Math.sin(qt[i] * .6) * 34) * d; qy[i] += qvy[i] * d; } };
+  let oc = null; const drawConf0 = () => { const c = oc, s = S(); for (let i = 0; i < qn; i++) { const co = Math.cos(qa[i]) * s, si = Math.sin(qa[i]) * s, f = Math.cos(qt[i]), k = Math.abs(f) < .14 ? .14 : f; c.globalAlpha = ql[i] < 500 ? ql[i] / 500 : 1; c.fillStyle = f > 0 ? CC[qc[i]] : CD[qc[i]]; c.setTransform(co, si, -si * k, co * k, qx[i] * s, qy[i] * s); c.fillRect(-qw[i] / 2, -qh[i] / 2, qw[i], qh[i]); } c.globalAlpha = 1; c.setTransform(s, 0, 0, s, 0, 0); };
+  const drawConf = c => { if (!qn) return; oc = c; raw(drawConf0); };
+
+  /* ---------- Schockwelle, Kombo-Text, Lichtstrahlen, Leuchtspur ---------- */
+  const NS = 8, sw = []; for (let i = 0; i < NS; i++) sw.push({ on: false, x: 0, y: 0, t0: 0, d: 1, r: 0, w: 0, c: '' });
+  fx.shock = (x, y, o = {}) => { if (fx.reduced) return; const q = sw.find(v => !v.on) || sw[0]; q.on = true; q.x = x; q.y = y; q.t0 = now; q.d = o.ms || 520; q.r = o.r || 120; q.w = o.w || 10; q.c = o.color || '#f6e3a1'; };
+  const drawShock = c => { for (let i = 0; i < NS; i++) { const q = sw[i]; if (!q.on) continue; const t = (now - q.t0) / q.d; if (t >= 1) { q.on = false; continue; } const r = 4 + EASE.quart(t) * q.r, b = 1 - t; c.strokeStyle = q.c; c.globalAlpha = .22 * b; c.lineWidth = q.w * 2.2 * b + 1; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.stroke(); c.globalAlpha = .75 * b; c.lineWidth = q.w * .5 * b + .6; c.beginPath(); c.arc(q.x, q.y, r, 0, TAU); c.stroke(); } c.globalAlpha = 1; };
+  const NK = 6, kb = []; for (let i = 0; i < NK; i++) kb.push({ on: false, t: '', x: 0, y: 0, t0: 0, d: 1, s: 0, c: '' });
+  fx.combo = (text, x, y, o = {}) => { const q = kb.find(v => !v.on) || kb[0]; q.on = true; q.t = String(text); q.x = x; q.y = y; q.t0 = now; q.d = fx.reduced ? 600 : o.ms || 1000; q.s = o.size || 44; q.c = o.color || ''; };
+  const drawCombo = c => { for (let i = 0; i < NK; i++) { const q = kb[i]; if (!q.on) continue; const t = (now - q.t0) / q.d; if (t >= 1) { q.on = false; continue; } const e = fx.reduced ? 1 : Math.max(.01, EASE.elastic(clamp(t / .55, 0, 1)));
+    c.save(); c.globalAlpha = t > .75 ? (1 - t) * 4 : 1; c.translate(q.x, q.y); c.scale(e, e); c.font = '700 ' + q.s + 'px ' + K.SERIF; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = q.s * .16; c.strokeStyle = 'rgba(8,7,5,.7)'; c.strokeText(q.t, 0, q.s * .05); c.fillStyle = '#5e4513'; c.fillText(q.t, 0, q.s * .07); c.fillStyle = q.c || K.gold(-q.s * .75, 0); c.fillText(q.t, 0, 0); c.restore(); } };
+  let RAYS = null;
+  fx.rays = (c, x, y, r, o = {}) => { if (!RAYS) RAYS = mk(320, 320, (g, w) => { g.translate(w / 2, w / 2); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i % 2 ? .07 : .12), q = g.createRadialGradient(0, 0, 0, 0, 0, w / 2); q.addColorStop(0, 'rgba(255,236,176,.85)'); q.addColorStop(.35, 'rgba(236,196,96,.4)'); q.addColorStop(1, 'rgba(212,175,55,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - b) * w / 2, Math.sin(a - b) * w / 2); g.lineTo(Math.cos(a + b) * w / 2, Math.sin(a + b) * w / 2); g.fill(); } });
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= o.a === undefined ? .35 : o.a; c.translate(x, y); if (!fx.reduced) c.rotate(now / 1000 * (o.speed === undefined ? .12 : o.speed)); c.drawImage(RAYS, -r, -r, r * 2, r * 2); c.restore(); };
+  fx.trail = (o = {}) => { const n = clamp(o.n || 18, 4, 64), X = new Float32Array(n), Y = new Float32Array(n), A = new Float64Array(n), life = o.ms || 320, w = o.w || 10, col = o.color || '#f6e3a1'; let at = 0, m = 0;
+    return { push(x, y) { if (fx.reduced) return; X[at] = x; Y[at] = y; A[at] = now; at = (at + 1) % n; if (m < n) m++; }, clear() { m = 0; },
+      draw(c = K.ctx) { if (m < 2 || fx.reduced) return; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = col; for (let k = 1; k < m; k++) { const a = (at - k + n) % n, b = (at - k - 1 + n * 2) % n, u = (now - A[b]) / life; if (u >= 1) break; const f = (1 - k / m) * (1 - u); c.globalAlpha = .55 * f; c.lineWidth = Math.max(.5, w * f); c.beginPath(); c.moveTo(X[a], Y[a]); c.lineTo(X[b], Y[b]); c.stroke(); } c.restore(); } }; };
+
+  /* ---------- Kamera-Stoß, Zeitlupe, Vibration ---------- */
+  let puA = 0, puT = 0, puD = 1, slF = 1, slT = 0, slD = 0;
+  fx.punch = (k = .05, ms = 260, x = K.W / 2, y = K.H / 2) => { if (fx.reduced) return; puA = clamp(k, -.2, .2); puT = now; puD = Math.max(1, ms); fx._px = x; fx._py = y; };
+  fx.punchScale = () => { if (!puA) return 0; const t = (now - puT) / puD; if (t >= 1) { puA = 0; return 0; } return puA * (1 - t) * (1 - t) * (1 - t); };
+  fx.slowmo = (f = .35, ms = 420) => { if (fx.reduced) return; slF = clamp(f, .05, 1); slT = now; slD = Math.min(3000, ms); };
+  Object.defineProperty(fx, 'timeScale', { get: () => { if (!slD) return 1; const t = (now - slT) / slD; if (t >= 1) { slD = 0; return 1; } return t < .65 ? slF : slF + (1 - slF) * (t - .65) / .35; } });
+  fx.haptic = (ms = 8) => { try { const a = navigator.userActivation; if (!K.muted && navigator.vibrate && a && a.hasBeenActive) navigator.vibrate(ms); } catch (e) {} };
+
   /* ---------- Zählwerk ---------- */
   const cnt = new Map();
   fx.count = (id, target, ms = 600) => { target = Number.isFinite(+target) ? +target : 0; let e = cnt.get(id); if (!e) { e = { cur: target, from: target, to: target, t0: now, ms }; if (cnt.size > 200) cnt.delete(cnt.keys().next().value); cnt.set(id, e); return target; }
@@ -269,10 +315,10 @@ function init(K) {
   fx.shine = (c, x, y, w, h, r, phase) => { if (fx.reduced || phase <= 0 || phase >= 1) return; c.save(); K.rr(x, y, w, h, r); c.clip(); const bw = h * 1.6; c.globalAlpha = Math.sin(phase * PI); c.drawImage(SHINE, x - bw + phase * (w + bw * 2), y, bw, h); c.restore(); };
 
   /* ---------- Frame-Hooks (von kit.js) ---------- */
-  fx.begin = (c, t) => { dt = Math.min(.05, Math.max(.001, (t - now) / 1000)); now = t; stepTween(t); stepParticles(dt); };
-  fx.clear = () => { pn = 0; pops.forEach(p => { p.on = false; }); rp.forEach(p => { p.on = false; }); shM = 0; flA = 0; tw.length = 0; };
+  fx.begin = (c, t) => { dt = Math.min(.05, Math.max(.001, (t - now) / 1000)); now = t; stepTween(t); stepParticles(dt); if (qn) stepConf(dt); };
+  fx.clear = () => { pn = 0; pops.forEach(p => { p.on = false; }); rp.forEach(p => { p.on = false; }); shM = 0; flA = 0; tw.length = 0; qn = 0; puA = 0; slD = 0; sw.forEach(p => { p.on = false; }); kb.forEach(p => { p.on = false; }); };
   fx.shakeOffset = () => { if (!shM) return null; const t = (now - shT0) / shD; if (t >= 1) { shM = 0; return null; } const a = shM * (1 - t) * (1 - t); fx._sx = Math.sin(t * 61) * a; fx._sy = Math.cos(t * 47) * a * .6; return true; };
-  fx.overlay = c => { drawRipples(c); drawParticles(c); drawPops(c); if (flA) { const t = (now - flT0) / flD; if (t >= 1) flA = 0; else { c.globalAlpha = flA * (1 - t); c.fillStyle = '#f6e3a1'; c.fillRect(0, 0, K.W, K.H); c.globalAlpha = 1; } } };
+  fx.overlay = c => { drawRipples(c); drawShock(c); drawParticles(c); drawConf(c); drawPops(c); drawCombo(c); if (flA) { const t = (now - flT0) / flD; if (t >= 1) flA = 0; else { c.globalAlpha = flA * (1 - t); c.fillStyle = '#f6e3a1'; c.fillRect(0, 0, K.W, K.H); c.globalAlpha = 1; } } };
   Object.defineProperty(fx, 'now', { get: () => now }); Object.defineProperty(fx, 'dt', { get: () => dt });
 
   /* =====================  3D-Helfer  ===================== */
@@ -351,8 +397,9 @@ const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 light
 // Kritzel-Party braucht mindestens drei Menschen und ist deshalb nicht Teil der Tagesspiel-Auswahl (die Reihenfolge der Tagesspiele bleibt so auch unverändert).
 // Meme-Fabrik kam später dazu und bleibt ebenfalls außerhalb der Tagesspiel-Auswahl (sonst verschöbe sich die Reihenfolge).
 // Goldschlund und Rudelnacht kamen ebenfalls später dazu und stehen aus demselben Grund nur hier.
-const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund', 'rudelnacht']);
-const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme rudelnacht'.split(' ');
+const NEUE = 'dame muehle schachnet heimlauf backgammon fuenf flotte domino kalaha leiter bluff wuerfel paarnet'.split(' ');
+const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund', 'rudelnacht'], NEUE);
+const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme rudelnacht'.split(' ').concat(NEUE);
 const RANKS = [[0, 'Novize'], [120, 'Bronze'], [360, 'Silber'], [800, 'Gold'], [1600, 'Platin'], [3200, 'Diamant'], [6400, 'Legende']];
 // Sicherheit: localStorage ist änderbar (Konsole, Fremdskripte) und wird teils per innerHTML angezeigt. Darum nur Zahlen und sichere Spiel-IDs übernehmen.
 const num = (v, max = 1e9) => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.min(Math.max(v, 0), max) : 0; };
@@ -410,6 +457,25 @@ function stats(d) { let plays = 0, records = 0, full = 0, variety = 0, multi = 0
 function achievements(d) { d = d || load(); const s = stats(d); return ACH.map(([id, title, desc, ok]) => ({ id, title, desc, won: d.ach.includes(id), ready: !!ok(d, s) })); }
 function laurels(g) { g = g || {}; return [g.plays >= 1, g.plays >= 10, (g.records || 0) >= 3]; }
 function rank(xp) { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; const cur = RANKS[i], nx = RANKS[i + 1]; return { name: cur[1], level: i, xp, next: nx ? nx[0] : null, nextName: nx ? nx[1] : null, pct: nx ? (xp - cur[0]) / (nx[0] - cur[0]) : 1 }; }
+// Rangreise: jeder Rang hat fünf gleich große Etappen, allein aus den XP-Schwellen gerechnet. Gespeichert wird dafür nichts.
+const ETAPPEN = 5;
+function weg(xp) { xp = num(xp === undefined ? load().xp : xp, 1e8); const o = [{ rang: 0, name: RANKS[0][1], nr: 0, von: ETAPPEN, xp: 0, ab: 0, tor: true, fertig: true }];
+  RANKS.slice(1).forEach(([b, n], i) => { const a = RANKS[i][0]; for (let k = 1; k <= ETAPPEN; k++) { const z = Math.round(a + (b - a) * k / ETAPPEN); o.push({ rang: k === ETAPPEN ? i + 1 : i, name: k === ETAPPEN ? n : RANKS[i][1], nr: k, von: ETAPPEN, xp: z, ab: o[o.length - 1].xp, tor: k === ETAPPEN, fertig: xp >= z }); } });
+  const j = o.findIndex(s => !s.fertig); if (j > 0) { o[j].jetzt = true; o[j].pct = (xp - o[j].ab) / (o[j].xp - o[j].ab); } return o; }
+// Die letzten sieben Tage, nur aus gespeicherten Daten: Serie und letzter Spieltag je Spiel. true = gespielt, null = darüber ist nichts gespeichert.
+function woche() { const d = load(), tage = new Set(); Object.keys(d.games).forEach(k => { const g = d.games[k]; if (g.last) tage.add(dayOf(new Date(g.last))); if (g.daily) tage.add(g.daily); });
+  if (d.streak.last && d.streak.n) { const s = String(d.streak.last), t = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)); for (let i = 0; i < Math.min(d.streak.n, 400); i++) { tage.add(dayOf(t)); t.setDate(t.getDate() - 1); } }
+  return Array.from({ length: 7 }, (_, i) => { const t = new Date(); t.setDate(t.getDate() - 6 + i); return { tag: dayOf(t), kurz: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][t.getDay()], heute: i === 6, gespielt: tage.has(dayOf(t)) || null }; }); }
+// Flache Medaillen als Platzhalter, bis die 3D-Fassung (rang3d.js) da ist, und für Geräte ohne WebGL
+const MF = [['#b9b09f', '#5d564c'], ['#e0a06a', '#7a431f'], ['#f4f7fa', '#8b939d'], ['#f6e3a1', '#a47c22'], ['#eef4fa', '#8496a8'], ['#e2f0ff', '#5f8fc4'], ['#f9e6a4', '#b08423']];
+function medaille(i, dunkel) { i = Math.min(6, Math.max(0, i | 0)); const id = 'lm' + i + (dunkel ? 'd' : ''), [a, b] = dunkel ? ['#3a342b', '#1c1914'] : MF[i], f = `url(#${id})`, k = dunkel ? '#14110d' : '#241b08';
+  const l = (x, y, s, c = k) => `<path fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="M-9-12H1v2h-3v20h7l2-5h2l-1 7H-9v-2h3v-20h-3z"/>`;
+  const blatt = [1, -1].map(s => Array.from({ length: 8 }, (_, n) => { const w = (90 - s * (16 + n * 19)) * Math.PI / 180; return `<ellipse cx="${(32 + Math.cos(w) * 23).toFixed(1)}" cy="${(33 + Math.sin(w) * 23).toFixed(1)}" rx="2.6" ry="6" transform="rotate(${(w * 180 / Math.PI + s * 28).toFixed(0)} ${(32 + Math.cos(w) * 23).toFixed(1)} ${(33 + Math.sin(w) * 23).toFixed(1)})"/>`; }).join('')).join('');
+  const F = [`<path fill="${f}" d="M9 35c0-13 9-21 24-21s23 8 23 19-9 18-24 18S9 46 9 35z"/>${l(32, 32, .8)}`, `<path fill="${f}" d="M32 6c8 1 15 3 21 7 1 22-6 36-21 45C17 49 10 35 11 13c6-4 13-6 21-7z"/><path fill="${k}" opacity=".35" d="M32 12c6 1 11 2 16 5 0 17-5 27-16 34-11-7-16-17-16-34 5-3 10-4 16-5z"/>${l(32, 30, .8, dunkel ? '#4a4338' : '#f3c795')}`,
+    `<path fill="${f}" d="M32 3l5 14 13-8-5 14 16 3-14 6 14 9-16 1 5 14-13-8-5 13-5-13-13 8 5-14-16-1 14-9-14-6 16-3-5-14 13 8z"/><circle cx="32" cy="31" r="12" fill="#15130f"/>${l(32, 31, .62, dunkel ? '#4a4338' : '#eef2f6')}`, `<g fill="${f}">${blatt}<circle cx="32" cy="32" r="17"/></g><circle cx="32" cy="32" r="13.5" fill="none" stroke="${k}" stroke-opacity=".4"/>${l(32, 32, .8)}`,
+    `<path fill="${f}" d="M32 9l20 11.5v23L32 55 12 43.500v-23z"/><path fill="#15130f" d="M32 17l13 7.500v15L32 47l-13-7.500v-15z"/>${l(32, 32, .66, dunkel ? '#4a4338' : '#eef4fa')}<ellipse cx="32" cy="32" rx="29" ry="9" fill="none" stroke="${f}" stroke-width="2.4" transform="rotate(-14 32 32)" stroke-dasharray="62 24 40 0"/>`,
+    `<path fill="${f}" d="M18 15h28l12 13-26 28L6 28z"/><g fill="none" stroke="${dunkel ? '#4a4338' : '#fff'}" stroke-opacity=".75"><path d="M6 28h52M18 15l6 13 8 28 8-28 6-13M24 28l8-13 8 13"/></g>`, `<path fill="${f}" d="M10 50l-4-28 14 11 12-20 12 20 14-11-4 28z"/><path fill="${b}" d="M10 50h44v5H10z"/><g fill="${dunkel ? '#4a4338' : '#d4324c'}"><circle cx="32" cy="42" r="3.600"/><circle cx="20" cy="43" r="2.400"/><circle cx="44" cy="43" r="2.400"/></g><g fill="${f}"><circle cx="6" cy="21" r="3"/><circle cx="32" cy="12" r="3.400"/><circle cx="58" cy="21" r="3"/></g>`];
+  return `<svg class="med" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${F[i]}</svg>`; }
 function record(game, score) {
   if (typeof game !== 'string' || !IDS.includes(game)) return 0;
   score = Number.isFinite(+score) ? Math.max(0, Math.min(1e9, Math.floor(+score))) : 0;
@@ -438,30 +504,70 @@ function record(game, score) {
   save(d);
   const r1 = rank(d.xp);
   try { const lw = { game, gain, isRecord, laurels: laurelsWon, streak: d.streak.n, streakUp, quests: questsDone, achievements: achNew, rankUp: r1.level > r0 ? r1.name : null, at: Date.now() }; record.last = lw; if (window.LuxProgress) window.LuxProgress.lastReward = lw; } catch (e) {}
+  if (r1.level > r0) try { sessionStorage.setItem(NEU, r1.level + ':' + r0); } catch (e) {}
   setTimeout(() => {
-    const A = window.Arcade, parts = [`+${gain} XP`];
+    const parts = [];
     if (streakUp && d.streak.n > 1) parts.push(`${d.streak.n} Tage Serie`);
     if (questsDone.length) parts.push(`Aufgabe erledigt: ${questsDone[0]}`);
     if (achNew.length) parts.push(`Erfolg: ${achNew.join(', ')}`);
-    if (r1.level > r0) celebrate(r1); else if (A && A.toast) A.toast(parts.join(' · '));
+    if (r1.level > r0) aufstieg(r1, r0, gain); else hinweis(gain, parts, r1);
   }, 2600);
   return gain;
 }
-// Rang-Aufstieg: kurzer, festlicher Moment über dem Spiel (nur DOM + textContent, kein HTML aus Daten)
-function celebrate(r) {
+// XP-Hinweis: Rangring, Zuwachs und Reststrecke. Fängt keine Klicks ab, stört also kein laufendes Spiel.
+let xpEl, xpT;
+function hinweis(gain, parts, r) {
+  try { stil(); if (!document.body) return; if (!xpEl) { xpEl = document.createElement('div'); xpEl.className = 'lux-xp'; xpEl.setAttribute('role', 'status'); xpEl.innerHTML = '<i><em></em></i><b></b><span></span>'; document.body.appendChild(xpEl); }
+    const [i, b, s] = xpEl.children; i.style.setProperty('--p', Math.max(.02, Math.min(1, r.pct)).toFixed(3)); i.firstChild.textContent = r.level + 1; b.textContent = `+${gain} XP`; s.textContent = parts.length ? parts.join(' · ') : r.next ? `noch ${(r.next - r.xp).toLocaleString('de-DE')} bis ${r.nextName}` : r.name;
+    xpEl.classList.remove('on'); void xpEl.offsetWidth; xpEl.classList.add('on'); clearTimeout(xpT); xpT = setTimeout(() => xpEl.classList.remove('on'), 3400);
+  } catch (e) { const A = window.Arcade; if (A && A.toast) A.toast([`+${gain} XP`].concat(parts).join(' · ')); }
+}
+// Läuft schon die nächste Runde, wartet die Feier, bis sie vorbei ist. Wer vorher geht, sieht sie auf der nächsten Website-Seite.
+const NEU = 'lux-rang-neu', spielt = () => !!(window.Kit && Kit.scene === 'play' && !window.MP);
+function aufstieg(r, von, gain) { if (!spielt()) return celebrate(r, von, gain); hinweis(gain, [`Neuer Rang: ${r.name}. Gefeiert wird nach der Runde.`], r); const t = setInterval(() => { if (!spielt()) { clearInterval(t); setTimeout(() => { if (!spielt()) celebrate(r, von, gain); else aufstieg(r, von, gain); }, 1400); } }, 700); }
+addEventListener('load', () => setTimeout(() => { try { const v = /^([1-6]):([0-5])$/.exec(sessionStorage.getItem(NEU) || ''); if (!v || !window.LuxSite) return; const r = rank(load().xp); if (r.level === +v[1]) celebrate(r, +v[2]); else sessionStorage.removeItem(NEU); } catch (e) {} }, 900));
+function stil() { if (document.getElementById('lux-rk-css')) return; const st = document.createElement('style'); st.id = 'lux-rk-css';
+  st.textContent = `.lux-rk{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,rgba(44,33,14,.97),rgba(9,8,6,.975) 62%);animation:luxrkIn .35s ease-out;color:#f4ecd8;font-family:"Avenir Next",system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;touch-action:none}
+.lux-rk .in{position:relative;display:grid;justify-items:center;padding:16px 20px max(20px,env(safe-area-inset-bottom));width:100%}
+.lux-rk .bu{position:relative;width:min(78vw,44vh,400px);aspect-ratio:1;outline:0}.lux-rk .bu canvas,.lux-rk .bu .med{position:absolute;inset:0;width:100%;height:100%}.lux-rk .bu .med{inset:14%;width:72%;height:72%}.lux-rk .bu.lebt .med{display:none}
+.lux-rk .str{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax;pointer-events:none;opacity:0;transition:opacity .9s;background:repeating-conic-gradient(rgba(246,227,161,.17) 0 5deg,transparent 9deg 16deg,rgba(212,175,55,.1) 19deg 21deg,transparent 25deg 30deg);-webkit-mask:radial-gradient(circle,#000 4%,transparent 42%);mask:radial-gradient(circle,#000 4%,transparent 42%);animation:luxrkR 50s linear infinite}
+.lux-rk .tx{opacity:0;transform:translateY(18px);transition:opacity .5s .15s,transform .6s .15s cubic-bezier(.2,.9,.3,1.2)}.lux-rk.da .tx{opacity:1;transform:none}.lux-rk.da .str{opacity:1}
+.lux-rk small{display:block;color:#d4af37;font-size:16px}.lux-rk h2{font:400 clamp(50px,13vw,104px)/1.04 Didot,"Bodoni 72","Playfair Display",Georgia,serif;margin:4px 0 8px;color:#f0d88a;text-shadow:0 2px 0 #6e5418,0 10px 30px rgba(0,0,0,.6)}.lux-rk .zl{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.lux-rk .zi{color:#b8ad97;font-size:15px;margin:6px 0 24px}
+.lux-rk button{font:600 17px "Avenir Next",system-ui,sans-serif;min-height:54px;min-width:200px;padding:0 34px;border-radius:16px;border:1px solid #e9cf7c;color:#1a1408;background:linear-gradient(#f0d583,#cfa935);box-shadow:inset 0 1px 0 #fff3c4,0 5px 0 #6e5418,0 16px 30px rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}.lux-rk button:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #fff3c4,0 1px 0 #6e5418}.lux-rk button:focus-visible{outline:3px solid #f6e3a1;outline-offset:4px}
+.lux-rk .fl{position:absolute;left:50%;top:38%;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:luxrkF 2.6s cubic-bezier(.15,.7,.4,1) both}.lux-rk .bu.beb .med{animation:luxrkB .95s ease-in}.lux-rk .bu.neu .med{animation:luxrkN .8s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes luxrkIn{from{opacity:0}}@keyframes luxrkR{to{transform:rotate(360deg)}}@keyframes luxrkF{0%{transform:translate(0,0) scale(.2);opacity:1}45%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:0}}@keyframes luxrkB{20%{transform:rotate(-3deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-6deg) scale(1.02)}80%{transform:rotate(7deg) scale(1.05)}100%{transform:scale(1.4);filter:brightness(4);opacity:0}}@keyframes luxrkN{from{transform:scale(.1) rotateY(540deg);filter:brightness(4)}}
+@media(max-height:560px){.lux-rk .in{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 30px}.lux-rk .bu{width:min(80vh,40vw)}.lux-rk h2{font-size:54px}}
+.lux-xp{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,24px) scale(.96);opacity:0;visibility:hidden;pointer-events:none;z-index:2147482000;display:flex;align-items:center;gap:11px;max-width:calc(100vw - 24px);padding:8px 18px 8px 9px;border-radius:999px;background:linear-gradient(#211c13,#13110d);border:1px solid rgba(212,175,55,.5);box-shadow:inset 0 1px 0 rgba(246,227,161,.18),0 3px 0 #050404,0 14px 30px rgba(0,0,0,.55);color:#cfc6b0;font:500 14px/1.25 "Avenir Next",system-ui,sans-serif;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.3),visibility 0s .4s}.lux-xp.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+.lux-xp i{--p:0;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#d4af37 calc(var(--p)*1turn),rgba(212,175,55,.2) 0)}.lux-xp em{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#15130f;color:#f6e3a1;font:700 13px system-ui,sans-serif}.lux-xp b{color:#f6e3a1;font-weight:700;font-size:16px;white-space:nowrap}.lux-xp span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}body.has-tab .lux-xp{bottom:calc(66px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){.lux-rk,.lux-rk .str,.lux-rk .bu .med{animation:none!important}.lux-rk .tx,.lux-xp{transition:none}.lux-rk .fl{display:none}}`; document.head.appendChild(st); }
+// Rang-Aufstieg: die alte Medaille bebt und zerspringt, die neue dreht sich aus dem Licht. Three.js wird erst hier geholt; ohne WebGL übernimmt die flache Medaille.
+let fest = false;
+function celebrate(r, von, gain) {
+  if (fest || !document.body || !r) return; fest = true; try { sessionStorage.removeItem(NEU); } catch (e) {}
+  let zu = () => { fest = false; };
   try {
-    if (!document.getElementById('lux-rk-css')) { const st = document.createElement('style'); st.id = 'lux-rk-css';
-      st.textContent = '.lux-rk{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(5,4,3,.88);animation:luxrkIn .35s ease-out;cursor:pointer}.lux-rk>div{text-align:center;color:#f4ecd8;font-family:"Avenir Next",system-ui,sans-serif;padding:24px}.lux-rk small{display:block;color:#9a917f;font-size:16px}.lux-rk b{display:block;font:400 clamp(52px,12vw,110px)/1.05 Didot,"Bodoni 72","Playfair Display",Georgia,serif;margin:14px 0 8px;color:#e3c56b}.lux-rk span{color:#9a917f;font-size:15px}.lux-rk i{position:absolute;width:8px;height:14px;top:-20px;border-radius:2px;animation:luxrkF linear forwards}@keyframes luxrkIn{from{opacity:0;transform:scale(1.04)}}@keyframes luxrkF{to{transform:translateY(110vh) rotate(720deg)}}@media(prefers-reduced-motion:reduce){.lux-rk,.lux-rk i{animation:none}.lux-rk i{display:none}}';
-      document.head.appendChild(st); }
-    const o = document.createElement('div'); o.className = 'lux-rk'; o.setAttribute('role', 'alert');
-    const box = document.createElement('div'), a = document.createElement('small'), b = document.createElement('b'), c = document.createElement('span');
-    a.textContent = 'Neuer Rang'; b.textContent = r.name; c.textContent = r.next ? `Nächstes Ziel: ${r.nextName} bei ${r.next} XP` : 'Höchster Rang erreicht'; box.append(a, b, c); o.appendChild(box);
-    for (let i = 0; i < 40; i++) { const f = document.createElement('i'); f.style.left = Math.random() * 100 + '%'; f.style.background = ['#f6e3a1', '#d4af37', '#9c7a24', '#f4ecd8'][i % 4]; f.style.animationDuration = 1.6 + Math.random() * 1.8 + 's'; f.style.animationDelay = Math.random() * .6 + 's'; o.appendChild(f); }
-    const close = () => o.remove(); o.onclick = close; setTimeout(close, 4200); document.body.appendChild(o);
-  } catch (e) {}
+    stil(); const ruhe = matchMedia('(prefers-reduced-motion:reduce)').matches, alt = Math.max(0, Math.min(6, von === undefined ? r.level - 1 : von)), vorher = document.activeElement, de = n => Math.round(n).toLocaleString('de-DE');
+    const o = document.createElement('div'); o.className = 'lux-rk'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'lux-rk-n');
+    o.innerHTML = `<div class="str"></div><div class="in"><div class="bu">${medaille(ruhe ? r.level : alt)}</div><div class="tx"><small>Neuer Rang</small><h2 id="lux-rk-n"></h2><div class="zl"></div><div class="zi"></div><button type="button">Weiter</button></div></div>`;
+    const $ = q => o.querySelector(q), bu = $('.bu'), kn = $('button'), zl = $('.zl'); $('h2').textContent = r.name; $('.zi').textContent = r.next ? `Nächstes Ziel: ${r.nextName} bei ${de(r.next)} XP` : 'Höher geht es nicht. Wir haben nachgesehen.'; zl.textContent = de(r.xp) + ' XP';
+    let b3 = null, da = false, weg = false, start = false; const uhren = [], nach = (f, ms) => uhren.push(setTimeout(f, ms));
+    const taste = e => { if (e.key === 'Tab') { e.preventDefault(); kn.focus(); } else if (e.type === 'keydown' && (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && document.activeElement !== kn))) { e.preventDefault(); zu(); } e.stopImmediatePropagation(); };
+    zu = () => { if (weg) return; weg = true; fest = false; uhren.forEach(clearTimeout); clearInterval(wacht); removeEventListener('keydown', taste, true); removeEventListener('keyup', taste, true); if (b3) b3.stopp(); o.remove(); try { if (vorher && vorher.focus) vorher.focus({ preventScroll: true }); } catch (e) {} };
+    const wacht = setInterval(() => { if (spielt()) zu(); }, 500); // beginnt trotzdem eine neue Runde, macht die Feier Platz
+    ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend', 'touchmove', 'mousedown', 'mouseup', 'click', 'wheel'].forEach(n => o.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    kn.addEventListener('click', () => zu()); addEventListener('keydown', taste, true); addEventListener('keyup', taste, true);
+    const ton = () => { try { if (localStorage.getItem('bpd-muted') === '1') return; const T = [523, 659, 784, 1047, 1319]; if (window.Kit && Kit.beep) return T.forEach((f, i) => setTimeout(() => { if (!weg) Kit.beep(f, f, i > 3 ? .5 : .16, 'triangle', .06); }, i * 95)); const C = window.AudioContext || window.webkitAudioContext; if (!C || !(navigator.userActivation || {}).hasBeenActive) return; const c = new C(); T.forEach((f, i) => { const t = c.currentTime + i * .095, s = c.createOscillator(), g = c.createGain(); s.type = 'triangle'; s.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + (i > 3 ? .8 : .25)); s.connect(g).connect(c.destination); s.start(t); s.stop(t + 1); }); setTimeout(() => c.close(), 2200); } catch (e) {} };
+    const knall = () => { if (da || weg) return; da = true; o.classList.add('da'); ton(); nach(() => { try { kn.focus({ preventScroll: true }); } catch (e) {} }, 350); nach(zu, 14000);
+      if (ruhe) return; for (let i = 0; i < 44; i++) { const f = document.createElement('i'), w = Math.random() * 6.283, d = 24 + Math.random() * 46; f.className = 'fl'; f.style.cssText = `--x:${(Math.cos(w) * d).toFixed(0)}vmin;--y:${(Math.sin(w) * d + 22).toFixed(0)}vmin;--r:${(Math.random() * 1440 - 720).toFixed(0)}deg;background:${['#f6e3a1', '#d4af37', '#9c7a24', '#f4ecd8'][i % 4]};animation-delay:${(Math.random() * .25).toFixed(2)}s`; o.appendChild(f); }
+      if (gain > 0) { const a = r.xp - gain, t0 = performance.now(), z = t => { if (weg) return; const k = Math.min(1, (t - t0) / 1100); zl.textContent = de(a + gain * (1 - Math.pow(1 - k, 3))) + ' XP'; if (k < 1) requestAnimationFrame(z); }; requestAnimationFrame(z); } };
+    const flach = () => { if (start || weg) return; start = true; if (ruhe) return knall(); bu.classList.add('beb'); nach(() => { bu.classList.remove('beb'); bu.innerHTML = medaille(r.level); bu.classList.add('neu'); knall(); }, 930); };
+    document.body.appendChild(o); try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    nach(flach, 2600); if (!window.WebGL2RenderingContext) flach();
+    else import('/rang3d.js').then(m => { if (weg) return; const spaet = start; b3 = m.rang(bu, spaet || ruhe ? r.level : alt, { gross: true }); if (!b3) return flach(); if (spaet) return; start = true; if (ruhe) return knall(); nach(() => b3.wechsel(r.level, { knall }), 350); nach(knall, 3500); }).catch(flach);
+  } catch (e) { zu(); }
 }
 window.LuxProgress = { load, rank, laurels, record, lastReward: null, daily: () => daily(DAILY_IDS), RANKS, game: id => load().games[id] || { plays: 0, best: 0, records: 0 }, today: day,
-  quests, achievements, streak: () => { const s = load().streak; return { n: s.last === day() || s.last === yesterday() ? s.n : 0, best: s.best, today: s.last === day() }; }, stats: () => stats(load()), celebrate };
+  quests, achievements, streak: () => { const s = load().streak; return { n: s.last === day() || s.last === yesterday() ? s.n : 0, best: s.best, today: s.last === day() }; }, stats: () => stats(load()), celebrate, weg, woche, medaille };
 // Jeden Score, den ein Spiel über Arcade.finish meldet, auch für den Fortschritt zählen
 let A;
 try {

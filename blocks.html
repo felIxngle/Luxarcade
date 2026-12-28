@@ -47,7 +47,7 @@ const SHAPES = [[[1]], [[1, 1]], [[1, 1, 1]], [[1, 1, 1, 1]], [[1, 1, 1, 1, 1]],
   [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]], [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]], [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[0, 1], [1, 1], [1, 0]], [[1, 0], [1, 1], [0, 1]],
   [[1, 0], [1, 0], [1, 1]], [[0, 1], [0, 1], [1, 1]], [[1, 1], [1, 0], [1, 0]], [[1, 1], [0, 1], [0, 1]]];
 let paused = false, startT = 0, grid, pieces, score = 0, best = 0, combo = 0, over = false, overAt = 0, drag = null, lines = 0, maxCombo = 0, moves = 0, clears = [], rings = [], shards = [], submitted = false;
-const popT = {};
+const popT = {}; let snap = null, back = null; /* Einrasten am Ziel, Rückflug in die Ablage */
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('bpd-best')); } catch (e) {}
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
@@ -58,7 +58,7 @@ function refill() { for (let t = 0; t < 200; t++) { pieces = [newPiece(), newPie
   /* Garantie: Solange ein freies Feld existiert, muss mindestens ein Teil passen (1×1) – sonst falsches Game Over / Soft-Lock */
   if (!pieces.some(p => fitsAnywhere(p.sh)) && grid.some(r => r.some(v => v === null))) pieces[0] = { sh: [[1]], ci: rnd(7), used: false, born: performance.now() };
   const n = performance.now(); pieces.forEach((p, i) => p.born = n + 150 + i * 110); }
-function reset() { window.__luxRec = false; submitted = false; grid = Array.from({ length: N }, () => Array(N).fill(null)); score = 0; combo = 0; over = false; drag = null; lines = 0; maxCombo = 0; moves = 0; clears = []; rings = []; shards = []; for (const k in popT) delete popT[k]; refill(); let guard = 0; while (!pieces.some(p => !p.used && fitsAnywhere(p.sh)) && guard++ < 50) refill(); }
+function reset() { window.__luxRec = false; submitted = false; grid = Array.from({ length: N }, () => Array(N).fill(null)); score = 0; combo = 0; over = false; drag = null; lines = 0; maxCombo = 0; moves = 0; clears = []; rings = []; shards = []; for (const k in popT) delete popT[k]; snap = back = null; refill(); let guard = 0; while (!pieces.some(p => !p.used && fitsAnywhere(p.sh)) && guard++ < 50) refill(); }
 function linesAfter(sh, gx, gy) {
   const g = grid.map(r => r.slice()); for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) g[gy + y][gx + x] = 1;
   const rows = [], cols = []; for (let y = 0; y < N; y++) if (g[y].every(v => v !== null)) rows.push(y); for (let x = 0; x < N; x++) if (g.every(r => r[x] !== null)) cols.push(x); return { rows, cols };
@@ -81,12 +81,12 @@ function place(p, gx, gy) {
     const names = ['', 'Super!', 'Toll!', 'Fantastisch!', 'Unglaublich!', 'Legendär!'], empty = grid.every(r => r.every(v => v === null)), mid = cc(3.5, 3.5);
     if (empty) { gain += 200; K.fx.pop('Perfekt!  +200', mid.x, mid.y, { size: 38, ms: 1400 }); K.fx.celebrate(false, mid.x, mid.y); buzz(60); K.beep(400, 1600, .6, 'sine', .1); }
     else K.fx.pop(names[Math.min(n, 5)], mid.x, mid.y - 20, { size: 34, ms: 1100 }), K.fx.pop(combo > 1 ? 'Combo ×' + combo + '  ·  +' + gain : '+' + gain, mid.x, mid.y + 18, { size: 18, color: P.ivory, ms: 1100, rise: 36 });
-    for (let i = 0; i < Math.min(n + 2, 6); i++) K.beep(520 + i * 110, 700 + i * 140, .22, 'triangle', .08, i * .06);
+    { const f = 440 * Math.pow(2, Math.min(12, (combo - 1) * 2) / 12), S = [1, 1.26, 1.5, 2, 2.52, 3]; for (let i = 0; i < Math.min(n + 2, 6); i++) K.beep(f * S[i], f * S[i] * 1.4, .22, 'triangle', .08, i * .06); } if (n > 1 && K.fx.shock) K.fx.shock(mid.x, mid.y, { r: CELL * 5, ms: 560 });
     buzz(25 + n * 10);
   } else { combo = 0; K.beep(320, 230, .1, 'square', .04); buzz(8); }
   score += gain; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('bpd-best', best); } catch (e) {} }
   if (pieces.every(q => q.used)) refill();
-  if (!pieces.some(q => !q.used && fitsAnywhere(q.sh))) { over = true; overAt = now + 700; if (!submitted) { submitted = true; Arcade.finish('blocks', score); } setTimeout(() => K.beep(300, 60, .9, 'sawtooth', .08), 300); }
+  if (!pieces.some(q => !q.used && fitsAnywhere(q.sh))) { over = true; overAt = now + 1150; if (!submitted) { submitted = true; Arcade.finish('blocks', score); } setTimeout(() => K.beep(300, 60, .9, 'sawtooth', .08), 300); }
 }
 const goMenu = () => { if (!over && score > 0 && !submitted) { submitted = true; Arcade.finish('blocks', score); } paused = false; over = false; drag = null; K.go('menu'); };
 const startGame = () => { K.audio(); reset(); paused = false; K.go('play'); startT = performance.now(); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); };
@@ -120,13 +120,16 @@ function boardBg() {
   window.__luxRaw ? window.__luxRaw(f) : f(); BGC = { key, c }; return c;
 }
 function block(x, y, s, ci, a = 1, sc = 1) { ctx.save(); ctx.globalAlpha *= a; if (sc !== 1) { ctx.translate(x + s / 2, y + s / 2); ctx.scale(sc, sc); ctx.translate(-s / 2, -s / 2); ctx.drawImage(spr(ci, s), 0, 0, s, s); } else ctx.drawImage(spr(ci, s), x, y, s, s); ctx.restore(); }
-function target() { if (!drag) return null; const sh = pieces[drag.i].sh, px = drag.x - sh[0].length * CELL / 2, py = drag.y - sh.length * CELL / 2, gx = Math.round((px - BX) / CELL), gy = Math.round((py - BY) / CELL); return { gx, gy, ok: canPlace(sh, gx, gy), px, py }; }
+function target() { if (!drag) return null; const sh = pieces[drag.i].sh, px = drag.x - sh[0].length * CELL / 2, py = drag.y - sh.length * CELL / 2; let gx = Math.round((px - BX) / CELL), gy = Math.round((py - BY) / CELL), ok = canPlace(sh, gx, gy);
+  /* Magnet: knapp daneben gehalten rastet das Teil in das nächste freie Feld ein */
+  if (!ok) { let bd = CELL * .85, b = null; for (let oy = -1; oy < 2; oy++) for (let ox = -1; ox < 2; ox++) { const d = Math.hypot(BX + (gx + ox) * CELL - px, BY + (gy + oy) * CELL - py); if (d < bd && canPlace(sh, gx + ox, gy + oy)) { bd = d; b = [gx + ox, gy + oy]; } } if (b) { gx = b[0]; gy = b[1]; ok = true; } }
+  return { gx, gy, ok, px, py }; }
 function game(now) {
   geo(); const { W, H } = K, since = now - startT, hd = K.ease(since / 500), dt = K.dt || .016;
   if (window.Lux3D) { const pd = K.land ? 12 : 6, rim = Math.max(8, Math.min(18, (N * CELL + 2 * pd + 30) * .028)); Lux3D.stage({ mat: 'walnut', x: BX - pd - rim, y: BY - pd - rim, w: N * CELL + 2 * (pd + rim), h: N * CELL + 2 * (pd + rim), r: 22 }); }
-  ctx.globalAlpha = hd;
-  K.txt('PUNKTE', 22, 30, 11, P.muted, 'left', '700'); K.txt(String(K.fx.count('bs', score, 450)), 22, 66, 36, P.ivory, 'left');
-  K.txt('REKORD', W - 22, 30, 11, P.muted, 'right', '700'); K.txt(String(best), W - 22, 60, 24, P.goldLight, 'right');
+  ctx.globalAlpha = hd; const hp = Math.min(150, (W - 116) / 2 - 12); if (window.Lux3D) { Lux3D.plate(12, 10, hp, 64, { r: 14 }); Lux3D.plate(W - 12 - hp, 10, hp, 64, { r: 14 }); }
+  K.txt('PUNKTE', 26, 30, 10, P.muted, 'left', '700'); K.txt(String(K.fx.count('bs', score, 450)), 26, 62, 30, P.ivory, 'left');
+  K.txt('REKORD', W - 26, 30, 10, P.muted, 'right', '700'); K.txt(String(best), W - 26, 61, 24, P.goldLight, 'right');
   if (!over && !paused) { K.circle('☰', W / 2 - 24, 36, () => { paused = true; }); K.circle(K.muted ? '×' : '♪', W / 2 + 24, 36, K.toggleSound); }
   ctx.globalAlpha = 1;
   if (combo > 1) { ctx.save(); ctx.translate(W / 2, 90); const p = 1 + Math.sin(now / 120) * .05; ctx.scale(p, p); K.txt('Combo ×' + combo, 0, 0, 16, P.bernsteinLight); ctx.restore(); }
@@ -137,7 +140,9 @@ function game(now) {
   ctx.save(); K.rr(BX - 4, BY - 4, N * CELL + 8, N * CELL + 8, 14); ctx.clip();
   if (hl.rows.length || hl.cols.length) { ctx.fillStyle = `rgba(246,227,161,${pa})`; hl.rows.forEach(y => { K.rr(BX, BY + y * CELL + 1, N * CELL, CELL - 2, 8); ctx.fill(); }); hl.cols.forEach(x => { K.rr(BX + x * CELL + 1, BY, CELL - 2, N * CELL, 8); ctx.fill(); }); }
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (grid[y][x] === null) continue; const t0 = popT[x + ',' + y], t = t0 ? (now - t0) / 420 : 1;
-    block(BX + x * CELL, BY + y * CELL, CELL, grid[y][x], 1, t < 1 ? 1 + .24 * (1 - bounce(t)) : 1);
+    let ox = 0, oy = 0; if (snap && t0 === snap.t0) { const u = K.fx.reduced ? 1 : K.ease((now - snap.t0) / 110); ox = snap.dx * (1 - u); oy = snap.dy * (1 - u); }
+    block(BX + x * CELL + ox, BY + y * CELL + oy, CELL, grid[y][x], 1, t < 1 && !K.fx.reduced ? 1 + .14 * (1 - bounce(t)) : 1);
+    if (over) { const u = K.clamp((now - overAt + 1000 - (N - 1 - y) * 80 - x * 12) / 220, 0, 1); if (u > 0) { ctx.fillStyle = `rgba(24,21,17,${.66 * u})`; window.__luxRaw(() => { K.rr(BX + x * CELL + CELL * .05, BY + y * CELL + CELL * .05, CELL * .9, CELL * .9, CELL * .2); ctx.fill(); }); } } /* Ende: Steine erkalten von unten nach oben */
     if (hl.rows.includes(y) || hl.cols.includes(x)) { ctx.fillStyle = `rgba(246,227,161,${pa})`; K.rr(BX + x * CELL + 3, BY + y * CELL + 3, CELL - 6, CELL - 6, 8); ctx.fill(); } }
   if (tg && tg.ok) { const p = pieces[drag.i], sh = p.sh; for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) { block(BX + (tg.gx + x) * CELL, BY + (tg.gy + y) * CELL, CELL, p.ci, .42); ctx.strokeStyle = 'rgba(246,227,161,.7)'; ctx.lineWidth = 2; K.rr(BX + (tg.gx + x) * CELL + 3, BY + (tg.gy + y) * CELL + 3, CELL - 6, CELL - 6, 8); ctx.stroke(); } }
   for (let i = clears.length - 1; i >= 0; i--) { const c = clears[i], t = (now - c.t0) / 380, px = BX + c.x * CELL, py = BY + c.y * CELL;
@@ -154,18 +159,21 @@ function game(now) {
   // Ablage
   ctx.save(); ctx.globalAlpha = K.ease((since - 100) / 500); if (window.Lux3D) Lux3D.plate(trayBox.x, trayBox.y, trayBox.w, trayBox.h, { r: 20, fill: 'rgba(92,22,38,.95)', fill2: 'rgba(36,7,14,.97)' }); ctx.restore();
   pieces.forEach((p, i) => {
-    if (p.used || (drag && drag.i === i)) return; const { x: cx, y: cy } = slotC[i], ap = K.ease((now - p.born) / 380); if (ap <= 0) return;
+    if (p.used || (drag && drag.i === i) || (back && back.i === i)) return; const { x: cx, y: cy } = slotC[i], ap = K.ease((now - p.born) / 380); if (ap <= 0) return;
     const bob = Math.sin(now / 600 + i * 2) * 1.8, w = p.sh[0].length * TS, h = p.sh.length * TS, fits = fitsAnywhere(p.sh);
     for (let y = 0; y < p.sh.length; y++) for (let x = 0; x < p.sh[0].length; x++) if (p.sh[y][x]) block(cx - w / 2 + x * TS, cy - h / 2 + y * TS + bob + (1 - ap) * 30, TS, p.ci, fits ? ap : .3 * ap, ap);
   });
-  if (drag) { const p = pieces[drag.i], sh = p.sh, g2 = tg; ctx.fillStyle = 'rgba(0,0,0,.28)';
+  if (back) { const u = K.fx.reduced ? 1 : (now - back.t0) / 260, p = pieces[back.i]; if (u >= 1 || !p || p.used) back = null; else { const e = K.ease(u), s = CELL + (TS - CELL) * e, q = slotC[back.i], cx = back.x + (q.x - back.x) * e, cy = back.y + (q.y - back.y) * e, sh = p.sh; for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) block(cx + (x - sh[0].length / 2) * s, cy + (y - sh.length / 2) * s, s, p.ci); } }
+  if (drag) { const p = pieces[drag.i], sh = p.sh, g2 = Object.assign({}, tg), kf = K.fx.reduced ? 1 : 1 - Math.exp(-dt * 34);
+    /* Teil wächst beim Aufnehmen, folgt federnd und neigt sich in Zugrichtung */
+    drag.vx += (drag.x - drag.vx) * kf; drag.vy += (drag.y - drag.vy) * kf; drag.s += (1 - drag.s) * (K.fx.reduced ? 1 : 1 - Math.exp(-dt * 20)); const lean = K.fx.reduced ? 0 : K.clamp((drag.x - drag.vx) * .006, -.16, .16); g2.px = -sh[0].length * CELL / 2; g2.py = -sh.length * CELL / 2; ctx.save(); ctx.translate(drag.vx, drag.vy); ctx.rotate(lean); ctx.scale(drag.s, drag.s); ctx.fillStyle = 'rgba(0,0,0,.28)';
     for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) { K.rr(g2.px + x * CELL + 6, g2.py + y * CELL + 14, CELL - 4, CELL - 4, 9); ctx.fill(); }
-    for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) block(g2.px + x * CELL, g2.py + y * CELL, CELL, p.ci, .97, 1.05); }
+    for (let y = 0; y < sh.length; y++) for (let x = 0; x < sh[0].length; x++) if (sh[y][x]) block(g2.px + x * CELL, g2.py + y * CELL, CELL, p.ci, .97, 1.05); ctx.restore(); }
   for (let i = shards.length - 1; i >= 0; i--) { const q = shards[i]; q.life -= dt * 1.8; if (q.life <= 0) { shards.splice(i, 1); continue; } q.vy += 520 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt;
     ctx.save(); ctx.globalAlpha = Math.min(1, q.life * 1.5); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.col; ctx.beginPath(); ctx.moveTo(0, -q.r * 1.6); ctx.lineTo(q.r, q.r); ctx.lineTo(-q.r, q.r * .6); ctx.closePath(); ctx.fill(); ctx.restore(); }
   if (K.land) { K.txt('Teile ziehen · Reihen und Spalten füllen', 20, H - 10, 11, P.muted, 'left', '600'); K.txt('M Ton · R Neu · Esc Pause', W - 20, H - 10, 11, P.muted, 'right', '600'); }
   else K.txt('Teile ziehen · Reihen und Spalten füllen', W / 2, Math.min(H - 6, trayBox.y + trayBox.h + 18), 11, P.muted, 'center', '600');
-  if (over && now > overAt) K.over(now, { at: overAt, title: 'Game Over', big: score, again: restart, game: 'blocks', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best, `${lines} Linien · ${moves} Züge · Combo ×${maxCombo}`] });
+  if (over && now > overAt) K.over(now, { at: overAt, title: 'Game Over', big: score, again: restart, game: 'blocks', time: (overAt - startT) / 1000, lines: [window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best, `${lines} Linien · ${moves} Züge · Combo ×${maxCombo}`] });
   else if (paused) { ctx.fillStyle = 'rgba(8,8,10,.8)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#14120f'; K.rr(W / 2 - 160, H / 2 - 200, 320, 400, 22); ctx.fill(); ctx.strokeStyle = 'rgba(212,175,55,.4)'; ctx.lineWidth = 1; ctx.stroke(); K.stxt('Pause', W / 2, H / 2 - 136, 34, P.ivory);
     const y0 = H / 2 - 70; K.button('Weiter', W / 2, y0, 240, 52, () => { paused = false; }, { primary: true, size: 18 }); K.button('Neustart', W / 2, y0 + 62, 240, 48, restart, { size: 16 }); K.button(K.muted ? 'Ton: Aus' : 'Ton: An', W / 2, y0 + 118, 240, 48, K.toggleSound, { size: 16 }); K.button('Hauptmenü', W / 2, y0 + 174, 240, 48, goMenu, { size: 16 }); }
 }
@@ -191,10 +199,10 @@ K.run(now => {
   down(m, e) {
     if (over || paused) return;
     for (let i = 0; i < 3; i++) { const p = pieces[i]; if (p.used || performance.now() < p.born) continue; const c = slotC[i];
-      if (Math.abs(m.x - c.x) < slotHalf && Math.abs(m.y - c.y) < slotHalf) { const lift = e.pointerType === 'touch' ? 85 : 35; drag = { i, x: m.x, y: m.y - lift, lift, id: e.pointerId }; K.beep(700, 800, .04, 'sine', .04); break; } }
+      if (Math.abs(m.x - c.x) < slotHalf && Math.abs(m.y - c.y) < slotHalf) { const lift = e.pointerType === 'touch' ? 85 : 35; back = null; drag = { i, x: m.x, y: m.y - lift, lift, id: e.pointerId, vx: c.x, vy: c.y, s: TS / CELL }; K.beep(700, 800, .04, 'sine', .04); break; } }
   },
   move(m, e) { if (drag && e.pointerId === drag.id) { drag.x = m.x; drag.y = m.y - drag.lift; } },
-  up(m, e) { if (!drag || e.pointerId !== drag.id) return; const tg = target(), p = pieces[drag.i]; drag = null; if (over || paused) return; if (tg && tg.ok) place(p, tg.gx, tg.gy); else if (tg) K.beep(200, 150, .08, 'square', .03); },
+  up(m, e) { if (!drag || e.pointerId !== drag.id) return; const tg = target(), p = pieces[drag.i], d0 = drag; drag = null; if (over || paused) return; if (tg && tg.ok) { snap = { dx: d0.vx - p.sh[0].length * CELL / 2 - BX - tg.gx * CELL, dy: d0.vy - p.sh.length * CELL / 2 - BY - tg.gy * CELL, t0: 0 }; place(p, tg.gx, tg.gy); snap.t0 = popT[Object.keys(popT).reduce((a, k) => popT[k] > (popT[a] || 0) ? k : a, '')]; } else if (tg) { back = { i: d0.i, x: d0.vx, y: d0.vy, t0: performance.now() }; K.beep(260, 170, .1, 'sine', .04); } },
   key(e) {
     if (['Space', 'ArrowUp', 'ArrowDown'].includes(e.code)) e.preventDefault();
     if (K.scene === 'menu') { if (e.code === 'Enter' || e.code === 'Space') startGame(); else if (e.code === 'KeyH') K.go('help'); return; }

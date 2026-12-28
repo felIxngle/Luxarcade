@@ -17,6 +17,17 @@ const MAX_OPS = 700, MAX_PTS = 9000;
 const RGB = COLORS.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
 const mk = (tag, cls, par, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (par) par.appendChild(e); return e; };
 
+/* Weicher Strich: Kurvenstück von Punkt k-1 nach k. Es hängt nur von schon bekannten Punkten ab, das Bild ist also gleich,
+   egal in wie vielen Häppchen die Punkte ankommen. Scharfe Ecken (ab etwa 65°) bleiben Ecken. */
+function curve(g, p, k) {
+  const i = k * 2, x1 = p[i - 2], y1 = p[i - 1], x2 = p[i], y2 = p[i + 1];
+  if (k < 2) { g.lineTo(x2, y2); return; }
+  const ax = x1 - p[i - 4], ay = y1 - p[i - 3], bx = x2 - x1, by = y2 - y1, la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+  if (la < 1 || lb < 1 || ax * bx + ay * by < .42 * la * lb) { g.lineTo(x2, y2); return; }
+  const w = Math.atan2(ax * by - ay * bx, ax * bx + ay * by) / 2, c = Math.cos(w), s = Math.sin(w), t = Math.min(lb, la * 2) / 3 / lb;
+  g.bezierCurveTo(x1 + (bx * c + by * s) * t, y1 + (by * c - bx * s) * t, x2 - (bx * c - by * s) * t, y2 - (by * c + bx * s) * t, x2, y2);
+}
+
 /* ---------- Ebene: rendert Operationen auf 800×600 ---------- */
 function Layer() {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -29,7 +40,7 @@ function Layer() {
     g.strokeStyle = g.fillStyle = op.c === ERASER ? '#000' : COLORS[op.c];
     g.lineWidth = SIZES[op.s]; g.lineCap = 'round'; g.lineJoin = 'round';
     if (n === 1) { g.beginPath(); g.arc(p[0], p[1], SIZES[op.s] / 2, 0, 7); g.fill(); }
-    else { const s = Math.max(0, from - 1); g.beginPath(); g.moveTo(p[s * 2], p[s * 2 + 1]); for (let k = s + 1; k < n; k++) g.lineTo(p[k * 2], p[k * 2 + 1]); g.stroke(); }
+    else { const s = Math.max(0, from - 1); g.beginPath(); g.moveTo(p[s * 2], p[s * 2 + 1]); for (let k = s + 1; k < n; k++) curve(g, p, k); g.stroke(); }
     g.restore();
   }
   function fill(x, y, c) {
@@ -141,6 +152,10 @@ function create(o) {
       if (o.blind || cur.touch) { g.fillStyle = tool === 'erase' ? 'rgba(255,255,255,.8)' : COLORS[color]; g.globalAlpha = o.blind ? .9 : .35; g.fill(); g.globalAlpha = 1; }
     }
   }
+  /* kurzer Ring an der Stelle, an der gefüllt wurde; Tupfer an Farbe und Pinsel beim Umschalten */
+  const calm = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } })();
+  function splash(p, col) { if (calm) return; const i = mk('i', 'kz-splash', board); i.style.left = p.x / W * 100 + '%'; i.style.top = p.y / H * 100 + '%'; i.style.borderColor = col === '#ffffff' ? '#c3c3c3' : col; setTimeout(() => i.remove(), 520); }
+  const nudge = b => { if (calm || !b.animate) return; b.animate([{ transform: 'scale(.82)' }, { transform: 'scale(1.16)', offset: .55 }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); };
   const mark = () => { if (!dirty) { dirty = true; requestAnimationFrame(() => alive && redraw()); } };
   new ResizeObserver(mark).observe(board);
   function push(e) {
@@ -156,7 +171,7 @@ function create(o) {
       if (locked || ev.button > 0) return;
       ev.preventDefault(); const p = pos(ev); cur = p;
       if (full()) { if (o.onFull) o.onFull(); return; }
-      if (tool === 'fill') { push({ t: 'f', c: color, x: p.x, y: p.y }); return; }
+      if (tool === 'fill') { push({ t: 'f', c: color, x: p.x, y: p.y }); splash(p, COLORS[color]); return; }
       try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
       drawing = { id: ev.pointerId, x: p.x, y: p.y };
       push({ t: 'b', c: tool === 'erase' ? ERASER : color, s: size, x: p.x, y: p.y });
@@ -184,16 +199,17 @@ function create(o) {
     tb.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', tool !== 'erase' && +b.dataset.c === color));
     tb.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', +b.dataset.s === size));
     tb.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+    tb.style.setProperty('--pinsel', COLORS[color]); /* Pinselpunkte und Stift zeigen die gewählte Farbe */
   };
   if (o.edit && o.tools !== false) {
     tb = mk('div', 'kz-tools', el);
     const pal = mk('div', 'kz-pal', tb);
-    COLORS.forEach((c, i) => { const b = mk('button', 'kz-sw', pal); b.type = 'button'; b.dataset.c = i; b.style.background = c; b.title = CNAMES[i]; b.setAttribute('aria-label', 'Farbe ' + CNAMES[i]); b.onclick = () => { color = i; if (tool === 'erase') tool = 'pen'; sync(); }; });
+    COLORS.forEach((c, i) => { const b = mk('button', 'kz-sw', pal); b.type = 'button'; b.dataset.c = i; b.style.background = c; b.title = CNAMES[i]; b.setAttribute('aria-label', 'Farbe ' + CNAMES[i]); b.onclick = () => { color = i; if (tool === 'erase') tool = 'pen'; sync(); nudge(b); }; });
     const row = mk('div', 'kz-trow', tb);
-    SIZES.forEach((s, i) => { const b = mk('button', 'kz-sz', row); b.type = 'button'; b.dataset.s = i; b.title = 'Pinsel ' + SNAMES[i]; b.setAttribute('aria-label', 'Pinselgröße ' + SNAMES[i]); const d = mk('i', '', b); d.style.width = d.style.height = Math.min(22, 4 + s * .7) + 'px'; mk('span', '', b, SNAMES[i]); b.onclick = () => { size = i; sync(); }; });
-    const tool_ = (id, label) => { const b = mk('button', 'kz-tb', row); b.type = 'button'; b.dataset.t = id; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ICON[id]; b.onclick = () => { tool = id; sync(); }; };
+    SIZES.forEach((s, i) => { const b = mk('button', 'kz-sz', row); b.type = 'button'; b.dataset.s = i; b.title = 'Pinsel ' + SNAMES[i]; b.setAttribute('aria-label', 'Pinselgröße ' + SNAMES[i]); const d = mk('i', '', b); d.style.width = d.style.height = Math.min(22, 4 + s * .7) + 'px'; mk('span', '', b, SNAMES[i]); b.onclick = () => { size = i; sync(); nudge(b.firstChild); }; });
+    const tool_ = (id, label) => { const b = mk('button', 'kz-tb', row); b.type = 'button'; b.dataset.t = id; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ICON[id]; b.onclick = () => { tool = id; sync(); nudge(b.firstChild); }; };
     tool_('pen', 'Stift'); tool_('fill', 'Füllen'); tool_('erase', 'Radierer');
-    const act = (id, label, fn) => { const b = mk('button', 'kz-tb', row); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ICON[id]; b.onclick = () => { if (!locked) fn(); }; };
+    const act = (id, label, fn) => { const b = mk('button', 'kz-tb', row); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ICON[id]; b.onclick = () => { if (!locked) { fn(); nudge(b.firstChild); } }; };
     act('undo', 'Rückgängig (Strg+Z)', () => api.undo());
     act('clear', 'Alles leeren', () => api.clear());
     sync();

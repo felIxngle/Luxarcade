@@ -32,7 +32,7 @@ const K = Kit, ctx = K.ctx, P = K.PAL, N = 8, MOVES = 25, KINDS = 6, PI = Math.P
 const JW = ['rubin', 'bernstein', 'smaragd', 'saphir', 'amethyst', 'tuerkis'].map(n => [P[n + 'Dark'], P[n], P[n + 'Light']]);
 const rnd = K.rnd, clamp = K.clamp;
 let board, busy = false, sel = null, drag = null, score = 0, moves = MOVES, best = 0, over = false, overAt = 0, hint = 0, lastMove = performance.now(), bestCombo = 0, gen = 0, pending = 0, CELL = 44, BX = 24, BY = 120;
-const waiters = [], shards = [];
+const waiters = [], shards = []; let queued = null;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('m3-best')); } catch (e) {}
 function geo() { const { W, H } = K; if (K.land) { CELL = Math.floor(Math.max(30, Math.min(64, (H - 150) / 8, (W - 60) / 8))); BY = Math.max(96, (H - 8 * CELL) / 2 + 12); } else { CELL = Math.floor(Math.min((W - 44) / 8, (H - 220) / 8)); BY = 124 + Math.max(0, H - 220 - 8 * CELL) * .4; } BX = (W - 8 * CELL) / 2; }
@@ -83,16 +83,17 @@ const hasMoves = b => !!findMove(b);
 
 /* Bewegung per Tween; settle() wartet, bis alle laufenden Bewegungen fertig sind */
 function dec(g0) { if (g0 !== gen) return; if (--pending <= 0) { pending = 0; waiters.splice(0).forEach(f => f()); } }
-function mv(g, x, y, ms, ease) {
+function mv(g, x, y, ms, ease, dly = 0) {
   if (g.x === x && g.y === y) return; const g0 = gen;
   if (g.tw && !g.tw.fin) { g.tw.cancel(); g.tw.fin = 1; dec(g0); }
-  pending++; const o = g.tw = { fin: 0 }, t = K.tween(g, { x, y }, ms, ease, () => { if (o.fin) return; o.fin = 1; dec(g0); }); o.cancel = () => t && t.cancel();
+  pending++; const o = g.tw = { fin: 0 }, E = K.fx.EASE[ease] || (q => q), tot = ms + dly, fall = y - g.y > .02 && ease === 'bounce', t = K.tween(g, { x, y }, tot, q => { const u = (q * tot - dly) / ms; return u <= 0 ? 0 : E(Math.min(1, u)); }, () => { if (o.fin) return; o.fin = 1; if (fall) g.land = performance.now(); dec(g0); }); o.cancel = () => t && t.cancel();
 }
 const settle = () => new Promise(res => { if (!pending) res(); else waiters.push(res); });
 const wait = ms => new Promise(r => setTimeout(r, K.fx.reduced ? Math.min(ms, 40) : ms));
-function layoutGems() { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const g = board[r][c]; if (g) mv(g, c, r, 130 + Math.abs(g.y - r) * 85, g.y < r - .02 ? 'bounce' : 'inout'); } }
+function layoutGems() { for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const g = board[r][c]; if (!g) continue; const f = g.y < r - .02, d = Math.abs(g.y - r); mv(g, c, r, f ? 230 + 120 * Math.sqrt(d) : 170, f ? 'bounce' : 'inout', f ? (N - 1 - r) * 20 + c * 9 : 0); } } /* untere Steine fallen zuerst, Spalten versetzt */
 const cxy = (x, y) => ({ x: BX + (x + .5) * CELL, y: BY + (y + .5) * CELL });
-function breakGem(g, x, y) {
+function breakGem(g, x, y, dly = 0) {
+  if (dly && !K.fx.reduced) { const g0 = gen; setTimeout(() => { if (g0 === gen) breakGem(g, x, y); }, dly); return; }
   const q = cxy(x, y), c = JW[g.k];
   for (let i = 0; i < 5 && !K.fx.reduced; i++) { const a = Math.random() * 7, v = 60 + Math.random() * 130; if (shards.length < 140) shards.push({ x: q.x, y: q.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, r: CELL * (.05 + Math.random() * .06), rot: Math.random() * 7, vr: (Math.random() - .5) * 14, life: 1, col: c[1 + (i & 1)] }); }
   K.fx.burst(q.x, q.y, { n: 3, speed: 90, life: 520, size: .55, gravity: 120 }); if (!K.fx.reduced && flashes.length < 40) flashes.push({ x: q.x, y: q.y, t: 0, col: c[2] || '#f6e3a1' });
@@ -101,20 +102,21 @@ function breakGem(g, x, y) {
 async function trySwap(r1, c1, r2, c2) {
   if (busy || over) return; const g0 = gen;
   busy = true; sel = null; hint = 0;
+  { const a = board[r1][c1], b = board[r2][c2]; K.tween(a, { sc: 1.18 }, 85, 'out', () => K.tween(a, { sc: 1 }, 110, 'inout')); K.tween(b, { sc: .84 }, 85, 'out', () => K.tween(b, { sc: 1 }, 110, 'inout')); }
   swapIn(board, r1, c1, r2, c2); layoutGems(); K.beep(500, 600, .06, 'sine', .05);
   await settle(); if (g0 !== gen) return;
   let m = findMatches(board);
-  if (!m.size) { swapIn(board, r1, c1, r2, c2); layoutGems(); K.beep(250, 180, .12, 'square', .04); await settle(); if (g0 !== gen) return; busy = false; lastMove = performance.now(); return; }
+  if (!m.size) { swapIn(board, r1, c1, r2, c2); layoutGems(); K.beep(250, 180, .12, 'square', .04); await settle(); if (g0 !== gen) return; board[r1][c1].no = board[r2][c2].no = performance.now(); busy = false; lastMove = performance.now(); next(); return; }
   moves--; let chain = 0;
   while (m.size) {
     chain++; bestCombo = Math.max(bestCombo, chain);
     const n = m.size, gain = n * 10 * chain + (n > 3 ? (n - 3) * 20 : 0);
     score += gain; let sx = 0, sy = 0;
-    m.forEach(k => { const r = (k / N) | 0, c = k % N; breakGem(board[r][c], c, r); sx += c; sy += r; });
-    const q = cxy(sx / n, sy / n); K.fx.pop(chain > 1 ? 'Kette ×' + chain : n > 3 ? n + ' Juwelen!' : '+' + gain, q.x, q.y, { size: chain > 1 ? 30 : 24, ms: 1000 });
+    let bi = 0; const st = Math.min(34, 260 / n); [...m].sort((a, b) => (a % N + (a / N | 0)) - (b % N + (b / N | 0))).forEach(k => { const r = (k / N) | 0, c = k % N; breakGem(board[r][c], c, r, bi++ * st); sx += c; sy += r; });
+    const q = cxy(sx / n, sy / n); const qx = clamp(q.x, 80, K.W - 80); K.fx.pop('+' + gain, qx, q.y, { size: 24 + Math.min(12, chain * 3), ms: 900 }); if (chain > 1) { if (K.fx.combo) K.fx.combo('Kette ×' + chain, K.W / 2, BY + CELL * 1.2, { size: 30 + Math.min(22, chain * 5), ms: 950 }); else K.fx.pop('Kette ×' + chain, K.W / 2, BY + CELL * 1.2, { size: 30 }); } else if (n > 3) K.fx.pop(n + ' Juwelen!', qx, q.y - 30, { size: 20, ms: 1000 }); if (K.fx.shock && (chain > 2 || n > 4)) K.fx.shock(q.x, q.y, { r: CELL * 3 });
     if (chain > 1 || n > 3) K.fx.shake(Math.min(6, 2 + chain), 200);
-    for (let i = 0; i < Math.min(chain + 1, 5); i++) K.beep(500 + i * 120 + chain * 40, 800 + i * 150, .2, 'triangle', .07, i * .05);
-    await wait(270); if (g0 !== gen) return;
+    { const S = [0, 2, 4, 7, 9]; for (let i = 0; i < Math.min(n, 6); i++) { const o = chain - 1 + i, f = 440 * Math.pow(2, (S[o % 5] + 12 * Math.min(2, (o / 5) | 0)) / 12); K.beep(f, f * 1.5, .18, 'triangle', .065, i * st / 1000); } } /* Tonleiter klettert mit Steinen und Kette */
+    await wait(230 + n * st); if (g0 !== gen) return;
     m.forEach(k => { board[(k / N) | 0][k % N] = null; });
     for (let c = 0; c < N; c++) {   // Schwerkraft + Nachschub
       let free = 0;
@@ -126,11 +128,13 @@ async function trySwap(r1, c1, r2, c2) {
   }
   if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('m3-best', best); } catch (e) {} }
   if (!hasMoves(board)) { K.fx.pop('Neu gemischt!', K.W / 2, BY + 4 * CELL, { size: 28 }); await wait(500); if (g0 !== gen) return; board = randomBoard(); layoutGems(); await settle(); if (g0 !== gen) return; }
-  if (moves <= 0) { over = true; overAt = performance.now() + 500; if (score > 0) Arcade.finish('match3', score); K.beep(300, 60, .9, 'sawtooth', .08); }
-  busy = false; lastMove = performance.now();
+  if (moves <= 0) { over = true; overAt = performance.now() + 1250; if (score > 0) Arcade.finish('match3', score); K.beep(300, 60, .9, 'sawtooth', .08); }
+  busy = false; lastMove = performance.now(); next();
 }
+/* Wischer während einer Kaskade wird gemerkt und danach ausgeführt */
+function next() { const q = queued; queued = null; if (q && !over && !busy) trySwap(q[0], q[1], q[2], q[3]); }
 function start() {
-  window.__luxRec = false; K.audio(); gen++; pending = 0; waiters.length = 0; shards.length = 0; board = randomBoard(); score = 0; moves = MOVES; over = false; busy = false; sel = null; drag = null; bestCombo = 0; K.go('play'); lastMove = performance.now();
+  window.__luxRec = false; K.audio(); gen++; pending = 0; waiters.length = 0; shards.length = 0; board = randomBoard(); score = 0; moves = MOVES; over = false; busy = false; sel = null; drag = null; queued = null; bestCombo = 0; K.go('play'); lastMove = performance.now();
   board.forEach((row, r) => row.forEach(g => { g.y = r - N - (N - r) * .15; })); layoutGems(); busy = true; const g0 = gen; settle().then(() => { if (g0 === gen) busy = false; });
   K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
@@ -198,7 +202,7 @@ function sprite(k) {
   RAW(() => { g.translate(z / 2, z / 2); g.scale(K.scale, K.scale); drawFacetGem(g, k, s * .4); });
   e = { cv, z: z / K.scale }; SPR.set(key, e); return e;
 }
-function drawGem(k, cx, cy, sc, rot = 0, a = 1) { if (sc <= .01) return; const e = sprite(k); ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy); if (rot) ctx.rotate(rot); ctx.drawImage(e.cv, -e.z * sc / 2, -e.z * sc / 2, e.z * sc, e.z * sc); ctx.restore(); }
+function drawGem(k, cx, cy, sc, rot = 0, a = 1, sq = 0) { if (sc <= .01) return; const e = sprite(k); ctx.save(); ctx.globalAlpha *= a; ctx.translate(cx, cy); if (sq) { ctx.translate(0, CELL * .4 * sq); ctx.scale(1 + sq * .7, 1 - sq); } if (rot) ctx.rotate(rot); ctx.drawImage(e.cv, -e.z * sc / 2, -e.z * sc / 2, e.z * sc, e.z * sc); ctx.restore(); }
 /* Schmuckschatulle: vertiefte Samtmulden, im Offscreen-Cache */
 let TRAY = null;
 function tray() {
@@ -242,8 +246,11 @@ function game(now) {
     if (sel && sel.r === r && sel.c === c) { sc *= 1.08 + Math.sin(now / 110) * .03; lift = CELL * .08; }
     if (hs && hs.has(r * N + c)) { sc *= 1 + Math.sin(now / 140) * .07; lift = CELL * .04 * (1 + Math.sin(now / 140)); }
     if (drag && drag.r === r && drag.c === c && drag.moved) { q.x += clamp(drag.dx, -CELL, CELL) * .6; q.y += clamp(drag.dy, -CELL, CELL) * .6; lift = CELL * .1; }
-    if (lift && L3) L3.glow(q.x, q.y, CELL * .7, JW[g.k][2] || '#f6e3a1', .35);
-    drawGem(g.k, q.x, q.y - lift, sc, g.rot);
+    let sq = 0; if (!K.fx.reduced) { if (g.land) { const u = (now - g.land) / 240; if (u < 1) sq = .17 * Math.sin(u * PI) * (1 - u); }
+      if (g.no) { const u = (now - g.no) / 300; if (u < 1) q.x += Math.sin(u * 22) * CELL * .09 * (1 - u); }
+      if (over) { const u = clamp((now - overAt + 1250 - (r + c) * 48) / 380, 0, 1); lift += Math.sin(u * PI) * CELL * .42; if (u > 0 && u < 1) sc *= 1 + .12 * Math.sin(u * PI); } } /* Schlussapplaus: Welle durch alle Steine */
+    if (lift && L3 && !over) L3.glow(q.x, q.y, CELL * .7, JW[g.k][2] || '#f6e3a1', .35);
+    drawGem(g.k, q.x, q.y - lift, sc, g.rot, 1, sq);
   }
   ctx.restore();
   if (sel) RAW(() => { ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 2; ctx.globalAlpha = .65 + Math.sin(now / 150) * .3; K.rr(BX + sel.c * CELL + 3, BY + sel.r * CELL + 3, CELL - 6, CELL - 6, CELL * .2); ctx.stroke(); ctx.globalAlpha = 1; });
@@ -282,18 +289,19 @@ K.run(now => {
   else game(now);
 }, {
   down(m, e) {
-    if (busy || over) return; const c = Math.floor((m.x - BX) / CELL), r = Math.floor((m.y - BY) / CELL);
+    if (over) return; const c = Math.floor((m.x - BX) / CELL), r = Math.floor((m.y - BY) / CELL);
     if (r < 0 || c < 0 || r >= N || c >= N) { sel = null; return; }
+    if (busy) { drag = { r, c, sx: m.x, sy: m.y, dx: 0, dy: 0, moved: false, id: e.pointerId, late: 1 }; return; }
     hint = 0;
     if (sel && Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { const s = sel; sel = null; trySwap(s.r, s.c, r, c); return; }
     sel = { r, c }; drag = { r, c, sx: m.x, sy: m.y, dx: 0, dy: 0, moved: false, id: e.pointerId };
   },
   move(m, e) {
     if (!drag || e.pointerId !== drag.id) return; drag.dx = m.x - drag.sx; drag.dy = m.y - drag.sy;
-    if (Math.hypot(drag.dx, drag.dy) > CELL * .45 && !busy) {
+    if (Math.hypot(drag.dx, drag.dy) > CELL * .4 && (!busy || drag.late)) {
       let r2 = drag.r, c2 = drag.c; if (Math.abs(drag.dx) > Math.abs(drag.dy)) c2 += Math.sign(drag.dx); else r2 += Math.sign(drag.dy);
-      const d = drag; drag = null; sel = null; if (r2 >= 0 && c2 >= 0 && r2 < N && c2 < N) trySwap(d.r, d.c, r2, c2);
-    } else drag.moved = Math.hypot(drag.dx, drag.dy) > 6;
+      const d = drag; drag = null; sel = null; if (r2 >= 0 && c2 >= 0 && r2 < N && c2 < N) { if (busy) queued = [d.r, d.c, r2, c2]; else trySwap(d.r, d.c, r2, c2); }
+    } else drag.moved = !drag.late && Math.hypot(drag.dx, drag.dy) > 6;
   },
   up() { drag = null; },
   key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) start(); else if (over && e.code === 'Enter') start(); }

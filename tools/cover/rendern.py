@@ -1,5 +1,5 @@
-"""Cover rendern:  python rendern.py <ordner> [--test] <spiel> [<spiel> …]   (braucht: pip install bpy pillow numpy)
---test: 400 px mit wenigen Strahlen. Ohne --test: 1000 px, fertig als <ordner>/<spiel>.webp mit feinem Korn gegen Tonstufen."""
+"""Cover rendern:  python rendern.py <ordner> [--test|--schnell] <spiel> [<spiel> …]   (braucht: pip install bpy pillow numpy)
+--test: 400 px mit wenigen Strahlen. --schnell: 1000 px mit 40 statt 96 Strahlen, reicht dank Entrauschen meistens. Ohne --test: 1000 px, fertig als <ordner>/<spiel>.webp mit feinem Korn gegen Tonstufen."""
 import pathlib
 import sys
 import time
@@ -7,8 +7,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import studio
 import motive
 
-arg = [a for a in sys.argv[1:] if a != '--test']
-test, ordner = '--test' in sys.argv, pathlib.Path(arg[0]).resolve()
+arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+test, schnell, ordner = '--test' in sys.argv, '--schnell' in sys.argv, pathlib.Path(arg[0]).resolve()
 ordner.mkdir(parents=True, exist_ok=True)
 
 
@@ -29,7 +29,7 @@ for n in arg[1:]:
     studio.leeren()
     studio.studio(**getattr(motive, n)())
     png = ordner / f'{n}.png'
-    studio.rendern(png, 400 if test else 1000, 40 if test else 96)
+    studio.rendern(png, 400 if test else 1000, 40 if test or schnell else 96)
     if not test:
         webp(png, ordner / f'{n}.webp')
     print(f'{n}: {time.time() - t:.0f} s', flush=True)

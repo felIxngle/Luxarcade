@@ -70,7 +70,7 @@ function ensure() {
 function toast(t) { if (!toastEl || !t) return; toastEl.textContent = t; toastEl.classList.add('on'); toastT = performance.now(); }
 const PH = { write: 'Sprüche schreiben', rate: 'Bewerten', reveal: 'Bewerten', board: 'Zwischenstand', done: 'Siegerehrung' };
 function header(v, remain) {
-  const t = hd.querySelector('.mf-hd-t'), txt = 'Meme-Fabrik · Runde ' + Math.min(v.round, v.rounds) + ' von ' + v.rounds + ' · ' + (PH[v.phase] || '');
+  const t = hd.querySelector('.mf-hd-t'), txt = (innerWidth < 760 ? '' : 'Meme-Fabrik · ') + 'Runde ' + Math.min(v.round, v.rounds) + ' von ' + v.rounds + ' · ' + (PH[v.phase] || '');
   if (t.textContent !== txt) t.textContent = txt;
   const tm = hd.querySelector('.mf-timer'), show = v.phase === 'write' || v.phase === 'rate';
   const s = show ? String(Math.ceil(remain / 1000)) : '';
@@ -156,13 +156,26 @@ function writeScreen(v, key) {
   };
 }
 
+/* Sterne-Zeremonie: ein Stern nach dem anderen schlägt ein, jeder klingt etwas höher. Liefert die Dauer in ms. */
+function starShow(par, n, scrEl) {
+  const w = mk('div', 'mf-bigstars', par); w.setAttribute('role', 'img'); w.setAttribute('aria-label', n + ' von 5 Sternen');
+  for (let i = 0; i < 5; i++) { const s = mk('i', i < n ? 'on' : '', w, '★'); s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--d', (.4 + i * .19).toFixed(2) + 's'); if (i < n && !RM) setTimeout(() => { if (scrEl.isConnected) beep(420 + i * 95, 560 + i * 150, .09); }, 480 + i * 190); }
+  return RM ? 0 : 480 + n * 190;
+}
+function countUp(node, to, pre, suf, delay) {
+  if (RM || !(to > 0)) { node.textContent = pre + to + suf; return; } node.textContent = pre + '0' + suf; const t0 = performance.now() + (delay || 0);
+  const step = now => { if (!node.isConnected && now > t0) return; const k = Math.max(0, Math.min(1, (now - t0) / 650)); node.textContent = pre + Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+function sparks(par) { const w = mk('span', 'mf-sparks', par); w.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 60 + (k % 3) * 26, q = mk('i', '', w); q.style.setProperty('--x', (Math.cos(a) * r).toFixed(0) + 'px'); q.style.setProperty('--y', (Math.sin(a) * r * .7).toFixed(0) + 'px'); } setTimeout(() => w.remove(), 1000); }
+const CROWN = '<svg viewBox="0 0 32 26" width="34" height="28"><path d="M3 22 1.5 6l8 6L16 2l6.500 10 8-6L29 22z" fill="#f6e3a1" stroke="#9c7a24" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 22h24v2.500H4z" fill="#d4af37"/></svg>';
+
 /* ---------- Bildschirm: Bewerten / Aufdecken ---------- */
 function rateScreen(v, key) {
   const el = mk('div', 'mf-screen mf-rate'), c = v.cur;
   const own = !!(mine && mine.gid === v.gid && mine.round === v.round && mine.tpl === c.tpl && mine.a === c.a && mine.b === c.b && (mine.c || '') === (c.c || '') && (mine.d || '') === (c.d || '') && v.phase === 'rate');
   const vk = v.gid + ':' + v.round + ':' + v.vi;
   const left = mk('div', 'mf-col', el), right = mk('div', 'mf-col', el);
-  const box = memeBox(left, 'big' + (v.phase === 'reveal' ? ' reveal' : ''));
+  const box = memeBox(left, 'big' + (v.phase === 'reveal' ? ' reveal' : ' deal'));
   box.set(c);
   const card = mk('div', 'mf-card', right);
   mk('div', 'mf-kicker', card, 'Meme ' + (v.vi + 1) + ' von ' + v.vn);
@@ -173,7 +186,7 @@ function rateScreen(v, key) {
     if (!own) {
       starRow = mk('div', 'mf-stars', card); starRow.setAttribute('role', 'radiogroup'); starRow.setAttribute('aria-label', 'Sterne vergeben');
       for (let i = 1; i <= 5; i++) { const b = mk('button', 'mf-star', starRow, '★'); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', i + (i === 1 ? ' Stern' : ' Sterne')); b.dataset.v = i;
-        b.onclick = () => { if (myVotes.has(vk)) return; K.audio && K.audio(); myVotes.set(vk, i); act({ k: 'vote', i: v.vi, v: i }); beep(500 + i * 90, 700 + i * 120, .1); paint(); };
+        b.onclick = () => { if (myVotes.has(vk)) return; K.audio && K.audio(); myVotes.set(vk, i); act({ k: 'vote', i: v.vi, v: i }); beep(500 + i * 90, 700 + i * 120, .1); paint(); if (!RM) { b.classList.add('hit'); sparks(b); } };
         b.onmouseenter = () => { if (!myVotes.has(vk)) paint(i); }; b.onmouseleave = () => paint(); }
       mk('div', 'mf-starlab', card).innerHTML = '<span>geht so</span><span>zum Schreien</span>';
     }
@@ -185,9 +198,10 @@ function rateScreen(v, key) {
     const bt = mk('span', '', by); mk('small', '', bt, 'Meme von'); mk('b', '', bt, nameOf(v, c.by) + (c.by === X.me ? ' (du)' : ''));
     const sc = mk('div', 'mf-score', card);
     const avg = c.n ? c.sum / c.n : 0;
-    mk('div', 'mf-bigstars', sc, stars(Math.round(avg)));
+    const got = Math.round(avg), wait = starShow(sc, got, el);
     mk('p', 'mf-sub', sc, c.n ? 'Ø ' + avg.toFixed(1).replace('.', ',') + ' Sterne von ' + c.n + (c.n === 1 ? ' Stimme' : ' Stimmen') : 'Keine Stimmen');
-    mk('div', 'mf-pts', sc, '+' + (c.pts || 0) + ' Punkte');
+    const pt = mk('div', 'mf-pts', sc); pt.style.setProperty('--d', (wait / 1000).toFixed(2) + 's'); countUp(pt, c.pts || 0, '+', ' Punkte', wait);
+    if (got >= 5 && c.n && !RM) setTimeout(() => { if (el.isConnected) sparks(sc); }, wait);
     const row = mk('div', 'mf-row', card);
     button('Meme speichern', 'ghost small', row, b => saveMeme(c, b));
     if (c.by === X.me) beep(780, 1170, .15); else beep(620, 820, .08);
@@ -244,7 +258,7 @@ function showOver(v, res) {
   const wins = Array.isArray(res.winners) ? res.winners : [];
   mk('h2', 'mf-h big', card, wins.length > 1 ? 'Geteilter Sieg' : wins.length ? (wins[0].id === X.me ? 'Du bist die Meme-Legende!' : nameOf(v, wins[0].id) + ' gewinnt') : 'Fertig');
   const rank = E.ranking(v), pod = mk('div', 'mf-pod', card);
-  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const col = mk('div', 'mf-pcol p' + (i + 1), pod); if (r.place === 1) mk('span', 'mf-crown', col, '👑'); avatar(col, v, r.id, 'lg'); mk('span', 'mf-pn', col, r.name); mk('b', '', col, r.score + ' P'); mk('i', '', col, String(r.place)); });
+  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const col = mk('div', 'mf-pcol p' + (i + 1), pod); if (r.place === 1) mk('span', 'mf-crown', col).innerHTML = CROWN; avatar(col, v, r.id, 'lg'); mk('span', 'mf-pn', col, r.name); countUp(mk('b', '', col), r.score, '', ' P', [950, 550, 200][i]); mk('i', '', col, String(r.place)); });
   if (rank.length > 3) { const rest = mk('ol', 'mf-rank small', card); rest.start = 4; rank.slice(3).forEach(r => { const li = mk('li', r.id === X.me ? 'me' : '', rest); mk('i', '', li, String(r.place)); avatar(li, v, r.id); mk('span', '', li, r.name); mk('small', '', li, ''); mk('b', '', li, String(r.score)); }); }
   const hist = Array.isArray(v.hist) ? v.hist : [];
   if (hist.length) {

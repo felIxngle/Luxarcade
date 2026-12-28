@@ -29,55 +29,60 @@
 (() => {
 const K = Kit, ctx = K.ctx, L3 = window.Lux3D;
 
-let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0, stT = 0;
+let state, round, times, waitUntil, goAt, msg, score, best = 0, over, overAt, submitted, rgen = 0, stT = 0, gemT = -1e9;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('reaction-best')); } catch (e) {}
 const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
 const RM = () => !!(K.fx && K.fx.reduced);
 function newGame() { rgen++; window.__luxRec = false; round = 0; times = []; over = false; submitted = false; score = 0; msg = ''; K.audio(); K.go('play'); arm(); }
 function arm() { state = 'wait'; stT = performance.now(); waitUntil = performance.now() + 1200 + Math.random() * 2800; }
-function tap() {
-  const now = performance.now();
+/* Zeitpunkt der Berührung selbst, nicht der Verarbeitung: Ruckler kosten so keine Millisekunden */
+const stamp = e => { const n = performance.now(), t = e && e.timeStamp; return t > 0 && n - t >= 0 && n - t < 150 ? t : n; };
+function tap(e) {
+  const now = stamp(e);
   if (over) return;
-  if (state === 'wait') { state = 'early'; stT = now; msg = 'Zu früh'; K.beep(200, 120, .2, 'square', .06); K.fx.shake(4, 220); const g0 = rgen; setTimeout(() => { if (g0 === rgen && !over) arm(); }, 900); }
-  else if (state === 'go') { const t = Math.round(now - goAt); times.push(t); msg = t + ' ms'; K.beep(700, 900, .06, 'sine', .06); round++; stT = now;
+  if (state === 'wait' || (state === 'go' && now < goAt)) { state = 'early'; stT = now; msg = 'Zu früh'; K.beep(200, 120, .2, 'square', .06); K.fx.shake(4, 220); const g0 = rgen; setTimeout(() => { if (g0 === rgen && !over) arm(); }, 900); }
+  else if (state === 'go') { const t = Math.max(1, Math.round(now - goAt)); times.push(t); gemT = performance.now(); if (K.fx.shock) K.fx.shock(lamp().x, lamp().y, { r: lamp().r * 2, ms: 480 }); msg = t + ' ms'; K.beep(600 + round * 90, 900 + round * 130, .09, 'sine', .07); round++; stT = now;
     const L = lamp(); K.fx.burst(L.x, L.y, { n: 18, speed: 220, life: 700, size: .8, gravity: 120 });
-    if (round >= 5) { const avg = times.reduce((a, b) => a + b, 0) / 5; score = Math.max(1, Math.round(1500 - 3 * avg)); over = true; overAt = now + 500; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('reaction-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('reaction', score); } }
+    if (round >= 5) { const avg = times.reduce((a, b) => a + b, 0) / 5; score = Math.max(1, Math.round(1500 - 3 * avg)); over = true; state = 'shown'; overAt = now + 1300; K.beep(520, 1040, .35, 'triangle', .07, .25); K.beep(780, 1560, .35, 'triangle', .05, .4); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('reaction-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('reaction', score); } }
     else { state = 'shown'; const g1 = rgen; setTimeout(() => { if (g1 === rgen && !over) arm(); }, 1100); } }
 }
 const lamp = () => { const { W, H } = K, r = Math.min(W * .3, H * (K.land ? .165 : .2), 150); return { x: W / 2, y: K.land ? H * .35 : H * .36, r }; };
 const tcol = t => t < 250 ? '#1f9a62' : t < 350 ? '#d4af37' : t < 500 ? '#e09a2b' : '#c62f48';
 const sh = (c, f, a) => L3.shade(c, f, a);
-/* Signal-Lampe: Goldfassung mit Juwelennieten, Glaskuppel, Lichtkegel */
-function drawLamp(now, L, col, inten, label) {
-  const { x, y, r } = L, t = now / 1000;
-  /* Ständer */
-  raw(() => { const sg = ctx.createLinearGradient(x - r * .12, 0, x + r * .12, 0); sg.addColorStop(0, '#6e5218'); sg.addColorStop(.4, '#f6e3a1'); sg.addColorStop(1, '#7a5a1c'); ctx.fillStyle = sg; ctx.fillRect(x - r * .1, y + r * .9, r * .2, r * .55); });
+/* Sprite-Cache: Fassung, Glas und Lichtschein werden einmal gezeichnet – die Bildzeit bleibt klein, das hält die Messung fair */
+const SPR = new Map();
+function mk(key, w, h, draw) { const sc = K.scale || 1, k = key + '|' + Math.round(w) + 'x' + Math.round(h) + '@' + sc.toFixed(2); let cv = SPR.get(k); if (cv) return cv; if (SPR.size > 40) SPR.clear();
+  cv = document.createElement('canvas'); cv.__off = 1; cv.width = Math.ceil(w * sc); cv.height = Math.ceil(h * sc); const g = cv.getContext('2d'); g.scale(sc, sc); raw(() => K.withCtx(g, () => draw(g, w, h))); SPR.set(k, cv); return cv; }
+/* Signal-Lampe: Goldfassung mit Juwelennieten auf einem Ständer */
+const baseSpr = r => mk('fassung', r * 2.8, r * 3.3, g => { const x = r * 1.4, y = r * 1.4;
+  const sg = g.createLinearGradient(x - r * .12, 0, x + r * .12, 0); sg.addColorStop(0, '#6e5218'); sg.addColorStop(.4, '#f6e3a1'); sg.addColorStop(1, '#7a5a1c'); g.fillStyle = sg; g.fillRect(x - r * .1, y + r * .9, r * .2, r * .55);
+  g.fillStyle = '#8a6a22'; g.fillRect(x - r * .16, y + r * 1.2, r * .32, r * .07); g.fillStyle = 'rgba(255,246,210,.5)'; g.fillRect(x - r * .16, y + r * 1.2, r * .32, 1.2);
   L3.shadow(x, y + r * 1.62, r * .9, r * .14, .6);
-  raw(() => { const bg = ctx.createLinearGradient(0, y + r * 1.4, 0, y + r * 1.62); bg.addColorStop(0, '#f6e3a1'); bg.addColorStop(.5, '#b08a2e'); bg.addColorStop(1, '#4a3510'); ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(x, y + r * 1.5, r * .62, r * .12, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,246,210,.5)'; ctx.beginPath(); ctx.ellipse(x, y + r * 1.46, r * .5, r * .06, 0, Math.PI, 7); ctx.fill(); });
-  /* Lichtschein in den Raum */
-  if (inten > .05) { L3.glow(x, y, r * (2.4 + inten * 1.6), col, .25 * inten); L3.glow(x, y, r * 1.5, col, .35 * inten); }
-  if (inten > .6 && !RM()) raw(() => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(t * .25);
-    for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); const g = ctx.createLinearGradient(0, 0, r * 3.2, 0); g.addColorStop(0, sh(col, 1.4, .22 * inten)); g.addColorStop(1, sh(col, 1.4, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * .9, -r * .08); ctx.lineTo(r * 3.2, -r * .22); ctx.lineTo(r * 3.2, r * .22); ctx.lineTo(r * .9, r * .08); ctx.fill(); } ctx.restore(); });
-  /* Fassung */
-  raw(() => {
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.fillStyle = '#3a2a0c'; ctx.beginPath(); ctx.arc(x, y + 6, r * 1.14, 0, 7); ctx.fill(); ctx.restore();
-    const bz = ctx.createLinearGradient(x - r, y - r, x + r, y + r); bz.addColorStop(0, '#fff3c4'); bz.addColorStop(.3, '#d4af37'); bz.addColorStop(.6, '#7a5a1c'); bz.addColorStop(.85, '#d8b45c'); bz.addColorStop(1, '#5a4214');
-    ctx.fillStyle = bz; ctx.beginPath(); ctx.arc(x, y, r * 1.14, 0, 7); ctx.fill();
-    const in2 = ctx.createLinearGradient(x + r, y + r, x - r, y - r); in2.addColorStop(0, '#fff3c4'); in2.addColorStop(.4, '#c9a24a'); in2.addColorStop(1, '#5a4214'); ctx.fillStyle = in2; ctx.beginPath(); ctx.arc(x, y, r * 1.02, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,246,210,.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r * 1.135, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#0b0908'; ctx.beginPath(); ctx.arc(x, y, r * .95, 0, 7); ctx.fill();
-    /* Glaskuppel */
-    const off = sh(col, .22), on = col, gl = ctx.createRadialGradient(x - r * .25, y - r * .3, r * .05, x, y, r * .95);
-    gl.addColorStop(0, inten > .5 ? '#ffffff' : sh(col, .9 + inten)); gl.addColorStop(.25, sh(on, .45 + inten * 1.1)); gl.addColorStop(.8, sh(on, .2 + inten * .65)); gl.addColorStop(1, off);
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * .93, 0, 7); ctx.fill();
-    /* Fresnel-Linsenringe */
-    ctx.strokeStyle = `rgba(255,255,255,${.06 + inten * .08})`; ctx.lineWidth = 1; for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.arc(x, y, r * .93 * k / 6, 0, 7); ctx.stroke(); }
-    const hl = ctx.createRadialGradient(x - r * .35, y - r * .45, 0, x - r * .35, y - r * .45, r * .55); hl.addColorStop(0, 'rgba(255,255,255,.55)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hl; ctx.beginPath(); ctx.ellipse(x - r * .3, y - r * .42, r * .5, r * .3, -.5, 0, 7); ctx.fill();
-  });
-  /* Juwelennieten */
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; L3.gem(x + Math.cos(a) * r * 1.075, y + Math.sin(a) * r * 1.075, Math.max(3, r * .045), i % 3 ? '#efe6d2' : '#c62f48', { shadow: false, sparkle: false }); }
-  if (label) { ctx.save(); ctx.globalAlpha = .95; L3.text(label, x, y + 4, Math.min(56, r * .42), '#fff', { weight: 600, gold: inten < .5 }); ctx.restore(); }
+  g.fillStyle = '#3a2a0c'; g.beginPath(); g.ellipse(x, y + r * 1.55, r * .64, r * .13, 0, 0, 7); g.fill();
+  const bg = g.createLinearGradient(x - r * .6, y + r * 1.4, x + r * .6, y + r * 1.62); bg.addColorStop(0, '#f6e3a1'); bg.addColorStop(.5, '#b08a2e'); bg.addColorStop(1, '#5a4214'); g.fillStyle = bg; g.beginPath(); g.ellipse(x, y + r * 1.5, r * .62, r * .12, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,246,210,.6)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y + r * 1.49, r * .6, r * .11, 0, Math.PI, Math.PI * 2); g.stroke();
+  g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 30; g.shadowOffsetY = 14; g.fillStyle = '#3a2a0c'; g.beginPath(); g.arc(x, y + 6, r * 1.14, 0, 7); g.fill(); g.restore();
+  const bz = g.createLinearGradient(x - r, y - r, x + r, y + r); bz.addColorStop(0, '#fff3c4'); bz.addColorStop(.3, '#d4af37'); bz.addColorStop(.6, '#7a5a1c'); bz.addColorStop(.85, '#d8b45c'); bz.addColorStop(1, '#5a4214'); g.fillStyle = bz; g.beginPath(); g.arc(x, y, r * 1.14, 0, 7); g.fill();
+  const i2 = g.createLinearGradient(x + r, y + r, x - r, y - r); i2.addColorStop(0, '#fff3c4'); i2.addColorStop(.4, '#c9a24a'); i2.addColorStop(1, '#5a4214'); g.fillStyle = i2; g.beginPath(); g.arc(x, y, r * 1.02, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(255,246,210,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r * 1.135, 0, 7); g.stroke(); g.fillStyle = '#0b0908'; g.beginPath(); g.arc(x, y, r * .95, 0, 7); g.fill();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; L3.gem(x + Math.cos(a) * r * 1.075, y + Math.sin(a) * r * 1.075, Math.max(3, r * .045), i % 3 ? '#efe6d2' : '#c62f48', { shadow: false, sparkle: false }); } });
+/* Glaskuppel aus (0) und an (1); dazwischen wird übergeblendet */
+const lensSpr = (r, col, on) => mk('glas' + col + on, r * 2, r * 2, g => { const x = r, y = r, n = on ? 1 : .2, q = g.createRadialGradient(x - r * .25, y - r * .3, r * .05, x, y, r * .95);
+  q.addColorStop(0, on ? '#ffffff' : sh(col, .9 + n)); q.addColorStop(.25, sh(col, .45 + n * 1.1)); q.addColorStop(.8, sh(col, .2 + n * .65)); q.addColorStop(1, sh(col, .22)); g.fillStyle = q; g.beginPath(); g.arc(x, y, r * .93, 0, 7); g.fill();
+  g.strokeStyle = `rgba(255,255,255,${.06 + n * .08})`; g.lineWidth = 1; for (let k = 1; k < 6; k++) { g.beginPath(); g.arc(x, y, r * .93 * k / 6, 0, 7); g.stroke(); }
+  /* Facettenschliff am Rand + Spiegelung von unten */
+  g.save(); g.beginPath(); g.arc(x, y, r * .93, 0, 7); g.clip(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; g.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.09)'; g.beginPath(); g.moveTo(x + Math.cos(a) * r * .78, y + Math.sin(a) * r * .78); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a + .262) * r, y + Math.sin(a + .262) * r); g.lineTo(x + Math.cos(a + .262) * r * .78, y + Math.sin(a + .262) * r * .78); g.fill(); }
+  const b = g.createRadialGradient(x, y + r * .95, 0, x, y + r * .95, r * .8); b.addColorStop(0, sh(col, 1.5, .45)); b.addColorStop(1, sh(col, 1.5, 0)); g.fillStyle = b; g.fillRect(0, 0, 2 * r, 2 * r); g.restore();
+  const hl = g.createRadialGradient(x - r * .35, y - r * .45, 0, x - r * .35, y - r * .45, r * .55); hl.addColorStop(0, 'rgba(255,255,255,.6)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hl; g.beginPath(); g.ellipse(x - r * .3, y - r * .42, r * .5, r * .3, -.5, 0, 7); g.fill(); });
+const haloSpr = col => mk('schein' + col, 96, 96, g => { const q = g.createRadialGradient(48, 48, 0, 48, 48, 48); q.addColorStop(0, sh(col, 1, 1)); q.addColorStop(1, sh(col, 1, 0)); g.fillStyle = q; g.fillRect(0, 0, 96, 96); });
+const raySpr = (r, col) => mk('strahl' + col, r * 2.3, r * .5, (g, w, h) => { const q = g.createLinearGradient(0, 0, w, 0); q.addColorStop(0, sh(col, 1.4, .24)); q.addColorStop(1, sh(col, 1.4, 0)); g.fillStyle = q; g.beginPath(); g.moveTo(0, h * .34); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(0, h * .66); g.fill(); });
+function drawLamp(now, L, col, inten, label, pop = 1) {
+  const { x, y } = L, r = Math.round(L.r), t = now / 1000;
+  if (inten > .05) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const h = haloSpr(col), a0 = ctx.globalAlpha; for (const [q, a] of [[r * (2.4 + inten * 1.6), .25], [r * 1.5, .35]]) { ctx.globalAlpha = a0 * a * inten; ctx.drawImage(h, x - q, y - q, q * 2, q * 2); }
+    if (inten > .6 && !RM()) { ctx.globalAlpha = a0 * inten; ctx.translate(x, y); ctx.rotate(t * .25); const s = raySpr(r, col); for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.drawImage(s, r * .9, -r * .25, r * 2.3, r * .5); } } ctx.restore(); }
+  ctx.drawImage(baseSpr(r), x - r * 1.4, y - r * 1.4, r * 2.8, r * 3.3); ctx.drawImage(lensSpr(r, col, 0), x - r, y - r, r * 2, r * 2);
+  ctx.save(); ctx.globalAlpha *= K.clamp((inten - .2) / .8, 0, 1); ctx.drawImage(lensSpr(r, col, 1), x - r, y - r, r * 2, r * 2); ctx.restore();
+  if (label) { ctx.save(); ctx.globalAlpha *= .95; ctx.translate(x, y + 4); ctx.scale(pop, pop); L3.text(label, 0, 0, Math.min(56, r * .42), '#fff', { weight: 600, gold: inten < .5 }); ctx.restore(); }
 }
 function game(now) {
   const { W, H } = K, L = lamp();
@@ -88,8 +93,10 @@ function game(now) {
   else if (state === 'wait') { head = 'Warte …'; sub = 'Erst tippen, wenn die Lampe grün wird'; }
   else if (state === 'early') { col = '#e09a2b'; inten = RM() ? .6 : .4 + .4 * Math.abs(Math.sin(now / 60)) * Math.max(0, 1 - age); label = '!'; head = 'Zu früh'; sub = 'Gleich nochmal'; }
   else if (state === 'shown') { const tt = times[times.length - 1]; col = tcol(tt); inten = .9 - Math.min(.5, age * .5); label = msg; head = tt < 250 ? 'Blitzschnell!' : tt < 350 ? 'Sehr gut' : tt < 500 ? 'Gut' : 'Etwas langsam'; }
-  if (state === 'go') raw(() => { const g = ctx.createRadialGradient(L.x, L.y, L.r, L.x, L.y, Math.max(W, H)); g.addColorStop(0, 'rgba(60,200,130,.28)'); g.addColorStop(1, 'rgba(20,80,50,.12)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
-  drawLamp(now, L, col, inten, label);
+  if (state === 'go') ctx.drawImage(mk('gruen', 90, 90, g => { const q = g.createRadialGradient(45, 34, 6, 45, 34, 90); q.addColorStop(0, 'rgba(60,200,130,.32)'); q.addColorStop(1, 'rgba(20,80,50,.12)'); g.fillStyle = q; g.fillRect(0, 0, 92, 92); }), 0, 0, W, H);
+  /* Lampe: Schlag beim Umspringen, Kopfschütteln bei „zu früh“, Nachfedern beim Treffer */
+  { const a = Math.max(0, age), q = RM() ? 0 : Math.exp(-a * 9), sx = state === 'early' ? Math.sin(a * 46) * 12 * q : 0, sc = 1 + (state === 'go' ? .075 * q * Math.cos(a * 26) : state === 'shown' ? -.07 * q * Math.cos(a * 24) : 0);
+    ctx.save(); ctx.translate(L.x + sx, L.y); ctx.scale(sc, sc); ctx.translate(-L.x, -L.y); drawLamp(now, L, col, inten, label, state === 'shown' && !RM() ? 1 + .5 * Math.exp(-a * 11) : 1); ctx.restore(); }
   /* Schild mit Status */
   const ty = L.y + L.r * 1.62 + 56;
   if (head) L3.text(head, W / 2, ty, 40, '#f6e3a1', { weight: 400, gold: state !== 'go', flat: state === 'go' });
@@ -98,11 +105,13 @@ function game(now) {
   const n = 5, sp = Math.min(64, (W - 60) / 5), px0 = W / 2 - sp * 2, py = Math.min(H - 60, ty + 90);
   K.txt('Runde ' + Math.min(5, round + (over ? 0 : 1)) + ' / 5', W / 2, py - 32, 12, '#b8995a', 'center', '700');
   for (let i = 0; i < n; i++) { const x = px0 + i * sp, t = times[i], cur = i === round && !over;
-    if (t != null) { L3.gem(x, py, 13, tcol(t), { cut: 'round', glow: .15 }); K.txt(t + '', x, py + 34, 13, '#efe6d2', 'center', '700'); }
+    if (t != null) { /* Juwel fällt aus der Lampe in seine Mulde */
+      const u = i === times.length - 1 && !RM() ? K.clamp((now - gemT) / 520, 0, 1) : 1, yy = L.y + (py - L.y) * K.bounce(u), xx = L.x + (x - L.x) * K.ease(u * 1.4); if (u < 1) L3.hole(x, py + 2, 12, 8);
+      L3.gem(xx, yy, 13 * (1 + .6 * (1 - u)), tcol(t), { cut: 'round', glow: .15, shadow: u >= 1 }); if (u >= 1) K.txt(t + '', x, py + 34, 13, '#efe6d2', 'center', '700'); }
     else { L3.hole(x, py + 2, 12, 8); if (cur) { ctx.save(); ctx.globalAlpha = .5 + .5 * Math.sin(now / 200); raw(() => { ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, py + 2, 16, 11, 0, 0, 7); ctx.stroke(); }); ctx.restore(); } } }
   if (!over) K.circle('⌂', 34, 34, () => K.go('menu'));
   if (K.land) { L3.plate(24, 70, 150, 64); K.txt('REKORD', 99, 92, 10, '#b8995a', 'center', '700'); L3.text(String(best), 99, 116, 22); }
-  if (over && now > overAt) K.over(now, { at: overAt, title: 'Fertig', big: score, accent: '#d4af37', again: newGame, game: 'reaction', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, 'Ø ' + Math.round(times.reduce((a, b) => a + b, 0) / 5) + ' ms'] });
+  if (over && now > overAt) K.over(now, { at: overAt, title: 'Fertig', big: score, accent: '#d4af37', again: newGame, game: 'reaction', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, 'Schnitt: ' + Math.round(times.reduce((a, b) => a + b, 0) / 5) + ' ms'] });
 }
 function deco(now) {
   const { W, H } = K, a = K.ease((now - K.t0 - 300) / 700); if (a <= 0) return; const cyc = RM() ? 0 : (now / 1000) % 3, on = cyc > 2;
@@ -112,7 +121,7 @@ function deco(now) {
   ctx.restore();
 }
 K.run(now => { K.bg('', '', '', '#d4af37'); if (K.scene === 'menu') { deco(now); K.menu(now, { rows: ['REAKTION'], pal: [], sub: '5 Runden · tippen, sobald die Lampe grün leuchtet', play: newGame, game: 'reaction', best: () => best }); } else game(now); },
-  { down() { if (!over) tap(); }, key(e) { if (e.code === 'Space') { e.preventDefault(); if (K.scene === 'play' && !over) tap(); else if (K.scene === 'menu' || over) newGame(); } else if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
+  { down(m, e) { if (!over) tap(e); }, key(e) { if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (K.scene === 'play' && !over) tap(e); else if (K.scene === 'menu' || over) newGame(); } else if (e.code === 'Enter' && (K.scene === 'menu' || over)) newGame(); } });
 
 })();
 </script>

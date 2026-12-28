@@ -510,7 +510,7 @@ function liveScreen(v, key) {
     ovl.textContent = ''; ovl.style.display = 'flex';
     const box = mk('div', 'kz-card kz-choose', ovl);
     if (v2.why === 'gone') mk('h2', 'kz-h', box, 'Zug übersprungen');
-    else { mk('div', 'kz-kicker', box, v2.why === 'all' ? 'Alle haben es erraten!' : 'Die Zeit ist um'); mk('h2', 'kz-h', box, v2.word ? 'Das Wort war: ' + v2.word : ''); }
+    else { mk('div', 'kz-kicker', box, v2.why === 'all' ? 'Alle haben es erraten!' : 'Die Zeit ist um'); const hw = mk('h2', 'kz-h kz-word', box, v2.word ? 'Das Wort war:' : ''); if (v2.word) tiles(hw, v2.word); }
     const g = mk('div', 'kz-gains', box);
     v2.order.filter(id => v2.gain[id]).sort((a, b) => v2.gain[b] - v2.gain[a]).forEach(id => { const r = mk('div', 'kz-gain', g); mk('span', '', r, nameOf(v2, id) + (id === v2.drawer ? ' (Zeichner)' : '')); mk('b', '', r, '+' + v2.gain[id]); });
     if (!g.childNodes.length && v2.why !== 'gone') mk('p', 'kz-sub', box, 'Niemand hat es erraten.');
@@ -578,6 +578,17 @@ function liveScreen(v, key) {
   };
 }
 
+/* Wort als Plättchen, die nacheinander umklappen (Screenreader bekommen das ganze Wort) */
+function tiles(par, text) {
+  const wrap = mk('span', 'kz-tiles', par); wrap.setAttribute('aria-label', text); let n = 0;
+  for (const t of String(text).split(' ').filter(Boolean)) { const w = mk('span', 'kz-tw', wrap); w.setAttribute('aria-hidden', 'true'); for (const ch of Array.from(t)) { const i = mk('i', '', w, ch); i.style.setProperty('--d', Math.min(1.1, n++ * .055).toFixed(3) + 's'); } }
+}
+/* Punktzahl läuft hoch, sobald die Säule steht */
+function countUp(node, to, suffix, delay) {
+  if (RM || !(to > 0)) { node.textContent = to + suffix; return; } node.textContent = '0' + suffix; const t0 = performance.now() + delay;
+  const step = now => { if (!node.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / 700)); node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suffix; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+}
+
 /* ---------- Siegerehrung ---------- */
 function showOver(v, res) {
   overEl.textContent = ''; overEl.style.display = 'flex';
@@ -588,7 +599,7 @@ function showOver(v, res) {
   const rank = v.order.map(id => ({ id, s: v.score[id] || 0 })).sort((a, b) => b.s - a.s);
   const pod = mk('div', 'kz-pod', card);
   const place = r => 1 + rank.filter(o => o.s > r.s).length; // gleiche Punkte = gleicher Platz
-  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const pl = place(r), col = mk('div', 'kz-col p' + (i + 1) + (pl < i + 1 ? ' tie' + pl : ''), pod); if (pl === 1) icon(col, 'crown', 'kz-crown'); avatar(col, r.id, nameOf(v, r.id), 'lg'); mk('span', 'kz-pn', col, nameOf(v, r.id)); mk('b', '', col, r.s + ' P'); mk('i', '', col, String(pl)); });
+  [1, 0, 2].forEach(i => { const r = rank[i]; if (!r) return; const pl = place(r), col = mk('div', 'kz-col p' + (i + 1) + (pl < i + 1 ? ' tie' + pl : ''), pod); if (pl === 1) icon(col, 'crown', 'kz-crown'); avatar(col, r.id, nameOf(v, r.id), 'lg'); mk('span', 'kz-pn', col, nameOf(v, r.id)); countUp(mk('b', '', col), r.s, ' P', [900, 500, 150][i]); mk('i', '', col, String(pl)); });
   const rest = mk('ol', 'kz-rank', card); rest.start = 4;
   rank.slice(3).forEach(r => { const li = mk('li', '', rest); mk('span', '', li, nameOf(v, r.id)); mk('b', '', li, r.s + ' P'); });
   if (v.kind === 'chain') mk('p', 'kz-sub', card, '10 Punkte je Beitrag, 25 Punkte je Herz.');

@@ -29,7 +29,7 @@
 (() => {
 const K = Kit, ctx = K.ctx, N = 18, L3 = window.Lux3D;
 let snake, prev, dir, queue, apple, appleT, score, best = 0, over, overAt, last, speed, sw, submitted, eaten, won = false;
-const floaters = [];
+const floaters = [], bulges = []; let fallers = null, eatT = -1e9, ha = 0;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 try { best = cleanBest(localStorage.getItem('snake-best')); } catch (e) {}
 const raw = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
@@ -39,13 +39,13 @@ let appleCol = GEMS[0];
 
 function placeApple() { const free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!snake.some(s => s.x === x && s.y === y)) free.push({ x, y }); if (!free.length) { won = true; over = true; overAt = performance.now(); K.beep(500, 1600, .6, 'sine', .1); finish(); return; } apple = free[K.rnd(free.length)]; appleT = performance.now(); appleCol = GEMS[eaten % GEMS.length]; }
 function newGame() {
-  window.__luxRec = false; snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; prev = snake.map(s => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; score = 0; over = false; won = false; speed = 140; eaten = 0; submitted = false; floaters.length = 0;
+  window.__luxRec = false; snake = [{ x: 6, y: 9 }, { x: 5, y: 9 }, { x: 4, y: 9 }]; prev = snake.map(s => ({ ...s })); dir = { x: 1, y: 0 }; queue = []; score = 0; over = false; won = false; speed = 140; eaten = 0; submitted = false; floaters.length = 0; bulges.length = 0; fallers = null; ha = 0;
   placeApple(); K.audio(); K.go('play'); last = performance.now() + 700; K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12);
 }
 function finish() { if (submitted) return; submitted = true; if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('snake-best', best); } catch (e) {} } if (score > 0) Arcade.finish('snake', score); }
 function steer(d) {
   const ref = queue.length ? queue[queue.length - 1] : dir;
-  if ((d.x === -ref.x && d.y === -ref.y) || (d.x === ref.x && d.y === ref.y) || queue.length >= 2) return; queue.push(d);
+  if ((d.x === -ref.x && d.y === -ref.y) || (d.x === ref.x && d.y === ref.y) || queue.length >= 3) return; queue.push(d); K.beep(260, 300, .025, 'sine', .025);
 }
 function tick(now) {
   if (queue.length) dir = queue.shift();
@@ -54,7 +54,7 @@ function tick(now) {
   if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(s => s.x === h.x && s.y === h.y)) { over = true; overAt = now; prev = snake.map(s => ({ ...s })); K.beep(300, 60, .9, 'sawtooth', .08); finish(); return; }
   prev = snake.map(s => ({ ...s }));
   snake.unshift(h);
-  if (eat) { score += 10; eaten++; speed = Math.max(62, speed - 3); floaters.push({ x: h.x, y: h.y, t0: now });
+  if (eat) { score += 10; eaten++; speed = Math.max(62, speed - 3); floaters.push({ x: h.x, y: h.y, t0: now }); bulges.push(now); eatT = now;
     const gm = geo(); K.fx.burst(gm.bx + (h.x + .5) * gm.c, gm.by + (h.y + .5) * gm.c, { n: 12, speed: 140, life: 600, size: .7, gravity: 120 });
     K.beep(600 + Math.min(500, eaten * 20), 900 + Math.min(600, eaten * 25), .12, 'triangle', .07); placeApple(); }
   else snake.pop();
@@ -78,7 +78,8 @@ function pearl(r, col) { const P = r * 1.6; return mk('pearl' + col, P * 2, P * 
   if (col === '#efe6d2') { const ir = g.createLinearGradient(x - r, y, x + r, y + r); ir.addColorStop(0, 'rgba(255,190,210,.18)'); ir.addColorStop(.5, 'rgba(180,220,255,.12)'); ir.addColorStop(1, 'rgba(255,230,170,.15)'); g.fillStyle = ir; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   const b = g.createRadialGradient(x, y + r * .85, 0, x, y + r * .85, r * .7); b.addColorStop(0, sh(col, 1.25, .4)); b.addColorStop(1, sh(col, 1.2, 0)); g.fillStyle = b; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   const s = g.createRadialGradient(x - r * .36, y - r * .42, 0, x - r * .36, y - r * .42, r * .42); s.addColorStop(0, 'rgba(255,255,255,.95)'); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.beginPath(); g.arc(x - r * .36, y - r * .42, r * .42, 0, 7); g.fill(); }); }
-function drawPearl(x, y, r, col) { const P = r * 1.6, img = pearl(r, col); ctx.drawImage(img, x - P, y - P, P * 2, P * 2); }
+/* Spritegröße in Stufen: sonst bekommt jede Perle einer langen Kette ihr eigenes Sprite und der Cache läuft jedes Bild über */
+function drawPearl(x, y, r, col) { const P = r * 1.6, img = pearl(Math.ceil(r / 7) * 7, col); ctx.drawImage(img, x - P, y - P, P * 2, P * 2); }
 /* Filztisch mit feinem Karomuster (gecacht) */
 function felt(g0) { return mk('felt', g0.s, g0.s, (g, w) => { const c = w / N;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2) { g.fillStyle = 'rgba(255,255,255,.022)'; g.fillRect(x * c, y * c, c, c); }
@@ -95,39 +96,53 @@ function game(now) {
   /* Anzeigen */
   const pw = Math.min(150, (W - 100) / 2 - 10);
   if (K.land && g.bx > 200) {
-    const lx = g.bx - g.rim - 24 - 160; L3.plate(lx, g.by, 160, 92); K.txt('PUNKTE', lx + 80, g.by + 22, 10, '#b8995a', 'center', '700'); L3.text(String(score), lx + 80, g.by + 56, 34);
+    const lx = g.bx - g.rim - 24 - 160; L3.plate(lx, g.by, 160, 92); K.txt('PUNKTE', lx + 80, g.by + 22, 10, '#b8995a', 'center', '700'); L3.text(String(K.fx.count('sn', score, 300)), lx + 80, g.by + 56, 34);
     L3.plate(lx, g.by + 106, 160, 66); K.txt('REKORD', lx + 80, g.by + 128, 10, '#b8995a', 'center', '700'); L3.text(String(Math.max(best, score)), lx + 80, g.by + 152, 22);
     L3.plate(lx, g.by + 186, 160, 66); K.txt('LÄNGE', lx + 80, g.by + 208, 10, '#b8995a', 'center', '700'); L3.text(String(snake.length), lx + 80, g.by + 232, 22);
     const rx = g.bx + g.s + g.rim + 24; K.txt('Wischen oder', rx, g.by + 20, 12, '#8a826f', 'left', '600'); K.txt('Pfeiltasten', rx, g.by + 38, 12, '#8a826f', 'left', '600');
     K.circle('⌂', 34, 34, () => { if (!over && score) finish(); K.go('menu'); });
   } else {
-    L3.plate(14, 14, pw, 80); K.txt('PUNKTE', 14 + pw / 2, 34, 10, '#b8995a', 'center', '700'); L3.text(String(score), 14 + pw / 2, 64, 30);
+    L3.plate(14, 14, pw, 80); K.txt('PUNKTE', 14 + pw / 2, 34, 10, '#b8995a', 'center', '700'); L3.text(String(K.fx.count('sn', score, 300)), 14 + pw / 2, 64, 30);
     L3.plate(W - 14 - pw, 14, pw, 80); K.txt('REKORD', W - 14 - pw / 2, 34, 10, '#b8995a', 'center', '700'); L3.text(String(Math.max(best, score)), W - 14 - pw / 2, 64, 26);
     K.circle('⌂', W / 2, 44, () => { if (!over && score) finish(); K.go('menu'); });
     pad(W / 2, Math.min(H - 140, g.by + g.s + g.rim + 120), now);
   }
   /* Juwel-Apfel */
-  const pop = K.ease((now - appleT) / 300), bob = RM() ? 0 : Math.sin(now / 260) * g.c * .07, ax = g.bx + (apple.x + .5) * g.c, ay = g.by + (apple.y + .5) * g.c;
+  const pt = K.clamp((now - appleT) / 420, 0, 1), pop = RM() ? 1 : K.fx.EASE.back(pt), bob = RM() ? 0 : Math.sin(now / 260) * g.c * .07, ax = g.bx + (apple.x + .5) * g.c, ay = g.by + (apple.y + .5) * g.c;
   if (pop > 0 && !won) { L3.shadow(ax, ay + g.c * .38, g.c * .32 * pop, g.c * .1, .5); L3.gem(ax, ay - g.c * .06 + bob, g.c * .44 * pop, appleCol, { cut: eaten % 3 === 2 ? 'heart' : eaten % 3 === 1 ? 'diamond' : 'round', shadow: false, glow: .28 }); }
   /* Schlange: Goldkette + Perlen, flüssig interpoliert */
   ctx.save(); ctx.globalAlpha = ap;
-  const pts = snake.map((s, i) => { const p = prev[i] || prev[prev.length - 1] || s; return { x: g.bx + (lerp(p.x, s.x, t) + .5) * g.c, y: g.by + (lerp(p.y, s.y, t) + .5) * g.c }; });
+  /* Körper als Weg: Kopf → alte Zellen → Schwanz; at(s) liefert den Punkt in s Zellen Abstand vom Kopf, Ecken weich gerundet */
+  const n = snake.length, l0 = Math.max(1e-4, t), hx = lerp(snake[1].x, snake[0].x, t), hy = lerp(snake[1].y, snake[0].y, t), LEN = l0 + n - 2 + (prev.length < n ? 0 : 1 - t);
+  const at = (s, k) => { s = Math.max(0, Math.min(LEN, s)); if (s < l0) return k ? lerp(hy, snake[1].y, s / l0) : lerp(hx, snake[1].x, s / l0); const u = s - l0, i = Math.min(n - 2, u | 0), a = snake[1 + i], b = snake[2 + i] || prev[n - 1] || a; return k ? lerp(a.y, b.y, u - i) : lerp(a.x, b.x, u - i); };
+  const pts = []; for (let s = 0; s <= LEN + .01; s += .5) { const q = s < .3 ? 0 : .34; pts.push({ x: g.bx + ((at(s - q, 0) + at(s, 0) + at(s + q, 0)) / 3 + .5) * g.c, y: g.by + ((at(s - q, 1) + at(s, 1) + at(s + q, 1)) / 3 + .5) * g.c }); }
+  /* Schluck-Wölbung wandert vom Kopf zum Schwanz */
+  while (bulges.length && (now - bulges[0]) / speed * 2.4 > LEN + 2) bulges.shift();
+  const bul = s => { let m = 1; if (!RM()) for (const b of bulges) { const d = s - (now - b) / speed * 2.4; m += .4 * Math.exp(-d * d * 1.4); } return m; };
+  /* Ende: Die Kette reißt, Perlen kullern über den Filz */
+  if (over && !won && !RM() && !fallers) fallers = pts.slice(1).map((p, i) => ({ x: p.x, y: p.y, r: g.c * (i % 2 ? .44 : .2) * (1 - .25 * i / pts.length), col: i % 2 ? ((i + 1) % 10 === 0 ? '#d4af37' : '#efe6d2') : '#d4af37', vx: (Math.random() - .5) * 260 + dir.x * -60, vy: -60 - Math.random() * 220, t0: overAt + 140 + i * 11 }));
+  if (fallers && over) { const dt = K.dt || .016, fy = g.by + g.s; for (let i = fallers.length - 1; i >= 0; i--) { const f = fallers[i]; if (now > f.t0) { f.vy += 1100 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.y > fy - f.r) { f.y = fy - f.r; f.vy *= -.48; f.vx *= .82; } if (f.x < g.bx + f.r || f.x > g.bx + g.s - f.r) { f.vx *= -.6; f.x = K.clamp(f.x, g.bx + f.r, g.bx + g.s - f.r); } } drawPearl(f.x, f.y, f.r, f.col); } }
+  if (!fallers)
   raw(() => { ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = g.c * .2; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x + 2, p.y + g.c * .2) : ctx.moveTo(p.x + 2, p.y + g.c * .2)); ctx.stroke();
     ctx.strokeStyle = '#8a6a22'; ctx.lineWidth = g.c * .17; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke();
     ctx.strokeStyle = '#f0d27a'; ctx.lineWidth = g.c * .07; ctx.setLineDash([g.c * .18, g.c * .12]); ctx.stroke(); ctx.setLineDash([]); });
   const fl = over && !won ? Math.max(0, 1 - (now - overAt) / 500) : 0;
-  for (let i = pts.length - 1; i >= 1; i--) { const k = i / Math.max(1, pts.length - 1), r = g.c * (.47 - k * .11); drawPearl(pts[i].x, pts[i].y, r, i % 5 === 0 ? '#d4af37' : '#efe6d2'); }
+  if (!fallers) for (let i = pts.length - 1; i >= 1; i--) { const k = i / Math.max(1, pts.length - 1), big = i % 2 === 0, r = g.c * (big ? .46 - k * k * .13 : .21 - k * .04) * bul(i / 2); drawPearl(pts[i].x, pts[i].y, r, !big || i % 10 === 0 ? '#d4af37' : '#efe6d2'); }
   /* Kopf: Goldkugel mit Rubin-Augen */
-  const hp = pts[0], hr = g.c * .54, ex = dir.x, ey = dir.y, px = -ey, py = ex;
-  drawPearl(hp.x, hp.y, hr, '#d4af37');
+  { const w = Math.atan2(dir.y, dir.x); let d = (w - ha) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; ha += d * (RM() ? 1 : 1 - Math.exp(-(K.dt || .016) * 24)); }
+  const eu = K.clamp((now - eatT) / 240, 0, 1), kn = over && !won && !RM() ? Math.max(0, 1 - (now - overAt) / 260) : 0, hp = { x: pts[0].x - dir.x * kn * g.c * .3, y: pts[0].y - dir.y * kn * g.c * .3 }, hr = g.c * .54 * (1 + (RM() ? 0 : .22 * Math.sin(eu * Math.PI))), ex = Math.cos(ha), ey = Math.sin(ha), px = -ey, py = ex;
+  /* Kopf streckt sich in Fahrtrichtung, beim Aufprall staucht er; Licht bleibt oben links */
+  const st = over || RM() ? 1 - kn * .25 : 1.07; ctx.save(); ctx.translate(hp.x, hp.y); ctx.rotate(ha); ctx.scale(st, 2 - st); ctx.rotate(-ha); drawPearl(0, 0, hr, '#d4af37'); ctx.restore();
+  /* Maul öffnet sich kurz vor dem Juwel */
+  { const ad = Math.hypot(apple.x - hx, apple.y - hy), mo = over || RM() ? 0 : K.clamp(1.25 - ad * .5, 0, 1); if (mo > .05) raw(() => { ctx.save(); ctx.translate(hp.x + ex * hr * .72, hp.y + ey * hr * .72); ctx.rotate(ha); ctx.fillStyle = '#3a0912'; ctx.beginPath(); ctx.ellipse(0, 0, hr * .3, hr * .46 * mo, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#f6e3a1'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }); }
   for (const sd of [-1, 1]) { const x = hp.x + ex * hr * .35 + px * sd * hr * .42, y = hp.y + ey * hr * .35 + py * sd * hr * .42 - hr * .05; L3.gem(x, y, hr * .2, '#c62f48', { cut: 'round', shadow: false, sparkle: false }); }
   if (fl > 0) { ctx.globalAlpha = fl * .6; L3.glow(hp.x, hp.y, g.c * 2, '#c62f48', .6); }
   ctx.restore();
   for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i], tt = (now - f.t0) / 800; if (tt >= 1) { floaters.splice(i, 1); continue; }
-    ctx.save(); ctx.globalAlpha = 1 - tt; L3.text('+10', g.bx + (f.x + .5) * g.c, g.by + f.y * g.c - tt * 30, 22, '#f6e3a1', { weight: 700 }); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = 1 - tt; L3.text('+10', g.bx + (f.x + .5) * g.c, g.by + f.y * g.c - K.ease(tt) * 34, 22, '#f6e3a1', { weight: 700 }); ctx.restore(); }
   if (now < last && !over) { const k = (last - now) / 700; ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); L3.text('Los!', W / 2, g.by + g.s / 2 - 40, 48 + (1 - k) * 10); ctx.restore(); }
-  if (over) K.over(now, { at: overAt, title: won ? 'Geschafft!' : 'Game Over', big: score, accent: '#1e8c5a', again: newGame, game: 'snake', time: (now - K.t0) / 1000, lines: [won ? 'Brett voll – perfekt gespielt!' : (window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best), `${eaten} Äpfel · Länge ${snake.length}`] });
+  const oa = overAt + (won ? 500 : 1150); if (over && now > oa) K.over(now, { at: oa, title: won ? 'Geschafft!' : 'Kette gerissen', big: score, accent: '#1e8c5a', again: newGame, game: 'snake', time: (now - K.t0) / 1000, lines: [won ? 'Brett voll – perfekt gespielt!' : (window.__luxRec ? '🎉 Neuer Rekord!' : '👑 Rekord: ' + best), `${eaten} ${eaten === 1 ? 'Apfel' : 'Äpfel'} · Länge ${snake.length}`] });
 }
 /* Steuerkreuz für Touch (Hochformat): vier goldgefasste Onyx-Knöpfe */
 function pad(cx, cy, now) {
@@ -158,7 +173,7 @@ K.run(now => {
   else game(now);
 }, {
   down(m) { sw = { x: m.x, y: m.y }; },
-  move(m) { if (!sw) return; const dx = m.x - sw.x, dy = m.y - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  move(m) { if (!sw) return; const dx = m.x - sw.x, dy = m.y - sw.y; if (Math.max(Math.abs(dx), Math.abs(dy)) < 17) return;
     steer(Math.abs(dx) > Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) }); sw = { x: m.x, y: m.y }; },
   up() { sw = null; },
   key(e) {

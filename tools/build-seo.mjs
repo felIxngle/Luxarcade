@@ -23,8 +23,10 @@ const clip = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, 
 const NOBOTS = new Set(['kritzel']);
 /* Spiele aus anderen Kategorien, die man auch online mit Freunden spielen kann */
 const ALSO_MP = new Set(['schlund']);
-const titleOf = g => g.cat === 'multi' ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
-const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : g.cat === 'multi' ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
+/* Online mit Freunden oder gegen Bots: alles aus dem Mehrspieler-Paket und der Salon Mehrspieler */
+const ONLINE = g => g.pack === 9 || g.cat === 'multi';
+const titleOf = g => ONLINE(g) ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
+const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : ONLINE(g) ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
 const TEXTS = JSON.parse(read('tools/game-texts.json'));
 const tpl = read('game.html');
@@ -39,6 +41,17 @@ const textOf = g => { const t = TEXTS[g.id]; if (!t) return '';
   return `<section class="seo-text"><h2>Über ${esc(g.title)}</h2><p>${esc(t.about)}</p><h2>Tipps und Strategie</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2>Häufige Fragen</h2><dl>${t.faq.map(f => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></section>`; };
 const faqLd = g => { const t = TEXTS[g.id]; return t && t.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null; };
 
+/* Tempo der Spielseiten: Das Cover setzt erst das Skript ein, deshalb steht es als preload im Kopf (gleiche Größen wie bild() in site.js).
+   Die Dateien des Spiels selbst holt der Browser im Leerlauf (prefetch), damit „Spiel starten“ nicht wartet. Prüfsummen ergänzt tools/build.mjs. */
+const COVERS = new Map([...read('covers.js').matchAll(/^(\[.*\]),?$/gm)].map(m => JSON.parse(m[1])).map(c => [c[0], c]));
+const coverVorab = g => { const c = COVERS.get(g.id); if (!c) return ''; const klein = c[3] ? c[1].replace('/covers/', '/covers/480/').replace(/\?v=.*$/, '?v=' + c[3]) : '';
+  return `\n<link rel="preload" as="image" href="${c[1]}"${klein ? ` imagesrcset="${klein} 480w, ${c[1]} 1000w" imagesizes="(max-width:820px) 92vw, 460px"` : ''} fetchpriority="high">`; };
+const skripteIn = html => [...html.matchAll(/<script src="([\w./-]+\.js)/g)].map(m => m[1]);
+const SCHON = new Set(skripteIn(tpl));
+const spielVorab = g => { const f = g.href.split('?')[0]; if (!fs.existsSync(path.join(ROOT, f))) return '';
+  const html = read(f), paket = f === 'play.html' ? [`pack${g.pack}.js`] : f === 'mp.html' ? ((html.match(new RegExp(`\\['(?:[\\w ]+ )?${g.id}(?: [\\w ]+)?', '([^']+)'\\]`)) || [])[1] || '').split(' ').filter(Boolean) : [];
+  return [...skripteIn(html), ...paket].filter(x => !SCHON.has(x) && fs.existsSync(path.join(ROOT, x))).map(x => `\n<link rel="prefetch" as="script" href="/${x}">`).join(''); };
+
 const today = new Date().toISOString().slice(0, 10);
 const pages = [];
 for (const g of CATALOG) {
@@ -46,7 +59,7 @@ for (const g of CATALOG) {
   const sim = CATALOG.filter(x => x.cat === g.cat && x.id !== g.id).slice(0, 6);
   const ld = [
     { '@context': 'https://schema.org', '@type': 'VideoGame', name: g.title, description: g.desc, url, image: img, inLanguage: 'de', genre: GENRE[g.cat], gamePlatform: ['Webbrowser', 'iOS', 'Android'], applicationCategory: 'Game', operatingSystem: 'Alle', isAccessibleForFree: true,
-      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : g.cat === 'multi' || ALSO_MP.has(g.id) ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
+      playMode: NOBOTS.has(g.id) ? 'MultiPlayer' : ONLINE(g) || ALSO_MP.has(g.id) ? ['MultiPlayer', 'SinglePlayer'] : 'SinglePlayer', publisher: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/' },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'lux.arcade', item: SITE + '/' },
@@ -71,12 +84,12 @@ for (const g of CATALOG) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${img}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<script>window.LUX_GAME_ID = ${JSON.stringify(g.id)};</script>`;
+<script>window.LUX_GAME_ID = ${JSON.stringify(g.id)};</script>${coverVorab(g)}${spielVorab(g)}`;
   // Inhalt für Suchmaschinen ohne JavaScript – das Skript der Seite ersetzt ihn sofort durch die volle Ansicht.
   const body = `<main class="wrap" id="main"><article class="seo">
   <p class="crumb"><a href="games.html">Spiele</a> · <a href="kategorie/${g.cat}.html">${esc(CATN[g.cat])}</a></p>
   <h1>${esc(g.title)}</h1>
-  <p class="desc">${esc(g.desc)} ${NOBOTS.has(g.id) ? 'Spiele online mit bis zu zwölf Freunden – im Browser auf Handy, Tablet und PC.' : g.cat === 'multi' ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
+  <p class="desc">${esc(g.desc)} ${NOBOTS.has(g.id) ? 'Spiele online mit bis zu zwölf Freunden – im Browser auf Handy, Tablet und PC.' : ONLINE(g) ? 'Spiele online mit Freunden oder sofort gegen Bots.' : 'Kostenlos, ohne Download und ohne Anmeldung – im Browser auf Handy, Tablet und PC.'}</p>
   <p><a class="btn p lg" href="${esc(g.href)}">${esc(g.title)} jetzt spielen</a></p>
   <h2>So spielst du ${esc(g.title)}</h2>
   <ul class="how">${howOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -116,7 +129,7 @@ const CATP = {
   arcade: ['Arcade-Spiele', 'Schuld ist immer der Daumen. Reaktion und Geschick, viele Runden sind in ein, zwei Minuten vorbei.'],
   puzzle: ['Puzzle-Spiele', 'Sieht leicht aus. Das ist der Trick. Zahlen, Farben, Steine und Wege, meistens ohne Uhr.'],
   denken: ['Denkspiele', 'Für Leute, die beim Einkaufen mitrechnen. Merken, rechnen, raten und Wörter finden.'],
-  brett: ['Brett- und Kartenspiele', 'Der Computer verliert, ohne beleidigt zu sein. Schach, Vier gewinnt, Karten und Würfel.'],
+  brett: ['Brett- und Kartenspiele', 'Der Computer verliert, ohne beleidigt zu sein. Schach, Dame, Mühle, Backgammon und Würfel, die meisten auch online mit Freunden.'],
   multi: ['Mehrspieler-Spiele', 'Freundschaften halten das aus. Meistens. Raum öffnen, Code verschicken; hat niemand Zeit, springen fast überall Bots ein.']
 };
 const gtpl = read('games.html');

@@ -62,7 +62,8 @@ let paused = false, overAt = 0, quit = false, submitted = false, startAt = 0, in
 let floaters = [], notes = [], banner = null, gain = 0, gainAt = 0, lastBeep = 0, combo = 0, comboAt = 0, firstMove = 0, focus = { x: 0, z: 0 };
 const keys = new Set();
 let pointer = null; /* {id, mouse, ox, oy, x, y} in Kit-Koordinaten */
-const INTRO = 1700;
+const INTRO = 1700, FOLGE = 950; /* so lange (ms) darf zwischen zwei Bissen vergehen, damit die Serie hält */
+let streak = 0, streakAt = -1e9, danger = 0; /* nur Anzeige: Serie und Gefahr am Bildrand, Punkte zählen unverändert */
 
 /* ---------- 3D laden (mit sauberem Ausweg ohne WebGL) ---------- */
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } };
@@ -87,7 +88,7 @@ const plainUrl = () => { try { if (/[?&]room=/.test(location.search)) history.re
 function toMenu() { release(); paused = false; closePanel(); if (N) { N.leave(); N = null; } plainUrl(); sim = null; K.go('menu'); if (view) startDemo(); }
 function enter(s) { /* Arena betreten (allein oder im Raum) */
   sim = s; view.load(sim, W); window.__luxRec = false;
-  paused = false; overAt = 0; quit = false; submitted = false; floaters = []; notes = []; banner = null; gain = 0; combo = 0; acc = 0; firstMove = 0; release();
+  paused = false; overAt = 0; quit = false; submitted = false; floaters = []; notes = []; banner = null; gain = 0; combo = 0; streak = 0; danger = 0; acc = 0; firstMove = 0; release();
   K.audio(); K.go('play'); introAt = performance.now(); startAt = N ? 0 : introAt + (RM() ? 700 : INTRO - 300);
   K.beep(330, 500, .2, 'sine', .07); K.beep(495, 740, .22, 'sine', .07, .14); K.beep(660, 990, .3, 'sine', .07, .28);
 }
@@ -205,13 +206,13 @@ function events(now) {
         if (e.ob && e.ob.h > 5) { view.burst(e.ob.x, e.ob.z, e.ob.r * .8, 16 * thin | 0, '#ffd57e', .5, .8); view.wave(e.hole.x, e.hole.z, e.hole.R + 7, '#8a6a22', .35, .6); if (e.hole === me) view.shake(Math.min(.8, e.pts / 130)); } }
       if (e.hole !== me) continue;
       gain += e.pts; if (!gainAt || now - gainAt > 260) gainAt = now;
-      combo = now - comboAt < 700 ? Math.min(combo + 1, 14) : 0; comboAt = now;
+      combo = now - comboAt < 700 ? Math.min(combo + 1, 14) : 0; comboAt = now; streak = now - streakAt < FOLGE ? streak + 1 : 1; streakAt = now;
       if (now - lastBeep > 65) { lastBeep = now; const f = (e.pts > 20 ? 130 : e.pts > 6 ? 240 : 380) * Math.pow(1.05, combo); K.beep(f, f * 1.7, e.pts > 6 ? .18 : .08, 'sine', .06); }
       if (fxOn && e.pts >= 5) view.burst(me.x, me.z, me.R, Math.min(26, 4 + e.pts / 3) * thin | 0);
     } else if (e.type === 'stage') {
       if (fxOn && near(e.hole)) { const h = e.hole; view.wave(h.x, h.z, 12 + h.R * 4.5, h.color, .8 + h.R * .16, 1.05); view.feed(h.slot, 1.2); view.burst(h.x, h.z, h.R * 1.2, (h === me ? 46 : 16) * thin | 0, h === me ? null : h.color); }
       if (e.hole !== me) continue;
-      banner = { t: now, stage: e.stage }; if (fxOn) view.shake(.35); K.beep(523, 1046, .18, 'triangle', .08); K.beep(659, 1318, .2, 'triangle', .08, .1); K.beep(784, 1568, .34, 'triangle', .08, .2);
+      banner = { t: now, stage: e.stage }; if (fxOn) { view.shake(.35); view.punch(1); } K.beep(523, 1046, .18, 'triangle', .08); K.beep(659, 1318, .2, 'triangle', .08, .1); K.beep(784, 1568, .34, 'triangle', .08, .2);
     } else if (e.type === 'devour') {
       const by = e.by, v = e.victim, own = by === me, hit = v === me;
       if (fxOn && near(by)) { view.wave(by.x, by.z, by.R + 13, v.color, 1.1, .9); view.wave(by.x, by.z, by.R + 7, by.color, 0, .55); view.suck(by, 46 * thin | 0, v.color); view.burst(by.x, by.z, by.R, 40 * thin | 0, v.color); view.feed(by.slot, 1.4); if (own || hit) view.shake(.9); }
@@ -238,7 +239,7 @@ function worldHud(now, rank) {
   const me = mine(), lead = rank[0];
   if (me.alive) {
     const frac = progress(me);
-    const ring = (f, col, width) => { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); const n = Math.max(1, Math.ceil(56 * f)); for (let i = 0; i <= n; i++) { const an = -Math.PI / 2 + i / n * f * Math.PI * 2, p = screen(me.x + Math.cos(an) * me.R * 1.36, .05, me.z + Math.sin(an) * me.R * 1.36); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } ctx.stroke(); };
+    const ring = (f, col, width) => { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.beginPath(); const n = Math.max(1, Math.ceil(56 * f)); for (let i = 0; i <= n; i++) { const an = -Math.PI / 2 + i / n * f * Math.PI * 2; view.project(me.x + Math.cos(an) * me.R * 1.36, .05, me.z + Math.sin(an) * me.R * 1.36, tmp); i ? ctx.lineTo(tmp.x * K.W, tmp.y * K.H) : ctx.moveTo(tmp.x * K.W, tmp.y * K.H); } ctx.stroke(); };
     ring(1, 'rgba(246,227,161,.22)', 3); if (frac > .005) ring(frac, '#f6e3a1', 4);
   }
   /* Führender außerhalb des Bildes? Dann zeigt nur der Wegweiser seinen Namen (nicht doppelt). */
@@ -253,6 +254,12 @@ function worldHud(now, rank) {
   if (gain && now - gainAt > 250) { floaters.push({ n: gain, t: now }); gain = 0; gainAt = 0; }
   floaters = floaters.filter(f => now - f.t < 800);
   if (me.alive) { const p = screen(me.x + me.R * 1.1, .5, me.z - me.R * .6); for (const f of floaters) { const t = (now - f.t) / 800; ctx.globalAlpha = 1 - t * t; outlined('+' + f.n, p.x + 8, p.y - (RM() ? 0 : t * 34), f.n > 20 ? 24 : 17, '#f6e3a1'); } ctx.globalAlpha = 1; }
+  /* Serie: zählt Bissen in Folge, wippt bei jedem Bissen, der Strich darunter zeigt die Restzeit */
+  if (me.alive && streak >= 4 && now - streakAt < FOLGE) {
+    const age = now - streakAt, p = screen(me.x, 0, me.z + me.R * 1.5), y = Math.min(p.y + 26, K.H - 104), k = RM() ? 1 : 1 + .3 * Math.exp(-age / 80), col = streak >= 40 ? '#ff9aa9' : streak >= 15 ? '#f6e3a1' : '#f4ecd8', left = 1 - age / FOLGE;
+    ctx.save(); ctx.globalAlpha = Math.min(1, left * 4); ctx.translate(p.x, y); ctx.scale(k, k); outlined(streak + ' in Folge', 0, 0, streak >= 40 ? 20 : streak >= 15 ? 18 : 15, col); ctx.restore();
+    ctx.globalAlpha = Math.min(1, left * 4); ctx.fillStyle = 'rgba(8,7,6,.7)'; ctx.fillRect(p.x - 29, y + 6, 58, 5); ctx.fillStyle = col; ctx.fillRect(p.x - 28, y + 7, 56 * left, 3); ctx.globalAlpha = 1;
+  }
   /* Wegweiser: goldener Pfeil zum Führenden, wenn er nicht im Bild ist */
   if (away) {
       const an = Math.atan2((lead.z - me.z) * .84, lead.x - me.x), c = Math.cos(an), s = Math.sin(an), rx = K.W / 2 - 34, ry = K.H / 2 - 170;
@@ -260,6 +267,31 @@ function worldHud(now, rank) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(an); ctx.fillStyle = '#e9c14a'; ctx.strokeStyle = '#0b0a09'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-8, -13); ctx.lineTo(-2, 0); ctx.lineTo(-8, 13); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
       const lx = Math.max(56, Math.min(K.W - 56, x - c * 68)); crown(lx, y - s * 34 - 14, 8); outlined(fit(lead.name, 11, 104, '700'), lx, y - s * 34 + 5, 11, lead.color);
   }
+}
+
+/* Stadtplan (einmal gezeichnet) und roter Rand bei Gefahr (ein kleines Bild, groß gezogen) */
+const MAP = 88; let planCv = null, edgeCv = null;
+function plan() {
+  if (planCv) return planCv; const c = planCv = document.createElement('canvas'), n = c.width = c.height = MAP * 2, g = c.getContext('2d'), k = n / (W.HALF * 2), T = { p: '#1f4a37', g: '#1f4a37', v: '#33452f', h: '#3a2f22', m: '#4a2a30', t: '#5a4417', u: '#2c3550', w: '#2c3550', c: '#8a6a22' };
+  g.fillStyle = '#0d0b09'; g.fillRect(0, 0, n, n);
+  W.PLAN.forEach((row, j) => [...row].forEach((q, i) => { const x = (W.BLOCKS[i] + W.HALF - 10) * k, y = (W.BLOCKS[j] + W.HALF - 10) * k, s = 20 * k; g.fillStyle = T[q] || '#2b2721'; g.beginPath(); g.roundRect ? g.roundRect(x, y, s, s, 4) : g.rect(x, y, s, s); g.fill(); g.fillStyle = 'rgba(255,240,200,.14)'; g.fillRect(x + 3, y + 1, s - 6, 1.5); if (q === 'c' || q === 'u') { g.fillStyle = '#f6e3a1'; g.fillRect(x + s / 2 - 3, y + s / 2 - 3, 6, 6); } }));
+  g.fillStyle = 'rgba(212,175,55,.5)'; for (const r of W.ROADS) for (let a = 3; a < n; a += 8) { g.fillRect((r + W.HALF) * k - .7, a, 1.4, 4); g.fillRect(a, (r + W.HALF) * k - .7, 4, 1.4); }
+  return c;
+}
+function minimap(now, w) {
+  const me = mine(), x0 = w - 10 - MAP, y0 = N ? 112 : 62, k = MAP / (W.HALF * 2);
+  plate(x0 - 3, y0 - 3, MAP + 6, MAP + 6, 11, .9); ctx.save(); ctx.globalAlpha = .92; K.rr(x0, y0, MAP, MAP, 8); ctx.clip(); ctx.drawImage(plan(), x0, y0, MAP, MAP); ctx.globalAlpha = 1;
+  for (const o of sim.holes) { if (!o.alive || o === me) continue; const x = x0 + (o.x + W.HALF) * k, y = y0 + (o.z + W.HALF) * k, r = 2.4 + o.R * .5, big = me.alive && o.R >= me.R * W.BIGGER;
+    ctx.fillStyle = '#0b0a09'; ctx.beginPath(); ctx.arc(x, y, r + 1.4, 0, 7); ctx.fill(); if (big) { ctx.strokeStyle = '#ff6b80'; ctx.lineWidth = 1.6; ctx.stroke(); } ctx.fillStyle = o.color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  if (me.alive) { const x = x0 + (me.x + W.HALF) * k, y = y0 + (me.z + W.HALF) * k, r = 3 + me.R * .5, t = RM() ? 0 : (now % 1400) / 1400; if (t) { ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, r + 2 + t * 9, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } gem(x, y, r + 2.6, '#0b0a09'); gem(x, y, r + 1, '#fff3c4'); }
+  ctx.restore();
+}
+function alarm(now, dt) { /* ein größeres Loch in der Nähe färbt den Rand rubinrot */
+  const me = mine(); let want = 0;
+  if (me.alive && !(me.shield > 0)) for (const o of sim.holes) { if (o === me || !o.alive || o.R < me.R * W.BIGGER) continue; const d = Math.hypot(o.x - me.x, o.z - me.z) - o.R; want = Math.max(want, 1 - d / (9 + o.R * 1.6)); }
+  danger += (Math.max(0, Math.min(1, want)) - danger) * (1 - Math.exp(-dt * 6)); if (danger < .02) return;
+  if (!edgeCv) { edgeCv = document.createElement('canvas'); edgeCv.width = edgeCv.height = 128; const g = edgeCv.getContext('2d'), r = g.createRadialGradient(64, 64, 34, 64, 64, 88); r.addColorStop(0, 'rgba(170,24,46,0)'); r.addColorStop(.55, 'rgba(170,24,46,.28)'); r.addColorStop(1, 'rgba(190,20,48,.95)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+  ctx.globalAlpha = danger * (RM() ? .7 : .62 + .22 * Math.sin(now / 130)); ctx.drawImage(edgeCv, -60, -60, K.W + 120, K.H + 120); ctx.globalAlpha = 1;
 }
 
 function hud(now, rank) {
@@ -278,6 +310,7 @@ function hud(now, rank) {
   /* Raum: Code und Mitspieler, Tippen lädt ein */
   if (N && !paused) { const rx = w - 112, ry = 60, st = K.btnFx((rx + 51) * k, (ry + 21) * k, 102 * k, 42 * k); plate(rx, ry, 102, 42, 13); K.txt(N.code, rx + 51, ry + 18, 13, '#f6e3a1', 'center', '800'); K.txt(N.people.length + ' von 6 · einladen', rx + 51, ry + 33, 10.5, '#c9bea5', 'center', '600');
     K.addBtn(rx * k, ry * k, 102 * k, 44 * k, () => panel('invite', N.code), st); }
+  if (!paused) minimap(now, w);
   /* Größenstufe */
   const s = me.stage, n = W.STAGES[s + 1], frac = progress(me);
   const sw = Math.min(270, w - 40), sx = w / 2 - sw / 2, sy = h - 76;
@@ -286,6 +319,7 @@ function hud(now, rank) {
   K.txt(n ? Math.floor(frac * 100) + ' %' : 'Maximum', sx + sw - 14, sy + 22, 11, '#a89e8a', 'right', '600');
   const seg = (sw - 28) / W.STAGES.length; for (let i = 0; i < W.STAGES.length; i++) { const x = sx + 14 + i * seg; ctx.fillStyle = 'rgba(212,175,55,.18)'; K.rr(x + 1, sy + 34, seg - 3, 9, 3); ctx.fill();
     const f = i < s ? 1 : i === s ? frac : 0; if (f > 0) { ctx.fillStyle = i < s ? '#b08a2e' : '#f6e3a1'; K.rr(x + 1, sy + 34, Math.max(3, (seg - 3) * f), 9, 3); ctx.fill(); } }
+  if (banner && now - banner.t < 900 && !RM()) { const t = (now - banner.t) / 900; ctx.save(); K.rr(sx, sy, sw, 56, 16); ctx.clip(); ctx.globalAlpha = .55 * (1 - t); ctx.fillStyle = '#f6e3a1'; const bx = sx - 60 + (sw + 120) * K.ease(t); ctx.beginPath(); ctx.moveTo(bx, sy); ctx.lineTo(bx + 46, sy); ctx.lineTo(bx + 22, sy + 56); ctx.lineTo(bx - 24, sy + 56); ctx.closePath(); ctx.fill(); ctx.restore(); }
   /* Meldungen */
   notes = notes.filter(m => now - m.t < 2600);
   const ny = 24 + rank.length * 19 + 30;
@@ -319,10 +353,11 @@ function game(now, dt) {
   events(now);
   const run = !held, eye = me.alive ? me : me.by && me.by.alive ? me.by : me, dead = !me.alive, mix = RM() ? 1 : inout(Math.max(0, Math.min(1, (now - introAt) / INTRO)));
   focus = eye;
-  view.render(sim, run ? dt : 0, { x: eye.x, z: eye.z, R: eye.alive ? eye.R : 2.4, still: RM(), mix, yaw: sim.over && !RM() ? (now - overAt) * .00006 : 0, dist: dead && !RM() ? 26 + eye.R * 4 : 0 });
+  view.render(sim, run ? dt : 0, { x: eye.x, z: eye.z, R: eye.alive ? eye.R : 2.4, vx: eye.alive && run ? eye.vx : 0, vz: eye.alive && run ? eye.vz : 0, still: RM(), mix, yaw: sim.over && !RM() ? (now - overAt) * .00006 : 0, dist: dead && !RM() ? 26 + eye.R * 4 : 0 });
   ctx.clearRect(-60, -60, w + 120, h + 120);
   const rank = sim.ranking();
   raw(() => {
+    if (!sim.over) alarm(now, run ? dt : 0);
     if (!sim.over && mix > .6) worldHud(now, rank);
     hud(now, rank);
     joystick();

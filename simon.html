@@ -44,7 +44,7 @@ function newGame() { window.__luxRec = false; clear(); showPaused = false; seq =
 function flash(i, d = 360) { lit = i; press0[i] = performance.now(); ripples.push({ i, t0: performance.now() }); if (ripples.length > 8) ripples.shift(); K.beep(TONES[i], TONES[i], d / 1000, 'sine', .1); timers.push(setTimeout(() => { if (lit === i) lit = -1; }, d)); }
 function showSeq() { mode = 'show'; step = 0; lit = -1; const gap = Math.max(260, 520 - seq.length * 18); seq.forEach((p, k) => timers.push(setTimeout(() => flash(p, gap * .7), k * gap))); timers.push(setTimeout(() => { mode = 'input'; step = 0; }, seq.length * gap + 100)); }
 function next() { seq.push(K.rnd(4)); showSeq(); }
-function fail(i) { over = true; mode = 'over'; failAt = performance.now(); failPad = i === undefined ? -1 : i; overAt = performance.now() + 650; K.beep(200, 60, .6, 'sawtooth', .08); if (!submitted) { submitted = true; if (score * 10 > best) { window.__luxRec = true; best = score * 10; try { localStorage.setItem('simon-best', best); } catch (e) {} } if (score > 0) Arcade.finish('simon', score * 10); } }
+function fail(i) { over = true; mode = 'over'; failAt = performance.now(); failPad = i === undefined ? -1 : i; overAt = performance.now() + (K.fx.reduced ? 700 : 1900); ripples.length = 0; if (K.fx.haptic) K.fx.haptic(40); K.beep(200, 60, .6, 'sawtooth', .08); if (!submitted) { submitted = true; if (score * 10 > best) { window.__luxRec = true; best = score * 10; try { localStorage.setItem('simon-best', best); } catch (e) {} } if (score > 0) Arcade.finish('simon', score * 10); } }
 function press(i) { if (mode !== 'input') return; flash(i, 220); if (seq[step] !== i) { fail(i); return; } step++; if (step === seq.length) { score++; mode = 'show'; roundAt = performance.now(); const g = geo(); K.fx.burst(g.cx, g.cy, { n: 14, speed: 120 + score * 4, life: 700, size: .6, gravity: 30 }); K.beep(660, 990, .12, 'triangle', .05, .12); timers.push(setTimeout(next, 900)); } }
 
 /* Geometrie: rundes Gerät in der Mitte */
@@ -92,34 +92,41 @@ function bodyImg(g) {
   });
   body = { cv, sz, pad }; return body;
 }
+/* Juwel-Taste als Sprite (aus / an): gewölbtes Glas mit Schliff, Lichtkante und Fassung */
+const PSP = []; let pspKey = '';
+function padSpr(g, i, on) {
+  const S = K.scale || 1, k = g.R + '|' + S; if (pspKey !== k) { pspKey = k; PSP.length = 0; } const id = i * 2 + (on ? 1 : 0); if (PSP[id]) return PSP[id];
+  const R = g.R, sz = R + 12, ox = i % 2 ? -6 : -R - 6, oy = i < 2 ? -R - 6 : -6, cv = document.createElement('canvas'); cv.__off = 1; cv.width = cv.height = Math.ceil(sz * S); const c = cv.getContext('2d'); c.scale(S, S); c.translate(-ox, -oy);
+  const q = { ...g, cx: 0, cy: 0 }, col = PADS[i], [a0, a1] = ANG[i], am = (a0 + a1) / 2, rm = (g.r1 + g.r2) / 2, w = g.r2 - g.r1, mx = Math.cos(am) * rm, my = Math.sin(am) * rm, B = on ? 1.28 : .74;
+  raw(() => {
+    const gr = c.createRadialGradient(mx - w * .3, my - w * .45, w * .05, mx, my, w * 1.05); gr.addColorStop(0, sh(col, B * 1.32)); gr.addColorStop(.5, sh(col, B)); gr.addColorStop(1, sh(col, B * .5)); c.fillStyle = gr; padPath(c, q, i); c.fill();
+    c.save(); padPath(c, q, i); c.clip();
+    /* Facetten: Keile in zwei Ringen, je nach Winkel zum Licht oben links heller oder dunkler */
+    for (let ring = 0; ring < 2; ring++) for (let n = 0; n < 6; n++) { const b0 = a0 + (a1 - a0) * n / 6, b1 = a0 + (a1 - a0) * (n + 1) / 6, bm = (b0 + b1) / 2, lam = -Math.cos(bm) * .6 - Math.sin(bm) * .8, r0 = ring ? rm : g.r1, r1 = ring ? g.r2 : rm, s = (ring ? lam : -lam) * .17 + (n % 2 ? .035 : -.035);
+      c.fillStyle = s > 0 ? `rgba(255,255,255,${s})` : `rgba(0,0,0,${-s * 1.3})`; c.beginPath(); c.arc(0, 0, r1, b0, b1); c.lineTo(Math.cos(bm) * r0, Math.sin(bm) * r0); c.closePath(); c.fill(); }
+    c.strokeStyle = `rgba(255,255,255,${on ? .3 : .14})`; c.lineWidth = 1; c.beginPath(); c.arc(0, 0, rm, a0, a1); for (let n = 1; n < 6; n++) { const a = a0 + (a1 - a0) * n / 6; c.moveTo(Math.cos(a) * g.r1, Math.sin(a) * g.r1); c.lineTo(Math.cos(a) * g.r2, Math.sin(a) * g.r2); } c.stroke();
+    /* Glanzbogen auf der Wölbung */
+    const lg = c.createLinearGradient(mx - w, my - w, mx + w * .6, my + w * .6); lg.addColorStop(0, `rgba(255,255,255,${on ? .6 : .36})`); lg.addColorStop(.42, 'rgba(255,255,255,.04)'); lg.addColorStop(1, 'rgba(0,0,0,.2)'); c.fillStyle = lg; padPath(c, q, i); c.fill();
+    const sx = mx - w * .3, sy = my - w * .32, sp = c.createRadialGradient(sx, sy, 0, sx, sy, w * .42); sp.addColorStop(0, `rgba(255,255,255,${on ? .85 : .42})`); sp.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = sp; c.fillRect(sx - w, sy - w, w * 2, w * 2);
+    if (on) { const hg = c.createRadialGradient(mx, my, 0, mx, my, w * .8); hg.addColorStop(0, sh(col, 1.75, .8)); hg.addColorStop(1, sh(col, 1.3, 0)); c.fillStyle = hg; c.fillRect(-R, -R, R * 2, R * 2); }
+    c.lineWidth = Math.max(4, w * .09); c.strokeStyle = 'rgba(0,0,0,.28)'; padPath(c, q, i); c.stroke(); c.restore();
+    c.lineWidth = 1.4; c.strokeStyle = sh(col, 1.75, on ? .95 : .7); padPath(c, q, i, 0, 0, -.7); c.stroke();
+  });
+  return PSP[id] = { cv, sz, ox, oy };
+}
 function drawPad(g, i, now) {
-  const col = PADS[i], on = lit === i, pt = now - press0[i], sink = on ? 1 : Math.max(0, 1 - pt / 180), dz = g.d * .55, off = dz * (1 - .7 * sink);
-  glowA[i] += ((on ? 1 : 0) - glowA[i]) * Math.min(1, K.dt * (on ? 30 : 8)); const ga = glowA[i];
-  const hov = mode === 'input' && K.ptr.on && hitPad(K.ptr) === i;
-  const [a0, a1] = ANG[i], am = (a0 + a1) / 2, rm = (g.r1 + g.r2) / 2, mx = g.cx + Math.cos(am) * rm, my = g.cy + Math.sin(am) * rm;
-  /* Seitenwand der Taste */
-  ctx.fillStyle = sh(col, .3); padPath(ctx, g, i, 0, dz); ctx.fill();
-  ctx.fillStyle = sh(col, .5); padPath(ctx, g, i, 0, dz * .5 + off * .5); ctx.fill();
-  /* Oberseite: geschliffenes Juwel */
-  const oy = dz - off, f = .42 + ga * .7 + (hov ? .12 : 0);
-  const gr = ctx.createRadialGradient(g.cx - g.R * .35, g.cy - g.R * .45 + oy, g.R * .1, g.cx, g.cy + oy, g.r2 * 1.1);
-  gr.addColorStop(0, sh(col, ga > .02 ? Math.min(1.9, .95 + f) : f * 1.45)); gr.addColorStop(.55, sh(col, f * .95)); gr.addColorStop(1, sh(col, f * .55));
-  ctx.fillStyle = gr; padPath(ctx, g, i, 0, oy); ctx.fill();
-  /* Facetten: innerer Schliff */
-  ctx.save(); padPath(ctx, g, i, 0, oy); ctx.clip();
-  const fr = g.r1 + (g.r2 - g.r1) * .5;
-  ctx.fillStyle = sh(col, Math.min(1.9, f * 1.25), .5); ctx.beginPath(); ctx.arc(g.cx, g.cy + oy, fr + (g.r2 - g.r1) * .12, a0, a1); ctx.arc(g.cx, g.cy + oy, fr - (g.r2 - g.r1) * .12, a1, a0, true); ctx.closePath(); ctx.fill();
-  for (let k = 1; k < 4; k++) { const a = a0 + (a1 - a0) * k / 4; ctx.strokeStyle = `rgba(255,255,255,${.06 + ga * .1})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(g.cx + Math.cos(a) * g.r1, g.cy + oy + Math.sin(a) * g.r1); ctx.lineTo(g.cx + Math.cos(a) * g.r2, g.cy + oy + Math.sin(a) * g.r2); ctx.stroke(); }
-  /* Glanzlicht (Licht von oben links) */
-  const sx = g.cx - g.R * .42, sy = g.cy - g.R * .5 + oy, sp = ctx.createRadialGradient(sx, sy, 0, sx, sy, g.R * .75);
-  sp.addColorStop(0, `rgba(255,255,255,${.16 + ga * .3})`); sp.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sp; ctx.fillRect(g.cx - g.R, g.cy - g.R + oy, g.R * 2, g.R * 2);
-  if (ga > .02) { ctx.globalCompositeOperation = 'lighter'; const lg = ctx.createRadialGradient(mx, my + oy, 0, mx, my + oy, (g.r2 - g.r1) * .9); lg.addColorStop(0, sh(col, 1.6, .75 * ga)); lg.addColorStop(1, sh(col, 1.2, 0)); ctx.fillStyle = lg; ctx.fillRect(mx - g.R, my - g.R + oy, g.R * 2, g.R * 2); ctx.globalCompositeOperation = 'source-over'; }
-  ctx.restore();
-  /* Kanten */
-  ctx.lineWidth = 1.2; ctx.strokeStyle = sh(col, 1.7, .55 + ga * .35); padPath(ctx, g, i, 0, oy, -.6); ctx.stroke();
-  if (failPad === i && over) { const k = .5 + .5 * Math.sin((now - failAt) / 90); ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,220,220,${.4 + .5 * k})`; padPath(ctx, g, i, 0, oy); ctx.stroke(); }
+  const col = PADS[i], on = lit === i, pt = now - press0[i], red = K.fx.reduced, right = over && seq && seq[step] === i && failPad !== i;
+  /* Taste sinkt beim Drücken ein und federt leicht nach */
+  const sink = on ? 1 : red ? 0 : pt < 620 ? Math.max(-.18, Math.exp(-(pt - 200) / 90) * Math.cos((pt - 200) / 55)) : 0, dz = g.d * .8, oy = dz * Math.min(1, Math.max(-.2, sink));
+  const want = right ? (red ? 1 : .5 + .5 * Math.sin((now - failAt) / 130)) : on ? 1 : 0; glowA[i] += (want - glowA[i]) * Math.min(1, K.dt * (want > glowA[i] ? 34 : 7)); const ga = Math.min(1, glowA[i]);
+  const hov = mode === 'input' && K.ptr.on && hitPad(K.ptr) === i, [a0, a1] = ANG[i], am = (a0 + a1) / 2, rm = (g.r1 + g.r2) / 2, mx = g.cx + Math.cos(am) * rm, my = g.cy + Math.sin(am) * rm;
+  ctx.fillStyle = sh(col, .26); padPath(ctx, g, i, 0, dz); ctx.fill(); ctx.fillStyle = sh(col, .42); padPath(ctx, g, i, 0, (dz + oy) / 2); ctx.fill();
+  const A = padSpr(g, i, false), B = padSpr(g, i, true), a = ctx.globalAlpha; ctx.drawImage(A.cv, g.cx + A.ox, g.cy + A.oy + oy, A.sz, A.sz);
+  if (over && failPad !== i && !right) { ctx.fillStyle = 'rgba(6,5,4,.5)'; padPath(ctx, g, i, 0, oy); ctx.fill(); }
+  const la = Math.max(ga, hov ? .18 : 0); if (la > .02) { ctx.globalAlpha = a * la; ctx.drawImage(B.cv, g.cx + B.ox, g.cy + B.oy + oy, B.sz, B.sz); ctx.globalAlpha = a; }
+  if (failPad === i && over) { const k = .5 + .5 * Math.sin((now - failAt) / 90); ctx.lineWidth = 4; ctx.strokeStyle = `rgba(255,170,180,${.4 + .5 * k})`; padPath(ctx, g, i, 0, oy); ctx.stroke(); }
   /* Lichtschein in den Raum */
-  if (ga > .02 && L3) L3.glow(mx, my, g.R * .95, col, .42 * ga);
+  if (ga > .02 && L3) L3.glow(mx, my + oy, g.R * 1.05, col, .5 * ga);
 }
 function hub(g, now) {
   const hr = g.r1 - g.gap * 1.1, x = g.cx, y = g.cy, pulse = Math.max(0, 1 - (now - roundAt) / 700);
@@ -141,7 +148,7 @@ function hub(g, now) {
 function game(now) {
   const { W, H } = K, g = geo(), t = now - K.t0, e0 = K.ease(t / 500);
   K.circle('⌂', 34, 34, () => { if (!over && score) fail(); clear(); K.go('menu'); });
-  K.txt(mode === 'show' ? 'Merk dir die Folge' : mode === 'input' ? 'Du bist dran' : 'Falsch!', W / 2, g.cy - g.R - (K.land ? 30 : 46), 18, mode === 'input' ? '#f6e3a1' : mode === 'over' ? '#e38a98' : '#b8ab8c', 'center', '600');
+  K.txt(mode === 'show' ? 'Merk dir die Folge' : mode === 'input' ? 'Du bist dran' : 'Daneben. Diese wäre es gewesen', W / 2, g.cy - g.R - (K.land ? 30 : 46), 18, mode === 'input' ? '#f6e3a1' : mode === 'over' ? '#f0a3ae' : '#b8ab8c', 'center', '600');
   K.txt('Rekord ' + best, W - 30, 40, 13, '#9a917f', 'right', '600');
   raw(() => {
     ctx.save(); const s = .9 + .1 * e0; ctx.globalAlpha = e0; ctx.translate(g.cx, g.cy); ctx.scale(s, s); ctx.translate(-g.cx, -g.cy);
@@ -153,7 +160,7 @@ function game(now) {
     hub(g, now);
     ctx.restore();
   });
-  K.txt(K.land ? 'Tasten: 1–4 oder Q W A S' : 'Tippe die Juwelen in der gezeigten Reihenfolge', W / 2, Math.min(H - 24, g.cy + g.R + g.d + (K.land ? 30 : 44)), 13, '#9a917f', 'center', '500');
+  K.txt(K.land && !('ontouchstart' in window) ? 'Tasten: 1–4 oder Q W A S' : 'Tippe die Juwelen in der gezeigten Reihenfolge', W / 2, Math.min(H - 24, g.cy + g.R + g.d + (K.land ? 30 : 44)), 13, '#9a917f', 'center', '500');
   if (over && now > overAt) K.over(now, { at: overAt, title: 'Falsch', big: score * 10, accent: '#d4af37', again: newGame, game: 'simon', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, score + (score === 1 ? ' Runde' : ' Runden') + ' geschafft'] });
 }
 function hitPad(m) { const g = geo(), dx = m.x - g.cx, dy = m.y - g.cy, d = Math.hypot(dx, dy); if (d < g.r1 * .9 || d > g.R) return -1; return dy < 0 ? (dx < 0 ? 0 : 1) : (dx < 0 ? 2 : 3); }

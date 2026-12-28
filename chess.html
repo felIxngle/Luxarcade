@@ -113,26 +113,33 @@ function evaluate(st) { // aus Sicht von Weiß
   return s;
 }
 function order(st, ms) { return ms.sort((a, b) => ((st.b[b.to] ? VAL[st.b[b.to].p] * 10 - VAL[st.b[b.from].p] : 0) + (b.promo ? 800 : 0)) - ((st.b[a.to] ? VAL[st.b[a.to].p] * 10 - VAL[st.b[a.from].p] : 0) + (a.promo ? 800 : 0))); }
-let aiNodes = 0, aiDeadline = 0;
-function negamax(st, depth, a, b, ply) {
-  if ((++aiNodes & 255) === 0 && performance.now() > aiDeadline) return st.turn === 'w' ? evaluate(st) : -evaluate(st); // Zeitbudget: statisch abbrechen statt einzufrieren
+/* Suche als Generator: gibt nach jeder Zeitscheibe ab, damit Animationen und Eingaben flüssig bleiben */
+let sliceEnd = 0;
+function* negamax(st, depth, a, b, ply) {
+  if (performance.now() > sliceEnd) yield;
   const ms = legal(st);
   if (!ms.length) return inCheck(st, st.turn) ? -99000 + ply : 0;
   if (depth === 0) { const e = evaluate(st); return st.turn === 'w' ? e : -e; }
   let best = -Infinity;
-  for (const m of order(st, ms)) { const v = -negamax(apply(st, m), depth - 1, -b, -a, ply + 1); if (v > best) best = v; if (v > a) a = v; if (a >= b) break; }
+  for (const m of order(st, ms)) { const v = -(yield* negamax(apply(st, m), depth - 1, -b, -a, ply + 1)); if (v > best) best = v; if (v > a) a = v; if (a >= b) break; }
   return best;
 }
-function aiMove(st, level) {
+function* searchRoot(st, level, clock) {
   const ms = legal(st); if (!ms.length) return null;
   if (level === 1 && Math.random() < 0.45) return ms[Math.floor(Math.random() * ms.length)];
-  const depth = level === 1 ? 1 : level === 2 ? 2 : 3;
-  aiNodes = 0; aiDeadline = performance.now() + 1500;
-  let best = -Infinity, pick = [];
-  for (const m of order(st, ms)) { if (pick.length && performance.now() > aiDeadline) break; const v = -negamax(apply(st, m), depth - 1, -Infinity, Infinity, 1) + Math.random() * (level === 1 ? 80 : 6); if (v > best + 0.001) { best = v; pick = [m]; } }
-  return pick[0] || ms[0];
+  const depth = level === 1 ? 1 : level === 2 ? 2 : 3, nz = level === 1 ? 80 : 6;
+  let best = -Infinity, pick = null;
+  /* Fenster unterhalb von best - Rauschen: gleiches Ergebnis wie die volle Suche, nur schneller */
+  for (const m of order(st, ms)) { if (pick && clock.used > 1500) break; const v = -(yield* negamax(apply(st, m), depth - 1, -Infinity, -(best - nz - 1), 1)) + Math.random() * nz; if (v > best + 0.001) { best = v; pick = m; } }
+  return pick || ms[0];
 }
-const posKey = s => s.b.map(q => q ? q.c + q.p : '.').join('') + s.turn + JSON.stringify(s.cast) + s.ep;
+function aiThink(st, level, alive, done) {
+  const clock = { used: 0 }, it = searchRoot(st, level, clock), t00 = performance.now();
+  const step = () => { if (!alive()) return; const t0 = performance.now(); sliceEnd = t0 + 7; let r; do { r = it.next(); } while (!r.done && performance.now() < sliceEnd); clock.used += performance.now() - t0;
+    if (r.done) setTimeout(() => { if (alive()) done(r.value); }, Math.max(0, 640 - (performance.now() - t00))); else setTimeout(step, 4); };
+  setTimeout(step, 30);
+}
+const posKey = s => s.b.map(q => q ? q.c + q.p : '.').join('') + s.turn + JSON.stringify(s.cast) + (s.ep >= 0 && legal(s).some(m => m.fl === 'ep') ? s.ep : -1); /* en passant zählt nur, wenn es wirklich möglich ist */
 function gameResult(st) {
   const ms = legal(st);
   if (!ms.length) return inCheck(st, st.turn) ? { t: 'mate', winner: opp(st.turn) } : { t: 'stalemate' };
@@ -154,15 +161,15 @@ function gameResult(st) {
 }
 
 // ======================= Spiel / UI =======================
-let st = startState(), level = K.savedLevel(1, 1, 3), sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, best = 0, hist = [], chessGen = 0;
+let st = startState(), level = K.savedLevel(1, 1, 3), sel = -1, targets = [], last = null, anim = null, thinking = false, result = null, resultAt = 0, capW = [], capB = [], submitted = false, best = 0, hist = [], chessGen = 0, flies = [], drag = null, kc = -1;
 const cleanBest = v => { v = Math.floor(Number(v)); return Number.isFinite(v) ? Math.max(0, Math.min(v, 1e9)) : 0; };
 const loadBest = () => { try { best = cleanBest(localStorage.getItem('chess-best-' + level)); } catch (e) {} };
 loadBest();
 const LV = ['', 'Leicht', 'Mittel', 'Schwer'];
 /* ---------- Perspektive: Marmorbrett, leicht geneigt (Blick vom Weißen) ---------- */
-const TILT = .6, DIST = 14, FR = .62, TH = .34, CT = Math.cos(TILT), STt = Math.sin(TILT), EDGE = 4 + FR;
+const DIST = 14, FR = .62, TH = .34, EDGE = 4 + FR; let CT = Math.cos(.6), STt = Math.sin(.6), PH = 1; /* hochkant steilerer Blick: größere Felder für den Daumen */
 let PJ = { fov: 400, cx: 0, cy: 0, key: '' };
-function geo() { const { W, H } = K, key = W + 'x' + H; if (PJ.key === key) return; PJ.key = key;
+function geo() { const { W, H } = K, key = W + 'x' + H; if (PJ.key === key) return; PJ.key = key; { const tl = K.land ? .6 : .4; CT = Math.cos(tl); STt = Math.sin(tl); PH = K.land ? 1 : .93; }
   const top = K.land ? 92 : 132, maxH = K.land ? H - top - 14 : H - top - 74, maxW = K.land ? Math.min(W - 300, 900) : W - 16;
   const relTop = Math.max(EDGE * CT / (DIST + EDGE * STt), (3.5 * CT + 1.4) / (DIST + 3.5 * STt)), relBot = (EDGE * CT + TH) / (DIST - EDGE * STt);
   const fov = Math.min(maxW / (2 * EDGE / (DIST - EDGE * STt)), maxH / (relTop + relBot));
@@ -171,18 +178,20 @@ function geo() { const { W, H } = K, key = W + 'x' + H; if (PJ.key === key) retu
 const pr = (X, Y) => { const zz = DIST - Y * STt, s = PJ.fov / zz; return { x: PJ.cx + X * s, y: PJ.cy + Y * CT * s, s }; };
 const unpr = (sx, sy) => { const u = sy - PJ.cy, Y = u * DIST / (PJ.fov * CT + u * STt), s = PJ.fov / (DIST - Y * STt); return { X: (sx - PJ.cx) / s, Y }; };
 const sqC = i => pr((i & 7) - 3.5, (i >> 3) - 3.5);
-function start() { window.__luxRec = false; chessGen++; K.audio(); st = startState(); hist = [posKey(st)]; sel = -1; targets = []; last = null; anim = null; thinking = false; result = null; capW = []; capB = []; submitted = false; K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
-function doMove(m) {
+function start() { window.__luxRec = false; chessGen++; K.audio(); st = startState(); hist = [posKey(st)]; sel = -1; targets = []; last = null; anim = null; thinking = false; result = null; capW = []; capB = []; submitted = false; flies = []; drag = null; kc = -1; K.go('play'); K.beep(400, 900, .25, 'triangle', .07); K.beep(600, 1200, .25, 'triangle', .07, .12); }
+function doMove(m, from) {
   const mover = st.b[m.from], cap = st.b[m.to] || (m.fl === 'ep' ? { c: opp(mover.c), p: 'P' } : null);
-  const a = anim = { from: m.from, to: m.to, t: 0, piece: mover.p, col: mover.c, cap: m.fl === 'ep' ? null : cap, bang: false, rook: m.fl === 'cK' ? [m.to + 1, m.to - 1] : m.fl === 'cQ' ? [m.to - 2, m.to + 1] : null };
+  const a = anim = { from: m.from, to: m.to, t: 0, piece: mover.p, col: mover.c, cap: !!cap, promo: !!m.promo, X0: from ? from.X : (m.from & 7) - 3.5, Y0: from ? from.Y : (m.from >> 3) - 3.5, hi: mover.p === 'N' ? 1.35 : .85, bang: false, rook: m.fl === 'cK' ? [m.to + 1, m.to - 1] : m.fl === 'cQ' ? [m.to - 2, m.to + 1] : null };
   if (cap) (cap.c === 'w' ? capW : capB).push(cap.p);
+  const dist = Math.hypot(a.X0 - ((m.to & 7) - 3.5), a.Y0 - ((m.to >> 3) - 3.5)), dur = from ? 190 : 260 + 62 * Math.min(5, dist);
+  if (cap && !K.fx.reduced) flies.push({ p: cap.p, c: cap.c, i: m.fl === 'ep' ? m.to + (mover.c === 'w' ? 8 : -8) : m.to, t0: performance.now() + dur * .7, tx: K.W / 2, ty: PJ.top - 6 });
   st = apply(st, m); hist.push(posKey(st)); last = m; sel = -1; targets = [];
-  if (cap) K.beep(180, 90, .15, 'square', .07); else K.beep(420, 330, .08, 'triangle', .06);
-  K.tween(a, { t: 1 }, 120 + 90 * Math.min(4, Math.hypot((m.from & 7) - (m.to & 7), (m.from >> 3) - (m.to >> 3))), 'inout', () => { if (anim === a) anim = null; });
+  { const d = dur * .0008; if (cap) K.beep(180, 90, .15, 'square', .06, d); else K.beep(300, 170, .07, 'triangle', .08, d); if (m.promo) K.beep(500, 1500, .4, 'sine', .08, d + .1); }
+  K.tween(a, { t: 1 }, dur, t => t, () => { if (anim === a) anim = null; });
   if (inCheck(st, st.turn)) K.beep(700, 900, .2, 'sawtooth', .05, .08);
   const r = gameResult(st);
-  if (r) { result = r; resultAt = performance.now() + 700; finish(r); }
-  else if (st.turn === 'b') { thinking = true; setTimeout(() => { if (K.scene !== 'play' || result || st.turn !== 'b') { thinking = false; return; } const am = aiMove(st, level); thinking = false; if (am) doMove(am); }, 520); }
+  if (r) { result = r; resultAt = performance.now() + (K.fx.reduced ? 700 : r.t === 'mate' ? 2000 : 1200); finish(r); }
+  else if (st.turn === 'b') { thinking = true; const g0 = chessGen, s0 = st; aiThink(st, level, () => g0 === chessGen && K.scene === 'play' && !result && st === s0, am => { thinking = false; if (am) doMove(am); }); }
 }
 function finish(r) {
   if (submitted) return; submitted = true;
@@ -191,7 +200,7 @@ function finish(r) {
   else if (r.t !== 'mate') pts = 100 * level;
   result.pts = pts;
   if (pts > best) { window.__luxRec = true; best = pts; try { localStorage.setItem('chess-best-' + level, best); } catch (e) {} }
-  if (pts) { const g0 = chessGen; setTimeout(() => { if (g0 === chessGen) Arcade.finish('chess', pts); }, 900); }
+  if (pts) Arcade.finish('chess', pts); /* sofort sichern: ein schneller Neustart darf die Punkte nicht verschlucken */
   K.beep(r.t === 'mate' && r.winner === 'w' ? 600 : 300, r.t === 'mate' && r.winner === 'w' ? 1500 : 100, .7, 'triangle', .09, .4);
 }
 /* ---------- Figuren: gedrechselte Elfenbein- und Onyx-Figuren mit Goldringen (als Sprite gecacht) ---------- */
@@ -257,8 +266,9 @@ function pieceSprites() {
   return PSPR;
 }
 /* Figur am Fußpunkt (sx,sy) mit Bildschirmgröße s; lift hebt an */
-function piece(p, col, sx, sy, s, a = 1, lift = 0) { const S = pieceSprites(), img = S[col + p], w = s, h = s * 1.5; ctx.save(); ctx.globalAlpha *= a;
-  if (lift > 0) { ctx.fillStyle = `rgba(0,0,0,${.25 * (1 - lift * .5)})`; ctx.beginPath(); ctx.ellipse(sx, sy, s * .32, s * .1, 0, 0, TAU); ctx.fill(); }
+function piece(p, col, sx, sy, s, a = 1, lift = 0, rot = 0) { const S = pieceSprites(), img = S[col + p], w = s, h = s * 1.5 * PH; ctx.save(); ctx.globalAlpha *= a;
+  if (lift > 0) { ctx.fillStyle = `rgba(0,0,0,${.25 * (1 - lift * .5)})`; ctx.beginPath(); ctx.ellipse(sx + lift * s * .12, sy + lift * s * .05, s * (.32 + lift * .06), s * (.1 + lift * .03), 0, 0, TAU); ctx.fill(); }
+  if (rot) { ctx.translate(sx, sy); ctx.rotate(rot); ctx.translate(-sx, -sy); }
   ctx.drawImage(img, sx - w / 2, sy - lift * s * .55 - h + s * .1 * 1, w, h); ctx.restore(); }
 /* Brett (statisch, gecacht): Nussbaum-Rahmen, Goldeinlage, Marmorfelder */
 let BRD = null, brdKey = '';
@@ -297,7 +307,9 @@ function boardImg() {
 }
 function capRow(list, col, x, y, dir) {
   const o = ['Q', 'R', 'B', 'N', 'P'], s = K.land ? 30 : Math.min(28, K.W / 16);
-  list.slice().sort((a, b) => o.indexOf(a) - o.indexOf(b)).forEach((p, i) => { if (K.land) piece(p, col, x + (i % 3) * s * .8 * dir, y + Math.floor(i / 3) * s * 1.05, s); else piece(p, col, x + i * s * .62 * dir, y, s); });
+  const fl = flies.filter(f => f.c === col); /* noch fliegende Figuren auslassen, ihr Platz ist das Flugziel */
+  list.slice().sort((a, b) => o.indexOf(a) - o.indexOf(b)).forEach((p, i, L) => { const px = K.land ? x + (i % 3) * s * .8 * dir : x + i * s * .62 * dir, py = K.land ? y + Math.floor(i / 3) * s * 1.05 : y, k = L[i + 1] === p ? -1 : fl.findIndex(f => f.p === p);
+    if (k >= 0) { fl[k].tx = px; fl[k].ty = py; fl[k].ts = s; fl.splice(k, 1); } else piece(p, col, px, py, s); });
 }
 function hiQuad(i, fill, inset = 0) { const c = i & 7, r = i >> 3; ctx.fillStyle = fill; ctx.beginPath(); quad(ctx, c - 4 + inset, r - 4 + inset, c - 3 - inset, r - 3 - inset); ctx.fill(); }
 function game(now) {
@@ -315,50 +327,63 @@ function game(now) {
     if (kic >= 0) { const k = K.fx.reduced ? 1 : .65 + .35 * Math.sin(now / 160), p = sqC(kic); hiQuad(kic, `rgba(198,47,72,${.55 * k})`); if (L3) L3.glow(p.x, p.y, p.s * .9, '#c62f48', .5 * k); }
     for (const t of targets) { const p = sqC(t.to), cap = st.b[t.to] || t.fl === 'ep';
       if (cap) { ctx.strokeStyle = '#e06a7e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * .42, p.s * .42 * CT, 0, 0, TAU); ctx.stroke(); }
-      else { const pulse = K.fx.reduced ? 1 : .85 + .15 * Math.sin(now / 200 + t.to); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, p.s * .15 * pulse, p.s * .15 * CT * pulse, 0, 0, TAU); ctx.fill();
-        const gg = ctx.createRadialGradient(p.x - p.s * .04, p.y - p.s * .04, 0, p.x, p.y, p.s * .16); gg.addColorStop(0, '#fff1c0'); gg.addColorStop(1, '#9c7a24'); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * .14 * pulse, p.s * .14 * CT * pulse, 0, 0, TAU); ctx.fill(); } }
+      else { const pulse = K.fx.reduced ? 1 : .85 + .15 * Math.sin(now / 200 + t.to); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, p.s * .18 * pulse, p.s * .18 * CT * pulse, 0, 0, TAU); ctx.fill();
+        const gg = ctx.createRadialGradient(p.x - p.s * .04, p.y - p.s * .04, 0, p.x, p.y, p.s * .16); gg.addColorStop(0, '#fff1c0'); gg.addColorStop(1, '#9c7a24'); ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * .17 * pulse, p.s * .17 * CT * pulse, 0, 0, TAU); ctx.fill(); } }
+    if (kc >= 0) { ctx.strokeStyle = '#8ab4f5'; ctx.lineWidth = 2.5; ctx.beginPath(); quad(ctx, (kc & 7) - 4 + .07, (kc >> 3) - 4 + .07, (kc & 7) - 3 - .07, (kc >> 3) - 3 - .07); ctx.stroke(); }
+    const dU = drag && drag.on ? unpr(drag.x, drag.y) : null;
+    if (dU) { const j = Math.floor(dU.Y + 4) * 8 + Math.floor(dU.X + 4); if (targets.some(t => t.to === j)) hiQuad(j, 'rgba(246,227,161,.5)'); }
     /* Figuren von hinten nach vorn */
     const list = [];
     for (let i = 0; i < 64; i++) { const q = st.b[i]; if (!q) continue; let X = (i & 7) - 3.5, Y = (i >> 3) - 3.5, lift = i === sel ? .45 + (K.fx.reduced ? 0 : Math.sin(now / 240) * .06) : 0;
       if (A && at < 1) {
-        if (i === A.to) { const u = K.fx.EASE.inout(at); X = (A.from & 7) - 3.5 + ((i & 7) - (A.from & 7)) * u; Y = (A.from >> 3) - 3.5 + ((i >> 3) - (A.from >> 3)) * u; lift = Math.sin(Math.min(1, at * 1.08) * PI) * .9; }
-        if (A.rook && i === A.rook[1]) { X = (A.rook[0] & 7) - 3.5 + ((i & 7) - (A.rook[0] & 7)) * at; }
+        if (i === A.to) { const u = K.fx.EASE.inout(Math.max(0, Math.min(1, (at - .06) / .74))); X = A.X0 + (X - A.X0) * u; Y = A.Y0 + (Y - A.Y0) * u; lift = at < .8 ? A.hi * Math.sin(PI * Math.pow(at / .8, .8)) : .1 * Math.sin(PI * (at - .8) / .2); } /* anheben, gleiten, mit kleinem Nachfedern aufsetzen */
+        if (A.rook && i === A.rook[1]) { X = (A.rook[0] & 7) - 3.5 + ((i & 7) - (A.rook[0] & 7)) * K.fx.EASE.inout(at); }
       }
+      if (dU && i === drag.i) { X = Math.max(-4.4, Math.min(4.4, dU.X)); Y = Math.max(-4.4, Math.min(4.4, dU.Y)); lift = .7; }
+      const rot = result && result.t === 'mate' && q.p === 'K' && q.c !== result.winner ? K.ease((now - resultAt + 1300) / 650) * 1.32 : 0;
       const intro = K.ease((since - 450 - (7 - (i >> 3)) * 45 - (i & 7) * 12) / 380);
-      list.push({ Y, X, q, lift, a: Math.max(0, intro), drop: (1 - Math.max(0, intro)) * 60 }); }
-    if (A && A.cap && at < .9) list.push({ Y: (A.to >> 3) - 3.5 - .01, X: (A.to & 7) - 3.5, q: A.cap, lift: 0, a: 1 - at * 1.1, sc: 1 - at * .5 });
+      list.push({ Y, X, q: A && A.promo && i === A.to && at < .8 ? { c: q.c, p: 'P' } : q, lift, rot, a: Math.max(0, intro), drop: (1 - Math.max(0, intro)) * 60 }); }
+    for (const f of flies) if (now < f.t0) list.push({ Y: (f.i >> 3) - 3.51, X: (f.i & 7) - 3.5, q: f, lift: 0, a: 1 });
     list.sort((a, b) => a.Y - b.Y);
-    for (const o of list) { const p = pr(o.X, o.Y); piece(o.q.p, o.q.c, p.x, p.y - o.drop, p.s * (o.sc || 1), o.a, o.lift); }
-    if (A && at >= .85 && !A.bang) { A.bang = true; const p = sqC(A.to); if (A.cap) { K.fx.burst(p.x, p.y - p.s * .3, { n: 16, speed: 150, life: 600, size: .7, gravity: 160 }); K.fx.shake && K.fx.shake(3, 160); } else K.fx.burst(p.x, p.y, { n: 4, speed: 40, life: 300, size: .4, gravity: 60, dir: -PI / 2, spread: 2 }); }
+    for (const o of list) { const p = pr(o.X, o.Y); piece(o.q.p, o.q.c, p.x, p.y - o.drop, p.s, o.a, o.lift, o.rot || 0); }
+    if (A && at >= .78 && !A.bang) { A.bang = true; const p = sqC(A.to); if (A.cap) { K.fx.burst(p.x, p.y - p.s * .3, { n: 16, speed: 150, life: 600, size: .7, gravity: 160 }); K.fx.shake && K.fx.shake(3, 160); } else K.fx.burst(p.x, p.y, { n: 4, speed: 40, life: 300, size: .4, gravity: 60, dir: -PI / 2, spread: 2 }); if (A.promo) K.fx.burst(p.x, p.y - p.s * .5, { n: 22, speed: 170, life: 800, size: .8, gravity: 60 }); }
     /* geschlagene Figuren */
     if (K.land) { capRow(capB, 'b', 40, 150, 1); capRow(capW, 'w', W - 40, 150, -1); }
     else { capRow(capB, 'b', 24, PJ.top - 6, 1); capRow(capW, 'w', 24, Math.min(H - 12, PJ.bot + 44), 1); }
+    /* geschlagene Figur fliegt im Bogen auf die Ablage */
+    for (let k = flies.length - 1; k >= 0; k--) { const f = flies[k], u = (now - f.t0) / 620; if (u < 0) continue; if (u >= 1) { flies.splice(k, 1); K.beep(240, 160, .05, 'triangle', .04); continue; } const p = sqC(f.i), v = K.fx.EASE.inout(u), s = p.s + ((f.ts || 26) - p.s) * v; piece(f.p, f.c, p.x + (f.tx - p.x) * v, p.y + (f.ty - p.y) * v - Math.sin(PI * u) * p.s * 1.7, s, 1, 0, Math.sin(PI * u) * .7 * (f.tx < p.x ? -1 : 1)); }
   });
   if (result && now > resultAt) K.over(now, { at: resultAt, title: result.t === 'mate' ? (result.winner === 'w' ? 'Gewonnen!' : 'Verloren') : 'Remis', big: result.pts, again: start, game: 'chess',
     time: (now - K.t0) / 1000, lines: [result.pts ? (window.__luxRec ? 'Neuer Rekord!' : 'Rekord: ' + best) : 'Kein Punktgewinn', 'Stufe ' + LV[level]] });
 }
 /* Treffer: zuerst Figuren-Silhouetten (vorne zuerst), dann Brettebene */
 function pick(m) { geo(); const hits = [];
-  for (let i = 63; i >= 0; i--) { const q = st.b[i]; if (!q) continue; const p = sqC(i), h = PROF[q.p].h * p.s; if (Math.abs(m.x - p.x) < p.s * .33 && m.y < p.y + p.s * .12 && m.y > p.y - h) hits.push({ i, k: (p.y - m.y) / h }); }
+  for (let i = 63; i >= 0; i--) { const q = st.b[i]; if (!q) continue; const p = sqC(i), h = PROF[q.p].h * p.s * PH; if (Math.abs(m.x - p.x) < p.s * .33 && m.y < p.y + p.s * .12 && m.y > p.y - h) hits.push({ i, k: (p.y - m.y) / h }); }
   /* bei Überdeckung gewinnt die Figur, deren Fuß dem Klick am nächsten ist (Kopf der hinteren Figur vor der Krone der vorderen) */
   hits.sort((a, b) => a.k - b.k);
   for (const { i } of hits) { if (targets.some(t => t.to === i) || st.b[i].c === 'w') return i; }
   const u = unpr(m.x, m.y), c = Math.floor(u.X + 4), r = Math.floor(u.Y + 4); return r < 0 || c < 0 || r > 7 || c > 7 ? -1 : r * 8 + c; }
+const ready = () => !(result || thinking || st.turn !== 'w' || anim);
+function choose(i) {
+  if (i < 0) { sel = -1; targets = []; return; }
+  const mv = targets.find(t => t.to === i); if (sel >= 0 && mv) { doMove(mv); return; }
+  const q = st.b[i]; if (q && q.c === 'w') { sel = i; targets = legal(st).filter(t => t.from === i); K.beep(600, 650, .03, 'sine', .04); } else { sel = -1; targets = []; }
+}
 K.run(now => {
   K.bg();
   if (K.scene === 'menu') K.menu(now, { rows: ['SCHACH'], sub: 'Du spielst Weiß gegen die KI · Umwandlung immer zur Dame', play: start, game: 'chess', best: () => best, extra: [{ label: () => 'Stufe: ' + LV[level] + ' ▸', fn: () => { level = K.saveLevel(level % 3 + 1); loadBest(); } }] });
   else game(now);
 }, {
-  down(m) {
-    if (result || thinking || st.turn !== 'w' || anim) return;
-    const i = pick(m);
-    if (i < 0) { sel = -1; targets = []; return; }
-    const mv = targets.find(t => t.to === i);
-    if (sel >= 0 && mv) { doMove(mv); return; }
-    const q = st.b[i];
-    if (q && q.c === 'w') { sel = i; targets = legal(st).filter(t => t.from === i); K.beep(600, 650, .03, 'sine', .04); } else { sel = -1; targets = []; }
-  },
-  key(e) { if (K.scene === 'menu' && (e.code === 'Enter' || e.code === 'Space')) start(); }
+  down(m) { kc = -1; drag = null; if (!ready()) return; const i = pick(m), own = i >= 0 && st.b[i] && st.b[i].c === 'w'; choose(i); if (own && sel === i) drag = { i, x: m.x, y: m.y, x0: m.x, y0: m.y, on: false }; },
+  move(m) { if (!drag) return; drag.x = m.x; drag.y = m.y; if (!drag.on && Math.hypot(m.x - drag.x0, m.y - drag.y0) > 9) drag.on = true; },
+  up(m) { const d = drag; drag = null; if (!d || !d.on || !ready()) return; const u = unpr(m.x, m.y), c = Math.floor(u.X + 4), r = Math.floor(u.Y + 4), mv = r < 0 || c < 0 || r > 7 || c > 7 ? null : targets.find(t => t.to === r * 8 + c); if (mv) doMove(mv, u); },
+  key(e) {
+    if (K.scene === 'menu' || (result && performance.now() > resultAt)) { if (e.code === 'Enter' || e.code === 'Space') start(); return; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+    if (d) { e.preventDefault(); if (kc < 0) kc = sel >= 0 ? sel : 52; else kc = K.clamp((kc >> 3) + d[1], 0, 7) * 8 + K.clamp((kc & 7) + d[0], 0, 7); }
+    else if ((e.code === 'Enter' || e.code === 'Space') && kc >= 0) { e.preventDefault(); if (ready()) choose(kc); }
+    else if (e.code === 'Escape') { sel = -1; targets = []; }
+  }
 });
 })();
 </script>

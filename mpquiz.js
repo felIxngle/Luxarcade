@@ -135,7 +135,8 @@ body.hostgone .q3,body.hostgone .q3t{opacity:0!important;visibility:hidden}
 .q3-wr{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:var(--pt) 14px calc(10px + env(safe-area-inset-bottom))}
 .q3-hd{display:flex;align-items:center;gap:14px;width:min(920px,100%);justify-content:center}
 .q3-ct{font:600 var(--sm)/1 ${SANS};letter-spacing:.26em;text-transform:uppercase;color:#d4af37;padding:.65em 1.2em;border-radius:2em;background:rgba(11,10,9,.7);box-shadow:0 0 0 1px rgba(212,175,55,.35)}
-.q3-ct b{color:#f6e3a1}
+.q3-ct b{color:#f6e3a1}.q3-ct{white-space:nowrap}
+@media (max-width:699px){.q3-hd{gap:10px}.q3-ct{letter-spacing:.1em;padding:.65em 1em}.q3-rd{gap:4px}.q3-rd i{width:7px;height:7px}}
 .q3-rd{display:flex;gap:5px}.q3-rd i{width:9px;height:9px;border-radius:50%;background:rgba(212,175,55,.16);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
 .q3-rd i.d{background:linear-gradient(#f6e3a1,#b08d2c)}.q3-rd i.c{background:#f6e3a1;box-shadow:0 0 10px rgba(246,227,161,.8)}
 .q3-qp{position:relative;margin-top:var(--g);width:min(920px,100%);padding:var(--qpad) calc(var(--tm) + 34px) var(--qpad) 30px;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,rgba(246,227,161,.12),rgba(0,0,0,0) 70%),linear-gradient(#17140f,#0c0a08);box-shadow:0 0 0 1px #6f561a,0 0 0 3px #0b0a09,0 0 0 4px rgba(246,227,161,.65),0 0 0 6px #8f6f20,0 18px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(246,227,161,.18);min-height:var(--qh);display:flex;align-items:center;justify-content:center}
@@ -146,7 +147,8 @@ body.hostgone .q3,body.hostgone .q3t{opacity:0!important;visibility:hidden}
 .q3-tm svg{position:absolute;left:0;top:0;width:100%;height:100%;transform:rotate(-90deg)}
 .q3-tm .bk{fill:rgba(11,10,9,.85);stroke:rgba(212,175,55,.18);stroke-width:6}
 .q3-tm .fg{fill:none;stroke:url(#q3g);stroke-width:6;stroke-linecap:round;transition:stroke .3s}
-.q3-tm.lo .fg{stroke:#e5718a}
+.q3-tm .gw{fill:none;stroke:rgba(246,227,161,.22);stroke-width:13;stroke-linecap:round}.q3-tm .tk{fill:none;stroke:rgba(212,175,55,.5);stroke-width:4;stroke-dasharray:.5 4.5}
+.q3-tm.lo .fg{stroke:#e5718a}.q3-tm.lo .gw{stroke:rgba(229,113,138,.35)}
 .q3-tm b{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--tm)*.42)/1 ${SERIF};color:#f6e3a1}
 .q3-tm.lo b{color:#ff9aac;animation:q3beat 1s ease-in-out infinite}
 .q3-tm.rv b{font-size:calc(var(--tm)*.15);letter-spacing:.1em;font-family:${SANS};font-weight:700;color:#d4af37}
@@ -161,7 +163,15 @@ body.hostgone .q3,body.hostgone .q3t{opacity:0!important;visibility:hidden}
 .q3-a .lt{position:absolute;left:calc(var(--cx) * .9);top:50%;width:calc(var(--ah)*.62);height:calc(var(--ah)*.62);margin-top:calc(var(--ah)*-.31);border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 calc(var(--ah)*.34)/1 ${SERIF};color:#1a1408;background:radial-gradient(circle at 40% 30%,#fff4c8,#d4af37 55%,#8f6f20);box-shadow:0 0 0 2px rgba(11,10,9,.8),0 0 0 3px rgba(246,227,161,.5),0 3px 6px rgba(0,0,0,.5)}
 .q3-a .tx{position:absolute;left:calc(var(--cx) * .9 + var(--ah)*.8);right:calc(var(--cx) + 8px);top:0;bottom:0;display:flex;align-items:center;font:600 var(--af)/1.15 ${SANS};color:#f4ecd8;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.6);overflow:hidden}
 .q3-a:hover:not(.off){transform:translateY(-2px)}
-.q3-a:active:not(.off){transform:translateY(3px)}
+.q3-a:active:not(.off){transform:none}
+.q3-a::before{content:"";position:absolute;left:0;top:9px;width:100%;height:100%;clip-path:polygon(var(--cx) 0,calc(100% - var(--cx)) 0,100% 50%,calc(100% - var(--cx)) 100%,var(--cx) 100%,0 50%);background:linear-gradient(90deg,#2a1f08,#6e5214 22%,#3d2c0c 55%,#7a5f1c 80%,#2a1f08)}
+.q3-a>i,.q3-a>.fc,.q3-a>.lt,.q3-a>.tx,.q3-a>.pk{translate:0 0;transition:translate .16s cubic-bezier(.2,.9,.3,1.3),background .35s}
+.q3-a:active:not(.off)>i,.q3-a:active:not(.off)>b,.q3-a:active:not(.off)>span{translate:0 7px;transition-duration:.05s}
+.q3-a.sel>i,.q3-a.sel>b,.q3-a.sel>span{translate:0 5px}
+.q3-a.wait{animation:q3wait .5s ease-in-out infinite alternate}
+@keyframes q3wait{from{filter:brightness(.92)}to{filter:brightness(1.22)}}
+.q3-a.ok>i,.q3-a.ok>b,.q3-a.ok>span{translate:0 -3px}
+.q3-a.bad>i,.q3-a.bad>b,.q3-a.bad>span,.q3-a.dim>i,.q3-a.dim>b,.q3-a.dim>span{translate:0 6px}
 .q3-a.sel .fc{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 50%,rgba(0,0,0,.25)),linear-gradient(#8f6f20,#5a4512)}
 .q3-a.sel{filter:drop-shadow(0 0 16px rgba(246,227,161,.5))}
 .q3-a.sel .tx{color:#fff6d8}
@@ -230,8 +240,8 @@ function ensure() {
   E.bk = mk('button', 'q3-bk', root); E.bk.type = 'button'; E.bk.textContent = '←'; E.bk.setAttribute('aria-label', 'Spiel verlassen'); E.bk.addEventListener('click', () => { K.audio(); const c = X && X.ctl; if (c && c.leave) c.leave(); });
   const hd = mk('div', 'q3-hd', wr); E.ct = mk('div', 'q3-ct', hd); E.rd = mk('div', 'q3-rd', hd); E.dots = []; for (let i = 0; i < ROUNDS; i++) E.dots.push(mk('i', '', E.rd));
   E.qp = mk('div', 'q3-qp', wr); E.q = mk('div', 'q3-q', E.qp);
-  E.tm = mk('div', 'q3-tm', E.qp); E.tm.innerHTML = '<svg viewBox="0 0 100 100"><defs><linearGradient id="q3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a24"/></linearGradient></defs><circle class="bk" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b></b>';
-  E.fg = E.tm.querySelector('.fg'); E.tn = E.tm.querySelector('b');
+  E.tm = mk('div', 'q3-tm', E.qp); E.tm.innerHTML = '<svg viewBox="0 0 100 100"><defs><linearGradient id="q3g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a24"/></linearGradient></defs><circle class="bk" cx="50" cy="50" r="44"/><circle class="tk" cx="50" cy="50" r="36" pathLength="60"/><circle class="gw" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b></b>';
+  E.fg = E.tm.querySelector('.fg'); E.gw = E.tm.querySelector('.gw'); E.tn = E.tm.querySelector('b');
   E.an = mk('div', 'q3-an', wr); E.btn = LETTERS.map((L, i) => { const b = mk('button', 'q3-a', E.an); b.type = 'button'; mk('i', 'rim', b); mk('i', 'fc', b); mk('b', 'lt', b).textContent = L; const tx = mk('span', 'tx', b); const pk = mk('span', 'pk', b); b.addEventListener('click', () => { K.audio(); if (X) answer(X, L); }); return { b, tx, pk }; });
   E.ms = mk('div', 'q3-ms', wr); E.pd = mk('div', 'q3-pd', wr); E.pods = new Map();
   const o = E.ov = mk('div', 'q3-ov', tl); const pn = mk('div', 'pn', o); mk('div', 'k', pn).textContent = 'LUX.ARCADE · QUIZ ROYALE';
@@ -240,11 +250,11 @@ function ensure() {
 function layout() {
   const w = innerWidth, h = innerHeight, port = h > w * 1.05, k = Math.min(w / 1280, h / 800), S = root.style;
   const V = (a, b) => S.setProperty(a, b), cl = (v, a, b) => Math.max(a, Math.min(b, v)), n = X && X.s && X.s.order ? X.s.order.length : 4;
-  const ah = Math.round(cl(port ? h * .066 : h * .085, 48, 74));
+  const ah = Math.round(cl(port ? h * .078 : h * .085, 48, 74));
   V('--pt', Math.round(port ? 66 : cl(h * .09, 60, 80)) + 'px'); V('--g', Math.round(cl(h * .02, 8, 20)) + 'px'); V('--bar', Math.round(cl(w / 14, 40, 110)) + 'px');
   V('--sm', Math.round(cl(w * .011, 10, 13)) + 'px'); V('--qf', Math.round(cl(port ? w * .058 : Math.min(w * .027, h * .042), 19, 36)) + 'px');
-  V('--qpad', Math.round(cl(h * .03, 14, 30)) + 'px'); V('--qh', Math.round(cl(h * (port ? .15 : .19), 90, 170)) + 'px'); V('--tm', Math.round(cl(port ? w * .15 : h * .1, 54, 86)) + 'px');
-  V('--cols', port || w < 560 ? '1fr' : '1fr 1fr'); V('--ag', Math.round(cl(h * .018, 8, 16)) + 'px'); V('--ah', ah + 'px'); V('--cx', Math.round(ah * .36) + 'px'); V('--af', Math.round(cl(ah * .3, 14, 20)) + 'px');
+  V('--qpad', Math.round(cl(h * .03, 14, 30)) + 'px'); V('--qh', Math.round(cl(h * (port ? .15 : .19), 90, 170)) + 'px'); V('--tm', Math.round(cl(port ? w * .18 : h * .115, 62, 92)) + 'px');
+  V('--cols', port || w < 560 ? '1fr' : '1fr 1fr'); V('--ag', Math.round(cl(h * .024, 14, 20)) + 'px'); V('--ah', ah + 'px'); V('--cx', Math.round(ah * .36) + 'px'); V('--af', Math.round(cl(ah * .3, 14, 20)) + 'px');
   const pw = Math.round(cl(Math.min((Math.min(920, w - 28) - (n - 1) * 14) / n, port ? 120 : 190), 74, 190)), ph = Math.round(cl(port ? h * .09 : h * .14, 60, 130));
   V('--pw', pw + 'px'); V('--ph', ph + 'px'); V('--pg', Math.round(cl(w * .02, 8, 28)) + 'px'); V('--pf', Math.round(cl(ph * .3, 17, 32)) + 'px'); V('--nf', Math.round(cl(pw * .1, 11, 15)) + 'px');
   V('--tf', Math.round(cl(w * .018, 15, 22)) + 'px');
@@ -256,7 +266,7 @@ function pods(s) {
   const key = s.order.join('|'); if (E.podKey === key) return; E.podKey = key; E.pd.textContent = ''; E.pods.clear();
   s.order.forEach((id, i) => { const po = mk('div', 'q3-po' + (id === X.me ? ' me' : ''), E.pd); po.style.setProperty('--jc', DOTC[i % DOTC.length]);
     mk('i', 'bm', po); mk('i', 'lamp', po); const pa = mk('b', 'pa', po); mk('i', 'top', po); const bx = mk('div', 'bx', po), sc = mk('div', 'sc', bx), nm = mk('div', 'nm', bx);
-    nm.textContent = String(s.names[id] || '?').slice(0, 14) + (id === X.me ? ' (du)' : ''); shownSc[id] = s.scores[id] || 0; sc.textContent = String(shownSc[id]);
+    nm.textContent = id === X.me ? 'Du' : String(s.names[id] || '?').slice(0, 14); shownSc[id] = s.scores[id] || 0; sc.textContent = String(shownSc[id]);
     E.pods.set(id, { po, sc, pa, nm }); });
 }
 function fxEl(cls, x, y) { const el = mk('div', 'q3-fx ' + (cls || ''), tl); el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; temps.add(el); return el; }
@@ -280,6 +290,21 @@ function onReveal(s) {
     const r = p.sc.getBoundingClientRect(), el = fxEl('q3-gn', r.left + r.width / 2, r.top); el.textContent = '+100'; anim(el, [{ opacity: 0, transform: 'translate(-50%,0) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-30px) scale(1.1)', offset: .3 }, { opacity: 0, transform: 'translate(-50%,-70px) scale(1)' }], 1500); } });
   if (mine && mine === s.correct) { const b = E.btn[LETTERS.indexOf(mine)].b.getBoundingClientRect(); goldLeaf(b.left + b.width / 2, b.top + b.height / 2, 34, Math.min(b.width, 260) * .5, 1700); }
 }
+/* Spannungsbogen: Tasten atmen, die falschen versinken nacheinander, zuletzt springt die richtige heraus */
+let holdUntil = 0, lastSec = -1;
+function stage(s, mine) {
+  const wrong = LETTERS.filter(L => L !== s.correct), t0 = 260, st = 210; let i = 0; holdUntil = performance.now() + t0 + st * 3 + 160;
+  wrong.sort((a, b) => (a === mine ? 1 : 0) - (b === mine ? 1 : 0)).forEach(L => { const o = E.btn[LETTERS.indexOf(L)]; later(t0 + st * i++, () => { o.b.classList.remove('wait', 'sel'); o.b.classList.add(L === mine ? 'bad' : 'dim'); K.beep(240 - i * 12, 170, .07, 'sine', .03); }); });
+  later(t0 + st * 3 + 140, () => { if (!X || !X.s || X.s.phase !== 'reveal' || X.s.round !== s.round) return; revealed(X.s); });
+}
+function revealed(s) {
+  const me = X.me, mine = (s.answers || {})[me], ok = mine && mine === s.correct, o = E.btn[LETTERS.indexOf(s.correct)];
+  o.b.classList.remove('wait', 'sel'); o.b.classList.add('ok'); if (!RM && o.b.animate) o.b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.045) translateY(-4px)', offset: .35 }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.35,1)' });
+  E.btn.forEach((b, i) => s.order.forEach((id, j) => { if ((s.answers || {})[id] === LETTERS[i]) { const d = mk('i', '', b.pk); d.style.background = DOTC[j % DOTC.length]; d.title = s.names[id] || ''; } }));
+  E.ms.textContent = 'Richtig ist ' + s.correct + (mine ? (ok ? ' · Volltreffer, +100 Punkte' : ' · Leider daneben') : ' · Keine Antwort abgegeben'); E.ms.className = 'q3-ms ' + (ok ? 'ok' : 'no');
+  E.pods.forEach((p, id) => { const a = (s.answers || {})[id]; p.po.classList.add('rv'); p.po.classList.toggle('sub', (s.lastGain || {})[id] === 100); p.pa.textContent = a || '–'; }); onReveal(s);
+  if (ok) { K.beep(660, 880, .12, 'sine', .05); K.beep(880, 1320, .16, 'sine', .05, .1); } else K.beep(220, 160, .18, 'sine', .05);
+}
 function render(s, remain) {
   const me = X.me, q = curQ(s), mine = (s.answers || {})[me], sub = !!(s.submitted || {})[me];
   pods(s);
@@ -289,27 +314,30 @@ function render(s, remain) {
     E.ct.innerHTML = ''; mk('span', '', E.ct).textContent = 'Frage '; mk('b', '', E.ct).textContent = s.round + ' / ' + ROUNDS; mk('span', '', E.ct).textContent = ' · ' + String(q.c || '');
     E.dots.forEach((d, i) => { d.className = i + 1 < s.round || (i + 1 === s.round && s.phase !== 'ask') ? 'd' : i + 1 === s.round ? 'c' : ''; });
     if (newQ) { E.q.textContent = q.q; E.qp.classList.remove('in'); void E.qp.offsetWidth; E.qp.classList.add('in'); }
+    const staged = newPhase && s.phase === 'reveal' && !!s.correct && !!prev && !RM; // erst Spannung, dann Auflösung
     E.btn.forEach((o, i) => { const L = LETTERS[i]; o.tx.textContent = q.o[i]; const b = o.b;
       const rev = s.phase !== 'ask' && !!s.correct, cls = ['q3-a'];
-      if (rev) { if (L === s.correct) cls.push('ok'); else if (L === mine) cls.push('bad'); else cls.push('dim'); cls.push('off'); }
+      if (rev) { if (staged) cls.push(L === mine ? 'sel' : '', 'wait'); else if (L === s.correct) cls.push('ok'); else if (L === mine) cls.push('bad'); else cls.push('dim'); cls.push('off'); }
       else { if (L === mine) cls.push('sel'); if (sub) cls.push(L === mine ? 'off' : 'dim', 'off'); }
       if (newQ && s.phase === 'ask') cls.push('pop'); b.className = cls.join(' '); if (newQ && !RM) b.style.animationDelay = (i * 70) + 'ms'; else b.style.animationDelay = '';
       b.disabled = s.phase !== 'ask' || sub; b.setAttribute('aria-label', L + ': ' + q.o[i]);
-      o.pk.textContent = ''; if (rev) s.order.forEach((id, j) => { if ((s.answers || {})[id] === L) { const d = mk('i', '', o.pk); d.style.background = DOTC[j % DOTC.length]; d.title = s.names[id] || ''; } }); });
-    if (s.phase === 'ask') { E.ms.textContent = sub ? 'Antwort eingeloggt – warte auf die anderen …' : 'Wähle eine Antwort – tippen oder Taste A–D bzw. 1–4'; E.ms.className = 'q3-ms' + (sub ? ' wt' : ''); }
+      o.pk.textContent = ''; if (rev && !staged) s.order.forEach((id, j) => { if ((s.answers || {})[id] === L) { const d = mk('i', '', o.pk); d.style.background = DOTC[j % DOTC.length]; d.title = s.names[id] || ''; } }); });
+    if (s.phase === 'ask') { E.ms.textContent = sub ? 'Antwort eingeloggt – warte auf die anderen …' : (innerWidth < 700 ? 'Wähle eine Antwort' : 'Wähle eine Antwort – tippen oder Taste A–D bzw. 1–4'); E.ms.className = 'q3-ms' + (sub ? ' wt' : ''); }
+    else if (staged) { E.ms.textContent = 'Und richtig ist …'; E.ms.className = 'q3-ms wt'; }
     else if (s.phase === 'reveal') { const ok = mine && mine === s.correct; E.ms.textContent = 'Richtig ist ' + (s.correct || '–') + (mine ? (ok ? ' · Volltreffer, +100 Punkte' : ' · Leider daneben') : ' · Keine Antwort abgegeben'); E.ms.className = 'q3-ms ' + (ok ? 'ok' : 'no'); }
     else { E.ms.textContent = 'Das Finale ist vorbei'; E.ms.className = 'q3-ms wt'; }
-    s.order.forEach(id => { const p = E.pods.get(id); if (!p) return; p.po.classList.toggle('sub', s.phase === 'ask' ? !!(s.submitted || {})[id] : s.phase === 'reveal' && (s.lastGain || {})[id] === 100);
+    s.order.forEach(id => { const p = E.pods.get(id); if (!p) return; p.po.classList.toggle('sub', s.phase === 'ask' || staged ? !!(s.submitted || {})[id] : s.phase === 'reveal' && (s.lastGain || {})[id] === 100);
       if (s.phase !== 'reveal') p.po.classList.remove('lit');
-      const a = (s.answers || {})[id]; p.po.classList.toggle('rv', s.phase === 'reveal' && !!s.correct); p.pa.textContent = a || '–'; p.pa.className = 'pa ' + (a && a === s.correct ? 'ok' : 'no'); });
-    if (newPhase && s.phase === 'reveal') onReveal(s);
+      const a = (s.answers || {})[id]; p.po.classList.toggle('rv', s.phase === 'reveal' && !!s.correct && !staged); p.pa.textContent = a || '–'; p.pa.className = 'pa ' + (a && a === s.correct ? 'ok' : 'no'); });
+    if (staged) stage(s, mine); else if (newPhase && s.phase === 'reveal') onReveal(s);
   }
   // Punkte zählen hoch
-  s.order.forEach(id => { const p = E.pods.get(id), v = s.scores[id] || 0; if (!p) return; let c = shownSc[id] === undefined ? v : shownSc[id]; if (c !== v) { c = RM ? v : c < v ? Math.min(v, c + 4) : v; shownSc[id] = c; p.sc.textContent = String(c); } });
+  if (performance.now() >= holdUntil) s.order.forEach(id => { const p = E.pods.get(id), v = s.scores[id] || 0; if (!p) return; let c = shownSc[id] === undefined ? v : shownSc[id]; if (c !== v) { c = RM ? v : c < v ? Math.min(v, c + 4) : v; shownSc[id] = c; p.sc.textContent = String(c); } });
   // Timer
   const total = s.phase === 'ask' ? TIME_MS : REVEAL_MS, fr = s.phase === 'done' ? 0 : Math.max(0, Math.min(1, remain / total)), secs = Math.ceil(remain / 1000), lo = s.phase === 'ask' && remain <= 5000;
-  E.fg.setAttribute('stroke-dashoffset', f1(276.5 * (1 - fr))); E.tm.classList.toggle('lo', lo); E.tm.classList.toggle('rv', s.phase !== 'ask');
-  const tt = s.phase === 'ask' ? String(secs) : s.phase === 'reveal' ? 'NÄCHSTE' : 'ENDE'; if (E.tn.textContent !== tt) E.tn.textContent = tt;
+  E.fg.setAttribute('stroke-dashoffset', f1(276.5 * (1 - fr))); E.gw.setAttribute('stroke-dashoffset', f1(276.5 * (1 - fr)));
+  if (lo && s.phase === 'ask' && secs !== lastSec && secs > 0 && !(s.submitted || {})[me]) K.beep(secs === 1 ? 990 : 740, secs === 1 ? 990 : 740, .05, 'sine', .035); lastSec = secs; E.tm.classList.toggle('lo', lo); E.tm.classList.toggle('rv', s.phase !== 'ask');
+  const tt = s.phase === 'ask' ? String(secs) : s.phase === 'reveal' ? 'GLEICH' : 'ENDE'; if (E.tn.textContent !== tt) E.tn.textContent = tt;
 }
 function showOver(r, s) {
   const rank = ranking(s), ws = Array.isArray(r.winners) ? r.winners : [], iWon = ws.some(w => w && w.id === X.me) || r.winner === X.me;
@@ -434,7 +462,7 @@ MP.add({
     const sig = s.phase + '|' + s.round;
     if (sig !== lastSig) {
       if (lastSig) {
-        if (s.phase === 'reveal') { const g = (s.lastGain || {})[me]; if (g === 100) { K.beep(660, 880, .12, 'sine', .05); K.beep(880, 1320, .16, 'sine', .05, .1); } else K.beep(220, 160, .18, 'sine', .05); }
+        if (s.phase === 'reveal' && !RM) K.beep(392, 392, .16, 'sine', .03); else if (s.phase === 'reveal') { const g = (s.lastGain || {})[me]; if (g === 100) { K.beep(660, 880, .12, 'sine', .05); K.beep(880, 1320, .16, 'sine', .05, .1); } else K.beep(220, 160, .18, 'sine', .05); }
         else if (s.phase === 'ask') K.beep(520, 660, .08, 'sine', .04);
       }
       lastSig = sig;

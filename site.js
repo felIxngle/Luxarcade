@@ -63,33 +63,53 @@ function footer() {
       m.addEventListener('pointerdown', ev => { if (ev.target === m) close(); }); m.querySelector('.ar-x').onclick = close; } };
 }
 const motion = !matchMedia('(prefers-reduced-motion:reduce)').matches;
-function tilt(root) {
-  if (!motion || !matchMedia('(hover:hover)').matches) return;
-  (root || document).querySelectorAll('.tilt').forEach(el => { if (el.__t) return; el.__t = 1;
-    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(800px) rotateX(${-y * 4}deg) rotateY(${x * 5}deg) translateY(-3px)`; });
-    el.addEventListener('pointerleave', () => { el.style.transform = ''; }); });
+/* Kippen: ein Zuhörer für alle Kacheln. Maße werden nur beim Betreten gelesen, danach höchstens ein Schreibvorgang je Bild. Mit dem Finger neigt sich die Kachel zur gedrückten Stelle. */
+let KT = null, KR = null, kx = 0, ky = 0, kraf = 0;
+const halb = v => Math.max(-.5, Math.min(.5, v));
+const kippAus = () => { if (!KT) return; KT.classList.remove('kipp'); ['--rx', '--ry', '--px', '--py'].forEach(k => KT.style.removeProperty(k)); KT = null; };
+const kippAn = el => { if (el === KT) return; kippAus(); if (!el) return; const r = el.getBoundingClientRect(); KR = { x: r.left + scrollX, y: r.top + scrollY, w: r.width || 1, h: r.height || 1 }; KT = el; el.classList.add('kipp'); };
+const kippMal = () => { kraf = 0; if (!KT) return; const x = halb((kx - KR.x) / KR.w - .5), y = halb((ky - KR.y) / KR.h - .5), s = KT.style; s.setProperty('--ry', (x * 13).toFixed(2) + 'deg'); s.setProperty('--rx', (-y * 11).toFixed(2) + 'deg'); s.setProperty('--px', x.toFixed(3)); s.setProperty('--py', y.toFixed(3)); };
+const kachel = e => e.target && e.target.closest ? e.target.closest('.tilt') : null, still = { passive: true };
+if (motion) {
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') { kx = e.pageX; ky = e.pageY; kippAn(kachel(e)); if (KT && !kraf) kraf = requestAnimationFrame(kippMal); } }, still);
+  document.addEventListener('pointermove', e => { if (!KT) return; kx = e.pageX; ky = e.pageY; if (!kraf) kraf = requestAnimationFrame(kippMal); }, still);
+  document.documentElement.addEventListener('pointerleave', kippAus, still);
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; kippAn(kachel(e)); kx = e.pageX; ky = e.pageY; kippMal(); }, still);
+  ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (e.pointerType === 'touch') kippAus(); }, still));
 }
+/* iPhone: ohne diesen Zuhörer reagiert Safari nicht auf :active */
+document.addEventListener('touchstart', () => {}, still);
+/* Seitenwechsel: Das Bild der angetippten Karte wird zum großen Bild der Spielseite (View Transitions). Der Name darf je Seite nur einmal vorkommen. */
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('a.card'), s = c && c.querySelector('.shot'); if (!s) return; document.querySelectorAll('.vtc').forEach(x => x.classList.remove('vtc')); s.classList.add('vtc'); });
+const tilt = () => {};
 let io;
 function reveal(root) {
   const els = (root || document).querySelectorAll('.rv:not(.in)');
   if (!motion || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  io = io || new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -40px 0px' });
+  io = io || new IntersectionObserver(es => { let n = 0; es.forEach(e => { if (!e.isIntersecting) return; const t = e.target; if (/\b(card|salon)\b/.test(t.className)) t.style.setProperty('--d', Math.min(n++, 9) * .045 + 's'); t.classList.add('in'); io.unobserve(t); }); }, { rootMargin: '0px 0px -24px 0px' });
   els.forEach(e => io.observe(e));
 }
-const laurels = id => { const l = PR.laurels(PR.game(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
+/* Spielstand einmal lesen statt einmal je Karte */
+let SD; const stand = id => { if (!SD) { try { SD = PR.load().games || {}; } catch (e) { SD = {}; } } return SD[id] || { plays: 0, best: 0, records: 0 }; };
+const laurels = id => { const l = PR.laurels(stand(id)); return `<span class="laurels" title="Lorbeeren: 1 Runde · 10 Runden · 3 neue Rekorde">${l.map(b => `<i class="${b ? 'on' : ''}"></i>`).join('')}</span>`; };
 /* Vorschaubild: gerendertes Cover (covers.js). Hat ein neues Spiel noch keins, steht dort sein Symbol. */
-const COVER = new Map((window.LUX_COVERS || []).map(([id, src, alt], i) => [id, { src, alt, i }]));
+const COVER = new Map((window.LUX_COVERS || []).map(([id, src, alt, k], i) => [id, { src, alt, i, k: k ? src.replace('/covers/', '/covers/480/').replace(/\?v=.*$/, '?v=' + k) : '' }]));
 const cover = g => COVER.get(g.id) || null;
-const bild = (g, eager) => { const c = cover(g), l = eager ? '' : ' loading="lazy"';
-  return c ? `<img src="${esc(c.src)}" alt=""${l} decoding="async" width="1000" height="1000">`
+/* Kacheln laden die 480er-Fassung, große Flächen und sehr dichte Bildschirme das Original. eager = steht sofort im Bild (2 = nur Zierde, ohne Vorrang), groesse = Breite in der Seite (sizes) */
+const bild = (g, eager, groesse) => { const c = cover(g), l = eager === 2 ? '' : eager ? ' fetchpriority="high"' : ' loading="lazy"';
+  const s = c && c.k ? ` srcset="${esc(c.k)} 480w, ${esc(c.src)} 1000w" sizes="${groesse || (eager === true ? '(max-width:820px) 92vw, 460px' : '(max-width:600px) 46vw, 300px')}"` : '';
+  return c ? `<img${l}${s} src="${esc(c.src)}" alt="" decoding="async" width="1000" height="1000">`
     : `<span class="ohne">${I.icon(g.id)}</span>`; };
 /* Spiele mit Cover zuerst, in der Reihenfolge aus tools/cover-texte.json, dann die neuen; der Rest bleibt in Katalogreihenfolge. */
 const nachBild = l => l.map((g, i) => [cover(g) ? cover(g).i : (g.isNew ? 500 : 1000) + i, g]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 /* „Spielen“ führt mit ?los=1 direkt in die Runde (kit.js, mp.js, rudelnacht/app.js). Sudoku startet ohnehin sofort, Lux Estate braucht seine eigene Auswahl. */
 const start = g => '/' + g.href + (/^(sudoku|estate)$/.test(g.id) ? '' : (g.href.includes('?') ? '&' : '?') + 'los=1');
-const card = (g, i = 0) => `<a class="card panel tilt rv" style="--d:${Math.min(i, 8) * .03}s" href="/spiele/${encodeURIComponent(g.slug)}.html"><span class="shot">${bild(g)}${g.isNew ? '<span class="new">Neu</span>' : ''}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span class="cat">${esc(CATN[g.cat] || '')}</span>${laurels(g.id)}</div></a>`;
+const OBEN = /^\/(games|kategorie\/\w+)$/.test(path); // nur dort stehen die ersten Kacheln beim Öffnen im Bild
+/* Online spielbar: alles auf mp.html (auch Brettspiele), die Mehrspieler-Seiten und Goldschlund */
+const online = g => /^\/?mp\.html/.test(g.href) || g.cat === 'multi' || g.id === 'schlund';
+const card = (g, i = 0) => `<a class="card tilt rv${PR.laurels(stand(g.id)).every(Boolean) ? ' voll' : ''}" data-id="${esc(g.id)}" href="/spiele/${encodeURIComponent(g.slug)}.html"><div class="face"><span class="shot">${bild(g, OBEN && i < 2 ? 1 : 0)}${g.isNew ? '<span class="new">Neu</span>' : ''}${online(g) ? '<span class="onl">Online</span>' : ''}</span><h3>${esc(g.title)}</h3><p>${esc(g.desc)}</p><div class="foot"><span class="cat">${esc(CATN[g.cat] || '')}</span>${laurels(g.id)}</div></div></a>`;
 const coin = (front, size) => `<div class="coin" style="--s:${size || 180}px"><div class="in"><div class="edge"></div><div class="edge e2"></div><div class="face">${front}</div><div class="face back">${I.logo()}</div></div></div>`;
-window.LuxSite = { $, esc, CATN, card, coin, cover, bild, start, nachBild, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
+window.LuxSite = { $, esc, CATN, card, coin, cover, bild, start, nachBild, online, stand, tilt, reveal, laurels, refresh(root) { tilt(root); reveal(root); } };
 const bootSite = () => { header(); footer(); tilt(); reveal(); };
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootSite); else bootSite();
+if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', bootSite); else bootSite(); // auch mit defer erst nach dem Seitenskript
 })();

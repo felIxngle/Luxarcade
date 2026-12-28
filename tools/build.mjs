@@ -20,6 +20,13 @@ for (const f of pages) {
   let neu = alt.replace(/<(script|link)\b[^>]*>/g, tag => /type="module"|modulepreload/.test(tag) ? tag : tag.replace(/\b(src|href)="(\/?)([\w./-]+\.(?:js|css))(?:\?v=\w+)?"/, (m, a, s, u) => { const h = hash(u); return h ? `${a}="${s}${u}?v=${h}"` : m; }));
   /* Der Startseiten-Würfel wird per import() geholt, sein Standbild per <img>: beide ebenfalls stempeln */
   neu = neu.replace(/\/(wuerfel\.js|icons\/wuerfel\.webp)(?:\?v=\w+)?(?=['"])/g, (m, u) => `/${u}?v=${hash(u)}`);
+  /* Nachgeladene Pakete (mp.html, play.html): Die Seite hängt den Stempel aus ihrer Tabelle „const V = {…}“ an. Eingetragen wird jede .js-Datei, die im Seitenskript in einer Zeichenkette steht. */
+  neu = neu.replace(/const V = \{[^}]*\};/, () => {
+    const skripte = [...neu.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1].replace(/const V = \{[^}]*\};/, '')).join('\n'), namen = new Set();
+    for (const [, z] of skripte.matchAll(/'([^'\n]*\.js)'/g)) for (const n of z.split(' ')) if (/^[\w/-]+\.js$/.test(n)) namen.add(n);
+    if (/'pack' \+ n /.test(skripte)) for (const n of fs.readdirSync(ROOT).filter(n => /^pack\d+\.js$/.test(n)).sort()) namen.add(n);
+    return `const V = {${[...namen].filter(hash).map(n => `'${n}': '${hash(n)}'`).join(', ')}};`;
+  });
   if (neu !== alt) { fs.writeFileSync(path.join(ROOT, f), neu); n++; }
 }
 console.log(`${n} von ${pages.length} Seiten neu gestempelt`);

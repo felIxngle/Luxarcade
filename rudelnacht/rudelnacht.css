@@ -150,3 +150,33 @@ dialog.blatt{border:0;padding:0;width:min(100vw,560px);max-width:none;max-height
   dialog.blatt{margin:auto;border-radius:26px}.pult{border-radius:26px;margin-bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){.rn *,.rn *:before,.rn *:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ---- Bewegung: Tageswechsel, Karte, Aufdecken, Stimmen ---- */
+.akt{position:fixed;z-index:3;pointer-events:none;display:grid;place-content:start center;justify-items:center;gap:4px;padding-top:clamp(72px,10vh,92px);text-align:center;color:#fff;animation:akt 2.6s cubic-bezier(.2,.7,.3,1) both}
+.akt:before{content:"";position:absolute;left:50%;top:14px;width:min(420px,96%);height:210px;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(8,9,17,.72),rgba(8,9,17,0))}
+.akt b{position:relative;font:400 46px/1.05 var(--serif);color:#f6e3a1;text-shadow:0 2px 14px rgba(0,0,0,.7)}.akt span{position:relative;font-size:16px;color:#ece6da;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.akt b:after{content:"";display:block;height:1px;margin:9px auto 7px;background:linear-gradient(90deg,transparent,#d4af37,transparent);animation:strich 1.1s .25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes akt{0%{opacity:0;transform:translateY(-10px) scale(.96)}16%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes strich{from{transform:scaleX(0)}}
+dialog.karte[open] .karte3{animation:austeilen .7s cubic-bezier(.2,.9,.25,1) both}
+@keyframes austeilen{from{transform:translateY(70vh) rotate(-16deg) scale(.7)}to{transform:none}}
+.neige{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--nx,0deg)) rotateY(var(--ny,0deg));transition:transform .18s ease-out}
+.dreh{transition:transform .85s cubic-bezier(.3,.75,.25,1)}.um .dreh{animation:abheben .85s ease-in-out}
+@keyframes abheben{50%{scale:1.09;translate:0 -14px}}
+.hinten,.vorn{box-shadow:inset 0 0 0 1px rgba(246,227,161,.5),inset 0 2px 0 rgba(255,246,214,.28),inset 0 -3px 0 rgba(0,0,0,.35)}
+.hinten:after,.vorn:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(112deg,transparent calc(var(--gl,50%) - 26%),rgba(255,244,210,.17) var(--gl,50%),transparent calc(var(--gl,50%) + 26%))}
+.um .vorn .k-bild svg{animation:naeher 1.5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes naeher{from{transform:scale(1.16)}}
+.um .vorn .k-text>*{animation:auf .45s ease-out both}.um .vorn .k-text>:nth-child(1){animation-delay:.42s}.um .vorn .k-text>:nth-child(2){animation-delay:.5s}.um .vorn .k-text>:nth-child(3){animation-delay:.6s}.um .vorn .k-text>:nth-child(4){animation-delay:.7s}
+@keyframes auf{from{opacity:0;transform:translateY(10px)}}
+.wende{display:block;flex:none;perspective:620px}.w-dreh{display:block;position:relative;transform-style:preserve-3d;animation:wende .9s cubic-bezier(.35,.7,.25,1) var(--warte,.7s) both}
+.w-rueck{position:absolute;inset:0;border-radius:12px;overflow:hidden;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}.w-rueck svg{width:100%;height:100%;display:block}
+.w-dreh .r-bild{backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+@keyframes wende{0%{transform:rotateY(-180deg)}50%{transform:rotateY(-80deg) scale(1.16)}100%{transform:none}}
+.wende+div .rolle{animation:auf .45s ease-out calc(var(--warte,.7s) + .6s) both}
+[data-ph=urteil] .fund.bild>div>h2,[data-ph=urteil] .panel>div:first-child>h2,[data-ph=urteil] .panel>div:first-child>p{animation:auf .5s ease-out calc(var(--warte,.7s) - .35s) both}
+[data-ph=urteil] .zettel li{animation:auf .4s ease-out calc(var(--warte,.7s) + .5s) both}[data-ph=urteil] .zettel li:nth-child(2){animation-delay:calc(var(--warte,.7s) + .62s)}[data-ph=urteil] .zettel li:nth-child(n+3){animation-delay:calc(var(--warte,.7s) + .74s)}
+.flugzettel{position:fixed;z-index:9;width:22px;height:28px;margin:0;pointer-events:none;border-radius:3px;background:linear-gradient(135deg,#fffaf0 0 62%,#d9caa4);box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 0 0 1px rgba(156,122,36,.5)}
+.flugzettel:after{content:"";position:absolute;left:5px;right:5px;top:8px;height:2px;background:#8a6a1e;box-shadow:0 5px 0 #8a6a1e,0 10px 0 rgba(138,106,30,.5)}
+.marken.plopp{animation:plopp .38s cubic-bezier(.3,1.7,.5,1) both}@keyframes plopp{from{transform:scale(.4)}60%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){dialog.karte[open] .karte3,.um .dreh,.um .vorn .k-bild svg,.um .vorn .k-text>*,.w-dreh,.wende+div .rolle,[data-ph=urteil] .fund.bild>div>h2,[data-ph=urteil] .panel>div:first-child>h2,[data-ph=urteil] .panel>div:first-child>p,[data-ph=urteil] .zettel li,.marken.plopp{animation:none!important}.dreh,.neige{transition:none}}

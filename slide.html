@@ -40,9 +40,9 @@ function newGame() { t = [...Array(N * N - 1).keys()].map(i => i + 1); t.push(0)
   /* Falls die Mischung zufällig wieder gelöst endet, einen Zug weiter mischen – sonst startet das Puzzle bereits fertig */
   if (t.every((v, k) => v === (k + 1) % (N * N))) { const e = empty(); const pick = e - N >= 0 ? e - N : e + N; t[e] = t[pick]; t[pick] = 0; }
   moves = 0; startAt = 0; over = false; submitted = false; score = 0; window.__luxRec = false; for (const k in pos) delete pos[k]; K.audio(); K.go('play'); }
-function tap(i) { if (over || t[i] === 0) return; if (!startAt) startAt = performance.now(); const e0 = empty(), n = Math.floor(i / N) === Math.floor(e0 / N) ? Math.abs(i - e0) : Math.abs(i - e0) / N; if (!swapMove(i)) return; moves += n; K.beep(420, 460, .05, 'sine', .05);
-  if (t.every((v, k) => v === (k + 1) % (N * N))) { over = true; endAt = performance.now(); overAt = endAt + 500; const sec = (endAt - startAt) / 1000; score = Math.max(100, Math.round(3000 - 12 * moves - 4 * sec)); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('slide-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('slide', score); } K.beep(500, 1400, .5, 'sine', .08); } }
-const geo = () => { const { W, H } = K, s = Math.min(W - 56, H - 270, 460), c = s / N; return { s, c, x0: (W - s) / 2, y0: Math.max(150, (H - s) / 2 + 10) }; };
+function tap(i) { if (over || t[i] === 0) return; if (!startAt) startAt = performance.now(); const e0 = empty(), n = Math.floor(i / N) === Math.floor(e0 / N) ? Math.abs(i - e0) : Math.abs(i - e0) / N; const v0 = t[i]; if (!swapMove(i)) { nope = { v: v0, t: performance.now() }; K.beep(170, 130, .07, 'triangle', .05); return; } moves += n; press = { v: v0, t: performance.now() }; if (K.fx.haptic) K.fx.haptic(5); K.beep(210, 300, .06, 'sine', .04);
+  if (t.every((v, k) => v === (k + 1) % (N * N))) { over = true; endAt = performance.now(); overAt = endAt + (K.fx.reduced ? 500 : 1700); const sec = (endAt - startAt) / 1000; score = Math.max(100, Math.round(3000 - 12 * moves - 4 * sec)); if (score > best) { window.__luxRec = true; best = score; try { localStorage.setItem('slide-best', best); } catch (e) {} } if (!submitted) { submitted = true; Arcade.finish('slide', score); } for (let k = 0; k < 15; k++) K.beep(330 * Math.pow(1.08, k), 334 * Math.pow(1.08, k), .12, 'sine', .045, .12 + k * .05); } }
+const geo = () => { const { W, H } = K, s = Math.min(W - 48, H - (K.land ? 196 : 270), 480), c = s / N; return { s, c, x0: (W - s) / 2, y0: K.land ? 126 : Math.max(150, (H - s) / 2 + 10) }; };
 const RAW = fn => (window.__luxRaw ? window.__luxRaw(fn) : fn());
 const rrg = (g, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 const SPR = new Map();
@@ -66,7 +66,7 @@ function stone(v, size, ok) {
   });
   e = { cv, W, H, pad }; SPR.set(key, e); return e;
 }
-const pos = {};
+const pos = {}, okT = {}; let nope = null, press = null;
 function game(now) {
   const { W } = K, q = geo(), sec = startAt ? ((over ? endAt : now) - startAt) / 1000 : 0, L3 = window.Lux3D, pad = Math.max(12, q.c * .16), dt = Math.min(.05, K.dt || .016), since = now - K.t0;
   if (L3) RAW(() => { ctx.save(); ctx.globalAlpha = K.ease(since / 400); L3.stage({ mat: 'velvet', x: q.x0 - pad, y: q.y0 - pad, w: q.s + 2 * pad, h: q.s + 2 * pad, r: 24 }); ctx.restore(); });
@@ -78,11 +78,23 @@ function game(now) {
   RAW(() => {
     /* Mulde des leeren Felds */
     const ei = empty(), ex = q.x0 + (ei % N) * q.c + 4, ey = q.y0 + Math.floor(ei / N) * q.c + 4; ctx.fillStyle = 'rgba(0,0,0,.28)'; K.rr(ex, ey, sz, sz, sz * .14); ctx.fill();
-    t.forEach((v, i) => { if (!v) return; const tx = i % N, ty = Math.floor(i / N), p = pos[v] || (pos[v] = { x: tx, y: ty }); if (red) { p.x = tx; p.y = ty; } else { const k = Math.min(1, dt * 16); p.x += (tx - p.x) * k; p.y += (ty - p.y) * k; if (Math.abs(p.x - tx) < .002) p.x = tx; if (Math.abs(p.y - ty) < .002) p.y = ty; }
-      const ent = K.ease((since - 60 - (tx + ty) * 40) / 320); if (ent <= 0) return; const moving = Math.abs(p.x - tx) + Math.abs(p.y - ty) > .01, e = stone(v, sz, v === i + 1), x = q.x0 + p.x * q.c + 4, y = q.y0 + p.y * q.c + 4 - (moving ? sz * .04 : 0) + (1 - ent) * 20;
-      ctx.globalAlpha = ent; ctx.drawImage(e.cv, x - e.pad, y - e.pad, e.W, e.H); ctx.globalAlpha = 1; });
+    /* Steine mit Masse: gedämpfte Feder, kurzes Überschwingen, Klack beim Anschlag */
+    let clack = false;
+    for (let i = 0; i < t.length; i++) { const v = t[i]; if (!v) continue; const tx = i % N, ty = Math.floor(i / N), p = pos[v] || (pos[v] = { x: tx, y: ty, vx: 0, vy: 0, mv: false });
+      if (red) { p.x = tx; p.y = ty; p.vx = p.vy = 0; } else { if (Math.abs(p.x - tx) + Math.abs(p.y - ty) > .5) p.mv = true; for (let k = 0; k < 4; k++) { const h = dt / 4; p.vx += ((tx - p.x) * 620 - p.vx * 36) * h; p.vy += ((ty - p.y) * 620 - p.vy * 36) * h; p.x += p.vx * h; p.y += p.vy * h; }
+        const rest = Math.abs(p.x - tx) + Math.abs(p.y - ty); if (p.mv && rest < .03) { p.mv = false; clack = true; } if (rest < .002 && Math.abs(p.vx) + Math.abs(p.vy) < .05) { p.x = tx; p.y = ty; p.vx = p.vy = 0; } }
+      const ok = v === i + 1, was = okT[v]; if (!ok) okT[v] = 0; else if (!was) okT[v] = since < 900 ? 1 : now;
+      const ent = K.ease((since - 60 - (tx + ty) * 40) / 320); if (ent <= 0) continue;
+      const spd = Math.min(1, (Math.abs(p.vx) + Math.abs(p.vy)) / 9), e = stone(v, sz, ok), hop = over && !red ? Math.max(0, Math.sin(Math.PI * K.clamp((now - endAt - 150 - v * 50) / 420, 0, 1))) : 0, pr = !red && press && press.v === v ? Math.max(0, 1 - (now - press.t) / 160) : 0;
+      let ox = 0; if (nope && nope.v === v) { const q = (now - nope.t) / 320; if (q < 1 && !red) ox = Math.sin(q * 26) * 5 * (1 - q); }
+      const zz = 1 - pr * .05 + hop * .06, x = q.x0 + p.x * q.c + 4 + ox, y = q.y0 + p.y * q.c + 4 - spd * sz * .05 - hop * sz * .3 + (1 - ent) * 20;
+      if (hop > 0) { ctx.fillStyle = `rgba(0,0,0,${.35 * hop})`; K.rr(x + 4, y + hop * sz * .3 + 8, sz, sz, sz * .14); ctx.fill(); }
+      ctx.globalAlpha = ent; ctx.drawImage(e.cv, x - e.pad + e.W * (1 - zz) / 2, y - e.pad + e.H * (1 - zz) / 2, e.W * zz, e.H * zz); ctx.globalAlpha = 1;
+      /* Glanz, sobald ein Stein richtig liegt */
+      if (ok && okT[v] > 1) K.fx.shine(ctx, x, y, sz, sz, sz * .14, (now - okT[v] - 140) / 620); if (hop > 0) K.fx.shine(ctx, x, y, sz, sz, sz * .14, hop * .99); }
+    if (clack) K.beep(190, 95, .05, 'triangle', .07);
   });
-  K.txt('Pfeiltasten: schieben · Enter: neu', W / 2, q.y0 + q.s + pad + 30, 12, '#9a917f', 'center', '500');
+  K.txt('ontouchstart' in window ? 'Tippe einen Stein neben der Lücke, auch ganze Reihen' : 'Pfeiltasten: schieben', W / 2, q.y0 + q.s + pad + 30, 12, '#9a917f', 'center', '500');
   if (over) K.over(now, { at: overAt, title: 'Geschafft', big: score, accent: '#d4af37', again: newGame, game: 'slide', time: (now - K.t0) / 1000, lines: [window.__luxRec ? 'Neuer Rekord' : 'Rekord: ' + best, moves + ' Züge · ' + sec.toFixed(1) + ' s'] });
 }
 function showcase(now) {

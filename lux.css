@@ -44,8 +44,9 @@ html body .lux-cs-row{position:sticky;bottom:-18px;margin:16px -22px -18px;paddi
 
 /* ---- Seitenübergänge: weiches Überblenden zwischen allen Seiten (View Transitions, Chrome/Edge/Safari 18+; sonst normaler Wechsel) ---- */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:lux-vt-out .28s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:lux-vt-in .42s cubic-bezier(.2,.8,.2,1) both}
-@keyframes lux-vt-out{to{opacity:0;transform:scale(.985);filter:blur(2px)}}
+::view-transition-old(root){animation:lux-vt-out .16s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:lux-vt-in .28s cubic-bezier(.2,.8,.2,1) both}
+::view-transition-group(cover){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.9,.25,1)}
+@keyframes lux-vt-out{to{opacity:0;transform:scale(.985)}}
 @keyframes lux-vt-in{from{opacity:0;transform:scale(1.015)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root),::view-transition-group(cover){animation:none}}
