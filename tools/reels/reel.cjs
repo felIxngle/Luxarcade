@@ -32,7 +32,7 @@ const server = http.createServer((q, a) => { const p = path.join(ROOT, path.norm
 
 /* ---------- Rahmen um das Spiel ---------- */
 const rahmen = (r, src) => `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:x;src:local("Inter")}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;color:#f4ecd8;font-family:"Avenir Next",Inter,system-ui,sans-serif}
+@font-face{font-family:x;src:local("Inter")}*{box-sizing:border-box;user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;color:#f4ecd8;font-family:"Avenir Next",Inter,system-ui,sans-serif}
 body:before{content:"";position:absolute;inset:0;background:radial-gradient(90% 40% at 50% 38%,rgba(212,175,55,.2),transparent)}
 #t{position:absolute;left:26px;right:26px;top:30px;height:92px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:30px;line-height:1.1;text-wrap:balance}
 #g{position:absolute;left:50%;top:130px;width:404px;height:656px;transform:translateX(-50%) scale(.86);transform-origin:50% 0;border:0;border-radius:26px;box-shadow:0 0 0 2px #d4af37,0 0 90px rgba(212,175,55,.35);background:#0b0a09}
@@ -61,8 +61,9 @@ async function spieler(seite, frame, r, bild) {
   if (s === 'schneiden') { const n = bild % 24; if (n === 0) { await seite.mouse.move(box.x + 40 * box.k, box.y + 420 * box.k); await seite.mouse.down(); } else if (n < 9) await seite.mouse.move(box.x + (40 + n * 38) * box.k, box.y + (420 - Math.sin(n / 9 * 3.14) * 170) * box.k); else if (n === 9) await seite.mouse.up(); return; }
   if (s === 'warten') return;
   if (s === 'raten') { if (bild % 48 === 40) await frame.evaluate(z => { const l = window.Kit.buttons.filter(b => b.w > 90 && b.h > 50); if (l.length) l[z % l.length].action(); }, (bild * 7919 + r.nr * 104729) >>> 4); return; }
-  if (s === 'kreisen') { const w = bild / 38; await seite.mouse.move(box.x + (202 + Math.cos(w) * 120) * box.k, box.y + (330 + Math.sin(w * 1.3) * 120) * box.k); if (!bild) await seite.mouse.down(); return; }
-  if (s === 'ziehen') { const x = 202 + Math.sin(bild / 22) * 140; await seite.mouse.move(box.x + x * box.k, box.y + 560 * box.k); return; }
+  if (s === 'farben') { if (bild % 28 === 0) await frame.evaluate(z => { const l = window.Kit.buttons.filter(b => b.h === 64); if (l.length) l[z % l.length].action(); }, bild / 28 * 2 + r.nr); return; }
+  if (s === 'kreisen') { if (bild % 40 === 0) await frame.evaluate(i => { const t = ['ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowLeft'], w = (a, k) => dispatchEvent(new KeyboardEvent(a, { code: k, key: k, bubbles: true })); if (window.__halt) w('keyup', window.__halt); w('keydown', window.__halt = t[i % 8]); }, bild / 40); return; }
+  if (s === 'ziehen') { const x = 202 + Math.sin(bild / 22) * 140; await seite.mouse.move(box.x + x * box.k, box.y + 560 * box.k); if (bild % 45 === 0) { await seite.mouse.down(); await seite.mouse.up(); } return; }
   if (s === 'tippen') { if (bild % (r.takt || 15) === 0) { const z = (bild * 7919 + r.nr * 104729) >>> 0; await tipp(60 + z % 284, 170 + (z >> 5) % 400); } }
 }
 
@@ -88,7 +89,7 @@ async function reel(b, r, port) {
   const src = PLAN.adressen[r.spiel] || (r.spielweise ? `/play.html?g=${r.spiel}` : `/mp.html?g=${r.spiel}`), url = src + (src.includes('?') ? '&' : '?') + 'los=1&noads=1';
   await c.route(/\/__reel$/, x => x.fulfill({ contentType: TYP.html, body: rahmen(r, url) }));
   await p.clock.install({ time: new Date(r.datum + 'T10:00:00Z') }); await c.addInitScript(uhr); await p.goto(`http://127.0.0.1:${port}/__reel`, { waitUntil: 'load' });
-  await p.waitForTimeout(700); await p.clock.pauseAt(await p.evaluate(() => Date.now()) + 400); /* ohne Anhalten liefe die Uhr nebenher in Echtzeit weiter */
+  await p.waitForTimeout(700); for (let m = 400; ; m *= 2) { try { await p.clock.pauseAt(await p.evaluate(() => Date.now()) + m); break; } catch (e) { if (m > 6000) throw e; } } /* ohne Anhalten liefe die Uhr nebenher in Echtzeit weiter */
   const f = p.frames().find(x => x !== p.mainFrame()), vor = async s => { for (let i = 0; i < s * 10; i++) { await p.clock.runFor(100); if (i % 5 === 0) await spieler(p, f, { ...r, still: true }, i / 5 * 10).catch(() => {}); } };
   await p.waitForTimeout(400); await p.clock.runFor(1500);
   if (!r.spielweise || r.vorlauf) await vor(r.vorlauf === undefined ? 14 : r.vorlauf);

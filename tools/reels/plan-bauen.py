@@ -78,7 +78,7 @@ R = [
 ('paarnet',None,'Muttertag: Mama gewinnt das eh.',['Raum aufmachen','Code an Mama','Haushoch verlieren'],'Wer hat das bessere Gedächtnis?','Am Sonntag ist Muttertag. Blumen und eine Revanche.',{'vorlauf':30}),
 # 19 (Pfingsten 16.5.)
 ('backgammon',None,'Sechs nebeneinander. Niemand kommt durch.',['Zwei Steine sperren ein Feld','Sechs Felder in Folge','Das nennt man Prime'],'Schon mal eine gebaut?','Die Mauer bei Backgammon: Keine Sechs hilft da raus.',{'vorlauf':60}),
-('flood','tippen','16 Züge. Eine Farbe. Schaffst du’s?',['Oben links starten','Nachbarn schlucken','Seltene Farben zuerst'],'Wie viele Züge brauchst du?','Jeder gesparte Zug bringt 20 Punkte.',{'takt':34}),
+('flood','farben','16 Züge. Eine Farbe. Schaffst du’s?',['Oben links starten','Nachbarn schlucken','Seltene Farben zuerst'],'Wie viele Züge brauchst du?','Jeder gesparte Zug bringt 20 Punkte.'),
 ('uno',None,'Pfingsten, vier Leute, eine Karte.',['Letzte Karte legen','Oder ziehen','Und ziehen. Und ziehen.'],'Wer zieht bei euch am meisten?','Langes Wochenende, kurzes Spiel, lange Diskussion.',{'vorlauf':30}),
 # 20
 ('muehle',None,'Nur noch drei Steine? Jetzt wird’s gefährlich.',['Mit drei Steinen springst du','Auf jedes freie Feld','Noch ist nichts verloren'],'Schon mal so gedreht?','Mit drei Steinen darfst du bei Mühle springen. Viele geben genau dann auf.',{'vorlauf':70}),
