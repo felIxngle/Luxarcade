@@ -1,44 +1,370 @@
 [
- {"f":"ratgeber-sudoku.html","spiel":"sudoku","titel":"Sudoku lösen: vier Techniken, die wirklich weiterhelfen","desc":"Sudoku ohne Raten lösen: nackter und versteckter Einer, nackte Paare und Blockzeiger, Schritt für Schritt erklärt.",
-  "lead":"Ein gutes Sudoku lässt sich ohne Raten lösen. Diese vier Techniken reichen für die meisten Rätsel.",
-  "abschnitte":[["Erst Notizen, dann denken","Bevor du irgendetwas einträgst, lohnt sich ein Blick auf die volleren Bereiche: Zeilen, Spalten und Blöcke, in denen nur wenige Zahlen fehlen. Notiere in schwierigen Feldern alle Kandidaten, also jede Zahl, die weder in der Zeile noch in der Spalte noch im Block schon steht. Die Notizen wirken anfangs wie Fleißarbeit, sind aber die Grundlage für alles Weitere. Wichtig: Streiche Kandidaten sofort, wenn du irgendwo eine Zahl setzt."],
-   ["Nackter Einer","Bleibt in einem Feld nur ein einziger Kandidat übrig, ist er die Lösung. Das passiert vor allem dort, wo Zeile, Spalte und Block zusammen schon acht verschiedene Zahlen enthalten. Nach jedem gesetzten Feld entstehen in der Nachbarschaft oft neue Einer, deshalb lohnt es sich, gleich dort weiterzusuchen."],
-   ["Versteckter Einer","Manchmal hat ein Feld noch mehrere Kandidaten, aber eine bestimmte Zahl kann in seiner Zeile, Spalte oder seinem Block nirgendwo sonst stehen. Dann gehört sie dorthin. Geh dafür Zahl für Zahl durch: Wo kann in diesem Block die 4 noch hin? Gibt es nur eine Stelle, ist sie gefunden."],
-   ["Nackte Paare","Haben zwei Felder derselben Einheit genau dieselben zwei Kandidaten, etwa 3 und 7, dann belegen sie diese beiden Zahlen unter sich. Du kannst 3 und 7 aus allen anderen Feldern dieser Einheit streichen. Oft wird dadurch anderswo ein Einer sichtbar."],
-   ["Blockzeiger","Liegen innerhalb eines Blocks alle Kandidaten für eine Zahl in derselben Zeile, muss die Zahl dieser Zeile aus genau diesem Block kommen. Also fällt sie in den übrigen Feldern der Zeile außerhalb des Blocks weg. Für Spalten gilt dasselbe."],
-   ["Wenn nichts mehr geht","Prüfe zuerst deine Notizen, denn ein vergessener gestrichener Kandidat ist der häufigste Grund fürs Festhängen. Wechsle danach die Blickrichtung: Statt Feld für Feld gehst du Zahl für Zahl durch alle neun Blöcke. Eine kurze Pause hilft ebenfalls mehr als Raten, denn ein falsch geratener Wert fällt oft erst viele Züge später auf."]]},
- {"f":"ratgeber-muehle.html","spiel":"muehle","titel":"Mühle-Strategie: Beweglichkeit schlägt die schnelle Mühle","desc":"Mühle besser spielen: wo du in der Setzphase beginnst, was eine Zwickmühle ist und warum Beweglichkeit oft mehr zählt als ein früher Stein.",
-  "lead":"Wer beim Mühlespiel sofort die erste Mühle jagt, verliert oft die Stellung. So spielst du geduldiger.",
-  "abschnitte":[["Die Setzphase entscheidet viel","In den ersten Zügen legst du fest, wie beweglich du später bist. Die Kreuzungspunkte auf den Mittellinien haben bis zu vier Nachbarn, die Ecken nur zwei. Steine auf gut vernetzten Punkten lassen dir mehr Wege und nehmen dem Gegner welche."],
-   ["Nicht zu früh schließen","Eine Mühle in der Setzphase bringt einen Stein, kann aber deine Figuren auf engem Raum binden. Oft ist es stärker, an zwei Stellen gleichzeitig eine Drohung aufzubauen. Der Gegner kann in einem Zug nur eine verhindern."],
-   ["Die Zwickmühle","Die stärkste Figur im Spiel: Zwei Mühlen teilen sich einen Stein, der zwischen ihnen hin und her zieht. Jeder Zug schließt eine Mühle und öffnet die andere. Wer eine funktionierende Zwickmühle hat, nimmt dem Gegner Zug für Zug einen Stein ab. Umgekehrt gilt: Blockiere früh den Punkt, den eine gegnerische Zwickmühle noch braucht."],
-   ["Einsperren gewinnt auch","Du gewinnst nicht nur, wenn der Gegner zu wenige Steine hat, sondern auch, wenn er nicht mehr ziehen kann. Mit guter Stellung lohnt es sich, Ausgänge zu besetzen, statt den nächsten Stein zu jagen."],
-   ["Das Endspiel","Wer nur noch drei Steine hat, darf springen. Damit wird er plötzlich sehr beweglich und gefährlich. Überlege deshalb gut, welchen Stein du zuletzt schlägst, und behalte selbst zwei Drohungen auf dem Brett. Mit perfektem Spiel beider Seiten endet Mühle übrigens unentschieden. Gewinnen heißt also: auf den ersten Fehler warten und ihn nutzen."]]},
- {"f":"ratgeber-kalaha.html","spiel":"kalaha","titel":"Kalaha: die besten Eröffnungszüge und wie du Extrazüge planst","desc":"Kalaha gewinnen: Extrazüge zählen, leere Mulden zum Schlagen nutzen und die eigene Seite richtig verwalten.",
-  "lead":"Kalaha sieht nach Glück aus, ist aber reines Zählen. Drei Ideen bringen dich weit.",
-  "abschnitte":[["Extrazüge zählen","Landet dein letzter Stein im eigenen Kalaha, bist du noch einmal dran. Zähle deshalb vor jedem Zug die Abstände: Eine Mulde, die genau so viele Steine hat wie Schritte bis zum Kalaha, bringt den Extrazug. Bei vier Steinen je Mulde ist das zu Beginn die dritte Mulde in Säh-Richtung."],
-   ["Die richtige Reihenfolge","Hast du zwei Mulden, die beide im Kalaha enden, spiele zuerst die näher am Kalaha liegende. Sie legt keine Steine in die hintere Mulde, sodass deren Abzählung stimmt. Andersherum zerstörst du dir den zweiten Extrazug."],
-   ["Schlagen aus der leeren Mulde","Endet dein letzter Stein in einer eigenen leeren Mulde und gegenüber liegen Steine, gehören dir beide Haufen. Halte dir solche Lücken gezielt offen und achte auf dieselbe Chance beim Gegner. Eine volle gegnerische Mulde gegenüber einer deiner Lücken ist das lohnendste Ziel."],
-   ["Die eigene Seite verwalten","Das Spiel endet, sobald eine Seite leer ist. Wer dann noch Steine liegen hat, bekommt sie in der üblichen Regel gutgeschrieben. Liegst du vorn, kann ein schnelles Ende gut sein. Liegst du hinten, sammle Steine auf deiner Seite und zögere."],
-   ["Zum Üben","Spiele zuerst mit drei Steinen je Mulde. Die Stellungen sind überschaubarer, und du siehst die Extrazug-Ketten schneller."]]},
- {"f":"ratgeber-hus.html","spiel":"hus","titel":"Hus: Regeln und Strategie des namibischen Bohnenspiels","desc":"So funktioniert Hus aus Namibia: Aufstellung auf vier Reihen, Säen in Runden, Schlagen aus der gegnerischen Hälfte und erste Tipps.",
-  "lead":"Hus ist ein Mancala-Spiel aus Namibia auf vier Reihen zu je acht Mulden. Hier sind die Regeln, wie wir sie online spielen.",
-  "abschnitte":[["Das Brett","Jede Person besitzt die zwei Reihen auf ihrer Seite, also sechzehn Mulden. Zu Beginn liegen in jeder Mulde der hinteren Reihe zwei Steine und in vier Mulden der vorderen Reihe ebenfalls zwei. Das sind vierundzwanzig Steine je Seite."],
-   ["Der Zug","Du nimmst alle Steine aus einer eigenen Mulde mit mindestens zwei Steinen und legst sie einzeln gegen den Uhrzeigersinn in die folgenden Mulden deiner beiden Reihen. Landet der letzte Stein in einer besetzten Mulde, nimmst du ihren ganzen Inhalt und säst weiter. Erst wenn der letzte Stein in eine leere Mulde fällt, endet der Zug."],
-   ["Schlagen","Endet ein Durchgang in deiner vorderen Reihe auf einer besetzten Mulde und liegen gegenüber Steine, erbeutest du sie und säst sie weiter. Über die genaue Bedingung sind sich die Quellen nicht einig. Deshalb gibt es zwei Modi: Klassisch verlangt eine besetzte vordere Mulde gegenüber und nimmt die hintere mit, Streng verlangt beide."],
-   ["Ende","Wer keine Mulde mit mindestens zwei Steinen mehr hat, kann nicht ziehen und verliert."],
-   ["Erste Tipps","Besetzte vordere Mulden sind Angriffsziele, leere sind sicher. Schau vor jedem Zug auf die Zahlen: Lange Züge mit vielen Runden verändern das ganze Brett. Halte dir außerdem immer mehrere spielbare Mulden offen, denn viele einzelne Steine lassen dich ohne Zug dastehen."]]},
- {"f":"ratgeber-vier-gewinnt.html","spiel":"connect4","titel":"Vier gewinnt: so baust du zwei Drohungen gleichzeitig","desc":"Vier gewinnt besser spielen: die Mitte besetzen, Drohungen vorbereiten und gerade und ungerade Reihen verstehen.",
-  "lead":"Eine Dreierreihe sieht jeder. Gewonnen wird mit zwei Drohungen, die sich nicht beide abwehren lassen.",
-  "abschnitte":[["Die Mitte zählt","Durch die mittlere Spalte laufen die meisten möglichen Viererreihen. Auf dem üblichen Brett mit sieben Spalten und sechs Reihen kann die Person, die beginnt, bei perfektem Spiel gewinnen, wenn sie in der Mitte startet. Auch ohne Perfektion ist die Mitte der beste Anfang."],
-   ["Erst abwehren, dann angreifen","Prüfe vor jedem Zug zwei Dinge: Kann der Gegner im nächsten Zug vier machen? Und öffnet mein Stein ihm das Feld darüber? Der zweite Fehler passiert besonders oft, weil ein Stein immer auch die Höhe in der Spalte verändert."],
-   ["Die Gabel","Zwei offene Enden oder zwei Reihen, die sich in verschiedenen Spalten vollenden lassen, gewinnen fast immer. Typisch ist eine offene Zweierreihe in der untersten Reihe mit freien Feldern auf beiden Seiten: Wird sie nicht sofort gestört, entsteht daraus eine Dreierreihe mit zwei Enden."],
-   ["Versteckte Drohungen","Eine Drohung in einem Feld, das noch nicht erreichbar ist, wirkt erst später. Wenn sich das Brett füllt, muss irgendwann jemand die Spalte darunter bespielen. Wer mehr solcher Felder in den richtigen Höhen hat, gewinnt das Endspiel, ohne noch einmal angreifen zu müssen."]]},
- {"f":"ratgeber-minesweeper.html","spiel":"mines","titel":"Minesweeper: die Muster 1-1, 1-2-1 und 1-2-2-1","desc":"Minesweeper ohne Raten: die wichtigsten Zahlenmuster an geraden Kanten einfach erklärt.",
-  "lead":"Wer drei Muster erkennt, muss beim Minenräumen viel seltener raten.",
-  "abschnitte":[["Die Grundregel","Jede Zahl sagt, wie viele Minen in den bis zu acht Nachbarfeldern liegen. Sind genau so viele Nachbarn noch verdeckt, sind sie alle Minen. Sind schon genug Flaggen gesetzt, sind alle übrigen sicher. Damit beginnt jede Partie."],
-   ["1-1 am Rand","Liegt eine gerade Kante aus Zahlen vor verdeckten Feldern und beginnt sie am Spielfeldrand mit 1-1, ist das dritte verdeckte Feld sicher. Die erste Eins sieht nur zwei Felder, darin steckt die Mine. Die zweite Eins sieht dieselben zwei und ein drittes, das damit keine Mine sein kann."],
-   ["1-2-1","An einer geraden Kante mit 1-2-1 liegen die Minen neben den beiden Einsen, also vor der ersten und der dritten Zahl. Das Feld vor der Zwei ist sicher."],
-   ["1-2-2-1","Hier liegen die beiden Minen vor den zwei Zweien. Die Felder vor den Einsen sind sicher."],
-   ["Muster zurückrechnen","Oft versteckt sich ein Muster hinter gesetzten Flaggen. Ziehe von jeder Zahl die schon bekannten Minen in der Nachbarschaft ab und lies dann das Ergebnis. Aus einer 3 neben einer Flagge wird so eine 2, und das bekannte Muster erscheint."]]}
+ {
+  "f": "ratgeber-sudoku.html",
+  "spiel": "sudoku",
+  "titel": "Sudoku lösen: vier Techniken, die wirklich weiterhelfen",
+  "desc": "Sudoku ohne Raten lösen: nackter und versteckter Einer, nackte Paare und Blockzeiger, Schritt für Schritt erklärt.",
+  "lead": "Ein gutes Sudoku lässt sich ohne Raten lösen. Diese vier Techniken reichen für die meisten Rätsel.",
+  "abschnitte": [
+   [
+    "Erst Notizen, dann denken",
+    "Bevor du irgendetwas einträgst, lohnt sich ein Blick auf die volleren Bereiche: Zeilen, Spalten und Blöcke, in denen nur wenige Zahlen fehlen. Notiere in schwierigen Feldern alle Kandidaten, also jede Zahl, die weder in der Zeile noch in der Spalte noch im Block schon steht. Die Notizen wirken anfangs wie Fleißarbeit, sind aber die Grundlage für alles Weitere. Wichtig: Streiche Kandidaten sofort, wenn du irgendwo eine Zahl setzt."
+   ],
+   [
+    "Nackter Einer",
+    "Bleibt in einem Feld nur ein einziger Kandidat übrig, ist er die Lösung. Das passiert vor allem dort, wo Zeile, Spalte und Block zusammen schon acht verschiedene Zahlen enthalten. Nach jedem gesetzten Feld entstehen in der Nachbarschaft oft neue Einer, deshalb lohnt es sich, gleich dort weiterzusuchen."
+   ],
+   [
+    "Versteckter Einer",
+    "Manchmal hat ein Feld noch mehrere Kandidaten, aber eine bestimmte Zahl kann in seiner Zeile, Spalte oder seinem Block nirgendwo sonst stehen. Dann gehört sie dorthin. Geh dafür Zahl für Zahl durch: Wo kann in diesem Block die 4 noch hin? Gibt es nur eine Stelle, ist sie gefunden."
+   ],
+   [
+    "Nackte Paare",
+    "Haben zwei Felder derselben Einheit genau dieselben zwei Kandidaten, etwa 3 und 7, dann belegen sie diese beiden Zahlen unter sich. Du kannst 3 und 7 aus allen anderen Feldern dieser Einheit streichen. Oft wird dadurch anderswo ein Einer sichtbar."
+   ],
+   [
+    "Blockzeiger",
+    "Liegen innerhalb eines Blocks alle Kandidaten für eine Zahl in derselben Zeile, muss die Zahl dieser Zeile aus genau diesem Block kommen. Also fällt sie in den übrigen Feldern der Zeile außerhalb des Blocks weg. Für Spalten gilt dasselbe."
+   ],
+   [
+    "Wenn nichts mehr geht",
+    "Prüfe zuerst deine Notizen, denn ein vergessener gestrichener Kandidat ist der häufigste Grund fürs Festhängen. Wechsle danach die Blickrichtung: Statt Feld für Feld gehst du Zahl für Zahl durch alle neun Blöcke. Eine kurze Pause hilft ebenfalls mehr als Raten, denn ein falsch geratener Wert fällt oft erst viele Züge später auf."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-muehle.html",
+  "spiel": "muehle",
+  "titel": "Mühle-Strategie: Beweglichkeit schlägt die schnelle Mühle",
+  "desc": "Mühle besser spielen: wo du in der Setzphase beginnst, was eine Zwickmühle ist und warum Beweglichkeit oft mehr zählt als ein früher Stein.",
+  "lead": "Wer beim Mühlespiel sofort die erste Mühle jagt, verliert oft die Stellung. So spielst du geduldiger.",
+  "abschnitte": [
+   [
+    "Die Setzphase entscheidet viel",
+    "In den ersten Zügen legst du fest, wie beweglich du später bist. Die Kreuzungspunkte auf den Mittellinien haben bis zu vier Nachbarn, die Ecken nur zwei. Steine auf gut vernetzten Punkten lassen dir mehr Wege und nehmen dem Gegner welche."
+   ],
+   [
+    "Nicht zu früh schließen",
+    "Eine Mühle in der Setzphase bringt einen Stein, kann aber deine Figuren auf engem Raum binden. Oft ist es stärker, an zwei Stellen gleichzeitig eine Drohung aufzubauen. Der Gegner kann in einem Zug nur eine verhindern."
+   ],
+   [
+    "Die Zwickmühle",
+    "Die stärkste Figur im Spiel: Zwei Mühlen teilen sich einen Stein, der zwischen ihnen hin und her zieht. Jeder Zug schließt eine Mühle und öffnet die andere. Wer eine funktionierende Zwickmühle hat, nimmt dem Gegner Zug für Zug einen Stein ab. Umgekehrt gilt: Blockiere früh den Punkt, den eine gegnerische Zwickmühle noch braucht."
+   ],
+   [
+    "Einsperren gewinnt auch",
+    "Du gewinnst nicht nur, wenn der Gegner zu wenige Steine hat, sondern auch, wenn er nicht mehr ziehen kann. Mit guter Stellung lohnt es sich, Ausgänge zu besetzen, statt den nächsten Stein zu jagen."
+   ],
+   [
+    "Das Endspiel",
+    "Wer nur noch drei Steine hat, darf springen. Damit wird er plötzlich sehr beweglich und gefährlich. Überlege deshalb gut, welchen Stein du zuletzt schlägst, und behalte selbst zwei Drohungen auf dem Brett. Mit perfektem Spiel beider Seiten endet Mühle übrigens unentschieden. Gewinnen heißt also: auf den ersten Fehler warten und ihn nutzen."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-kalaha.html",
+  "spiel": "kalaha",
+  "titel": "Kalaha: die besten Eröffnungszüge und wie du Extrazüge planst",
+  "desc": "Kalaha gewinnen: Extrazüge zählen, leere Mulden zum Schlagen nutzen und die eigene Seite richtig verwalten.",
+  "lead": "Kalaha sieht nach Glück aus, ist aber reines Zählen. Drei Ideen bringen dich weit.",
+  "abschnitte": [
+   [
+    "Extrazüge zählen",
+    "Landet dein letzter Stein im eigenen Kalaha, bist du noch einmal dran. Zähle deshalb vor jedem Zug die Abstände: Eine Mulde, die genau so viele Steine hat wie Schritte bis zum Kalaha, bringt den Extrazug. Bei vier Steinen je Mulde ist das zu Beginn die dritte Mulde in Säh-Richtung."
+   ],
+   [
+    "Die richtige Reihenfolge",
+    "Hast du zwei Mulden, die beide im Kalaha enden, spiele zuerst die näher am Kalaha liegende. Sie legt keine Steine in die hintere Mulde, sodass deren Abzählung stimmt. Andersherum zerstörst du dir den zweiten Extrazug."
+   ],
+   [
+    "Schlagen aus der leeren Mulde",
+    "Endet dein letzter Stein in einer eigenen leeren Mulde und gegenüber liegen Steine, gehören dir beide Haufen. Halte dir solche Lücken gezielt offen und achte auf dieselbe Chance beim Gegner. Eine volle gegnerische Mulde gegenüber einer deiner Lücken ist das lohnendste Ziel."
+   ],
+   [
+    "Die eigene Seite verwalten",
+    "Das Spiel endet, sobald eine Seite leer ist. Wer dann noch Steine liegen hat, bekommt sie in der üblichen Regel gutgeschrieben. Liegst du vorn, kann ein schnelles Ende gut sein. Liegst du hinten, sammle Steine auf deiner Seite und zögere."
+   ],
+   [
+    "Zum Üben",
+    "Spiele zuerst mit drei Steinen je Mulde. Die Stellungen sind überschaubarer, und du siehst die Extrazug-Ketten schneller."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-hus.html",
+  "spiel": "hus",
+  "titel": "Hus: Regeln und Strategie des namibischen Bohnenspiels",
+  "desc": "So funktioniert Hus aus Namibia: Aufstellung auf vier Reihen, Säen in Runden, Schlagen aus der gegnerischen Hälfte und erste Tipps.",
+  "lead": "Hus ist ein Mancala-Spiel aus Namibia auf vier Reihen zu je acht Mulden. Hier sind die Regeln, wie wir sie online spielen.",
+  "abschnitte": [
+   [
+    "Das Brett",
+    "Jede Person besitzt die zwei Reihen auf ihrer Seite, also sechzehn Mulden. Zu Beginn liegen in jeder Mulde der hinteren Reihe zwei Steine und in vier Mulden der vorderen Reihe ebenfalls zwei. Das sind vierundzwanzig Steine je Seite."
+   ],
+   [
+    "Der Zug",
+    "Du nimmst alle Steine aus einer eigenen Mulde mit mindestens zwei Steinen und legst sie einzeln gegen den Uhrzeigersinn in die folgenden Mulden deiner beiden Reihen. Landet der letzte Stein in einer besetzten Mulde, nimmst du ihren ganzen Inhalt und säst weiter. Erst wenn der letzte Stein in eine leere Mulde fällt, endet der Zug."
+   ],
+   [
+    "Schlagen",
+    "Endet ein Durchgang in deiner vorderen Reihe auf einer besetzten Mulde und liegen gegenüber Steine, erbeutest du sie und säst sie weiter. Über die genaue Bedingung sind sich die Quellen nicht einig. Deshalb gibt es zwei Modi: Klassisch verlangt eine besetzte vordere Mulde gegenüber und nimmt die hintere mit, Streng verlangt beide."
+   ],
+   [
+    "Ende",
+    "Wer keine Mulde mit mindestens zwei Steinen mehr hat, kann nicht ziehen und verliert."
+   ],
+   [
+    "Erste Tipps",
+    "Besetzte vordere Mulden sind Angriffsziele, leere sind sicher. Schau vor jedem Zug auf die Zahlen: Lange Züge mit vielen Runden verändern das ganze Brett. Halte dir außerdem immer mehrere spielbare Mulden offen, denn viele einzelne Steine lassen dich ohne Zug dastehen."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-vier-gewinnt.html",
+  "spiel": "connect4",
+  "titel": "Vier gewinnt: so baust du zwei Drohungen gleichzeitig",
+  "desc": "Vier gewinnt besser spielen: die Mitte besetzen, Drohungen vorbereiten und gerade und ungerade Reihen verstehen.",
+  "lead": "Eine Dreierreihe sieht jeder. Gewonnen wird mit zwei Drohungen, die sich nicht beide abwehren lassen.",
+  "abschnitte": [
+   [
+    "Die Mitte zählt",
+    "Durch die mittlere Spalte laufen die meisten möglichen Viererreihen. Auf dem üblichen Brett mit sieben Spalten und sechs Reihen kann die Person, die beginnt, bei perfektem Spiel gewinnen, wenn sie in der Mitte startet. Auch ohne Perfektion ist die Mitte der beste Anfang."
+   ],
+   [
+    "Erst abwehren, dann angreifen",
+    "Prüfe vor jedem Zug zwei Dinge: Kann der Gegner im nächsten Zug vier machen? Und öffnet mein Stein ihm das Feld darüber? Der zweite Fehler passiert besonders oft, weil ein Stein immer auch die Höhe in der Spalte verändert."
+   ],
+   [
+    "Die Gabel",
+    "Zwei offene Enden oder zwei Reihen, die sich in verschiedenen Spalten vollenden lassen, gewinnen fast immer. Typisch ist eine offene Zweierreihe in der untersten Reihe mit freien Feldern auf beiden Seiten: Wird sie nicht sofort gestört, entsteht daraus eine Dreierreihe mit zwei Enden."
+   ],
+   [
+    "Versteckte Drohungen",
+    "Eine Drohung in einem Feld, das noch nicht erreichbar ist, wirkt erst später. Wenn sich das Brett füllt, muss irgendwann jemand die Spalte darunter bespielen. Wer mehr solcher Felder in den richtigen Höhen hat, gewinnt das Endspiel, ohne noch einmal angreifen zu müssen."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-minesweeper.html",
+  "spiel": "mines",
+  "titel": "Minesweeper: die Muster 1-1, 1-2-1 und 1-2-2-1",
+  "desc": "Minesweeper ohne Raten: die wichtigsten Zahlenmuster an geraden Kanten einfach erklärt.",
+  "lead": "Wer drei Muster erkennt, muss beim Minenräumen viel seltener raten.",
+  "abschnitte": [
+   [
+    "Die Grundregel",
+    "Jede Zahl sagt, wie viele Minen in den bis zu acht Nachbarfeldern liegen. Sind genau so viele Nachbarn noch verdeckt, sind sie alle Minen. Sind schon genug Flaggen gesetzt, sind alle übrigen sicher. Damit beginnt jede Partie."
+   ],
+   [
+    "1-1 am Rand",
+    "Liegt eine gerade Kante aus Zahlen vor verdeckten Feldern und beginnt sie am Spielfeldrand mit 1-1, ist das dritte verdeckte Feld sicher. Die erste Eins sieht nur zwei Felder, darin steckt die Mine. Die zweite Eins sieht dieselben zwei und ein drittes, das damit keine Mine sein kann."
+   ],
+   [
+    "1-2-1",
+    "An einer geraden Kante mit 1-2-1 liegen die Minen neben den beiden Einsen, also vor der ersten und der dritten Zahl. Das Feld vor der Zwei ist sicher."
+   ],
+   [
+    "1-2-2-1",
+    "Hier liegen die beiden Minen vor den zwei Zweien. Die Felder vor den Einsen sind sicher."
+   ],
+   [
+    "Muster zurückrechnen",
+    "Oft versteckt sich ein Muster hinter gesetzten Flaggen. Ziehe von jeder Zahl die schon bekannten Minen in der Nachbarschaft ab und lies dann das Ergebnis. Aus einer 3 neben einer Flagge wird so eine 2, und das bekannte Muster erscheint."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-dame.html",
+  "spiel": "dame",
+  "titel": "Dame gewinnen: Regeln, Schlagzwang und fünf Strategien",
+  "desc": "Dame nach deutschen Regeln: Aufbau, Schlagzwang, fliegende Dame und fünf Strategien, mit denen du öfter gewinnst.",
+  "lead": "Dame sieht harmlos aus. Der Schlagzwang macht daraus ein Spiel voller Fallen.",
+  "abschnitte": [
+   [
+    "Die Regeln in Kürze",
+    "Gespielt wird auf den dunklen Feldern eines Bretts mit acht mal acht Feldern, jede Seite hat zwölf Steine. Einfache Steine ziehen ein Feld schräg nach vorn. Geschlagen wird, indem du über einen gegnerischen Stein auf das freie Feld dahinter springst. Geht es von dort weiter, springst du im selben Zug weiter. Wer keine Steine mehr hat oder nicht mehr ziehen kann, verliert."
+   ],
+   [
+    "Schlagzwang: Pflicht und Waffe",
+    "Kannst du schlagen, musst du schlagen. Das ist die wichtigste Regel des Spiels, denn damit lässt sich der andere lenken. Bietest du einen Stein so an, dass der Gegner ihn nehmen muss, landet sein Stein genau dort, wo du ihn haben willst. Ein Opfer lohnt sich, wenn du danach zwei Steine zurückbekommst oder eine Dame machst."
+   ],
+   [
+    "Die Grundreihe möglichst lange halten",
+    "Solange deine hinterste Reihe besetzt ist, kommt der Gegner nicht zur Dame. Viele geben diese Steine zu früh her, weil sie bequem zu ziehen sind. Zieh lieber die Steine davor und lass hinten mindestens zwei stehen, am besten mit einem Feld Abstand."
+   ],
+   [
+    "In die Mitte statt an den Rand",
+    "Ein Stein am Rand kann nicht geschlagen werden, hat aber auch nur eine Zugrichtung. Steine in der Mitte haben zwei und bedrohen mehr Felder. Am stärksten sind sie zu zweit oder zu dritt hintereinander: Ist das Feld hinter einem Stein besetzt, kann niemand über ihn springen."
+   ],
+   [
+    "Die fliegende Dame",
+    "Erreicht ein Stein die letzte Reihe, wird er zur Dame. Nach deutschen Regeln zieht sie beliebig weit in alle vier Richtungen. Sie ist damit oft so viel wert wie drei einfache Steine. Für eine frühe Dame darfst du deshalb ruhig einen Stein opfern. Stell sie danach auf eine lange Diagonale und nicht in die Nähe gegnerischer Steine, die sich gegenseitig decken."
+   ],
+   [
+    "Typische Fehler",
+    "Der häufigste Fehler ist ein Zug, der ein Feld hinter dem eigenen Stein öffnet. Prüf vor dem Loslassen: Muss der Gegner jetzt schlagen, und wo steht er danach? Der zweite Fehler ist Tauschen aus Langeweile. Abtausch lohnt sich, wenn du mehr Steine hast, denn aus zwölf gegen elf wird irgendwann zwei gegen eins."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-reversi.html",
+  "spiel": "reversi",
+  "titel": "Reversi-Strategie: warum weniger Steine oft besser sind",
+  "desc": "Reversi und Othello verstehen: Ecken, gefährliche Felder, Beweglichkeit und Endspiel mit klaren Regeln für den nächsten Zug.",
+  "lead": "Bei Reversi führt oft derjenige, der gerade zurückliegt. Hier steht, warum.",
+  "abschnitte": [
+   [
+    "Worum es wirklich geht",
+    "Am Ende gewinnt, wer mehr Steine hat. Unterwegs sagt die Zahl der Steine aber wenig aus, denn sie können in jedem Zug wieder kippen. Entscheidend ist, wer die besseren Züge übrig hat. Fachleute nennen das Beweglichkeit."
+   ],
+   [
+    "Ecken sind endgültig",
+    "Ein Stein in der Ecke lässt sich von keiner Seite einklemmen. Er bleibt für den Rest der Partie deiner. Von dort aus kannst du den Rand Stein für Stein sichern. Eine einzige Ecke ist deshalb oft mehr wert als zehn Steine in der Mitte."
+   ],
+   [
+    "Die gefährlichen Felder",
+    "Das Feld schräg vor einer leeren Ecke ist das schlechteste auf dem Brett. Setzt du dort, bekommt der Gegner in den meisten Fällen Zugang zur Ecke. Auch die beiden Randfelder direkt neben der Ecke sind heikel. Ist die Ecke schon besetzt, verlieren diese Felder ihren Schrecken."
+   ],
+   [
+    "Wenige Steine, viele Möglichkeiten",
+    "In der ersten Hälfte solltest du eher wenige Steine umdrehen, und zwar solche im Inneren. Steine am äußeren Rand deiner Gruppe geben dem Gegner neue Anlegepunkte. Frag dich vor jedem Zug: Wie viele Züge hat der andere danach? Weniger ist besser."
+   ],
+   [
+    "Zugzwang nutzen",
+    "Gehen dem Gegner die guten Züge aus, muss er einen schlechten machen. So kommst du an Ecken, ohne sie erzwingen zu müssen. Lass dafür ruhige Züge, die nichts verändern, möglichst lange für später liegen."
+   ],
+   [
+    "Das Endspiel",
+    "Auf den letzten zehn Feldern lohnt sich echtes Rechnen. Teile das Brett in leere Bereiche ein. Hat ein Bereich eine gerade Zahl freier Felder, setzt im Idealfall der andere zuerst und du zuletzt. Der letzte Zug ist wertvoll, weil ihn niemand mehr zurückdrehen kann."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-backgammon.html",
+  "spiel": "backgammon",
+  "titel": "Backgammon für Einsteiger: Wahrscheinlichkeiten und erste Züge",
+  "desc": "Backgammon lernen: Zugregeln, Trefferchancen in Zahlen, gute Eröffnungszüge und wann du laufen oder blocken solltest.",
+  "lead": "Backgammon ist Glück und Können zugleich. Mit ein paar Zahlen im Kopf verschiebst du das Verhältnis.",
+  "abschnitte": [
+   [
+    "So läuft eine Partie",
+    "Beide Seiten haben fünfzehn Steine und ziehen sie in entgegengesetzter Richtung über 24 Zungen. Ziel ist es, alle ins eigene Heimfeld zu bringen und dann abzutragen. Jeder Würfel ist ein eigener Schritt, ein Pasch zählt viermal. Auf Zungen mit zwei oder mehr fremden Steinen darfst du nicht landen."
+   ],
+   [
+    "Was ein einzelner Stein riskiert",
+    "Ein einzelner Stein heißt Blot und kann geschlagen werden. Mit zwei Würfeln gibt es 36 gleich wahrscheinliche Würfe. Steht der Gegner ein Feld entfernt, treffen ihn 11 davon, bei sechs Feldern sind es 17. Das ist die gefährlichste Entfernung, wenn dazwischen nichts blockiert. Bei sieben Feldern sind es nur noch 6. Lässt sich ein Blot nicht vermeiden, stell ihn also lieber sieben Felder oder weiter weg."
+   ],
+   [
+    "Gute erste Züge",
+    "Einige Eröffnungen gelten seit Langem als klar. Mit 3 und 1 machst du im Heimfeld die Fünferzunge, mit 4 und 2 die Viererzunge, mit 6 und 1 die Zunge direkt vor dem Heimfeld. Bei 6 und 5 läuft ein hinterer Stein in Sicherheit. In allen Fällen entstehen Zungen mit zwei Steinen oder ein Stein entkommt."
+   ],
+   [
+    "Mauern bauen",
+    "Sechs besetzte Zungen hintereinander kann niemand überspringen, denn mehr als eine Sechs zeigt kein Würfel. So eine Mauer heißt Prime. Schon vier oder fünf in Folge halten gegnerische Steine lange fest. Bau sie dort, wo der andere noch Steine dahinter hat."
+   ],
+   [
+    "Laufen oder kämpfen?",
+    "Zähl grob, wie viele Augen beide noch brauchen. Liegst du vorn, vermeide Kontakt und lauf nach Hause. Liegst du zurück, brauchst du einen Treffer: Bleib mit einem oder zwei Steinen hinten im gegnerischen Heimfeld und warte auf eine Gelegenheit."
+   ],
+   [
+    "Sauber abtragen",
+    "Beim Abtragen gehen die meisten Partien unnötig verloren, solange noch ein fremder Stein auf der Bar oder in deinem Heimfeld wartet. Räum dann von hinten nach vorn und achte darauf, dass keine einzelnen Steine übrig bleiben. Ist kein Kontakt mehr möglich, zählt nur noch Tempo."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-2048.html",
+  "spiel": "g2048",
+  "titel": "2048 schaffen: die Eckenstrategie Schritt für Schritt",
+  "desc": "So erreichst du die 2048: Eckenstrategie, Schlangenmuster, sichere Züge und was zu tun ist, wenn das Feld voll läuft.",
+  "lead": "Die 2048 ist kein Glückstreffer. Mit einer festen Ordnung kommst du regelmäßig hin.",
+  "abschnitte": [
+   [
+    "Eine Ecke für die größte Kachel",
+    "Such dir eine Ecke aus, zum Beispiel unten links. Dort liegt immer die höchste Zahl, und dort bleibt sie. Wandert sie in die Mitte, blockiert sie den Weg aller kleineren Kacheln, und du bekommst sie nur schwer zurück."
+   ],
+   [
+    "Zwei Hauptrichtungen",
+    "Spiel fast nur mit den zwei Richtungen, die in deine Ecke drücken, hier also nach links und nach unten. Nach rechts wischst du nur, wenn die unterste Reihe voll ist und sich nicht verschieben kann. Nach oben wischst du möglichst nie, denn dann kann sich eine kleine Kachel unter deine größte schieben."
+   ],
+   [
+    "Das Schlangenmuster",
+    "Ordne die Kacheln der Größe nach wie eine Schlange: unten von links nach rechts absteigend, in der Reihe darüber von rechts nach links weiter. Liegen 512, 256, 128 und 64 nebeneinander, reicht eine zweite 64, und die ganze Reihe klappt in vier Zügen zusammen."
+   ],
+   [
+    "Kleine Kacheln zuerst aufräumen",
+    "Neue Kacheln sind meist Zweien, seltener Vieren. Lass sie nicht zwischen großen liegen. Oft ist ein unscheinbarer Zug, der zwei Zweien verbindet, wertvoller als eine große Verschmelzung, weil er Platz schafft. Mindestens drei freie Felder sind ein gutes Polster."
+   ],
+   [
+    "Wenn du doch nach oben musst",
+    "Manchmal gibt es keinen anderen Zug. Wisch dann einmal nach oben und sofort wieder nach unten. In vielen Fällen rutscht die große Kachel zurück, bevor sich etwas festsetzt. Ist trotzdem eine Zwei darunter geraten, bau sie dort gezielt aus, bis sie mit einer Nachbarin verschmilzt."
+   ],
+   [
+    "Wie lange dauert es?",
+    "Für die 2048 brauchst du ungefähr tausend Züge, denn im Schnitt kommt mit jedem Zug etwas mehr als eine Zwei dazu. Eile hilft also nicht. Danach geht es weiter: Mit derselben Ordnung ist auch die 4096 erreichbar."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-wuerfel.html",
+  "spiel": "wuerfel",
+  "titel": "Fünf Würfel: Wahrscheinlichkeiten und die beste Taktik",
+  "desc": "Taktik für das Würfelspiel mit fünf Würfeln: Bonus sichern, Straßen, Fünfling und welches Feld du im Notfall opferst.",
+  "lead": "Drei Würfe, fünf Würfel, dreizehn Felder. Wer die Chancen kennt, streicht an der richtigen Stelle.",
+  "abschnitte": [
+   [
+    "Der Bonus entscheidet oft",
+    "Oben brauchst du 63 Punkte für 35 Bonuspunkte. Das entspricht genau drei Würfeln von jeder Zahl. Vier Sechser gleichen zwei fehlende Dreier aus, Fehler bei den Einsern tun dagegen kaum weh. Achte deshalb vor allem bei Fünfern und Sechsern darauf, mindestens drei zu haben."
+   ],
+   [
+    "Was nach dem ersten Wurf tun?",
+    "Zwei oder mehr gleiche Würfel sind fast immer der beste Anfang. Behalte sie und wirf den Rest neu. Hast du zwei Paare, kannst du auf das Volle Haus gehen: Pro Wurf hilft dir jeder dritte. Vier aufeinanderfolgende Zahlen wie 2, 3, 4, 5 solltest du festhalten, denn für die große Straße passen dann gleich zwei Zahlen."
+   ],
+   [
+    "Wie selten ist ein Fünfling?",
+    "Wer von Anfang an nur darauf spielt, schafft ihn mit drei Würfen in knapp 5 von 100 Fällen. Aus vier gleichen Würfeln wird mit einem Wurf zu einem Sechstel ein Fünfling, mit zwei Würfen schon in rund 31 Prozent der Fälle. Für den ersten Wurf ist er also ein Glücksfall, ab einem Drilling ein echtes Ziel."
+   ],
+   [
+    "Richtig streichen",
+    "Früher oder später passt nichts. Dann opfere das Feld, das dich am wenigsten kostet. Am Anfang sind das oft die Einser, denn dort geht es nur um wenige Punkte. Später kann auch der Fünfling dran sein, wenn er ohnehin unwahrscheinlich geworden ist. Die Chance hebst du dir möglichst lange auf, weil dort jeder Wurf etwas bringt."
+   ],
+   [
+    "Reihenfolge der Felder",
+    "Trag schwierige Felder ein, sobald sie gelingen. Straßen und Volles Haus kommen nicht auf Bestellung. Ein Dreierpasch mit niedriger Summe gehört dagegen besser nach oben: Drei Zweier bringen dort 6 Punkte und halten den Weg zum Bonus frei."
+   ],
+   [
+    "Gegen andere spielen",
+    "Die Blätter liegen offen. Führst du deutlich, nimm sichere Punkte mit. Liegst du kurz vor Schluss weit zurück, hilft nur Risiko: Dann lohnt sich der Versuch auf den Fünfling auch gegen die Wahrscheinlichkeit."
+   ]
+  ]
+ },
+ {
+  "f": "ratgeber-tictactoe.html",
+  "spiel": "tictactoe",
+  "titel": "Tic-Tac-Toe: nie mehr verlieren in fünf Regeln",
+  "desc": "Mit fünf einfachen Regeln verlierst du bei Tic-Tac-Toe nie wieder. Dazu die Gabel, mit der du unaufmerksame Gegner schlägst.",
+  "lead": "Tic-Tac-Toe ist vollständig durchgerechnet. Wer diese fünf Regeln der Reihe nach prüft, verliert nicht.",
+  "abschnitte": [
+   [
+    "Regel eins und zwei: gewinnen, dann blocken",
+    "Prüfe vor jedem Zug zuerst, ob du drei in eine Reihe bekommst. Wenn ja, setz dort. Wenn nicht, schau, ob der Gegner im nächsten Zug gewinnen könnte, und blocke dieses Feld. Allein damit gewinnst du gegen viele Gelegenheitsspieler, weil sie einen der beiden Blicke vergessen."
+   ],
+   [
+    "Regel drei: die eigene Gabel",
+    "Eine Gabel ist ein Zug, der zwei Drohungen gleichzeitig erzeugt. Blocken lässt sich nur eine. Gabeln entstehen, wenn sich zwei Reihen kreuzen, in denen jeweils schon ein Stein von dir und keiner vom Gegner liegt. Setz auf den Kreuzungspunkt."
+   ],
+   [
+    "Regel vier: die fremde Gabel verhindern",
+    "Könnte der Gegner eine Gabel bauen, hast du zwei Möglichkeiten. Besetz den Kreuzungspunkt selbst, oder erzeug eine Drohung, die er blocken muss. Wichtig ist, dass sein Block nicht gerade die Gabel vervollständigt. Der bekannteste Fall: Er hat zwei gegenüberliegende Ecken, du die Mitte. Setz dann auf ein Randfeld, nicht in eine Ecke."
+   ],
+   [
+    "Regel fünf: Mitte, Ecke, Rand",
+    "Gibt es keine Drohung, gilt eine feste Rangfolge. Die Mitte gehört zu vier Reihen, eine Ecke zu drei, ein Randfeld nur zu zwei. Nimm also das wertvollste freie Feld. Beginnt der Gegner in einer Ecke, antworte immer mit der Mitte."
+   ],
+   [
+    "Warum es trotzdem Spaß macht",
+    "Spielen beide fehlerfrei, endet jede Partie unentschieden. Der Reiz liegt darin, dass Menschen Fehler machen. Beginne in einer Ecke, dann muss der andere genau richtig antworten: Nur die Mitte rettet ihn sicher. Und wenn dir das Spiel zu klein wird, probier Fünf in einer Reihe. Dort gelten dieselben Gedanken auf einem viel größeren Brett."
+   ]
+  ]
+ }
 ]

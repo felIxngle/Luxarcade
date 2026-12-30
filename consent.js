@@ -43,9 +43,9 @@ function open() {
       wrap.className = 'lux-cs';
       wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'lux-cs-h');
       wrap.innerHTML = '<div class="lux-cs-box"><h2 id="lux-cs-h">Datenschutz-Einstellungen</h2>' +
-        '<p class="lux-cs-why"><b>Werbung hält lux.arcade kostenlos.</b> Sie deckt nur die Kosten für den Server – deshalb gibt es nur kurze Anzeigen rund um den Spielstart, nie mitten im Spiel.</p>' +
+        '<p class="lux-cs-why"><b>Werbung hält lux.arcade kostenlos.</b> Sie deckt nur die Kosten für den Server – deshalb gibt es Anzeigen auf Textseiten und rund um den Spielstart, nie mitten im Spiel.</p>' +
         '<p>lux.arcade läuft auf einem Server in Deutschland und speichert nur, was für das Spielen nötig ist.</p>' +
-        '<p><b>Werbung von Google erlauben:</b> Beim Spielstart lädt Google AdSense eine Anzeige. Dabei können Cookies bzw. Kennungen gespeichert und Daten wie deine IP-Adresse an Google (Irland, ggf. USA) übertragen werden – je nach deiner Auswahl im anschließenden Google-Dialog auch für personalisierte Werbung.</p>' +
+        '<p><b>Werbung von Google erlauben:</b> Google AdSense lädt dann Anzeigen, zum Beispiel in den Ratgebern oder beim Spielstart. Dabei können Cookies bzw. Kennungen gespeichert und Daten wie deine IP-Adresse an Google (Irland, ggf. USA) übertragen werden – je nach deiner Auswahl im anschließenden Google-Dialog auch für personalisierte Werbung.</p>' +
         '<p><b>Nur notwendige:</b> Es wird nichts an Google übertragen; du siehst nur unsere eigene Hauswerbung. Werbefrei geht es mit <a href="pro.html">Pro</a>.</p>' +
         '<p style="font-size:13px">Du kannst deine Wahl jederzeit unter „Datenschutz-Einstellungen“ unten auf der Seite ändern. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>' + (cur ? ' · aktuell: <b>' + (cur.ads ? 'Werbung erlaubt' : 'nur notwendige') + '</b>' : '') + '.</p>' +
         '<div class="lux-cs-row"><button type="button" data-v="0">Nur notwendige</button><button type="button" class="p" data-v="1">Werbung erlauben</button></div></div>';

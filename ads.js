@@ -39,7 +39,7 @@ window.LUX_ADS_PROVIDER = null;
 
 /* Einstellungen aus dem Admin-Dashboard (Standard = bisheriges Verhalten). */
 const AS = window.LUX_ADSENSE || {};
-const CFG = { enabled: true, duration: null, skip: null, gap: 0, provider: 'placeholder', publisherId: /^ca-pub-\d{10,20}$/.test(AS.client || '') ? AS.client : '', adSlot: /^\d{6,20}$/.test(AS.slot || '') ? AS.slot : '', adTagUrl: '' };
+const CFG = { enabled: true, duration: null, skip: null, gap: 600, provider: 'placeholder', publisherId: /^ca-pub-\d{10,20}$/.test(AS.client || '') ? AS.client : '', adSlot: /^\d{6,20}$/.test(AS.slot || '') ? AS.slot : '', adTagUrl: '' };
 const GAP_KEY = 'lux-ad-last';
 
 const FLAG = 'lux-ads-shown'; // sessionStorage: Werbung in diesem Start-Flow schon gezeigt

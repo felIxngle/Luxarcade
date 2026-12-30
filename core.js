@@ -9,7 +9,8 @@ window.ARCADE_CONFIG = {
 // Google AdSense: Publisher-ID (ca-pub-…) und Anzeigenblock-ID aus dem AdSense-Konto eintragen.
 // Leer = keine Google-Werbung, nur Hauswerbung. Google wird ohnehin erst nach Einwilligung geladen (consent.js).
 // Ohne slot laufen keine Google-Anzeigen (nur Hauswerbung). h5: true = H5-Games-Anzeigen (adBreak), braucht Freischaltung durch Google.
-window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false };
+// seiten: true = Anzeigen auf Ratgebern und im Textteil der Spielseiten (anzeigen.js). Erst nach der Zulassung durch Google einschalten.
+window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false, seiten: false };
 /* Öffentliche Adressnamen, die von der internen Spiel-ID abweichen (Umbenennung Dez 2026).
    Die IDs selbst bleiben unverändert: an ihnen hängen Bestenlisten, Datenbank und gespeicherter Fortschritt. */
 window.LUX_SLUG = { tetris: 'steinschlag', uno: 'letzte-karte', memory: 'paare' };
@@ -519,7 +520,7 @@ let xpEl, xpT;
 function hinweis(gain, parts, r) {
   try { stil(); if (!document.body) return; if (!xpEl) { xpEl = document.createElement('div'); xpEl.className = 'lux-xp'; xpEl.setAttribute('role', 'status'); xpEl.innerHTML = '<i><em></em></i><b></b><span></span>'; document.body.appendChild(xpEl); }
     const [i, b, s] = xpEl.children; i.style.setProperty('--p', Math.max(.02, Math.min(1, r.pct)).toFixed(3)); i.firstChild.textContent = r.level + 1; b.textContent = `+${gain} XP`; s.textContent = parts.length ? parts.join(' · ') : r.next ? `noch ${(r.next - r.xp).toLocaleString('de-DE')} bis ${r.nextName}` : r.name;
-    xpEl.classList.remove('on'); void xpEl.offsetWidth; xpEl.classList.add('on'); clearTimeout(xpT); xpT = setTimeout(() => xpEl.classList.remove('on'), 3400);
+    xpEl.classList.remove('on'); void xpEl.offsetWidth; xpEl.classList.add('on'); const ts = document.querySelector('.ar-toast.on'); if (ts) ts.style.marginBottom = xpEl.offsetHeight + 10 + 'px'; clearTimeout(xpT); xpT = setTimeout(() => xpEl.classList.remove('on'), 3400);
   } catch (e) { const A = window.Arcade; if (A && A.toast) A.toast([`+${gain} XP`].concat(parts).join(' · ')); }
 }
 // Läuft schon die nächste Runde, wartet die Feier, bis sie vorbei ist. Wer vorher geht, sieht sie auf der nächsten Website-Seite.
@@ -685,9 +686,9 @@ function open() {
       wrap.className = 'lux-cs';
       wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'lux-cs-h');
       wrap.innerHTML = '<div class="lux-cs-box"><h2 id="lux-cs-h">Datenschutz-Einstellungen</h2>' +
-        '<p class="lux-cs-why"><b>Werbung hält lux.arcade kostenlos.</b> Sie deckt nur die Kosten für den Server – deshalb gibt es nur kurze Anzeigen rund um den Spielstart, nie mitten im Spiel.</p>' +
+        '<p class="lux-cs-why"><b>Werbung hält lux.arcade kostenlos.</b> Sie deckt nur die Kosten für den Server – deshalb gibt es Anzeigen auf Textseiten und rund um den Spielstart, nie mitten im Spiel.</p>' +
         '<p>lux.arcade läuft auf einem Server in Deutschland und speichert nur, was für das Spielen nötig ist.</p>' +
-        '<p><b>Werbung von Google erlauben:</b> Beim Spielstart lädt Google AdSense eine Anzeige. Dabei können Cookies bzw. Kennungen gespeichert und Daten wie deine IP-Adresse an Google (Irland, ggf. USA) übertragen werden – je nach deiner Auswahl im anschließenden Google-Dialog auch für personalisierte Werbung.</p>' +
+        '<p><b>Werbung von Google erlauben:</b> Google AdSense lädt dann Anzeigen, zum Beispiel in den Ratgebern oder beim Spielstart. Dabei können Cookies bzw. Kennungen gespeichert und Daten wie deine IP-Adresse an Google (Irland, ggf. USA) übertragen werden – je nach deiner Auswahl im anschließenden Google-Dialog auch für personalisierte Werbung.</p>' +
         '<p><b>Nur notwendige:</b> Es wird nichts an Google übertragen; du siehst nur unsere eigene Hauswerbung. Werbefrei geht es mit <a href="pro.html">Pro</a>.</p>' +
         '<p style="font-size:13px">Du kannst deine Wahl jederzeit unter „Datenschutz-Einstellungen“ unten auf der Seite ändern. Mehr in der <a href="datenschutz.html">Datenschutzerklärung</a>' + (cur ? ' · aktuell: <b>' + (cur.ads ? 'Werbung erlaubt' : 'nur notwendige') + '</b>' : '') + '.</p>' +
         '<div class="lux-cs-row"><button type="button" data-v="0">Nur notwendige</button><button type="button" class="p" data-v="1">Werbung erlauben</button></div></div>';

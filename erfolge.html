@@ -19,14 +19,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luxarcade.de/og/erfolge.jpg">
 <link rel="canonical" href="https://luxarcade.de/erfolge.html">
-<script src="core.js?v=28c4f9f8" data-head="static"></script>
+<script src="core.js?v=7fd43da7" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="lux.css?v=8ead75b8">
-<script src="arcade.js?v=08f28a41"></script>
+<script src="arcade.js?v=a8529745"></script>
 <script src="catalog.js?v=3de3dad2"></script>
 <script src="icons.js?v=b7b43c09"></script>
 <script src="site.js?v=78f8a991"></script>
@@ -92,7 +92,7 @@ function baue() {
   bahn.style.width = br + 'px'; bahn.style.height = hoehe + 'px';
   bahn.innerHTML = `<svg width="${br}" height="${hoehe}" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${kurve(E.length)}" stroke="#080705" stroke-width="26"/><path d="${kurve(E.length)}" stroke="#2a251d" stroke-width="20" transform="translate(0 2)"/><path d="${kurve(E.length)}" stroke="#15120e" stroke-width="18"/><path d="${kurve(ziel)}" stroke="#6e5418" stroke-width="16" transform="translate(0 3)"/><path d="${kurve(ziel)}" stroke="#d9b246" stroke-width="13"/><path d="${kurve(ziel)}" stroke="#fbeab4" stroke-width="3" transform="translate(-3 -1)" opacity=".7"/></g></svg>`
     + E.map((e, i) => { const [x, y] = O[i], z = e.fertig ? 'fertig' : e.jetzt ? 'jetzt' : 'offen', wort = e.fertig ? 'geschafft' : e.jetzt ? 'als Nächstes dran' : 'noch offen';
-      return e.tor ? `<button type="button" class="tor ${z}" data-i="${i}" aria-pressed="false" style="left:${x}px;top:${y}px" aria-label="Rang ${esc(e.name)}, ab ${de(e.xp)} XP, ${wort}"><span class="bu">${med(e.rang, !e.fertig)}</span><span class="sch"><b>${esc(e.name)}</b>${de(e.xp)} XP</span></button>` + (e.jetzt ? `<span class="hier" style="left:${x}px;top:${y - 78}px">Als Nächstes</span>` : '')
+      return e.tor ? `<button type="button" class="tor ${z}" data-i="${i}" aria-pressed="false" style="left:${x}px;top:${y}px" title="${wort}"><span class="bu">${med(e.rang, !e.fertig)}</span><span class="sch"><b>${esc(e.name)}</b>${de(e.xp)} XP</span></button>` + (e.jetzt ? `<span class="hier" style="left:${x}px;top:${y - 78}px">Als Nächstes</span>` : '')
         : `<button type="button" class="st ${z}" data-i="${i}" aria-pressed="false" style="left:${x}px;top:${y}px" aria-label="${esc(e.name)}, Etappe ${e.nr} von ${e.von}, ${de(e.xp)} XP, ${wort}">${IC[z[0]]}</button>` + (e.jetzt ? `<span class="hier" style="left:${x}px;top:${y - 58}px">Hier bist du</span>` : ''); }).join('');
   return O; }
 function zeige(i) { const e = E[i]; if (!e) return; bahn.querySelectorAll('[data-i]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); const f = e.xp - P.xp;

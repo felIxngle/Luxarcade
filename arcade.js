@@ -231,7 +231,7 @@ document.head.appendChild(css);
 let toastEl, toastT;
 function toast(t) {
   if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'ar-toast'; document.body.appendChild(toastEl); }
-  toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastT);
+  toastEl.textContent = t; const xp = document.querySelector('.lux-xp.on'); toastEl.style.marginBottom = xp ? xp.offsetHeight + 10 + 'px' : ''; toastEl.classList.add('on'); clearTimeout(toastT);
   toastT = setTimeout(() => toastEl.classList.remove('on'), 3200);
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

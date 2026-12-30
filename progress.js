@@ -128,7 +128,7 @@ let xpEl, xpT;
 function hinweis(gain, parts, r) {
   try { stil(); if (!document.body) return; if (!xpEl) { xpEl = document.createElement('div'); xpEl.className = 'lux-xp'; xpEl.setAttribute('role', 'status'); xpEl.innerHTML = '<i><em></em></i><b></b><span></span>'; document.body.appendChild(xpEl); }
     const [i, b, s] = xpEl.children; i.style.setProperty('--p', Math.max(.02, Math.min(1, r.pct)).toFixed(3)); i.firstChild.textContent = r.level + 1; b.textContent = `+${gain} XP`; s.textContent = parts.length ? parts.join(' · ') : r.next ? `noch ${(r.next - r.xp).toLocaleString('de-DE')} bis ${r.nextName}` : r.name;
-    xpEl.classList.remove('on'); void xpEl.offsetWidth; xpEl.classList.add('on'); clearTimeout(xpT); xpT = setTimeout(() => xpEl.classList.remove('on'), 3400);
+    xpEl.classList.remove('on'); void xpEl.offsetWidth; xpEl.classList.add('on'); const ts = document.querySelector('.ar-toast.on'); if (ts) ts.style.marginBottom = xpEl.offsetHeight + 10 + 'px'; clearTimeout(xpT); xpT = setTimeout(() => xpEl.classList.remove('on'), 3400);
   } catch (e) { const A = window.Arcade; if (A && A.toast) A.toast([`+${gain} XP`].concat(parts).join(' · ')); }
 }
 // Läuft schon die nächste Runde, wartet die Feier, bis sie vorbei ist. Wer vorher geht, sieht sie auf der nächsten Website-Seite.

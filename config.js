@@ -6,7 +6,8 @@ window.ARCADE_CONFIG = {
 // Google AdSense: Publisher-ID (ca-pub-…) und Anzeigenblock-ID aus dem AdSense-Konto eintragen.
 // Leer = keine Google-Werbung, nur Hauswerbung. Google wird ohnehin erst nach Einwilligung geladen (consent.js).
 // Ohne slot laufen keine Google-Anzeigen (nur Hauswerbung). h5: true = H5-Games-Anzeigen (adBreak), braucht Freischaltung durch Google.
-window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false };
+// seiten: true = Anzeigen auf Ratgebern und im Textteil der Spielseiten (anzeigen.js). Erst nach der Zulassung durch Google einschalten.
+window.LUX_ADSENSE = { client: 'ca-pub-1393475239485811', slot: '2447980497', h5: false, seiten: false };
 /* Öffentliche Adressnamen, die von der internen Spiel-ID abweichen (Umbenennung Dez 2026).
    Die IDs selbst bleiben unverändert: an ihnen hängen Bestenlisten, Datenbank und gespeicherter Fortschritt. */
 window.LUX_SLUG = { tetris: 'steinschlag', uno: 'letzte-karte', memory: 'paare' };

@@ -28,7 +28,7 @@ const ONLINE = g => g.pack === 9 || g.cat === 'multi';
 const titleOf = g => ONLINE(g) ? `${g.title} online mit Freunden spielen – kostenlos | lux.arcade` : `${g.title} kostenlos online spielen | lux.arcade`;
 const descOf = g => clip(`${g.title} kostenlos im Browser spielen: ${g.desc.replace(/\.?$/, '.')} ${NOBOTS.has(g.id) ? 'Online mit Freunden, ohne Download.' : ONLINE(g) ? 'Online mit Freunden oder gegen Bots.' : 'Ohne Download, am Handy, Tablet und PC.'} Mit Bestenliste und Rängen.`, 158);
 
-const TEXTS = JSON.parse(read('tools/game-texts.json'));
+const TEXTS = JSON.parse(read('tools/game-texts.json')), MEHR = JSON.parse(read('tools/game-mehr.json'));
 const tpl = read('game.html');
 if (!tpl.includes('<title>Spiel – lux.arcade</title>') || !tpl.includes('<main class="wrap" id="main"></main>')) throw new Error('game.html hat sich verändert – Generator anpassen');
 
@@ -38,7 +38,8 @@ const howOf = g => { const h = (TEXTS[g.id] || {}).how; if (!h || h.length < 2) 
 
 // Eigener Fließtext je Spiel (tools/game-texts.json): Hintergrund, Tipps, häufige Fragen. game.html übernimmt diesen Block beim Rendern.
 const textOf = g => { const t = TEXTS[g.id]; if (!t) return '';
-  return `<section class="seo-text"><h2>Über ${esc(g.title)}</h2><p>${esc(t.about)}</p><h2>Tipps und Strategie</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h2>Häufige Fragen</h2><dl>${t.faq.map(f => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></section>`; };
+  const mehr = (MEHR[g.id] || []).map(([h, x]) => `<h2>${esc(h)}</h2><p>${esc(x)}</p>`).join('');
+  return `<section class="seo-text"><h2>Über ${esc(g.title)}</h2><p>${esc(t.about)}</p>${mehr}<h2>Tipps und Strategie</h2><ul>${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div data-anzeige></div><h2>Häufige Fragen</h2><dl>${t.faq.map(f => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl></section>`; };
 const faqLd = g => { const t = TEXTS[g.id]; return t && t.faq.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) } : null; };
 
 /* Tempo der Spielseiten: Das Cover setzt erst das Skript ein, deshalb steht es als preload im Kopf (gleiche Größen wie bild() in site.js).
@@ -252,17 +253,17 @@ for (const f of ['index.html', 'games.html', 'faq.html']) { const s = read(f), n
     .replace(/(content=")https:\/\/luxarcade\.de\/og\/faq\.jpg/g, `$1${SITE}/og/site.jpg`)
     .replace(/<script type="application\/ld\+json" id="faq-ld">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`)
     .replace(/<main class="wrap">[\s\S]*<\/main>/, `<main class="wrap">${main}</main>`));
-  const text = (kopf, lead, teile, ende) => `\n  <div class="hero"><h1>${esc(kopf)}</h1><p>${esc(lead)}</p></div>\n  <article class="faq">${teile.map(([h, t]) => `<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join('')}</article>\n  <div class="more">${ende}</div>\n`;
+  const text = (kopf, lead, teile, ende, platz) => `\n  <div class="hero"><h1>${esc(kopf)}</h1><p>${esc(lead)}</p></div>\n  <article class="faq">${teile.map(([h, t], i) => `${platz && i === 3 ? '<div data-anzeige></div>' : ''}<h2>${esc(h)}</h2><p>${esc(t)}</p>`).join('')}</article>\n  <div class="more">${ende}</div>\n`;
   for (const r of RATGEBER) { const g = CATALOG.find(x => x.id === r.spiel); if (!g) throw new Error('Spiel fehlt: ' + r.spiel);
     seite(r.f, `${r.titel} | lux.arcade`, r.desc, { '@context': 'https://schema.org', '@type': 'Article', headline: r.titel, description: r.desc, inLanguage: 'de', mainEntityOfPage: `${SITE}/${r.f}`, author: { '@type': 'Organization', name: 'lux.arcade', url: SITE + '/ueber.html' } },
-      text(r.titel, r.lead, r.abschnitte, `<a class="btn p" href="spiele/${g.slug}.html">${esc(g.title)} spielen</a> <a class="btn" href="ratgeber.html">Alle Ratgeber</a>`)); }
-  seite('ratgeber.html', 'Spiele-Ratgeber: Regeln und Strategien | lux.arcade', 'Regeln und Strategien zu Sudoku, Mühle, Kalaha, Hus, Vier gewinnt und Minesweeper.', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ratgeber' },
+      text(r.titel, r.lead, r.abschnitte, `<a class="btn p" href="spiele/${g.slug}.html">${esc(g.title)} spielen</a> <a class="btn" href="ratgeber.html">Alle Ratgeber</a>`, true)); }
+  seite('ratgeber.html', 'Spiele-Ratgeber: Regeln und Strategien | lux.arcade', 'Regeln und Strategien zu Sudoku, Schach-Alternativen wie Dame und Mühle, Backgammon, Reversi, 2048 und mehr.', { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ratgeber' },
     `\n  <div class="hero"><h1>Ratgeber</h1><p>Regeln und Strategien zu Spielen, die mehr sind als Tippen.</p></div>\n  <section class="faq">${RATGEBER.map(r => `<h2><a href="${r.f}">${esc(r.titel)}</a></h2><p>${esc(r.lead)}</p>`).join('')}</section>\n`);
   seite('ueber.html', 'Über lux.arcade – wer dahintersteckt', 'Was lux.arcade ist, wer die Seite betreibt, wie sie sich finanziert und wie du uns erreichst.', { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'Über lux.arcade' },
     text('Über lux.arcade', 'Eine deutschsprachige Spielesammlung für den Browser.', [
       ['Was du hier findest', `${CATALOG.length} Spiele aus den Bereichen Arcade, Puzzle, Denken, Brett und Mehrspieler. Alles läuft direkt im Browser, am Handy, Tablet und PC. Zu jedem Spiel gibt es eine eigene Seite mit Anleitung, Tipps und häufigen Fragen.`],
       ['Wer dahintersteckt', 'lux.arcade wird von Felix Nägele betrieben. Die vollständigen Angaben stehen im Impressum.'],
-      ['Wie sich die Seite finanziert', 'Die Spiele sind kostenlos. Vor einem Start kann eine als Anzeige gekennzeichnete Einblendung laufen. Wer Pro nutzt, sieht sie nicht.'],
+      ['Wie sich die Seite finanziert', 'Die Spiele sind kostenlos. Vor einem Start kann eine als Werbung gekennzeichnete Einblendung laufen. Auf Textseiten wie den Ratgebern sind gekennzeichnete Anzeigen möglich, von Google laden wir sie nur mit deiner Einwilligung. Wer Pro nutzt, sieht keine Werbung.'],
       ['Deine Daten', 'Spielen geht ohne Konto. Dein Fortschritt bleibt in deinem Browser. Nur wenn du ein Konto anlegst, erscheinen Benutzername und Punktzahl in der Bestenliste. Details stehen in der Datenschutzerklärung.'],
       ['Kontakt', 'Fehler gefunden oder einen Spielwunsch? Schreib an info@getatmo.tech.']], `<a class="btn p" href="impressum.html">Impressum</a> <a class="btn" href="datenschutz.html">Datenschutz</a>`));
   console.log(`${RATGEBER.length} Artikel, Übersicht und Über-Seite`);
