@@ -52,7 +52,9 @@
   "kalaha",
   "fuenf",
   "paarnet",
-  "hus"
+  "hus",
+  "solitaer",
+  "tagesraetsel"
  ],
  "alt": {
   "chess": "Springer aus schwarzem Onyx mit Messingringen",
@@ -148,6 +150,8 @@
   "bluff": "Schwarzer Würfelbecher hebt sich von fünf Würfeln",
   "wuerfel": "Fünf gestapelte Würfel, alle zeigen oben die Sechs",
   "paarnet": "Zwei gleiche Elfenbeinkarten mit Messingstern und violettem Stein",
-  "hus": "Holzbrett mit vier Reihen Mulden und glänzenden Spielsteinen"
+  "hus": "Holzbrett mit vier Reihen Mulden und glänzenden Spielsteinen",
+  "solitaer": "Drei stehende Spielkarten in Onyx und Elfenbein mit Messingrand und Karo",
+  "tagesraetsel": "Schräg stehendes Rätselbrett mit Münzen aus Messing und Rubin"
  }
 }

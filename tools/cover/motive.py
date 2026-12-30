@@ -903,3 +903,36 @@ def paarnet():
         t += [platte(m, stern(.075, .03, 4), .02, (sx * .42, sy * .6, .05), f=.004) for sx in (-1, 1) for sy in (-1, 1)]
         gruppe(t, (x, y, .95), (80, 0, w)); quader(m, (.6, .34, .1), (x, y - .02, .05), (0, 0, w), r=.025); quader(o, (.62, .36, .02), (x, y - .02, .02), (0, 0, w), r=.005)
     return dict(zoom=1.06, hoehe=12, ziel=(0, 0, .92))
+
+
+def solitaer():
+    """Aufgefächerte Elfenbeinkarten mit Messingkaro, davor ein kleiner Stapel."""
+    o, m, e = mats()
+    b = email('rot')
+    for x, y, z, w, k in ((-.78, .34, .98, 20, 0), (-.04, .12, 1.0, 6, 1), (.72, -.1, .98, -8, 2)):
+        h = o if k == 0 else e
+        t = [platte(h, rundeck(1.12, 1.62, .12), .07, f=.02), platte(m, rundeck(.98, 1.48, .08), .012, (0, 0, .036), f=.003, loecher=[rundeck(.95, 1.45, .07)])]
+        g = .3 if k else .24
+        t.append(platte(b if k != 1 else o, [(0, g * 1.3), (-g, 0), (0, -g * 1.3), (g, 0)], .06, (0, 0, .05), f=.012))
+        t += [platte(m, [(sx * .38, sy * .56 + .09), (sx * .38 - .065, sy * .56), (sx * .38, sy * .56 - .09), (sx * .38 + .065, sy * .56)], .03, (0, 0, .045), f=.004) for sx, sy in ((-1, 1), (1, -1))]
+        gruppe(t, (x, y, z), (78, 0, w))
+    quader(m, (2.5, .5, .1), (0, .12, .05), (0, 0, -16), r=.03)
+    return dict(zoom=1.02, hoehe=12, ziel=(0, 0, .9))
+
+
+def tagesraetsel():
+    """Kleines Rätselbrett mit Messing- und Rubinmünzen."""
+    o, m, e = mats()
+    b = email('rot')
+    t = [platte(o, rundeck(2.5, 2.5, .22, 16), .2, f=.04), platte(m, rundeck(2.54, 2.54, .23, 16), .03, (0, 0, -.04), f=.008)]
+    muster = ((1, 2, 0, 1), (2, 0, 1, 2), (1, 1, 2, 0), (0, 2, 1, 2))
+    for j, z in enumerate(muster):
+        for i, v in enumerate(z):
+            x, y = -.84 + .56 * i, .84 - .56 * j
+            t.append(ring(m, .235, .009, (x, y, .105)))
+            if v:
+                t.append(drehkoerper(m if v == 1 else b, [(0, 0), (.2, 0), (.215, .02), (.215, .075), (.19, .095), (.15, .08), (0, .08)], (x, y, .105), n=48))
+                t.append(platte(o if v == 1 else e, [(0, .085), (-.07, 0), (0, -.085), (.07, 0)] if v == 1 else rundeck(.17, .055, .02), .02, (x, y, .19), f=.003))
+    gruppe(t, (0, .1, 1.0), (48, 0, 20))
+    quader(m, (1.3, .24, .1), (.06, -.6, .05), (0, 0, 20), r=.03); quader(o, (1.1, .2, 1.0), (-.12, .42, .42), (-24, 0, 20), r=.05)
+    return dict(zoom=1.0, hoehe=16, ziel=(0, 0, 1.0))

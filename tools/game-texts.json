@@ -2361,5 +2361,63 @@
     "a": "Klassisch reicht eine besetzte vordere Mulde gegenüber, Streng verlangt beide."
    }
   ]
+ },
+ "solitaer": {
+  "how": [
+   "Leg alle 52 Karten nach Farbe auf die vier Ablagen oben rechts, vom Ass bis zum König.",
+   "In den sieben Reihen baust du abwärts und abwechselnd rot und schwarz. Eine leere Reihe darf nur ein König eröffnen.",
+   "Tippen legt eine Karte automatisch passend an, Ziehen geht auch. Der Stapel oben links gibt immer eine neue Karte."
+  ],
+  "about": "Solitär, auch Klondike genannt, ist das bekannteste Kartenspiel für eine Person. Hier ziehst du eine Karte nach der anderen und darfst den Stapel beliebig oft durchgehen. Jede abgelegte Karte bringt 10 Punkte. Wer alle 52 schafft, bekommt einen Bonus, der mit der Zeit kleiner wird.",
+  "tips": [
+   "Deck zuerst die Reihen mit den meisten verdeckten Karten auf. Dort steckt, was du später brauchst.",
+   "Leere eine Reihe erst, wenn ein König bereitliegt. Sonst bleibt der Platz ungenutzt.",
+   "Leg niedrige Karten nicht blind ab. Eine rote Fünf kann in den Reihen noch eine schwarze Vier tragen."
+  ],
+  "faq": [
+   {
+    "q": "Geht jede Partie auf?",
+    "a": "Nein. Die Karten werden zufällig gemischt, und manche Verteilungen sind nicht lösbar. Mit „Aufgeben“ zählen die Karten, die du schon abgelegt hast."
+   },
+   {
+    "q": "Kann ich Züge zurücknehmen?",
+    "a": "Ja, mit „Zurück“, so oft du willst. Punkte kostet das nicht."
+   },
+   {
+    "q": "Was macht der Knopf „Ablegen“?",
+    "a": "Er erscheint, sobald alle Karten offen liegen, und räumt den Rest von selbst ab."
+   }
+  ]
+ },
+ "tagesraetsel": {
+  "how": [
+   "Tipp ein Feld an: einmal für Gold, zweimal für Rubin, dreimal für leer. Die dunklen Felder sind vorgegeben.",
+   "Nie dürfen drei gleiche Münzen direkt nebeneinander oder untereinander liegen.",
+   "In jeder Zeile und jeder Spalte liegen am Ende gleich viele goldene wie rubinrote Münzen."
+  ],
+  "about": "Jeden Tag gibt es ein neues Rätsel, und alle bekommen dasselbe. Unter der Woche hat es 6 mal 6 Felder, am Wochenende 8 mal 8. Du kommst immer mit Logik ans Ziel und musst nie raten. Löst du an mehreren Tagen hintereinander, wächst deine Serie.",
+  "tips": [
+   "Liegen zwei gleiche nebeneinander, gehört auf beide Seiten die andere Farbe.",
+   "Liegt zwischen zwei gleichen eine Lücke, kommt dort ebenfalls die andere Farbe hinein.",
+   "Zähl die Reihen: Sind schon alle goldenen Münzen gesetzt, ist der Rest Rubin."
+  ],
+  "faq": [
+   {
+    "q": "Wann kommt das nächste Rätsel?",
+    "a": "Um Mitternacht nach der Uhr deines Geräts."
+   },
+   {
+    "q": "Wo wird meine Serie gespeichert?",
+    "a": "Nur in diesem Browser. Löschst du die Daten der Seite, beginnt sie von vorn."
+   },
+   {
+    "q": "Kann ich mehr als eines am Tag spielen?",
+    "a": "Ja. Nach dem Tagesrätsel öffnet „Übung“ beliebig viele weitere. Sie bringen halbe Punkte und zählen nicht zur Serie."
+   },
+   {
+    "q": "Wie werden die Punkte berechnet?",
+    "a": "Du startest mit 1.000. Jede Sekunde kostet 2 Punkte, jeder Tipp 100. Mindestens 100 bleiben dir."
+   }
+  ]
  }
 }

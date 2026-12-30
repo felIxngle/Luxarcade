@@ -196,7 +196,7 @@ console.log(`${catPages.length} Kategorie-Seiten`);
 }
 
 // Spielezahl auf den festen Seiten aktuell halten
-for (const f of ['index.html', 'games.html', 'faq.html']) { const s = read(f), n = s.replace(/\b9\d(?=(?: kostenlose)?(?: Online-)? ?Spiele)|(?<=<span id="n0">)\d+/g, String(CATALOG.length)); if (n !== s) write(f, n); }
+for (const f of ['index.html', 'games.html', 'faq.html']) { const s = read(f), n = s.replace(/\b(?:9\d|1\d\d)(?=(?: kostenlose)?(?: Online-)? ?(?:Spiele|Minigames))|(?<=<span id="n0">)\d+/g, String(CATALOG.length)); if (n !== s) write(f, n); }
 
 // Ratgeber-Seiten für häufige Suchanfragen. Kopf und Stil kommen aus faq.html.
 {

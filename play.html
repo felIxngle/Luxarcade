@@ -6,7 +6,7 @@
 <meta name="google-adsense-account" content="ca-pub-1393475239485811">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Arcade</title>
-<script src="core.js?v=7fd43da7" data-head="static"></script>
+<script src="core.js?v=96129a75" data-head="static"></script>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="lux.css?v=8ead75b8">
 <script src="arcade.js?v=a8529745"></script>
 <script src="ads.js?v=2e19a3a5"></script>
-<script src="catalog.js?v=3de3dad2"></script>
+<script src="catalog.js?v=c69a920b"></script>
 <style>
   html,body{margin:0;height:100%;background:#0b0a09;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
@@ -28,7 +28,7 @@
 <div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
 <script>
 (() => {
-  const V = {'pack1.js': '52c13aa7', 'pack2.js': '68d6a2ab', 'pack3.js': '3abc933a', 'pack4.js': '2663527b', 'pack5.js': '887148e6'}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
+  const V = {'pack1.js': '52c13aa7', 'pack2.js': '68d6a2ab', 'pack3.js': '3abc933a', 'pack4.js': '2663527b', 'pack5.js': '887148e6', 'pack6.js': '895015bb'}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
   window.LUX_PACK = n => { const f = 'pack' + n + '.js'; return f + (V[f] ? '?v=' + V[f] : ''); };
   /* Paket des Spiels schon jetzt holen, nicht erst nach kit.js, lux3d.js und mini.js */
   const e = CATALOG.find(x => x.id === new URLSearchParams(location.search).get('g'));

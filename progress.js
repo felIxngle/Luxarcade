@@ -6,7 +6,7 @@ const DAILY_IDS = 'tetris snake breakout flap reaction blocks match3 g2048 light
 // Kritzel-Party braucht mindestens drei Menschen und ist deshalb nicht Teil der Tagesspiel-Auswahl (die Reihenfolge der Tagesspiele bleibt so auch unverändert).
 // Meme-Fabrik kam später dazu und bleibt ebenfalls außerhalb der Tagesspiel-Auswahl (sonst verschöbe sich die Reihenfolge).
 // Goldschlund und Rudelnacht kamen ebenfalls später dazu und stehen aus demselben Grund nur hier.
-const NEUE = 'dame muehle schachnet heimlauf backgammon fuenf flotte domino kalaha leiter bluff wuerfel paarnet hus'.split(' ');
+const NEUE = 'dame muehle schachnet heimlauf backgammon fuenf flotte domino kalaha leiter bluff wuerfel paarnet hus solitaer tagesraetsel'.split(' ');
 const IDS = DAILY_IDS.concat(['kritzel', 'meme', 'schlund', 'rudelnacht'], NEUE);
 const MULTI = 'estate uno c4net blitz maumau blackjack quizroyale reversi tttnet boxes kritzel meme rudelnacht'.split(' ').concat(NEUE);
 const RANKS = [[0, 'Novize'], [600, 'Bronze'], [1800, 'Silber'], [4500, 'Gold'], [9500, 'Platin'], [17500, 'Diamant'], [30000, 'Legende']];
