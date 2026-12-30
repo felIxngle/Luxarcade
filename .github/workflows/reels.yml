@@ -1,0 +1,32 @@
+# Rendert jeden Donnerstag die drei Reels der kommenden Woche (tools/reels/plan.json).
+# Ergebnis: Videos und Bildunterschriften als Download beim jeweiligen Lauf unter „Artifacts“. Es wird nichts veröffentlicht.
+name: Reels der Woche
+on:
+  schedule:
+    - cron: '17 4 * * 4'
+  workflow_dispatch:
+    inputs:
+      woche:
+        description: 'Ein Datum aus der gewünschten Woche (JJJJ-MM-TT) oder "naechste"'
+        default: naechste
+permissions:
+  contents: read
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-inter
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: node tools/reels/reel.cjs --woche "$WOCHE" --ziel reels-fertig
+        env:
+          WOCHE: ${{ inputs.woche || 'naechste' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reels
+          path: reels-fertig
+          retention-days: 30
+          if-no-files-found: ignore

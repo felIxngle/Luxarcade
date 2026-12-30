@@ -28,7 +28,7 @@
 <div id="loaderr" role="alert">Das Spiel konnte nicht geladen werden.<br>Du wirst zur Spieleübersicht weitergeleitet …</div>
 <script>
 (() => {
-  const V = {'pack1.js': '52c13aa7', 'pack2.js': '68d6a2ab', 'pack3.js': '30d598ee', 'pack4.js': '44cf7017', 'pack5.js': '887148e6'}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
+  const V = {'pack1.js': '52c13aa7', 'pack2.js': '68d6a2ab', 'pack3.js': '3abc933a', 'pack4.js': '2663527b', 'pack5.js': '887148e6'}; // Prüfsummen der Pakete, trägt tools/build.mjs ein
   window.LUX_PACK = n => { const f = 'pack' + n + '.js'; return f + (V[f] ? '?v=' + V[f] : ''); };
   /* Paket des Spiels schon jetzt holen, nicht erst nach kit.js, lux3d.js und mini.js */
   const e = CATALOG.find(x => x.id === new URLSearchParams(location.search).get('g'));

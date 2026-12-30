@@ -1,0 +1,1177 @@
+{
+ "hinweis": "Erzeugt von plan-bauen.py",
+ "adressen": {
+  "snake": "/snake.html",
+  "g2048": "/2048.html",
+  "flap": "/flap.html",
+  "breakout": "/breakout.html",
+  "schlund": "/schlund.html"
+ },
+ "reels": [
+  {
+   "nr": 1,
+   "datum": "2027-01-04",
+   "spiel": "g2048",
+   "hook": "Der Trick bei 2048 heißt Ecke.",
+   "texte": [
+    "Größte Zahl in eine Ecke",
+    "Nur links und unten wischen",
+    "Nach oben: nur im Notfall"
+   ],
+   "schluss": "Schaffst du die 2048?",
+   "text": "Eine Ecke, zwei Richtungen, fertig ist die Ordnung. Wie hoch kommst du?\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "ecke"
+  },
+  {
+   "nr": 2,
+   "datum": "2027-01-06",
+   "spiel": "knife",
+   "hook": "Ein Messer zu früh. Vorbei.",
+   "texte": [
+    "Tippen wirft",
+    "Nie ein steckendes treffen",
+    "Danach dreht sie andersrum"
+   ],
+   "schluss": "Welche Stufe schaffst du?",
+   "text": "Geduld gegen Drehscheibe. Schreib deine Stufe in die Kommentare.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 40
+  },
+  {
+   "nr": 3,
+   "datum": "2027-01-08",
+   "spiel": "heimlauf",
+   "hook": "Freundschaft endet bei diesem Spiel.",
+   "texte": [
+    "Sechs würfeln, Figur raus",
+    "Wer trifft, wirft raus",
+    "Zurück ins Haus"
+   ],
+   "schluss": "Wen wirfst du raus?",
+   "text": "Heimlauf: der Klassiker zum Rauswerfen, online mit bis zu vier Leuten. Markier dein erstes Opfer.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 4,
+   "datum": "2027-01-11",
+   "spiel": "hus",
+   "hook": "Dieses Spiel kennt hier fast keiner.",
+   "texte": [
+    "Gespielt in Namibia",
+    "Steine säen, Runde um Runde",
+    "Volle Mulde? Weiter säen"
+   ],
+   "schluss": "Schon mal gehört?",
+   "text": "Hus gehört zur großen Mancala-Familie. Regeln lernst du in zwei Minuten.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 5,
+   "datum": "2027-01-13",
+   "spiel": "fruit",
+   "hook": "Alles schneiden. Nur eins nicht.",
+   "texte": [
+    "Jede Frucht ein Punkt",
+    "Drei Leben",
+    "Eine Bombe beendet alles"
+   ],
+   "schluss": "Dein Rekord?",
+   "text": "Kurze Schnitte sind sicherer als wilde. Glaubst du nicht? Probier es.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "schneiden"
+  },
+  {
+   "nr": 6,
+   "datum": "2027-01-15",
+   "spiel": "uno",
+   "hook": "Eine Karte noch. Dann das.",
+   "texte": [
+    "Farbe oder Zahl legen",
+    "Bots oder Freunde",
+    "Raum auf, Code schicken"
+   ],
+   "schluss": "Wer verliert bei euch immer?",
+   "text": "Letzte Karte: Kartenspiel im Browser, ohne App und ohne Konto.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 7,
+   "datum": "2027-01-18",
+   "spiel": "reversi",
+   "hook": "Wer hier führt, verliert oft.",
+   "texte": [
+    "Wenige Steine sind gut",
+    "Ecken sind für immer",
+    "Feld davor? Finger weg"
+   ],
+   "schluss": "Wusstest du das?",
+   "text": "Bei Reversi zählt am Anfang nicht die Menge. Die ganze Strategie steht im Ratgeber auf der Seite.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 8,
+   "datum": "2027-01-20",
+   "spiel": "stack",
+   "hook": "Wie hoch, bevor es wackelt?",
+   "texte": [
+    "Tippen setzt ab",
+    "Überstand fällt weg",
+    "Jede Etage wird schmaler"
+   ],
+   "schluss": "Wie viele Etagen schaffst du?",
+   "text": "Ein Tipp pro Etage. Mehr Regeln gibt es nicht.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 42
+  },
+  {
+   "nr": 9,
+   "datum": "2027-01-22",
+   "spiel": "wuerfel",
+   "hook": "Drei Würfe. Fünf Würfel. Ein Problem.",
+   "texte": [
+    "Gute Würfel halten",
+    "Rest nochmal",
+    "63 oben bringt 35 extra"
+   ],
+   "schluss": "Was streichst du zuerst?",
+   "text": "Fünf Würfel mit Wertungsblatt, solo gegen Bots oder mit Freunden.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 10,
+   "datum": "2027-01-25",
+   "spiel": "muehle",
+   "hook": "Zwei Mühlen, ein Stein. Aus.",
+   "texte": [
+    "Drei in einer Reihe",
+    "Stein auf, Stein zu",
+    "Jedes Mal fliegt einer raus"
+   ],
+   "schluss": "Kennst du die Zwickmühle?",
+   "text": "Zwickmühle heißt sie wirklich wegen dieses Spiels. Wie du eine baust, steht im Ratgeber.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 11,
+   "datum": "2027-01-27",
+   "spiel": "balloon",
+   "hook": "Drei weg und es ist vorbei.",
+   "texte": [
+    "Ballons platzen",
+    "Zwei dürfen entkommen",
+    "Immer den obersten zuerst"
+   ],
+   "schluss": "Wie viele erwischst du?",
+   "text": "Kurze Pause, neuer Rekord.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 12
+  },
+  {
+   "nr": 12,
+   "datum": "2027-01-29",
+   "spiel": "domino",
+   "hook": "Omas Lieblingsspiel. Nur ohne Gnade.",
+   "texte": [
+    "Gleiche Augen anlegen",
+    "Nichts passt? Ziehen",
+    "Wer zuerst leer ist, gewinnt"
+   ],
+   "schluss": "Wer spielt mit?",
+   "text": "Domino für zwei bis vier, im Browser. Schick den Link in die Familiengruppe.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 13,
+   "datum": "2027-02-01",
+   "spiel": "chain",
+   "hook": "Nur ein Tipp. Wie weit reicht er?",
+   "texte": [
+    "40 Punkte",
+    "Ein Tipp zündet",
+    "Der Rest passiert allein"
+   ],
+   "schluss": "Wie viele triffst du?",
+   "text": "Du hast genau einen Versuch. Warte auf den Haufen.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 150,
+   "vorlauf": 0
+  },
+  {
+   "nr": 14,
+   "datum": "2027-02-03",
+   "spiel": "tttnet",
+   "hook": "So verlierst du nie wieder.",
+   "texte": [
+    "Gegner in der Ecke?",
+    "Du nimmst die Mitte",
+    "Dann blocken, blocken, blocken"
+   ],
+   "schluss": "Glaubst du nicht?",
+   "text": "Tic-Tac-Toe ist durchgerechnet. Die fünf Regeln stehen im Ratgeber.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 15,
+   "datum": "2027-02-05",
+   "spiel": "bluff",
+   "hook": "Einer am Tisch lügt.",
+   "texte": [
+    "Du siehst nur deine Würfel",
+    "Gebote werden immer höher",
+    "Lüge rufen kostet Mut"
+   ],
+   "schluss": "Erkennst du den Bluff?",
+   "text": "Lügenwürfel für zwei bis sechs. Perfekt für den Freitagabend.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 16,
+   "datum": "2027-02-08",
+   "spiel": "schlund",
+   "hook": "Helau! Hier wird alles verschluckt.",
+   "texte": [
+    "Klein anfangen",
+    "Laternen, Bänke, Autos",
+    "Größer werden"
+   ],
+   "schluss": "Was frisst du zuerst?",
+   "text": "Goldschlund: Du bist das Loch. Alaaf, helau und guten Appetit.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "kreisen"
+  },
+  {
+   "nr": 17,
+   "datum": "2027-02-10",
+   "spiel": "memgrid",
+   "hook": "Schau genau hin. Nur einmal.",
+   "texte": [
+    "Felder leuchten kurz",
+    "Dann bist du dran",
+    "Merk dir die Form"
+   ],
+   "schluss": "Bis zu welcher Stufe?",
+   "text": "Merk dir Figuren, nicht einzelne Felder. Das hilft sofort.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen"
+  },
+  {
+   "nr": 18,
+   "datum": "2027-02-12",
+   "spiel": "paarnet",
+   "hook": "Valentinstag: Wer findet mehr Paare?",
+   "texte": [
+    "Zwei Karten umdrehen",
+    "Paar? Nochmal",
+    "Gedächtnis gegen Liebe"
+   ],
+   "schluss": "Wer gewinnt bei euch?",
+   "text": "Am Sonntag ist Valentinstag. Ein Raum, zwei Handys, ein Verlierer spült ab.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 19,
+   "datum": "2027-02-15",
+   "spiel": "backgammon",
+   "hook": "Genau dieser Abstand ist gefährlich.",
+   "texte": [
+    "Sechs Felder: 17 von 36",
+    "Sieben Felder: nur 6 von 36",
+    "Ein Feld macht den Unterschied"
+   ],
+   "schluss": "Hättest du das gewusst?",
+   "text": "Trefferchancen bei Backgammon, ganz ohne Mathe-Studium. Mehr im Ratgeber.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 20,
+   "datum": "2027-02-17",
+   "spiel": "gravity",
+   "hook": "Boden oder Decke? Entscheide dich.",
+   "texte": [
+    "Ein Tipp dreht alles",
+    "Früher drehen als gedacht",
+    "Es wird schneller"
+   ],
+   "schluss": "Wie viele Meter?",
+   "text": "Schwerkraft auf Knopfdruck.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 36
+  },
+  {
+   "nr": 21,
+   "datum": "2027-02-19",
+   "spiel": "leiter",
+   "hook": "Fast oben. Dann kommt die Schlange.",
+   "texte": [
+    "Würfeln und hoffen",
+    "Leitern hoch",
+    "Schlangen runter"
+   ],
+   "schluss": "Glück oder Pech?",
+   "text": "Das Leiterspiel braucht null Können. Genau deshalb gewinnen auch Kinder.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 22,
+   "datum": "2027-02-22",
+   "spiel": "schachnet",
+   "hook": "Schach. Aber der Link ist die Einladung.",
+   "texte": [
+    "Raum aufmachen",
+    "Code schicken",
+    "Losspielen, ohne Konto"
+   ],
+   "schluss": "Wen forderst du heraus?",
+   "text": "Schach online mit Freunden, direkt im Browser.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 23,
+   "datum": "2027-02-24",
+   "spiel": "cps",
+   "hook": "Zehn Sekunden Vollgas.",
+   "texte": [
+    "Uhr startet beim ersten Tipp",
+    "Gleichmäßig schlägt Sprint",
+    "Nicht verkrampfen"
+   ],
+   "schluss": "Wie viele schaffst du?",
+   "text": "Klicktempo-Test. Schreib deine Zahl drunter.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 4
+  },
+  {
+   "nr": 24,
+   "datum": "2027-02-26",
+   "spiel": "maumau",
+   "hook": "Sieben! Und du ziehst.",
+   "texte": [
+    "Farbe oder Wert",
+    "7 zieht zwei, 8 setzt aus",
+    "Bube wünscht"
+   ],
+   "schluss": "Welche Hausregel fehlt?",
+   "text": "Mau-Mau online. Verrat uns eure seltsamste Hausregel.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 25,
+   "datum": "2027-03-01",
+   "spiel": "dame",
+   "hook": "Er muss schlagen. Und verliert.",
+   "texte": [
+    "Schlagen ist Pflicht",
+    "Stein anbieten",
+    "Zwei zurückholen"
+   ],
+   "schluss": "Fällst du darauf rein?",
+   "text": "Der Schlagzwang ist keine Strafe, sondern deine beste Waffe. Ratgeber auf der Seite.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 26,
+   "datum": "2027-03-03",
+   "spiel": "arrows",
+   "hook": "Links! Nein, das andere Links!",
+   "texte": [
+    "Wisch in Pfeilrichtung",
+    "30 Sekunden",
+    "Fehler kosten Zeit"
+   ],
+   "schluss": "Wie viele Punkte?",
+   "text": "Klingt einfach. Ist es genau vier Sekunden lang.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "pfeile"
+  },
+  {
+   "nr": 27,
+   "datum": "2027-03-05",
+   "spiel": "flotte",
+   "hook": "Treffer. Und du weißt noch nicht wo.",
+   "texte": [
+    "Schiffe verstecken",
+    "Abwechselnd schießen",
+    "Treffer? Weiter suchen"
+   ],
+   "schluss": "Wo versteckst du dein größtes?",
+   "text": "Flottenduell gegen Freunde oder Bots.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 28,
+   "datum": "2027-03-08",
+   "spiel": "mathrush",
+   "hook": "Eine Ziffer verrät dir alles.",
+   "texte": [
+    "47 + 38 endet auf 5",
+    "Weil 7 + 8 = 15",
+    "Falsche Antworten fliegen raus"
+   ],
+   "schluss": "Kopf oder Taschenrechner?",
+   "text": "Zum Pi-Tag am Sonntag: Kopfrechnen, aber mit Abkürzung.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "raten"
+  },
+  {
+   "nr": 29,
+   "datum": "2027-03-10",
+   "spiel": "jump",
+   "hook": "Spring. Nein, später.",
+   "texte": [
+    "Nur vom Boden",
+    "Kein Doppelsprung",
+    "Es wird schneller"
+   ],
+   "schluss": "Wie weit rollst du?",
+   "text": "Der einfachste Knopf der Welt und trotzdem immer zu früh.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 34
+  },
+  {
+   "nr": 30,
+   "datum": "2027-03-12",
+   "spiel": "kalaha",
+   "hook": "Ein Zug, dann gleich noch einer.",
+   "texte": [
+    "Letzter Stein ins eigene Haus?",
+    "Dann bist du nochmal dran",
+    "Ketten gewinnen"
+   ],
+   "schluss": "Wie viele Züge in Folge?",
+   "text": "Kalaha: in einer Minute gelernt, schwer wegzulegen.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 31,
+   "datum": "2027-03-15",
+   "spiel": "fuenf",
+   "hook": "Vier reichen hier nicht.",
+   "texte": [
+    "Fünf in einer Reihe",
+    "Zwei offene Reihen bauen",
+    "Blocken geht nur einmal"
+   ],
+   "schluss": "Tic-Tac-Toe zu leicht?",
+   "text": "Fünf in einer Reihe ist Tic-Tac-Toe für Fortgeschrittene.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 32,
+   "datum": "2027-03-17",
+   "spiel": "dodge",
+   "hook": "Nicht treffen lassen. Das war’s.",
+   "texte": [
+    "Kleine Schritte",
+    "Nach oben schauen",
+    "Mitte ist sicherer"
+   ],
+   "schluss": "Wie viele Sekunden?",
+   "text": "Jede Sekunde bringt zehn Punkte.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "seitlich"
+  },
+  {
+   "nr": 33,
+   "datum": "2027-03-19",
+   "spiel": "blackjack",
+   "hook": "Noch eine Karte? Echt jetzt?",
+   "texte": [
+    "So nah wie möglich an 21",
+    "Drüber ist raus",
+    "Nur um Chips, nie um Geld"
+   ],
+   "schluss": "Ziehst du bei 16?",
+   "text": "Blackjack mit Spielchips. Kein echtes Geld, nur Nerven.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 34,
+   "datum": "2027-03-22",
+   "spiel": "popstar",
+   "hook": "Zehn auf einmal bringen 90 Punkte.",
+   "texte": [
+    "Zwei Steine: 2 Punkte",
+    "Fünf Steine: 20",
+    "Zehn Steine: 90"
+   ],
+   "schluss": "Kannst du warten?",
+   "text": "Geduld wird hier wörtlich belohnt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 26
+  },
+  {
+   "nr": 35,
+   "datum": "2027-03-24",
+   "spiel": "catch",
+   "hook": "Fangen. Außer das Runde da.",
+   "texte": [
+    "Juwelen in den Pokal",
+    "Zwei dürfen fallen",
+    "Bombe? Vorbei"
+   ],
+   "schluss": "Wie viele fängst du?",
+   "text": "Jedes fünfte Stück ungefähr ist eine Bombe.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "ziehen"
+  },
+  {
+   "nr": 36,
+   "datum": "2027-03-26",
+   "spiel": "heimlauf",
+   "hook": "Osterbesuch? Handy raus, alle mitspielen.",
+   "texte": [
+    "Ein Raum, vier Leute",
+    "Code reicht",
+    "Oma gewinnt sowieso"
+   ],
+   "schluss": "Wer sitzt mit am Tisch?",
+   "text": "Frohe Ostern! Heimlauf geht auch, wenn die Familie verteilt sitzt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 40
+  },
+  {
+   "nr": 37,
+   "datum": "2027-03-29",
+   "spiel": "c4net",
+   "hook": "Der erste Stein entscheidet.",
+   "texte": [
+    "Mittlere Spalte",
+    "Mehr Reihen als überall sonst",
+    "Seit 1988 durchgerechnet"
+   ],
+   "schluss": "Wo fängst du an?",
+   "text": "Wer beginnt und perfekt spielt, gewinnt immer. Der Weg dahin steht im Ratgeber.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 38,
+   "datum": "2027-03-31",
+   "spiel": "flap",
+   "hook": "Null Punkte sind völlig normal.",
+   "texte": [
+    "Tippen hält dich oben",
+    "Lücke suchen",
+    "Ruhig bleiben"
+   ],
+   "schluss": "Kommst du über zehn?",
+   "text": "Schreib deinen ersten Versuch drunter. Ehrlich.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 17
+  },
+  {
+   "nr": 39,
+   "datum": "2027-04-02",
+   "spiel": "quizroyale",
+   "hook": "Zehn Fragen. Keine Eile.",
+   "texte": [
+    "Alle antworten gleichzeitig",
+    "Richtig zählt, nicht schnell",
+    "Raten kostet nichts"
+   ],
+   "schluss": "Wer ist euer Quizkönig?",
+   "text": "Quiz Royale für zwei bis vier Leute.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 40,
+   "datum": "2027-04-05",
+   "spiel": "snake",
+   "hook": "Jeder kann Snake. Oder?",
+   "texte": [
+    "Äpfel fressen",
+    "Länger werden",
+    "Nicht in dich selbst"
+   ],
+   "schluss": "Wie lang wirst du?",
+   "text": "Das Spiel vom alten Handy, jetzt in 3D-Optik.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "pfeile"
+  },
+  {
+   "nr": 41,
+   "datum": "2027-04-07",
+   "spiel": "stopwatch",
+   "hook": "Stoppen, ohne die Uhr zu sehen.",
+   "texte": [
+    "Uhr geht zu",
+    "Weiterzählen",
+    "Tippen"
+   ],
+   "schluss": "Wie nah kommst du ran?",
+   "text": "Eine Zehntelsekunde daneben kostet rund 40 Punkte.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 236
+  },
+  {
+   "nr": 42,
+   "datum": "2027-04-09",
+   "spiel": "boxes",
+   "hook": "Nie den dritten Strich ziehen.",
+   "texte": [
+    "Vierter Strich schließt",
+    "Kästchen gehört dir",
+    "Und du bist nochmal dran"
+   ],
+   "schluss": "Schulheft-Erinnerungen?",
+   "text": "Käsekästchen, diesmal ohne Ärger mit dem Lehrer.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 43,
+   "datum": "2027-04-12",
+   "spiel": "hus",
+   "hook": "32 Mulden. Ein einziger Zug.",
+   "texte": [
+    "Säen gegen den Uhrzeigersinn",
+    "Volle Mulde nimmt mit",
+    "So lange, bis es leer wird"
+   ],
+   "schluss": "Wie lang wird dein längster?",
+   "text": "Ein guter Zug bei Hus kann mehrere Runden durch deine beiden Reihen laufen.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 30
+  },
+  {
+   "nr": 44,
+   "datum": "2027-04-14",
+   "spiel": "whack",
+   "hook": "Hau drauf. Fehler sind gratis.",
+   "texte": [
+    "Neun Löcher",
+    "30 Sekunden",
+    "Danebenhauen kostet nichts"
+   ],
+   "schluss": "Wie viele erwischst du?",
+   "text": "Jahrmarkt für die Hosentasche.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 8
+  },
+  {
+   "nr": 45,
+   "datum": "2027-04-16",
+   "spiel": "wuerfel",
+   "hook": "So selten ist ein Fünfling.",
+   "texte": [
+    "Drei Würfe, nur darauf gespielt",
+    "Knapp 5 von 100",
+    "Aus vier gleichen: 1 von 6"
+   ],
+   "schluss": "Hattest du schon einen?",
+   "text": "Wahrscheinlichkeit zum Mitfiebern. Mehr Zahlen im Ratgeber.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 30
+  },
+  {
+   "nr": 46,
+   "datum": "2027-04-19",
+   "spiel": "sudoku4",
+   "hook": "Sudoku in 30 Sekunden?",
+   "texte": [
+    "Nur vier mal vier",
+    "Jede Zahl einmal",
+    "Perfekt zum Anfangen"
+   ],
+   "schluss": "Traust du dir das große zu?",
+   "text": "Mini-Sudoku: dieselbe Logik, ein Zehntel der Zeit.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen"
+  },
+  {
+   "nr": 47,
+   "datum": "2027-04-21",
+   "spiel": "orbit",
+   "hook": "Zwei Bahnen. Eine ist falsch.",
+   "texte": [
+    "Tippen wechselt",
+    "Rote Steine meiden",
+    "Sie blinken vorher"
+   ],
+   "schluss": "Wie lange überlebst du?",
+   "text": "Ein Tipp zu viel und du bist wieder da, wo du wegwolltest.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "takt",
+   "takt": 44
+  },
+  {
+   "nr": 48,
+   "datum": "2027-04-23",
+   "spiel": "bluff",
+   "hook": "Die Eins zählt immer mit.",
+   "texte": [
+    "Einser sind Joker",
+    "Darum sind Gebote höher möglich",
+    "Rechne sie mit ein"
+   ],
+   "schluss": "Bluffst du oder rechnest du?",
+   "text": "Der eine Satz, mit dem du bei Lügenwürfel besser wirst.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 26
+  },
+  {
+   "nr": 49,
+   "datum": "2027-04-26",
+   "spiel": "reversi",
+   "hook": "Ein Stein dreht das halbe Brett.",
+   "texte": [
+    "Einklemmen dreht um",
+    "In alle Richtungen",
+    "Ein Zug kippt das Brett"
+   ],
+   "schluss": "Hast du das kommen sehen?",
+   "text": "Reversi: Bis zum letzten Stein ist nichts entschieden.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 34
+  },
+  {
+   "nr": 50,
+   "datum": "2027-04-28",
+   "spiel": "stroop",
+   "hook": "Sag die Farbe, nicht das Wort.",
+   "texte": [
+    "ROT steht da",
+    "Aber welche Farbe hat es?",
+    "Dein Kopf will lesen"
+   ],
+   "schluss": "Wie viele schaffst du?",
+   "text": "Das heißt Stroop-Effekt und ist seit 1935 bekannt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "raten"
+  },
+  {
+   "nr": 51,
+   "datum": "2027-04-30",
+   "spiel": "domino",
+   "hook": "Lange Wochenenden sind Domino-Zeit.",
+   "texte": [
+    "Zwei bis vier Leute",
+    "Runden bis 50 Punkte",
+    "Bots füllen auf"
+   ],
+   "schluss": "Wer legt den Letzten?",
+   "text": "Der Mai kommt. Schick den Raumcode in die Gruppe.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 22
+  },
+  {
+   "nr": 52,
+   "datum": "2027-05-03",
+   "spiel": "dame",
+   "hook": "Die Dame zieht, so weit sie will.",
+   "texte": [
+    "Letzte Reihe erreichen",
+    "Stein wird Dame",
+    "Beliebig weit schräg"
+   ],
+   "schluss": "Opferst du einen Stein dafür?",
+   "text": "Eine frühe Dame ist oft einen Stein wert.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 60
+  },
+  {
+   "nr": 53,
+   "datum": "2027-05-05",
+   "spiel": "tapdot",
+   "hook": "Der Ring schließt sich. Jetzt!",
+   "texte": [
+    "Punkt treffen",
+    "Bevor der Ring zu ist",
+    "Es wird immer schneller"
+   ],
+   "schluss": "Wie viele Treffer?",
+   "text": "Drei Leben. Zögern kostet mehr als Danebentippen.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 10
+  },
+  {
+   "nr": 54,
+   "datum": "2027-05-07",
+   "spiel": "paarnet",
+   "hook": "Muttertag: Mama gewinnt das eh.",
+   "texte": [
+    "Raum aufmachen",
+    "Code an Mama",
+    "Haushoch verlieren"
+   ],
+   "schluss": "Wer hat das bessere Gedächtnis?",
+   "text": "Am Sonntag ist Muttertag. Blumen und eine Revanche.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 30
+  },
+  {
+   "nr": 55,
+   "datum": "2027-05-10",
+   "spiel": "backgammon",
+   "hook": "Sechs nebeneinander. Niemand kommt durch.",
+   "texte": [
+    "Zwei Steine sperren ein Feld",
+    "Sechs Felder in Folge",
+    "Das nennt man Prime"
+   ],
+   "schluss": "Schon mal eine gebaut?",
+   "text": "Die Mauer bei Backgammon: Keine Sechs hilft da raus.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 60
+  },
+  {
+   "nr": 56,
+   "datum": "2027-05-12",
+   "spiel": "flood",
+   "hook": "16 Züge. Eine Farbe. Schaffst du’s?",
+   "texte": [
+    "Oben links starten",
+    "Nachbarn schlucken",
+    "Seltene Farben zuerst"
+   ],
+   "schluss": "Wie viele Züge brauchst du?",
+   "text": "Jeder gesparte Zug bringt 20 Punkte.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 34
+  },
+  {
+   "nr": 57,
+   "datum": "2027-05-14",
+   "spiel": "uno",
+   "hook": "Pfingsten, vier Leute, eine Karte.",
+   "texte": [
+    "Letzte Karte legen",
+    "Oder ziehen",
+    "Und ziehen. Und ziehen."
+   ],
+   "schluss": "Wer zieht bei euch am meisten?",
+   "text": "Langes Wochenende, kurzes Spiel, lange Diskussion.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 30
+  },
+  {
+   "nr": 58,
+   "datum": "2027-05-17",
+   "spiel": "muehle",
+   "hook": "Nur noch drei Steine? Jetzt wird’s gefährlich.",
+   "texte": [
+    "Mit drei Steinen springst du",
+    "Auf jedes freie Feld",
+    "Noch ist nichts verloren"
+   ],
+   "schluss": "Schon mal so gedreht?",
+   "text": "Mit drei Steinen darfst du bei Mühle springen. Viele geben genau dann auf.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 70
+  },
+  {
+   "nr": 59,
+   "datum": "2027-05-19",
+   "spiel": "countdots",
+   "hook": "Wie viele waren das?",
+   "texte": [
+    "Eine Sekunde schauen",
+    "Bis vier siehst du sofort",
+    "Danach: Grüppchen bilden"
+   ],
+   "schluss": "Hast du mitgezählt?",
+   "text": "Bis etwa vier erfasst jeder auf einen Blick. Danach wird es ein Spiel.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "raten"
+  },
+  {
+   "nr": 60,
+   "datum": "2027-05-21",
+   "spiel": "leiter",
+   "hook": "Ein Wurf, und alles ist weg.",
+   "texte": [
+    "Oben wohnen Schlangen",
+    "Unten stehen Leitern",
+    "Dazwischen: Hoffnung"
+   ],
+   "schluss": "Was war dein tiefster Fall?",
+   "text": "Glücksspiel ohne Einsatz. Nur der Stolz leidet.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 50
+  },
+  {
+   "nr": 61,
+   "datum": "2027-05-24",
+   "spiel": "schachnet",
+   "hook": "Die Mitte gehört dir. Oder ihm.",
+   "texte": [
+    "Bauern in die Mitte",
+    "Springer raus",
+    "Dann rochieren"
+   ],
+   "schluss": "Hältst du dich daran?",
+   "text": "Drei Regeln für die ersten zehn Züge.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 16
+  },
+  {
+   "nr": 62,
+   "datum": "2027-05-26",
+   "spiel": "pump",
+   "hook": "Wann hörst du auf?",
+   "texte": [
+    "Jeder Stoß 10 Punkte",
+    "Platzt er, ist alles weg",
+    "Rechnerisch: nach etwa zehn"
+   ],
+   "schluss": "Gierig oder vorsichtig?",
+   "text": "Die ersten drei Stöße halten immer. Danach wird es Mathematik.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "raten",
+   "takt": 22
+  },
+  {
+   "nr": 63,
+   "datum": "2027-05-28",
+   "spiel": "flotte",
+   "hook": "Schieß nicht einfach drauflos.",
+   "texte": [
+    "Nur jedes zweite Feld",
+    "Schachbrett statt Zufall",
+    "Kein Schiff passt dazwischen"
+   ],
+   "schluss": "Welche Taktik hast du?",
+   "text": "Solange kein Schiff nur ein Feld lang ist, reicht das Schachbrettmuster.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 24
+  },
+  {
+   "nr": 64,
+   "datum": "2027-05-31",
+   "spiel": "g2048",
+   "hook": "Tausend Züge bis zur 2048.",
+   "texte": [
+    "Pro Zug kommt eine Kachel",
+    "Meist eine Zwei",
+    "Eile bringt nichts"
+   ],
+   "schluss": "Wie weit warst du schon?",
+   "text": "Ungefähr tausend Züge brauchst du. Mach zwischendurch Pause.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "ecke",
+   "vorlauf": 12
+  },
+  {
+   "nr": 65,
+   "datum": "2027-06-02",
+   "spiel": "higherlower",
+   "hook": "Höher oder tiefer? Rechne kurz.",
+   "texte": [
+    "Bei einer 4: höher",
+    "Stimmt in 10 von 13 Fällen",
+    "Bei der 7: Münzwurf"
+   ],
+   "schluss": "Wie lang ist deine Serie?",
+   "text": "Gleichstand zählt als richtig, deshalb sind die Chancen besser, als man denkt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "raten"
+  },
+  {
+   "nr": 66,
+   "datum": "2027-06-04",
+   "spiel": "blitz",
+   "hook": "Zu früh ist auch verloren.",
+   "texte": [
+    "Warten",
+    "Grün? Tippen!",
+    "Fünf Runden"
+   ],
+   "schluss": "Schlägst du deine Freunde?",
+   "text": "Reaktionsduell für zwei bis sechs Leute.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 67,
+   "datum": "2027-06-07",
+   "spiel": "kalaha",
+   "hook": "Leere Mulde, volle Beute.",
+   "texte": [
+    "Letzter Stein in leere eigene Mulde",
+    "Alles gegenüber gehört dir",
+    "Vorher zählen!"
+   ],
+   "schluss": "Hast du sie gesehen?",
+   "text": "Der Fangzug bei Kalaha. Wer zählt, gewinnt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 16
+  },
+  {
+   "nr": 68,
+   "datum": "2027-06-09",
+   "spiel": "rhythm",
+   "hook": "Triff den Takt oder verlier ihn.",
+   "texte": [
+    "Vier Bahnen",
+    "Im richtigen Moment tippen",
+    "Serie halten"
+   ],
+   "schluss": "Wie lang ist deine Serie?",
+   "text": "Ton an lohnt sich.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen"
+  },
+  {
+   "nr": 69,
+   "datum": "2027-06-11",
+   "spiel": "maumau",
+   "hook": "Freitag, Balkon, Mau-Mau.",
+   "texte": [
+    "Zwei bis vier Leute",
+    "Oder Bots",
+    "Ohne Anmeldung"
+   ],
+   "schluss": "Spielst du Bube auf Bube?",
+   "text": "Sommerabend, ein Link, alle dabei.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 18
+  },
+  {
+   "nr": 70,
+   "datum": "2027-06-14",
+   "spiel": "fuenf",
+   "hook": "Offene Drei? Sofort blocken.",
+   "texte": [
+    "Drei mit zwei freien Enden",
+    "Wird zur offenen Vier",
+    "Dann ist es zu spät"
+   ],
+   "schluss": "Wärst du rechtzeitig dran?",
+   "text": "Die wichtigste Warnung bei Fünf in einer Reihe.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 18
+  },
+  {
+   "nr": 71,
+   "datum": "2027-06-16",
+   "spiel": "aim",
+   "hook": "Jedes Ziel wird kleiner.",
+   "texte": [
+    "30 Sekunden",
+    "Treffer: 10 Punkte",
+    "Daneben: eine Sekunde weg"
+   ],
+   "schluss": "Maus oder Finger?",
+   "text": "Genau schlägt schnell. Fast immer.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "tippen",
+   "takt": 18
+  },
+  {
+   "nr": 72,
+   "datum": "2027-06-18",
+   "spiel": "wuerfel",
+   "hook": "Welches Feld opferst du zuerst?",
+   "texte": [
+    "Einser tun kaum weh",
+    "Fünfling lange aufheben",
+    "Oben zählt der Bonus"
+   ],
+   "schluss": "Einser oder Fünfling?",
+   "text": "Die Frage, an der sich jeder Spieleabend teilt.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 44
+  },
+  {
+   "nr": 73,
+   "datum": "2027-06-21",
+   "spiel": "schlund",
+   "hook": "Sommeranfang. Das Loch hat Hunger.",
+   "texte": [
+    "Kleines zuerst",
+    "Dann Autos",
+    "Dann Gegner"
+   ],
+   "schluss": "Wie groß wirst du?",
+   "text": "Goldschlund: eine Runde Chaos für die Mittagspause.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "kreisen",
+   "vorlauf": 12
+  },
+  {
+   "nr": 74,
+   "datum": "2027-06-23",
+   "spiel": "breakout",
+   "hook": "Ein Ball. Zu viele Steine.",
+   "texte": [
+    "Schläger bewegen",
+    "Juwelen zerschlagen",
+    "Nicht fallen lassen"
+   ],
+   "schluss": "Welches Level?",
+   "text": "Der Klassiker aus den Siebzigern, frisch poliert.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "ziehen"
+  },
+  {
+   "nr": 75,
+   "datum": "2027-06-25",
+   "spiel": "tttnet",
+   "hook": "Zwei Siege. Mehr brauchst du nicht.",
+   "texte": [
+    "Drei in einer Reihe",
+    "Danach fängt der andere an",
+    "Wer zuerst zwei hat"
+   ],
+   "schluss": "Eine Minute Zeit?",
+   "text": "Das schnellste Duell der Seite.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend"
+  },
+  {
+   "nr": 76,
+   "datum": "2027-06-28",
+   "spiel": "dame",
+   "hook": "Halbzeit 2027. Was spielst du am liebsten?",
+   "texte": [
+    "Dame",
+    "Mühle",
+    "Oder doch was Schnelles?"
+   ],
+   "schluss": "Schreib dein Lieblingsspiel!",
+   "text": "Wir planen die zweite Jahreshälfte. Dein Wunschspiel gehört in die Kommentare.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 20
+  },
+  {
+   "nr": 77,
+   "datum": "2027-06-30",
+   "spiel": "tunnel",
+   "hook": "Schau nicht auf die Kugel.",
+   "texte": [
+    "Schau nach vorn",
+    "Kleine Bewegungen",
+    "Es wird enger"
+   ],
+   "schluss": "Wie viele Meter?",
+   "text": "Der eine Tipp, der sofort hilft.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #minispiele #challenge",
+   "spielweise": "ziehen"
+  },
+  {
+   "nr": 78,
+   "datum": "2027-07-02",
+   "spiel": "heimlauf",
+   "hook": "Ferien. Auto. Handy. Rauswerfen.",
+   "texte": [
+    "Vier Spieler, vier Handys",
+    "Oder zwei Figuren, schnelles Spiel",
+    "Kein Download nötig"
+   ],
+   "schluss": "Wer fährt mit?",
+   "text": "Die Urlaubs-Edition: ein Link reicht, für die ganze Rückbank.\n\nKostenlos im Browser: luxarcade.de",
+   "tags": "#luxarcade #browsergame #brettspiele #spieleabend",
+   "vorlauf": 60
+  }
+ ]
+}

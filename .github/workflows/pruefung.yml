@@ -1,0 +1,20 @@
+# Prüft alle Seiten nach jedem Push und einmal pro Woche. Rot = Skriptfehler, Überlaufen am Handy oder toter Link.
+name: Seiten prüfen
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 2'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - run: node tools/pruefung/seiten.cjs
